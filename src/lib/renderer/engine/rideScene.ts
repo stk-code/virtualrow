@@ -128,6 +128,8 @@ import { antialiasWithTaa, postFxaaFor, taaOn } from './msaa';
 import { measureAttachAsync } from './attachMeasure';
 import { chromaticAberrationEnabled, cloudsDrawn, resolvedTier, tierCapsFor } from './tierCaps';
 import { publishSpeedMps, type TelemetryHandles } from './telemetry';
+import { localPresenceUpdate, publishRowerTelemetry } from './rowerTelemetry';
+import { measureBoatSpeed, type SpeedClock } from './boatSpeed';
 import { createPostFx, type PostFxCaps } from './postFx';
 import { createTaa, taaSharpen, withoutTaa } from './taa';
 import { exposureKeyFor } from './postFxMath';
@@ -919,8 +921,7 @@ export const createRideScene = async (
   let viewportInsets: ViewportInsets = sanitiseInsets(opts.viewportInsets);
 
 
-  let lastDistanceMeters = 0;
-  let lastSpeedTime = -1;
+  const speedClock: SpeedClock = { lastSpeedTime: -1, lastDistanceMeters: 0 };
   // Smooths the boat's distance between the ~2 Hz PM5 samples that drive it so
   // the hull glides instead of holding then jumping at each sample boundary
   // (see distanceSmoother.ts). The ghost is already continuous via
@@ -962,7 +963,7 @@ export const createRideScene = async (
     const resuming = resumePending;
     resumePending = false;
     if (resuming) {
-      lastSpeedTime = -1;
+      speedClock.lastSpeedTime = -1;
     }
     // #584 FR3 — cpuMs is the CPU-side encode time. Measured end-to-end so
     // the frame-graph internal work (pass encodes + submit) plus the engine's
@@ -1127,38 +1128,29 @@ export const createRideScene = async (
     telemetry.boat.direction = boatPlacement.direction;
     telemetry.boat.routeCompletions = routeCompletions;
 
-    let speedMps = 0;
-    if (!telemetry.boat.holding && !telemetry.boat.finished && telemetry.boat.isPlaying) {
-      if (lastSpeedTime >= 0) {
-        const dt = Math.max(1e-3, frame.time - lastSpeedTime);
-        const dd = telemetry.boat.distanceMeters - lastDistanceMeters;
-        speedMps = Math.max(0, dd / dt);
-      }
-    }
-    lastDistanceMeters = telemetry.boat.distanceMeters;
-    lastSpeedTime = frame.time;
+    let speedMps = measureBoatSpeed(speedClock, {
+      time: frame.time,
+      distanceMeters: telemetry.boat.distanceMeters,
+      rowing: !telemetry.boat.holding && !telemetry.boat.finished && telemetry.boat.isPlaying,
+    });
     // #745 FR5 — a frozen scene has no speed (the camera reads it).
     speedMps = frozenVelocity(freeze, speedMps);
     publishSpeedMps(telemetry, speedMps);
     streaming.setSpeed(speedMps);
-    telemetry.pos.x = boatPlacement.world[0]!;
-    telemetry.pos.y = boatPlacement.world[1]!;
-    telemetry.pos.z = boatPlacement.world[2]!;
-    telemetry.pos.progress = boatPlacement.progress;
-    telemetry.crew.cadenceSpm = Math.max(0, rideFrame?.cadence ?? 0);
-    telemetry.crew.strokePhase = phase;
     // #1083 Phase 4 — publish the local rower's state once per frame. The
     // publisher throttles; this call is cheap and fire-and-forget.
     if (opts.publishLocalPresence) {
-      const spm = posing.strokeClock.smoothedCadenceSpm;
-      opts.publishLocalPresence({
-        distanceM: boatPlacement.distanceMeters,
-        speedMps, routeM: boatPlacement.progress * totalDistanceMeters, dir: boatPlacement.direction, // #1418 FR1
-        ...(spm > 0 ? { strokeRate: spm } : {}),
-        strokePhase: phase,
-        driveRatio: 0.4,
-      });
+      opts.publishLocalPresence(
+        localPresenceUpdate(
+          boatPlacement,
+          speedMps,
+          totalDistanceMeters,
+          phase,
+          posing.strokeClock.smoothedCadenceSpm,
+        ),
+      );
     }
+    publishRowerTelemetry(telemetry, boatPlacement, rideFrame?.cadence, phase);
     telemetry.crew.amplitude = amp;
     telemetry.crew.rowers = 1;
     posing.publishGhostTelemetry();
