@@ -216,4 +216,30 @@ describe('createXrHud', () => {
     expect(layer.destroy).toHaveBeenCalledTimes(1);
     expect(made.hud.layers()).toHaveLength(0);
   });
+
+  it('makes the panel texture copyable: RENDER_ATTACHMENT, COPY_SRC and COPY_DST', () => {
+    // The real device refuses `copyExternalImageToTexture` without COPY_DST.
+    const device = makeMockDevice();
+    (device.queue as unknown as Record<string, unknown>)['copyExternalImageToTexture'] = vi.fn();
+    let usage = 0;
+    const original = device.createTexture.bind(device);
+    (device as unknown as { createTexture: typeof device.createTexture }).createTexture = (desc) => {
+      if (desc?.label === 'xr-hud') usage = desc.usage ?? 0;
+      return original(desc);
+    };
+    const session = makeFakeSession();
+    const hud = createXrHud({
+      device,
+      binding: {
+        createQuadLayer: (init: XRGPUQuadLayerInit) => ({ ...init }) as unknown as XRQuadLayer,
+      } as XRGPUBinding,
+      session,
+      makeCanvas: () => canvasWith(recordingCtx().ctx),
+    });
+    hud.start({} as XRReferenceSpace);
+    // GPUTextureUsage per _mockWebGPU's shim: RENDER_ATTACHMENT 0x10, COPY_SRC 0x01, COPY_DST 0x02.
+    expect(usage & 0x10).toBeTruthy();
+    expect(usage & 0x01).toBeTruthy();
+    expect(usage & 0x02).toBeTruthy();
+  });
 });

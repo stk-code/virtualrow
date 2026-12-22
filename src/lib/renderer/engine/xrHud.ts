@@ -124,7 +124,9 @@ export const createXrHud = (deps: XrHudDeps): XrHud => {
         label: 'xr-hud',
         size: { width: XR_HUD_WIDTH, height: XR_HUD_HEIGHT },
         format: 'rgba8unorm',
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+        // COPY_DST: the canvas upload (copyExternalImageToTexture) demands it;
+        // COPY_SRC: the per-frame copy into the quad layer's sub image.
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
       });
       quad = deps.binding.createQuadLayer({
         space,

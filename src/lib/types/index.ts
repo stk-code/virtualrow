@@ -1,5 +1,3 @@
-import type { XrState } from '../renderer/engine/xrSession';
-
 // Concept2 PM5 Bluetooth Service UUIDs and characteristics
 export const PM5_SERVICE_UUID = '0xCE060000-43E5-11E4-916C-0800200C9A66';
 export const PM5_RX_CHAR_UUID = '0xCE060001-43E5-11E4-916C-0800200C9A66';
@@ -659,8 +657,20 @@ declare global {
     __ROWER3D_REBUILD_ON_ROUTE_CHANGE?: boolean;
     /** #753 FR5 — how many times the host has rebuilt the scene for a new route. */
     __ROWER3D_REBUILDS?: number;
-    /** The immersive presentation's state; published outside production builds. */
-    __ROWER3D_XR_STATE?: XrState;
+    /**
+     * The immersive presentation's state; published outside production builds
+     * (`publishXrState`). Structurally mirrors `renderer/engine/xrSession.ts`'s
+     * `XrState` — this module must stay out of the engine's import graph (the
+     * Playwright tsconfig curates `src/lib/types` without it).
+     */
+    __ROWER3D_XR_STATE?: {
+      readonly state: 'entering' | 'presenting' | 'ended' | 'failed';
+      readonly frames: number;
+      readonly eyes: number;
+      readonly eyeWidth: number;
+      readonly eyeHeight: number;
+      readonly hud: 'quad-layer' | 'unavailable';
+    };
     /**
      * Let a Playwright spec see a row finish (#336). The harness otherwise
      * skips the auto-finish, so a spec that is not about it keeps its row.

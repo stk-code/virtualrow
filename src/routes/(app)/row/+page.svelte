@@ -754,7 +754,7 @@
             viewportInsets={hudInsets}
             reversible={ride.turnAround}
             {rebuildOnRouteChange}
-            {xrSession}
+            xrSession={vrSession}
             onBackend={(b) => (canvasBackend = b)}
             onLoadPhase={(phase, status) => (loadReports = new Map(loadReports).set(phase, status))}
             onLoadCount={(phase, done, total) => (loadCounts = new Map(loadCounts).set(phase, { done, total }))}
