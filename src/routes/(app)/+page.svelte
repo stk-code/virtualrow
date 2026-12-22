@@ -56,6 +56,7 @@
   import { sharedSeasonChoiceStore, resolveSeason } from '$lib/ui/seasonChoiceStore.svelte';
   import { sharedWaterStateStore } from '$lib/ui/waterStateStore.svelte';
   import { sharedSpeedModeStore } from '$lib/ui/speedModeStore.svelte';
+  import { VrEntryStore, requestVrSession } from '$lib/ui/vrEntryStore.svelte';
   import { routeSetupSummary } from '$lib/ui/routeSetupSummary';
   import { takeStartOnArrival } from '$lib/ui/startOnArrival';
 
@@ -73,6 +74,8 @@
   // with a "start now with simple scenery" escape. A change of route drops
   // a held start.
   const startGate = new StartGate();
+  // "Row in VR" — the switch only a headset-capable device sees (`xr` flag).
+  const vrEntry = new VrEntryStore();
   // Route status: how much of the selected course's scenery is real-world.
   $effect(() => {
     void sceneryStatusStore.load();
@@ -135,15 +138,29 @@
   );
   const startReady = $derived(!startButton.disabled);
 
+  // The session request must run inside the tap, before the start gate can hold the start.
+  function beginVrEntry(): void {
+    if (vrEntry.rowInVr && vrEntry.vrReady) void requestVrSession(navigator.xr);
+  }
+
   function startWorkout() {
+    beginVrEntry();
     startGate.request('workout', routes.selectedRouteEnrichmentLoading, () =>
       session.startWorkout(routes.selectedRoute, isGuestSession),
+    );
+  }
+
+  function startDemo(): void {
+    beginVrEntry();
+    startGate.request('demo', routes.selectedRouteEnrichmentLoading, () =>
+      session.startDemo(routes.selectedRoute, isGuestSession, demoCtaVisible),
     );
   }
 
   // #1517 (UX-09) FR1 — "▶ Start row" in the setup dialog: press Start here,
   // through the same gates as the button (machine, map data).
   onMount(() => {
+    vrEntry.probe();
     if (takeStartOnArrival() && startReady && routes.selectedRoute) startWorkout();
   });
 
@@ -277,6 +294,17 @@
           >
             {startButton.label}
           </button>
+          {#if vrEntry.visible}
+            <label class="vr-entry-toggle" data-testid="vr-entry">
+              <input
+                type="checkbox"
+                data-testid="vr-entry-checkbox"
+                checked={vrEntry.rowInVr}
+                onchange={(e) => vrEntry.setRowInVr(e.currentTarget.checked)}
+              />
+              <span>Row in VR</span>
+            </label>
+          {/if}
           <!-- #1522 (UX-14) FR3 — every step to a row, before the first press. -->
           <ol class="start-checklist" data-testid="start-checklist">
             {#each checklist as line (line.step)}
@@ -414,10 +442,7 @@
               <button
                 class="btn btn-try-demo"
                 use:prewarmGpuOnIntent
-                onclick={() =>
-                  startGate.request('demo', routes.selectedRouteEnrichmentLoading, () =>
-                    session.startDemo(routes.selectedRoute, isGuestSession, demoCtaVisible),
-                  )}
+                onclick={startDemo}
                 type="button"
               >
                 ▶ Try a demo row — no rowing machine needed

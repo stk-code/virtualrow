@@ -123,6 +123,7 @@ export const GRAPHICS_FEATURE_IDS = [
   'water-reflections',
   'kit-textured',
   'dynamic-resolution',
+  'xr',
 ] as const;
 
 export type GraphicsFeature = (typeof GRAPHICS_FEATURE_IDS)[number];
@@ -591,6 +592,13 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
     status: 'planned',
     summary: 'Render scale follows GPU time so mobile holds its frame budget',
   },
+  xr: {
+    minTier: 'basic',
+    phase: 6,
+    status: 'experimental',
+    summary:
+      'Row in VR: an immersive session through the WebXR/WebGPU binding, the scene drawn once per eye with a data panel in front of the seat',
+  },
 };
 
 export type GraphicsFeatureFlags = Readonly<Record<GraphicsFeature, boolean>>;
@@ -683,6 +691,7 @@ const withEveryFeature = (partial: Readonly<Record<string, boolean>>): GraphicsF
   'water-reflections': partial['water-reflections'] === true,
   'kit-textured': partial['kit-textured'] === true,
   'dynamic-resolution': partial['dynamic-resolution'] === true,
+  xr: partial['xr'] === true,
 });
 
 /** Every flag off: today's look. */

@@ -96,6 +96,12 @@
      * change goes through `handle.setWaterState`. Omitted = Flat.
      */
     waterState?: string;
+    /**
+     * The immersive session the Start tap asked for, passed at attach.
+     * Re-attaches pass the same promise; the engine's one-presenter rule
+     * makes the newest attach the owner. Null = a flat row.
+     */
+    xrSession?: Promise<XRSession | null> | null;
     /** #893 FR3 — towards the real sun for this row; passed at attach. Omitted = each preset's own sun. */
     sun?: readonly [number, number, number];
     /** #542 AC11: notify the ride view when the backend state changes so it
@@ -149,6 +155,7 @@
     conditions,
     season,
     waterState,
+    xrSession,
     sun,
     onBackend,
     onLoadPhase,
@@ -289,6 +296,7 @@
           conditions,
           season,
           waterState,
+          ...(xrSession ? { xrSession } : {}),
           sun,
           viewportInsets,
           reversible,
