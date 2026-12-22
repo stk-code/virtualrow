@@ -30,6 +30,11 @@ export interface RenderTargetsDeps {
   outputFormat: GPUTextureFormat;
   telemetry: TelemetryHandles;
   opts: Pick<RideSceneOpts, 'tier' | 'graphicsFeatures'>;
+  /**
+   * Overrides the canvas as the size source (the immersive projection layer's
+   * per-eye pixels). Null sends the targets back to the canvas-derived size.
+   */
+  fixedSize?: () => { readonly width: number; readonly height: number } | null;
 }
 
 export type RenderTargets = Awaited<ReturnType<typeof createRenderTargets>>;
@@ -54,9 +59,21 @@ export const createRenderTargets = (deps: RenderTargetsDeps) => {
     const r = (globalThis as { devicePixelRatio?: number }).devicePixelRatio;
     return typeof r === 'number' && Number.isFinite(r) && r > 0 ? r : 1;
   };
-  let width = Math.max(1, Math.floor(canvas.clientWidth || canvas.width || 320));
-  let height = Math.max(1, Math.floor(canvas.clientHeight || canvas.height || 240));
-  const initialBacking = backingSizeFor(width, height, devicePixelRatioNow(), surfaceCaps);
+  // An immersive frame is sized by the headset's eye, not the page's canvas.
+  const fixed = (): { width: number; height: number; scale: number } | null => {
+    const size = deps.fixedSize?.() ?? null;
+    return size
+      ? { width: Math.max(1, Math.round(size.width)), height: Math.max(1, Math.round(size.height)), scale: 1 }
+      : null;
+  };
+  const initialFixed = fixed();
+  let width = initialFixed
+    ? initialFixed.width
+    : Math.max(1, Math.floor(canvas.clientWidth || canvas.width || 320));
+  let height = initialFixed
+    ? initialFixed.height
+    : Math.max(1, Math.floor(canvas.clientHeight || canvas.height || 240));
+  const initialBacking = initialFixed ?? backingSizeFor(width, height, devicePixelRatioNow(), surfaceCaps);
   let pixelWidth = initialBacking.width;
   let pixelHeight = initialBacking.height;
   // `upscale-sharp` — the canvas at the screen's pixels, the scene at the
@@ -66,8 +83,10 @@ export const createRenderTargets = (deps: RenderTargetsDeps) => {
   const outputFor = (cssW: number, cssH: number, internal: { width: number; height: number }) =>
     upscaleOn ? outputSizeFor(cssW, cssH, devicePixelRatioNow(), internal) : internal;
   const initialOutput = outputFor(width, height, initialBacking);
-  canvas.width = initialOutput.width;
-  canvas.height = initialOutput.height;
+  if (!initialFixed) {
+    canvas.width = initialOutput.width;
+    canvas.height = initialOutput.height;
+  }
   telemetry.surface.outputWidth = initialOutput.width;
   telemetry.surface.outputHeight = initialOutput.height;
   const createPresent = (w: number, h: number): GPUTexture | null =>
@@ -195,11 +214,17 @@ export const createRenderTargets = (deps: RenderTargetsDeps) => {
    */
   const resize = (drawnScale: number, onCssResize: () => void): void => {
     const dpr = devicePixelRatioNow();
-    const cssW = Math.max(1, Math.floor(observedSize?.cssWidth || canvas.clientWidth || width));
-    const cssH = Math.max(1, Math.floor(observedSize?.cssHeight || canvas.clientHeight || height));
-    const backing = observedSize
-      ? backingSizeForObserved({ ...observedSize, cssWidth: cssW, cssHeight: cssH }, dpr, surfaceCaps)
-      : backingSizeFor(cssW, cssH, dpr, surfaceCaps);
+    const fixedNow = fixed();
+    const cssW = fixedNow
+      ? fixedNow.width
+      : Math.max(1, Math.floor(observedSize?.cssWidth || canvas.clientWidth || width));
+    const cssH = fixedNow
+      ? fixedNow.height
+      : Math.max(1, Math.floor(observedSize?.cssHeight || canvas.clientHeight || height));
+    const backing = fixedNow ??
+      (observedSize
+        ? backingSizeForObserved({ ...observedSize, cssWidth: cssW, cssHeight: cssH }, dpr, surfaceCaps)
+        : backingSizeFor(cssW, cssH, dpr, surfaceCaps));
     width = cssW;
     height = cssH;
     telemetry.surface.cssWidth = cssW;
@@ -216,9 +241,10 @@ export const createRenderTargets = (deps: RenderTargetsDeps) => {
       lastCssW = cssW;
       lastCssH = cssH;
     }
-    // The canvas follows the screen, not the governor's scale.
-    const output = outputFor(cssW, cssH, upscaleOn ? backing : { width: w, height: h });
-    if (canvas.width !== output.width || canvas.height !== output.height) {
+    // The canvas follows the screen, not the governor's scale; a fixed size
+    // (the headset's eye) leaves it alone.
+    const output = fixedNow ?? outputFor(cssW, cssH, upscaleOn ? backing : { width: w, height: h });
+    if (!fixedNow && (canvas.width !== output.width || canvas.height !== output.height)) {
       canvas.width = output.width;
       canvas.height = output.height;
     }
