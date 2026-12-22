@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createTelemetry } from '../telemetry';
-import { localPresenceUpdate, publishRowerTelemetry } from '../rowerTelemetry';
+import { localPresenceUpdate, publishCameraTelemetry, publishRowerTelemetry } from '../rowerTelemetry';
 
 const boat = (over: Partial<Parameters<typeof localPresenceUpdate>[0]> = {}) => ({
   world: [12, 0, -34],
@@ -58,5 +58,19 @@ describe('publishRowerTelemetry', () => {
     expect(telemetry.crew.cadenceSpm).toBe(0);
     publishRowerTelemetry(telemetry, boat(), undefined, 0);
     expect(telemetry.crew.cadenceSpm).toBe(0);
+  });
+});
+
+describe('publishCameraTelemetry', () => {
+  it('writes the camera pose and normalises a non-finite ceiling to null', () => {
+    const telemetry = createTelemetry(vi.fn());
+    publishCameraTelemetry(telemetry, {
+      x: 1, y: 2, z: 3, lookX: 4, lookY: 5, lookZ: 6, fov: 55, fovV: 50, fovH: 70, ceiling: 42,
+    });
+    expect(telemetry.camera).toMatchObject({ x: 1, y: 2, z: 3, lookX: 4, lookY: 5, lookZ: 6, fov: 55, fovV: 50, fovH: 70, ceiling: 42 });
+    publishCameraTelemetry(telemetry, {
+      x: 0, y: 0, z: 0, lookX: 0, lookY: 0, lookZ: -1, fov: 55, fovV: 50, fovH: 70, ceiling: Number.NaN,
+    });
+    expect(telemetry.camera.ceiling).toBeNull();
   });
 });

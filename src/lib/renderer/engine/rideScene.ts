@@ -27,11 +27,7 @@ import { vec3 } from '../math/vec3';
 import { bendSignFromTangents, cameraTarget, createCameraRig, createRigTarget } from './camera';
 import { stageAspectFor, stepCameraRig, waterEdgesAtBoat } from './camera';
 import { type StartPose } from './startVisibility';
-import {
-  NO_INSETS,
-  projectionWithInsets,
-  type ViewportInsets,
-} from '../math/projectionWithInsets';
+import { projectionWithInsets, sanitiseInsets, type ViewportInsets } from '../math/projectionWithInsets';
 import { createBankPass } from '../passes/bank';
 import { createBoatPass } from '../passes/boat';
 // #890 FR3 — buildings pass retired: the kit-mesh pass draws every building.
@@ -128,8 +124,9 @@ import { antialiasWithTaa, postFxaaFor, taaOn } from './msaa';
 import { measureAttachAsync } from './attachMeasure';
 import { chromaticAberrationEnabled, cloudsDrawn, resolvedTier, tierCapsFor } from './tierCaps';
 import { publishSpeedMps, type TelemetryHandles } from './telemetry';
-import { localPresenceUpdate, publishRowerTelemetry } from './rowerTelemetry';
+import { localPresenceUpdate, publishCameraTelemetry, publishRowerTelemetry } from './rowerTelemetry';
 import { measureBoatSpeed, type SpeedClock } from './boatSpeed';
+import { preferredOutputFormat } from './device';
 import { createPostFx, type PostFxCaps } from './postFx';
 import { createTaa, taaSharpen, withoutTaa } from './taa';
 import { exposureKeyFor } from './postFxMath';
@@ -146,21 +143,10 @@ import { createFrameUniforms } from './frameUniforms';
 import { createRenderTargets } from './renderTargets';
 import { createFrameStats } from './frameStats';
 import { createGhostOverlays } from './ghostOverlays';
-import { isSceneryRoute, type RideSceneHandle, type RideSceneOpts } from './rideSceneTypes';
-
-const sanitiseInsets = (v: unknown): ViewportInsets => {
-  if (!v || typeof v !== 'object') return NO_INSETS;
-  const o = v as Record<string, unknown>;
-  const n = (k: string): number => {
-    const x = o[k];
-    return typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : 0;
-  };
-  return { top: n('top'), right: n('right'), bottom: n('bottom'), left: n('left') };
-};
+import { isSceneryRoute, type RideSceneHandle, type RideSceneOpts, type SceneEye, type SceneXr } from './rideSceneTypes';
 
 /** Internal clock used by the test harness. */
-const now = (): number =>
-  typeof performance !== 'undefined' ? performance.now() : Date.now();
+const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 
 const emptyRideFrame = (): RideFrame => ({
@@ -200,8 +186,7 @@ export const createRideScene = async (
     return null;
   }
 
-  const outputFormat: GPUTextureFormat =
-    (navigator as unknown as { gpu?: GPU }).gpu?.getPreferredCanvasFormat?.() ?? 'bgra8unorm';
+  const outputFormat: GPUTextureFormat = preferredOutputFormat(navigator as unknown as { gpu?: GPU });
   // #807 / #1578 — the presented frame can be copied out: specs read pixels
   // from the GPU, and the row's end-of-row screenshot is grabbed the same way.
   context.configure({
@@ -219,8 +204,10 @@ export const createRideScene = async (
   const format: GPUTextureFormat = 'rgba16float';
 
   // #1141 FR1 — the canvas's CSS and backing sizes and the render targets
-  // (`renderTargets.ts`). `width`/`height` mirror its CSS size each frame.
-  const targets = createRenderTargets({ canvas, device, format, outputFormat, telemetry, opts });
+  // (`renderTargets.ts`). `width`/`height` mirror its CSS size each frame;
+  // while an immersive session presents, the headset's per-eye pixels instead.
+  let xrSource: SceneXr | null = null;
+  const targets = createRenderTargets({ canvas, device, format, outputFormat, telemetry, opts, fixedSize: () => xrSource?.outputSize() ?? null });
   let width = targets.width;
   let height = targets.height;
 
@@ -955,7 +942,7 @@ export const createRideScene = async (
   let lastDrawMs = -1;
   let resumePending = false;
 
-  const drawFrame = (): void => {
+  const drawFrame = (xrFrame: XRFrame | null = null): void => {
     if (disposed) return;
     const drawStartMs = now();
     const realDtMs = lastDrawMs < 0 ? 0 : drawStartMs - lastDrawMs;
@@ -1198,42 +1185,57 @@ export const createRideScene = async (
     });
     const eye = cameraRig.applied.position;
     const target = cameraRig.applied.lookAt;
-    mat4LookAt(frame.view, eye, target, up);
     const fovY = (cameraRig.applied.fov * Math.PI) / 180;
-    projectionWithInsets(frame.proj, fovY, width, height, viewportInsets, cameraNearFor(cameraRig.view ?? 'chase', opts.graphicsFeatures), CAMERA_FAR_M);
-    mat4Multiply(frame.viewProj, frame.proj, frame.view);
-    // #727 FR1 — kit scenery draws only the cells inside this view.
-    sceneryMeshPass.setView(frame.viewProj, eye);
-    overlays.update(rideFrame, ghostInfo, ghostSuppressed, extraGhostsActive, frame.viewProj, width, height, viewportInsets);
-    postFx.prepareFrame({ ...frame, camPos: eye }, targets.pixelWidth, targets.pixelHeight);
-    uniforms.writeFrame(eye);
-    // #1187 FR5 — the governor may shed the farthest cascade.
-    uniforms.writeShadows(eye, target, up, fovY, width, height, viewportInsets, governor.cascadesShed);
-
-    const outputTexture = context.getCurrentTexture();
-    const outputView = targets.presentView(outputTexture.createView());
+    // An immersive frame draws once per eye from the headset's pose; a flat frame once, on the canvas.
+    const dir = boatPlacement.direction === -1 ? -1 : 1;
+    const eyes = xrFrame && xrSource
+      ? xrSource.eyesFor(xrFrame, { anchor: { x: camBoat[0]!, y: camBoat[1]!, z: camBoat[2]!, forwardX: camTangent[0]! * dir, forwardZ: camTangent[2]! * dir }, rideFrame })
+      : null;
+    const passes: ReadonlyArray<SceneEye | null> = eyes ?? [null];
     const sceneView = targets.colourTarget.createView();
     const depthView = targets.depthTarget.createView();
-    graph.run(device, sceneView, depthView, targets.pixelWidth, targets.pixelHeight, frame, outputView);
-    if (pixelProbe?.pending) pixelProbe.capture(outputTexture);
-    if (frameGrab.pending) frameGrab.capture(outputTexture);
+    for (const [index, e] of passes.entries()) {
+      const w = e ? e.width : width;
+      const h = e ? e.height : height;
+      const camPos = e ? e.position : eye;
+      if (e) {
+        frame.view.set(e.view);
+        frame.proj.set(e.proj);
+      } else {
+        mat4LookAt(frame.view, eye, target, up);
+        projectionWithInsets(frame.proj, fovY, w, h, viewportInsets, cameraNearFor(cameraRig.view ?? 'chase', opts.graphicsFeatures), CAMERA_FAR_M);
+      }
+      mat4Multiply(frame.viewProj, frame.proj, frame.view);
+      // #727 FR1 — kit scenery draws only the cells inside this view.
+      sceneryMeshPass.setView(frame.viewProj, camPos);
+      // The markers place themselves in CSS px on the flat page; an eye has no page to place them on.
+      if (!e) overlays.update(rideFrame, ghostInfo, ghostSuppressed, extraGhostsActive, frame.viewProj, w, h, viewportInsets);
+      postFx.prepareFrame({ ...frame, camPos }, targets.pixelWidth, targets.pixelHeight);
+      uniforms.writeFrame(camPos);
+      // #1187 FR5 — the governor may shed the farthest cascade. Fitted once, to the first eye.
+      if (index === 0) uniforms.writeShadows(camPos, e ? e.lookAt : target, up, e ? e.fovY : fovY, w, h, viewportInsets, governor.cascadesShed);
+      const outputTexture = e ? null : context.getCurrentTexture();
+      // `!`: the flat pass just set it.
+      const output = e ? e.output : targets.presentView(outputTexture!.createView());
+      graph.run(device, sceneView, depthView, targets.pixelWidth, targets.pixelHeight, frame, output);
+      if (outputTexture && pixelProbe?.pending) pixelProbe.capture(outputTexture);
+      if (outputTexture && frameGrab.pending) frameGrab.capture(outputTexture);
+    }
+    publishCameraTelemetry(telemetry, {
+      x: eye[0]!,
+      y: eye[1]!,
+      z: eye[2]!,
+      lookX: target[0]!,
+      lookY: target[1]!,
+      lookZ: target[2]!,
+      fov: cameraRig.applied.fov,
+      fovV: cameraRig.applied.fovV,
+      fovH: cameraRig.applied.fovH,
+      ceiling: ceilingAt(eye[0]!, eye[2]!),
+    });
 
     stats.record(realDtMs, resuming, cpuStart);
     telemetry.foliage.biome = profileForProgressAtBoat?.(boatPlacement.progress, 'left') ?? null;
-    telemetry.camera.x = eye[0]!;
-    telemetry.camera.y = eye[1]!;
-    telemetry.camera.z = eye[2]!;
-    telemetry.camera.lookX = target[0]!;
-    telemetry.camera.lookY = target[1]!;
-    telemetry.camera.lookZ = target[2]!;
-    telemetry.camera.fov = cameraRig.applied.fov;
-    // #1186 FR5 — both angles, so a spec can hold the horizontal rule.
-    telemetry.camera.fovV = cameraRig.applied.fovV;
-    telemetry.camera.fovH = cameraRig.applied.fovH;
-    {
-      const ceiling = ceilingAt(eye[0]!, eye[2]!);
-      telemetry.camera.ceiling = Number.isFinite(ceiling) ? ceiling : null;
-    }
   };
 
   // Lazy flora atlas load (#562 FR2 / FR3). The decoder lives in its own
@@ -1409,9 +1411,9 @@ export const createRideScene = async (
     };
   };
   let firstFrameDrawn = false;
-  const frameOnce = (force = false): void => {
+  const frameOnce = (force = false, xrFrame: XRFrame | null = null): void => {
     if (!force && graph.busy(performance.now())) return; // #1184 — the GPU queue is full.
-    drawFrame();
+    drawFrame(xrFrame);
     if (firstFrameDrawn || disposed) return;
     firstFrameDrawn = true;
     const failed = new Set(telemetry.scenery.failedIds);
@@ -1437,7 +1439,12 @@ export const createRideScene = async (
 
   return {
     device,
-    frameOnce,
+    frameOnce: (xrFrame?: XRFrame | null): void => {
+      frameOnce(false, xrFrame ?? null);
+    },
+    setXr(source: SceneXr | null): void {
+      xrSource = source;
+    },
     resume() {
       resumePending = true;
     },
