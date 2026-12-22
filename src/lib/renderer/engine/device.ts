@@ -15,6 +15,7 @@ import {
   type WebGPUFallbackReason,
 } from './health';
 import { DEBUG_TOOLS } from '../../deployEnv';
+import { xrCapability } from './xrCapability';
 
 const SOFTWARE_HINTS = [
   'swiftshader',
@@ -105,6 +106,30 @@ const wantedFeatures = (adapter: GPUAdapter): GPUFeatureName[] => {
   return features;
 };
 
+/**
+ * `xrCompatible: true` only where an immersive WebGPU session could be asked for. The binding spec has
+ * no later `makeXRCompatible()`: an adapter qualifies at request time or never, and the request answers
+ * `null`, not a slower adapter, when nothing qualifies — hence the plain retry.
+ */
+export const requestXrCapableAdapter = (
+  nav: { gpu?: GPU; xr?: XRSystem | undefined } | undefined,
+): Promise<GPUAdapter | null> => {
+  if (!nav?.gpu) return Promise.resolve(null);
+  const gpu = nav.gpu;
+  const plain = (): Promise<GPUAdapter | null> =>
+    gpu.requestAdapter({ powerPreference: 'high-performance' });
+  return xrCapability({ navigator: nav }).then((capability) => {
+    if (capability !== 'vr-ready') return plain();
+    return gpu
+      .requestAdapter({ powerPreference: 'high-performance', xrCompatible: true })
+      .then((adapter) => adapter ?? plain(), plain);
+  });
+};
+
+/** The format the canvas and the immersive projection layer are configured with. */
+export const preferredOutputFormat = (nav: { gpu?: GPU } | undefined): GPUTextureFormat =>
+  nav?.gpu?.getPreferredCanvasFormat?.() ?? 'bgra8unorm';
+
 interface EarlyDevice {
   adapter: GPUAdapter;
   device: GPUDevice;
@@ -123,12 +148,11 @@ let prewarm: Promise<EarlyDevice | null> | null = null;
  * A software adapter, a failure or no WebGPU leave nothing to take, and the
  * attach asks as it always did.
  */
-export const prewarmDevice = (nav: { gpu?: GPU } | undefined): void => {
+export const prewarmDevice = (nav: { gpu?: GPU; xr?: XRSystem | undefined } | undefined): void => {
   if (prewarm || !nav?.gpu) return;
-  const gpu = nav.gpu;
   prewarm = (async () => {
     try {
-      const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
+      const adapter = await requestXrCapableAdapter(nav);
       if (!adapter || isSoftwareAdapter(adapter)) return null;
       const device = await adapter.requestDevice({ requiredFeatures: wantedFeatures(adapter) });
       const early: EarlyDevice = { adapter, device, lost: false };
@@ -165,7 +189,7 @@ export const resetPrewarmForTests = (): void => {
  * external poll before the promise settles.
  */
 export const requestDevice = async (
-  nav: { gpu?: GPU } | undefined,
+  nav: { gpu?: GPU; xr?: XRSystem | undefined } | undefined,
   opts: RequestDeviceOptions = {},
 ): Promise<DeviceSession> => {
   if (!nav?.gpu) {
@@ -183,7 +207,7 @@ export const requestDevice = async (
     adapter = early.adapter;
   } else {
     try {
-      adapter = await nav.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      adapter = await requestXrCapableAdapter(nav);
     } catch {
       publishFallback('adapter-request-failed');
       return makeUnavailable('adapter-request-failed');
