@@ -459,7 +459,7 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
   'highlight-hue': {
     minTier: 'low',
     phase: 1,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Bright skies and highlights keep their colour: the grading clipped each channel to white, which greyed a bright sky',
   },
   'sky-chroma': {
