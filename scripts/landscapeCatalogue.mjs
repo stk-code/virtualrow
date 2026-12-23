@@ -86,10 +86,19 @@ export const REFRESH_PARTIAL_DAYS = 7;
 const LANDSCAPE_LAYERS = ['elevation', 'landCover', 'built'];
 
 /**
- * The landscape layers `bundle` lacks. A layer whose query failed is left
- * out of the bundle; one that found nothing is kept, empty.
+ * What `bundle` lacks: each landscape layer whose query failed (left out;
+ * one that found nothing is kept, empty), and `buildings` when a packer
+ * before 6f85ff23 trimmed them. That packer dropped only buildings, so a
+ * city over budget lost every one, those beside the course too (course
+ * 124, Hamburg: 10,769, while 13,670 far tree nodes stayed); today's
+ * packer drops the farthest of anything and records `trimmed.scenery`.
  */
-export const layersMissing = (bundle) => LANDSCAPE_LAYERS.filter((layer) => bundle?.landscape?.[layer] == null);
+export const layersMissing = (bundle) => {
+  const missing = LANDSCAPE_LAYERS.filter((layer) => bundle?.landscape?.[layer] == null);
+  const trimmed = bundle?.trimmed;
+  if (trimmed?.buildings > 0 && trimmed.scenery === undefined) missing.push('buildings');
+  return missing;
+};
 
 export const refreshPlan = ({ catalogue, published, known, sourceShas, now = Date.now(), freshDays = REFRESH_FRESH_DAYS, staleDays = REFRESH_STALE_DAYS }) => {
   const knownSet = known ? new Set(known) : null;

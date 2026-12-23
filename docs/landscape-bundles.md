@@ -113,7 +113,11 @@ with the #741 FR5 cross-fade. Retry asks for the chunks again too.
      such a bundle is **7 days** old it is baked again, whatever the 90-day
      rule below says, so a guest does not row with invented scenery for five
      months (course 13, Brno Prygl, baked 14 Dec 2026 with terrain only). An
-     empty answer is kept as an empty layer and is not retried.
+     empty answer is kept as an empty layer and is not retried. A bundle
+     whose buildings the packer before 6f85ff23 trimmed counts too: it
+     dropped only buildings, so a city over budget lost every one (course
+     124, Hamburg); such a bundle has `trimmed.buildings` but no
+     `trimmed.scenery`.
 
   A course whose bundle was refreshed in the past **90 days** is left out, even
   if it was edited. An unchanged course keeps its bundle; once that bundle is

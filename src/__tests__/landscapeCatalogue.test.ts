@@ -136,6 +136,17 @@ describe('landscape catalogue (#1327)', () => {
       expect(layersMissing({})).toEqual(['elevation', 'landCover', 'built']);
     });
 
+    // Course 124 (Hamburg, baked 15 Dec 2026): the packer before 6f85ff23
+    // trimmed only buildings, so over budget it dropped all 10,769, those
+    // beside the Alster too, and kept 13,670 far tree nodes. Today's packer
+    // drops the farthest of anything and always records what else it took.
+    it('counts the buildings an old packer trimmed as missing', () => {
+      const whole = { landscape: { elevation: {}, landCover: [], built: { footprints: [] } } };
+      expect(layersMissing({ ...whole, trimmed: { buildings: 10769 } })).toEqual(['buildings']);
+      expect(layersMissing({ ...whole, trimmed: { buildings: 120, scenery: 3000 } })).toEqual([]);
+      expect(layersMissing(whole)).toEqual([]);
+    });
+
     it('counts every course with no bundle as unpublished when no earlier index says what was known', () => {
       const plan = refreshPlan({ catalogue: ['a', 'b'], published: {}, known: null, sourceShas: {}, now });
       expect(plan.order).toEqual([
