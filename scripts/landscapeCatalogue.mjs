@@ -65,7 +65,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * last of all (4.), so it never reaches the client's 180-day limit
  * (LANDSCAPE_BUNDLE_MAX_AGE_DAYS), past which the app ignores a bundle.
  *
- * `published`: id → { bakedAt, sourceSha } of the bundles already published.
+ *   (partial) after edited ones: a bundle missing a landscape layer
+ *   (`missing`, {@link layersMissing}) once REFRESH_PARTIAL_DAYS old.
+ * `published`: id → { bakedAt, sourceSha, missing? } of the bundles already published.
  * `known`: ids the last published index listed (bundled or missing), or null
  * when there is no index yet. `sourceShas`: id → sha of today's course file
  * (absent when the file could not be read).
@@ -73,9 +75,25 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Refresh an unchanged bundle this old: 30 days inside the client's 180-day limit. */
 export const REFRESH_STALE_DAYS = 150;
 
+/**
+ * Retry a bundle missing a landscape layer once it is this old. A bake whose
+ * land-cover or built-form query failed publishes the terrain alone (course
+ * 13, 14 Dec 2026); with its course file unchanged it would wait for the
+ * stale refresh, and a guest would row with invented scenery till then.
+ */
+export const REFRESH_PARTIAL_DAYS = 7;
+
+const LANDSCAPE_LAYERS = ['elevation', 'landCover', 'built'];
+
+/**
+ * The landscape layers `bundle` lacks. A layer whose query failed is left
+ * out of the bundle; one that found nothing is kept, empty.
+ */
+export const layersMissing = (bundle) => LANDSCAPE_LAYERS.filter((layer) => bundle?.landscape?.[layer] == null);
+
 export const refreshPlan = ({ catalogue, published, known, sourceShas, now = Date.now(), freshDays = REFRESH_FRESH_DAYS, staleDays = REFRESH_STALE_DAYS }) => {
   const knownSet = known ? new Set(known) : null;
-  const buckets = { new: [], unpublished: [], edited: [], stale: [] };
+  const buckets = { new: [], unpublished: [], edited: [], partial: [], stale: [] };
   const omitted = {};
   for (const id of catalogue) {
     const bundle = published[id];
@@ -88,8 +106,12 @@ export const refreshPlan = ({ catalogue, published, known, sourceShas, now = Dat
     const ageDays = Number.isFinite(baked) ? (now - baked) / DAY_MS : Infinity;
     if (sha !== undefined && sha !== bundle.sourceSha && ageDays >= freshDays) {
       buckets.edited.push(id);
+    } else if (bundle.missing?.length && ageDays >= REFRESH_PARTIAL_DAYS) {
+      buckets.partial.push(id);
     } else if (ageDays >= staleDays) {
       buckets.stale.push(id);
+    } else if (bundle.missing?.length) {
+      omitted[id] = `missing ${bundle.missing.join(', ')}, retried after ${REFRESH_PARTIAL_DAYS} days`;
     } else if (sha === undefined) {
       omitted[id] = 'course file unreadable, bundle kept';
     } else if (sha === bundle.sourceSha) {
@@ -102,6 +124,7 @@ export const refreshPlan = ({ catalogue, published, known, sourceShas, now = Dat
     ...buckets.new.map((id) => ({ id, reason: 'new' })),
     ...buckets.unpublished.map((id) => ({ id, reason: 'unpublished' })),
     ...buckets.edited.map((id) => ({ id, reason: 'edited' })),
+    ...buckets.partial.map((id) => ({ id, reason: 'partial' })),
     ...buckets.stale.map((id) => ({ id, reason: 'stale' })),
   ];
   return { order, omitted };

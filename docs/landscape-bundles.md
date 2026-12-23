@@ -108,6 +108,12 @@ with the #741 FR5 cross-fade. Retry asks for the chunks again too.
      baked, or a bake failed);
   3. **edited courses**: the rownative file's sha256 differs from the bundle's
      `sourceSha`.
+  4. **partial bundles**: a bake whose land-cover or built-form query failed
+     leaves that layer out and publishes the rest (`layersMissing`). Once
+     such a bundle is **7 days** old it is baked again, whatever the 90-day
+     rule below says, so a guest does not row with invented scenery for five
+     months (course 13, Brno Prygl, baked 14 Dec 2026 with terrain only). An
+     empty answer is kept as an empty layer and is not retried.
 
   A course whose bundle was refreshed in the past **90 days** is left out, even
   if it was edited. An unchanged course keeps its bundle; once that bundle is

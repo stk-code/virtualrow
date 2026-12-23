@@ -25,8 +25,12 @@ export const REFRESH_STALE_DAYS: number;
 export interface PublishedBundle {
   readonly bakedAt: string;
   readonly sourceSha: string;
+  /** The landscape layers the bundle lacks ({@link layersMissing}). */
+  readonly missing?: readonly string[];
 }
-export type RefreshReason = 'new' | 'unpublished' | 'edited' | 'stale';
+export type RefreshReason = 'new' | 'unpublished' | 'edited' | 'partial' | 'stale';
+export const REFRESH_PARTIAL_DAYS: number;
+export const layersMissing: (bundle: unknown) => string[];
 export function refreshPlan(input: {
   readonly catalogue: readonly string[];
   readonly published: Readonly<Record<string, PublishedBundle>>;

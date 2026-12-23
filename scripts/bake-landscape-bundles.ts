@@ -80,7 +80,7 @@ import type { Coordinate } from '../src/lib/types/index';
 import { anchorsForCourse, landmarkCoverage, type CoverageReport } from '../src/lib/scenery/landmarkCoverage';
 import { bakeError, pushBakeError } from './landscapeBakeLog.mjs';
 import { LocalOsmError, LocalOsmSource } from './osmLocal/localOsmSource';
-import { REFRESH_FRESH_DAYS, refreshPlan, type PublishedBundle } from './landscapeCatalogue.mjs';
+import { REFRESH_FRESH_DAYS, layersMissing, refreshPlan, type PublishedBundle } from './landscapeCatalogue.mjs';
 import { fetchElevationBatch } from './elevationRetry';
 
 const ROOT = process.cwd();
@@ -518,7 +518,7 @@ if (force) {
   const sourceShas: Record<string, string> = {};
   for (const courseId of requested) {
     const existing = readExisting(courseId);
-    if (existing) published[courseId] = { bakedAt: existing.bakedAt, sourceSha: existing.sourceSha };
+    if (existing) published[courseId] = { bakedAt: existing.bakedAt, sourceSha: existing.sourceSha, missing: layersMissing(existing) };
     try {
       const file = await fetchCourseFile(courseId);
       if ('raw' in file) {
@@ -537,7 +537,7 @@ if (force) {
     if (mine.has(courseId)) reports.push({ courseId, status: 'skipped', reason });
   }
   const tally = (r: string) => plan.order.filter((o) => o.reason === r).length;
-  console.log(`refresh plan: ${tally('new')} new, ${tally('unpublished')} unpublished, ${tally('edited')} edited, ${tally('stale')} stale; ${Object.keys(plan.omitted).length} left out`);
+  console.log(`refresh plan: ${tally('new')} new, ${tally('unpublished')} unpublished, ${tally('edited')} edited, ${tally('partial')} partial, ${tally('stale')} stale; ${Object.keys(plan.omitted).length} left out`);
   for (const courseId of courses) console.log(`  ${courseId}: ${reasons.get(courseId)}`);
 }
 console.log(`baking ${courses.length} course(s) into ${outDir}${existingDir ? ` (existing: ${existingDir})` : ''}`);

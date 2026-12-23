@@ -12,6 +12,8 @@ import {
   prunableFiles,
   refreshPlan,
   REFRESH_FRESH_DAYS,
+  REFRESH_PARTIAL_DAYS,
+  layersMissing,
   REFRESH_STALE_DAYS,
 } from '../../scripts/landscapeCatalogue.mjs';
 
@@ -101,6 +103,37 @@ describe('landscape catalogue (#1327)', () => {
         { id: 'old', reason: 'stale' },
       ]);
       expect(plan.omitted).toEqual({ ok: 'unchanged' });
+    });
+
+    // A bake whose land-cover or built-form query failed publishes the
+    // terrain alone (course 13, Brno Prygl, 14 Dec 2026: guests got invented
+    // tower blocks around a wooded reservoir). Its course file is unchanged,
+    // so it waited for the 150-day stale refresh; it is retried within a week.
+    it('re-bakes a bundle that is missing a layer after a week, before stale ones', () => {
+      expect(REFRESH_PARTIAL_DAYS).toBeLessThan(REFRESH_FRESH_DAYS);
+      const plan = refreshPlan({
+        catalogue: ['old', 'partial', 'recent-partial', 'whole'],
+        published: {
+          old: { bakedAt: daysAgo(REFRESH_STALE_DAYS + 1), sourceSha: 'a' },
+          partial: { bakedAt: daysAgo(REFRESH_PARTIAL_DAYS), sourceSha: 'b', missing: ['landCover', 'built'] },
+          'recent-partial': { bakedAt: daysAgo(1), sourceSha: 'c', missing: ['built'] },
+          whole: { bakedAt: daysAgo(30), sourceSha: 'd', missing: [] },
+        },
+        known: ['old', 'partial', 'recent-partial', 'whole'],
+        sourceShas: { old: 'a', partial: 'b', 'recent-partial': 'c', whole: 'd' },
+        now,
+      });
+      expect(plan.order).toEqual([
+        { id: 'partial', reason: 'partial' },
+        { id: 'old', reason: 'stale' },
+      ]);
+      expect(plan.omitted).toEqual({ 'recent-partial': `missing built, retried after ${REFRESH_PARTIAL_DAYS} days`, whole: 'unchanged' });
+    });
+
+    it('names the landscape layers a bundle lacks; an empty answer is not a missing one', () => {
+      expect(layersMissing({ landscape: { elevation: {} } })).toEqual(['landCover', 'built']);
+      expect(layersMissing({ landscape: { elevation: {}, landCover: [], built: { places: [] } } })).toEqual([]);
+      expect(layersMissing({})).toEqual(['elevation', 'landCover', 'built']);
     });
 
     it('counts every course with no bundle as unpublished when no earlier index says what was known', () => {
