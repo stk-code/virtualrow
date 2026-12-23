@@ -454,7 +454,7 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
   'meter-horizon': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Auto-exposure meters the banks and water round the horizon, not the frame\'s lower part, so a portrait phone does not meter the water under the boat and blow out the sky',
   },
   'bank-berm': {
@@ -466,13 +466,13 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
   'kit-weathering': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Kit walls and masonry or concrete bridges show the wear a rower sees from the water: rain streaks, patchy render and a deck\'s formwork joints, where the material grain is below a pixel',
   },
   'regional-trees': {
     minTier: 'basic',
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The kit trees follow the course\'s climate: olive and stone pine on the Mediterranean, live oak and palm in the American south, birch in the north, beech and lime in central Europe',
   },
   'shore-treeline': {
@@ -665,7 +665,7 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
   'wake-natural': {
     minTier: 'low',
     phase: 4,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A racing shell\'s faint, short wake instead of a white foam trail like a launch\'s',
   },
   'boat-waterline': {
@@ -701,7 +701,7 @@ export const GRAPHICS_FEATURES: Readonly<Record<GraphicsFeature, GraphicsFeature
   'kit-textured': {
     minTier: 'low',
     phase: 5,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The authored kit buildings (boathouses, quays, regional houses) clad in the photographed brick, stone and roof materials the OSM buildings wear',
   },
   'dynamic-resolution': {

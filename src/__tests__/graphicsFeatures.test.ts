@@ -174,7 +174,8 @@ describe('resolveGraphicsFeatures', () => {
 describe('graduated defaults (group 1 of the proposal)', () => {
   it('turns each ready flag on from its minTier and never below it', () => {
     const ready = GRAPHICS_FEATURE_IDS.filter((id) => GRAPHICS_FEATURES[id].status === 'ready');
-    expect(ready.length).toBe(19);
+    // 19, and group 4 (2026-12-23): meter-horizon, wake-natural, regional-trees, kit-textured, kit-weathering.
+    expect(ready.length).toBe(24);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
