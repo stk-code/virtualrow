@@ -49,6 +49,11 @@ export const GPU_RIDE_LAUNCH_OPTIONS = {
   args: [
     '--enable-unsafe-webgpu',
     '--enable-features=Vulkan',
+    // Without ANGLE on Vulkan a headless Linux Chromium has no WebGPU adapter
+    // on a hardware GPU: the ride declines, and a well-formed decline passes,
+    // so the pacing spec "held" every tier in under a second. The graphics
+    // lab passes the same switch (gfx-capture.spec.ts).
+    ...(process.platform === 'linux' ? ['--use-angle=vulkan'] : []),
     '--no-sandbox',
     '--disable-dev-shm-usage',
     ...EXTRA_CHROME_ARGS,
