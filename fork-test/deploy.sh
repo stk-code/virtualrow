@@ -27,6 +27,7 @@ if [ "$what" = all ] || [ "$what" = web ]; then
   # Same shape as the dev tree in deploy-pages.yml: debug tools on, own Worker.
   NODE_ENV=production BASE_PATH="$TEST_BASE_PATH" VITE_DEPLOY_ENV=dev \
     VITE_BUILD_SHA="$sha" VITE_API_BASE_URL="$TEST_API_URL" npm run build
+  git checkout -q -- docs/changelog.html  # prebuild regenerates it; keep the tree clean
   site="$(mktemp -d)"; trap 'rm -rf "$site"' EXIT
   mkdir -p "$site$TEST_BASE_PATH"
   cp -r build/. "$site$TEST_BASE_PATH/"
