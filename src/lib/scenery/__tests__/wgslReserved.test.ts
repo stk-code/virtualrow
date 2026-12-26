@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { WALL_VARIETY_WGSL } from '../wallVariety';
+import { WINDOW_DETAIL_WGSL } from '../windowDetail';
+
+// WGSL reserves words no shader may use as a name. A `let patch` in
+// `wall-variety` failed the whole scenery pipeline on the GPU ("'patch' is a
+// reserved keyword") while every parse-only test passed, and no ride could
+// start. https://www.w3.org/TR/WGSL/#reserved-words
+const RESERVED = new Set(
+  `NULL Self abstract active alignas alignof as asm asm_fragment async attribute auto await become cast catch class
+  co_await co_return co_yield coherent column_major common compile compile_fragment concept const_cast consteval
+  constexpr constinit crate debugger decltype delete demote demote_to_helper do dynamic_cast enum explicit export
+  extends extern external fallthrough filter final finally friend from fxgroup get goto groupshared highp impl
+  implements import inline instanceof interface layout lowp macro macro_rules match mediump meta mod module move mut
+  mutable namespace new nil noexcept noinline nointerpolation noperspective null nullptr of operator package
+  packoffset partition pass patch pixelfragment precise precision premerge priv protected pub public readonly ref
+  regardless register reinterpret_cast require resource restrict self set shared sizeof smooth snorm static
+  static_assert static_cast std subroutine super target template this thread_local throw trait try type typedef
+  typeid typename typeof union unless unorm unsafe unsized use using varying virtual volatile wgsl where with
+  writeonly yield`.split(/\s+/),
+);
+
+const declared = (wgsl: string): string[] =>
+  [...wgsl.matchAll(/\b(?:let|var|const|fn)\s+([A-Za-z_][A-Za-z0-9_]*)/g), ...wgsl.matchAll(/[(,]\s*([A-Za-z_][A-Za-z0-9_]*)\s*:/g)].map((m) => m[1]!);
+
+describe('building WGSL snippets use no reserved word as a name', () => {
+  it.each([
+    ['wall-variety', WALL_VARIETY_WGSL],
+    ['window-detail', WINDOW_DETAIL_WGSL],
+  ])('%s', (_name, wgsl) => {
+    const names = declared(wgsl);
+    expect(names.length).toBeGreaterThan(5);
+    expect(names.filter((n) => RESERVED.has(n))).toEqual([]);
+  });
+});

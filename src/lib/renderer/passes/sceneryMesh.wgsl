@@ -379,6 +379,16 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       if (KIT_WEATHERING && !up) {
         albedo = albedo * kitWeathering(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.y, max(length(dWx), length(dWy)), roofCode == 0u);
       }
+      // `wall-variety` — a building's own shade of its colour, a plinth,
+      // string courses and grime at the foot; a roof's own shade and lichen.
+      // A building, not a bridge: a roof code, or a d-osm block's palette
+      // tint (#942, negative tint.a); a bridge has neither.
+      if (WALL_VARIETY && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+        // One call (inlined once): on a roof the lichen runs on world x/z.
+        let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);
+        let wvU = select(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.x, up);
+        albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), in.treeSeed, up);
+      }
     }
   }
   // `regional-buildings` — a kit house's wall (paint.z) and pitched roof

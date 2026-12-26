@@ -1016,6 +1016,29 @@ temporary switches in wdx: each part alone was +0.13 ms, all three +0.05).
 Solving the pane and the room where the derivatives are taken took the
 worst close-up from +0.24 to +0.15 ms (wd4, wd5).
 
+#### `wall-variety` (2026-12-26, **experimental**, from `low`)
+
+`regional-buildings` picks a home's wall and roof from its region, but
+shops, works, churches and most flats keep the kit's colour, and two houses
+of one palette entry matched exactly. `scenery/wallVariety.ts`, keyed by
+the building's seed and its height above its own foot: a ±12 % lightness
+and a warm/cool shift per building (the roof its own), a darker plinth
+(0.6-1.2 m) on a third of them and a ground storey of its own tone on a
+quarter, string courses at each floor on three in ten, grime rising 2.2 m
+from the foot, and lichen patches on roofs. Bands fade to their average
+below a pixel. Buildings only: a roof code, or a d-osm block's palette tint
+(#942); a bridge has neither. Buildings sit 0.2-0.5 m into the bank, which
+is why the plinth is taller than a real one.
+
+Cost (wv4, wv5): +0.01 to +0.03 ms on the catalogue and phone shots, +0.09
+ms on a close-up whose walls fill 40 % of the frame. One call with its
+arguments picked by `select` instead of an if/else saved 0.01 ms.
+
+Gotcha: a `let patch` compiled every parse-only test and failed the whole
+scenery pipeline on the GPU ("'patch' is a reserved keyword"); no ride
+could start. `src/lib/scenery/__tests__/wgslReserved.test.ts` now checks the
+building snippets' names against WGSL's reserved words.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |
