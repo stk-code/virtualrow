@@ -750,6 +750,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The fern clump is a crown of arching fronds, the bramble a tangle with arching canes, the hedgerow has a lumpy top and the boulders are faceted stones (at a twentieth of the triangles) and the lily pads thin slit leaves with open flowers, instead of an X of slabs, a sunk ellipsoid, a smooth box, rounded crates and thick discs',
   },
+  'eave-cornices': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the masonry buildings finish their walls in a stone cornice under the eaves or parapet, with its shadow line and, on some, a frieze below',
+  },
   'window-surrounds': {
     minTier: 'low',
     phase: 3,

@@ -435,6 +435,81 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
   }
 };
 
+/**
+ * `eave-cornices` — marks each wall vertex of a building (a model with kit
+ * glass) with how far below its wall's eave it is: `uv.x` 1 (marked) and
+ * `uv.y` the eave's height less the vertex's, in model units. A wall is the
+ * flat, unglazed triangles facing sideways in one plane (an office facade's
+ * strips between its window rows are one wall); its eave is the top of its two vertical ends (the left- and rightmost
+ * vertices along it), so a gable end reads its eaves, not its ridge, and its
+ * apex goes negative. Linear over a flat wall, so the shader gets the exact
+ * depth below the eave from the interpolated value. In place.
+ */
+export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+  const count = mesh.positions.length / 3;
+  const pos = mesh.positions;
+  const flat = (v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
+  const glass = (v: number): boolean => isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+  let hasGlass = false;
+  for (let v = 0; v < count && !hasGlass; v += 1) hasGlass = flat(v) && glass(v);
+  if (!hasGlass) return;
+  // Planes are told apart to a hundredth of the model's size.
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 0; i < pos.length; i += 1) {
+    lo = Math.min(lo, pos[i]!);
+    hi = Math.max(hi, pos[i]!);
+  }
+  const q = Math.max((hi - lo) * 0.01, 1e-6);
+  // Per plane: its horizontal, the span along it, and the tops at both ends.
+  type Wall = { hx: number; hz: number; min: number; max: number; topMin: number; topMax: number };
+  const walls = new Map<string, Wall>();
+  const wallOf = new Array<Wall | undefined>(count);
+  for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
+    const a = mesh.indices[t]!;
+    const b = mesh.indices[t + 1]!;
+    const c = mesh.indices[t + 2]!;
+    if (!flat(a) || !flat(b) || !flat(c) || glass(a) || glass(b) || glass(c)) continue;
+    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
+    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
+    const nx = e1[1]! * e2[2]! - e1[2]! * e2[1]!;
+    const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!;
+    const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!;
+    const len = Math.hypot(nx, ny, nz);
+    if (len === 0 || Math.abs(ny) > 0.3 * len) continue;
+    const hl = Math.hypot(nx, nz);
+    const ux = nx / hl;
+    const uz = nz / hl;
+    const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round((ux * pos[a * 3]! + uz * pos[a * 3 + 2]!) / q)}`;
+    let w = walls.get(key);
+    if (!w) {
+      w = { hx: uz, hz: -ux, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity };
+      walls.set(key, w);
+    }
+    for (const v of [a, b, c]) {
+      wallOf[v] = w;
+      const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+      w.min = Math.min(w.min, h);
+      w.max = Math.max(w.max, h);
+    }
+  }
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w) continue;
+    const eps = 0.02 * (w.max - w.min) + 1e-6;
+    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const y = pos[v * 3 + 1]!;
+    if (h - w.min <= eps) w.topMin = Math.max(w.topMin, y);
+    if (w.max - h <= eps) w.topMax = Math.max(w.topMax, y);
+  }
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w) continue;
+    mesh.uvs[v * 3] = 1;
+    mesh.uvs[v * 3 + 1] = Math.max(w.topMin, w.topMax) - pos[v * 3 + 1]!;
+  }
+};
+
 /** `town-furniture` — the uv.z code of a lamp post's lantern glass (the dusk glow lights it). */
 export const LAMP_GLASS_CODE = -1;
 /** The kit's `LANTERN` (#D8D4CC), linear. */

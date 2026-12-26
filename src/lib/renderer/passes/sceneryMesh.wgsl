@@ -431,6 +431,14 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let wvU = select(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.x, up);
         albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);
       }
+      // `eave-cornices` — a cornice of the building's stone under the eave,
+      // its shadow under it, a frieze on some (`markWallEaves`: uv.x 1 and
+      // uv.y the depth below the wall's eave, in model units).
+      if (EAVE_CORNICES && !up && !industrial && in.uv.x > 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+        let ec = eaveCornice(in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);
+        albedo = mix(albedo, surroundStone(bSeed) * 0.95, ec.x * 0.9);
+        albedo = albedo * (1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y);
+      }
     }
   }
   // `regional-buildings` — a kit house's wall (paint.z) and pitched roof

@@ -1093,6 +1093,19 @@ and the bundle's footprints) steps back along its bearing as from the water, or 
 Prague's relief went from 16 placements to 10, the far ridges unchanged (reports/gfx/rcb1-prague).
 No frame cost; planning +4 ms once with 3,000 buildings.
 
+#### `eave-cornices` (2026-12-26, experimental, minTier low)
+
+An old building's walls end in a cornice under the eaves or parapet; the kit's ran plain into
+the roof. The decoder now marks each wall vertex of a building (a model with kit glass) with its
+depth below its wall's eave (`markWallEaves`: `uv.x` 1, `uv.y` in model units). A wall is the
+flat sideways faces of one plane, so an office facade's strips between window rows share one
+eave (found with a temporary depth paint on Boston: per-strip grouping had drawn a band at every
+floor), and a gable reads its eaves, not its ridge. Half the buildings (not a works) draw a
+cornice in their window-surround stone, its shadow line under it, and on some a frieze. On
+mansard models the wall runs up behind the roof's curb, so the band hides behind the roof.
+Cost: +0.00-0.02 ms typical, +0.03-0.07 ms on close-ups (reports/gfx/ec2, ec2t).
+Module: `src/lib/scenery/eaveCornice.ts`.
+
 #### Building flags together (2026-12-26)
 
 `window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and
