@@ -21,6 +21,8 @@ export const MASONRY = {
     [0.55, 0.45, 0.3], // buff
     [0.27, 0.17, 0.13], // brownstone
     [0.36, 0.12, 0.12], // plum
+    [0.13, 0.08, 0.07], // dark clinker (Hamburg, Amsterdam)
+    [0.66, 0.56, 0.4], // cream brick (Milwaukee, Cambridge gault)
   ] as const,
   renders: [
     [0.85, 0.8, 0.66], // cream
@@ -28,6 +30,8 @@ export const MASONRY = {
     [0.82, 0.68, 0.62], // dusty pink
     [0.7, 0.71, 0.7], // grey
     [0.7, 0.75, 0.65], // pale green
+    [0.88, 0.87, 0.84], // white
+    [0.78, 0.55, 0.42], // salmon
   ] as const,
   /** `roof-palette`: share of roofs recoloured, within their material. */
   roofShare: 0.5,

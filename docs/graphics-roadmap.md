@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Tall blocks in masonry, a wider brick range (2026-12-26)
+
+Boston's seven-storey blocks were one wine red, or clapboard: `regionalLookFor` let the
+`residential` profile take any of the region's finishes, and New England's are mostly timber, so a
+tall block could be drawn in siding, and every brick one took the region's single brick. A `tall`
+block (the large size band) now takes the apartments' finishes (brick, render, concrete), and the
+seven-storey block under a hip or mansard takes the region's roof colours like the homes (it had
+none). `masonry-palette` gains a dark clinker and a cream brick (and white and salmon renders, the
+two lists share an index), so recoloured bricks span a lightness range over 2× and neighbouring
+blocks read apart. Constants only; no cost. reports/gfx/br1 (against sb1), br2 (against rl3).
+
 #### block-setbacks (2026-12-26)
 
 `block-setbacks` (added to the plan, **experimental**, from `low`): the flat seven-storey block

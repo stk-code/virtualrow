@@ -66,6 +66,14 @@ describe('regionalLookFor', () => {
     }
   });
 
+  it('never builds a seven-storey block in timber: a tall one takes the apartments\' finishes', () => {
+    const tall = Array.from({ length: 400 }, (_, id) => regionalLookFor({ style: buildingStyleFor('na-east'), profile: 'residential', id, pitched: false, tall: true }));
+    expect(tall.some((l) => l.facade === 'timber')).toBe(false);
+    expect(tall.every((l) => l.facade === 'brick')).toBe(true);
+    const low = Array.from({ length: 400 }, (_, id) => regionalLookFor({ style: buildingStyleFor('na-east'), profile: 'residential', id, pitched: true }));
+    expect(low.some((l) => l.facade === 'timber')).toBe(true);
+  });
+
   it('builds the Thames in brick and the Mediterranean in render, by the weights', () => {
     const share = (ls: ReturnType<typeof looks>, f: string) => ls.filter((l) => l.facade === f).length / ls.length;
     expect(share(looks('oceanic'), 'brick')).toBeCloseTo(9 / 13, 1);

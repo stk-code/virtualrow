@@ -309,7 +309,9 @@ export const buildingSpecToKitInstances = (
         style: options.style,
         profile: key.profile,
         id,
-        pitched: key.sizeBand !== 'large' && (key.profile === 'house' || key.profile === 'residential'),
+        // The seven-storey block under a hip or mansard (`largeBlockForm`) takes the region's roof too.
+        pitched: (key.sizeBand !== 'large' || (key.assetId === LARGE_BLOCK && form !== null)) && (key.profile === 'house' || key.profile === 'residential'),
+        tall: key.sizeBand === 'large',
         taggedColour: tint !== null,
         taggedFacade: facadeFromOsm(spec.material),
         flatRoof: spec.roofShape === 'flat',

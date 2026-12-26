@@ -31,6 +31,12 @@ describe('masonryPalette', () => {
     expect(renders.size).toBeGreaterThanOrEqual(MASONRY.renders.length);
   });
 
+  it('spans dark clinker to pale brick, so neighbouring brick blocks read apart', () => {
+    const l = seeds.map((s) => lum(masonryRecolour(BRICK, s)));
+    expect(Math.max(...l) / Math.min(...l)).toBeGreaterThan(2);
+    expect(MASONRY.bricks.length).toBe(MASONRY.renders.length);
+  });
+
   it('keeps brick a brick and render a render', () => {
     for (const s of seeds) {
       const b = masonryRecolour(BRICK, s);

@@ -238,10 +238,12 @@ export const regionalLookFor = (args: {
   taggedColour?: boolean;
   taggedFacade?: FacadeMaterial | undefined;
   flatRoof?: boolean;
+  /** A building of seven storeys or so: no timber, the apartments' finishes. */
+  tall?: boolean;
 }): RegionalLook => {
   const none: RegionalLook = { wall: 0, roofMul: 0 };
   const authored = KIT_AUTHORED[args.profile];
-  const finishes = WALL_FINISHES[args.profile];
+  const finishes = args.tall === true && WALL_FINISHES[args.profile] === null ? WALL_FINISHES['apartments'] : WALL_FINISHES[args.profile];
   if (!args.style || !authored || finishes === undefined) return none;
   const h = hashBuildingId(args.id ^ 0x5bd1e995);
   const allowed = args.style.walls.filter(
