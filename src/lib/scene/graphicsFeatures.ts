@@ -804,6 +804,13 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'The authored kit buildings (boathouses, quays, regional houses) clad in the photographed brick, stone and roof materials the OSM buildings wear',
   },
+  xr: {
+    minTier: 'basic',
+    phase: 6,
+    status: 'experimental',
+    summary:
+      'Row in VR: an immersive session through the WebXR/WebGPU binding, the scene drawn once per eye with a data panel in front of the seat',
+  },
 } satisfies Readonly<Record<string, GraphicsFeatureInfo>>;
 
 export type GraphicsFeature = keyof typeof FEATURE_INFO;

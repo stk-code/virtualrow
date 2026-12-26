@@ -20,7 +20,8 @@
 /// <reference types="@webgpu/types" />
 
 import { warmUpScene } from './warmUp';
-import { requestDevice, softwareAttachRequested, type DeviceSession } from './device';
+import { preferredOutputFormat, requestDevice, softwareAttachRequested, type DeviceSession } from './device';
+import { createXrPresentation, publishXrState, type XrPresentation } from './xrSession';
 import { publishFallback, type WebGPUFallbackReason } from './health';
 import type { RideFrame } from './rideFrame';
 import { createRideScene } from './rideScene';
@@ -158,6 +159,12 @@ export type RideAttachOpts = {
   /** #733 VP-15 — CSS px the HUD covers along each canvas edge. */
   viewportInsets?: { top: number; right: number; bottom: number; left: number };
   /**
+   * The immersive session the Start tap asked for. When it resolves to a session and the engine has a
+   * device, the scene presents into it once per eye. `null`, a rejection or the session ending leaves the
+   * row on the canvas. The caller owns the session and ends it.
+   */
+  xrSession?: Promise<XRSession | null>;
+  /**
    * #728 VP-10 FR2 — called with the race ghost's marker (CSS px over the
    * canvas, and the gap) whenever it moves, and null when it hides.
    */
@@ -201,7 +208,7 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
   const telemetry = createTelemetry(() => void frameOnce());
   canvas.setAttribute('data-backend', 'webgpu');
 
-  const nav = (globalThis as unknown as { navigator?: { gpu?: GPU } }).navigator;
+  const nav = (globalThis as unknown as { navigator?: { gpu?: GPU; xr?: XRSystem } }).navigator;
 
   // Scene state. On a device loss we dispose the current scene and try to
   // build a fresh one on the same canvas (D1-a). Everything in `scene`
@@ -213,11 +220,23 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
   // events in quick succession must still only trigger one retry.
   let reattachInFlight = false;
 
-  const frameOnce = (): void => {
-    scene?.frameOnce();
+  // The immersive presentation and its frame pump. While `xr` is set the
+  // canvas loop is stopped; the session's rAF drives one draw per eye.
+  let xr: XrPresentation | null = null;
+  let xrSession: XRSession | null = null;
+  let xrRafId: number | null = null;
+  const pendingXr = opts.xrSession ?? null;
+  // `adoptXr` assigns `xr` from async callbacks TypeScript cannot see, so
+  // direct `if (xr)` reads at the initial-attach site narrow to `never`.
+  const xrPresentation = (): XrPresentation | null => xr;
+
+  const frameOnce = (xrFrame?: XRFrame): void => {
+    scene?.frameOnce(xrFrame);
   };
 
   const startLoop = (): void => {
+    // While presenting there is no canvas loop; the session's rAF draws.
+    if (xrPresentation()) return;
     if (opts.testMode) return;
     const loop = (): void => {
       if (outerDisposed) return;
@@ -237,6 +256,48 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
       .cancelAnimationFrame;
     cancel?.(rafId);
     rafId = null;
+  };
+
+  const stopXrLoop = (): void => {
+    if (xrRafId === null) return;
+    xrSession?.cancelAnimationFrame(xrRafId);
+    xrRafId = null;
+  };
+
+  const onXrFrame = (_time: number, xrFrame: XRFrame): void => {
+    xrRafId = null;
+    if (outerDisposed || !xr || !xrSession) return;
+    if (scene) frameOnce(xrFrame);
+    else xr.clear(xrFrame);
+    xrRafId = xrSession.requestAnimationFrame(onXrFrame);
+  };
+
+  const onXrEnd = (): void => {
+    stopXrLoop();
+    xr = null;
+    xrSession = null;
+    scene?.setXr(null);
+    if (outerDisposed) return;
+    startLoop();
+  };
+
+  /** The session arrived and a device exists: present into it once per eye. */
+  const adoptXr = (device: GPUDevice): void => {
+    if (!xrSession || outerDisposed) return;
+    const next = createXrPresentation({
+      device,
+      session: xrSession,
+      colorFormat: preferredOutputFormat(nav),
+      onEnd: onXrEnd,
+    });
+    if (!next) {
+      xrSession = null; // stays flat
+      return;
+    }
+    cancelLoop();
+    xr = next;
+    scene?.setXr(next.scene);
+    if (!opts.testMode && xrRafId === null) xrRafId = xrSession.requestAnimationFrame(onXrFrame);
   };
 
   // #584 FR2 — expose a page-side helper so a Playwright spec can force a
@@ -293,6 +354,11 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
     telemetry.contextState.reason = 'device-lost';
     publishFallback('device-lost');
     publishBanner(telemetry, BANNER_LOST_RESTORING, 'restoring');
+    // The presentation belonged to the dead device; the retry rebuilds it
+    // through `buildScene`.
+    stopXrLoop();
+    xr?.dispose();
+    xr = null;
     // Stop the outer loop so frameOnce doesn't try to run against a null
     // scene (frameOnce handles null anyway, but keeping the loop alive on
     // a dead device burns rAF ticks for no reason).
@@ -359,12 +425,16 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
     // the ones the ride started with.
     // Graphics-overhaul flags (docs/graphics-roadmap.md): the tier's defaults
     // under the build / 🐛-panel / `?gfx=` overrides, read once per build.
+    if (xrSession && !xr) adoptXr(session.state.device);
     const win = typeof window === 'undefined' ? undefined : window;
     const graphics = readGraphicsFeatures(win, opts.tier);
     publishGraphicsFeatures(win, graphics);
-    const sceneOpts = { ...opts, conditions: currentConditions, waterState: currentWaterState, viewportInsets: currentInsets, graphicsFeatures: graphics.flags } as unknown as Parameters<typeof createRideScene>[3];
+    // Two eyes would share one TAA history; the immersive build drops it.
+    const flags = xrSession ? { ...graphics.flags, taa: false } : graphics.flags;
+    const sceneOpts = { ...opts, conditions: currentConditions, waterState: currentWaterState, viewportInsets: currentInsets, graphicsFeatures: flags } as unknown as Parameters<typeof createRideScene>[3];
     publishPendingPhase(telemetry, 'building-scene');
     const handle = await createRideScene(canvas, session.state.device, telemetry, sceneOpts, session);
+    if (xr && handle) handle.setXr(xr.scene);
     // #803 — let the GPU process finish compiling and uploading before the
     // ride shows as ready, so the first strokes do not freeze behind it.
     // The host's loading screen hides the canvas until then too: the warm-up
@@ -391,6 +461,18 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
   telemetry.contextState.backend = 'webgpu';
   clearPendingPhase(telemetry);
   installForceLostSeam(initial.device);
+  const active = xrPresentation();
+  if (active) scene.setXr(active.scene);
+
+  // The session arriving after the scene: adopt it on the live device.
+  void pendingXr?.then(
+    (session) => {
+      if (!session || outerDisposed) return;
+      xrSession = session;
+      if (scene) adoptXr(scene.device);
+    },
+    () => publishXrState({ state: 'failed' }),
+  );
 
   // #737 VP-19 FR6 — a hidden tab stops the loop; coming back restarts it
   // and tells the scene to restart its simulation clocks rather than
@@ -416,7 +498,7 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
   }
 
   const renderer: RideRenderer & {
-    _frameOnce: () => void;
+    _frameOnce: (xrFrame?: XRFrame) => void;
     _telemetry: TelemetryHandles;
     /** Test-only — the current scene's `GPUDevice`, used by the device-lost
      *  specs to call the mock's `__triggerLost`. Live, not snapshotted:
@@ -456,6 +538,9 @@ export const attach: RideAttach = async (canvas, opts = {}) => {
       outerDisposed = true;
       doc?.removeEventListener('visibilitychange', onVisibilityChange);
       cancelLoop();
+      stopXrLoop();
+      xr?.dispose();
+      xr = null;
       // #1578 — a screenshot grabbed as the row ended is still being read
       // back: let it finish (it never takes long) before the device goes.
       const ending = scene;
