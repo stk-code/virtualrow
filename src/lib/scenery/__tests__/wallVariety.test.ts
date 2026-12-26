@@ -15,6 +15,17 @@ describe('wallVariety', () => {
     expect(shades.size).toBeGreaterThan(30);
   });
 
+  // Boston's brick blocks (reports/gfx/tu4) were separate buildings in one
+  // brick tone: neighbours vary in hue too, orange-red to purple-brown.
+  it('spreads buildings across hues, not only lightness', () => {
+    const hue = (seed: number) => {
+      const k = wallVariety(5, 0.3, 0.5, seed, false);
+      return k[0] / k[2];
+    };
+    const hues = Array.from({ length: 60 }, (_, i) => hue(-1 + i / 30));
+    expect(Math.max(...hues) / Math.min(...hues)).toBeGreaterThan(1.4);
+  });
+
   it('keeps every factor within its bounds, wall or roof, near or far', () => {
     fc.assert(
       fc.property(

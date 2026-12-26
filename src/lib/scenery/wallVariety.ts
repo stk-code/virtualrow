@@ -21,6 +21,18 @@ export const WALL_VARIETY = {
   /** A building's own lightness, and its warm/cool shift (± on red, ∓ on blue). */
   lightness: [0.86, 1.12] as const,
   warmth: 0.05,
+  /**
+   * A building's own tone, at a strength of its own (`toneStrength`): brick
+   * from orange-red to purple-brown, render from cream to grey. Neighbours
+   * in one kit colour read as one building repeated without it.
+   */
+  tones: [
+    [1.1, 0.98, 0.84],
+    [0.94, 0.86, 0.9],
+    [1, 1, 1],
+    [0.95, 0.98, 1.05],
+  ] as const,
+  toneStrength: [0.4, 1] as const,
   /** A roof's own lightness. */
   roofLightness: [0.82, 1.1] as const,
   /**
@@ -104,7 +116,9 @@ export const wallVariety = (y: number, u: number, fp: number, seed: number, roof
     const m = y > v.coursePitchM * 0.5 ? band(d, v.courseHalfM, fp, v.coursePitchM) : 0;
     k *= mix(1, mix(v.courseTone[0], v.courseTone[1], fract(h3 * 5.7)), m);
   }
-  return bound([k * (1 + w), k, k * (1 - w)]);
+  const tone = v.tones[Math.min(v.tones.length - 1, Math.floor(fract(h1 * 7.9 + h2 * 3.1) * v.tones.length))]!;
+  const ts = mix(v.toneStrength[0], v.toneStrength[1], fract(h2 * 5.3));
+  return bound([k * (1 + w) * mix(1, tone[0], ts), k * mix(1, tone[1], ts), k * (1 - w) * mix(1, tone[2], ts)]);
 };
 
 const f = (x: number): string => x.toFixed(4);
@@ -153,6 +167,9 @@ fn wallVariety(y: f32, u: f32, fp: f32, seed: f32, roof: bool) -> vec3<f32> {
     let m = mix(sharp, min(2.0 * hw / pitch, 1.0), smoothstep(pitch * 0.125, pitch * 0.5, fp));
     k = k * mix(1.0, mix(${f(WALL_VARIETY.courseTone[0])}, ${f(WALL_VARIETY.courseTone[1])}, fract(h3 * 5.7)), m);
   }
-  return clamp(vec3<f32>(k * (1.0 + w), k, k * (1.0 - w)), vec3<f32>(${f(WALL_VARIETY.minFactor)}), vec3<f32>(${f(WALL_VARIETY.maxFactor)}));
+  let ti = min(u32(fract(h1 * 7.9 + h2 * 3.1) * 4.0), 3u);
+  let tone = select(select(select(vec3<f32>(${f(WALL_VARIETY.tones[3][0])}, ${f(WALL_VARIETY.tones[3][1])}, ${f(WALL_VARIETY.tones[3][2])}), vec3<f32>(${f(WALL_VARIETY.tones[2][0])}, ${f(WALL_VARIETY.tones[2][1])}, ${f(WALL_VARIETY.tones[2][2])}), ti == 2u), vec3<f32>(${f(WALL_VARIETY.tones[1][0])}, ${f(WALL_VARIETY.tones[1][1])}, ${f(WALL_VARIETY.tones[1][2])}), ti == 1u), vec3<f32>(${f(WALL_VARIETY.tones[0][0])}, ${f(WALL_VARIETY.tones[0][1])}, ${f(WALL_VARIETY.tones[0][2])}), ti == 0u);
+  let toned = mix(vec3<f32>(1.0), tone, mix(${f(WALL_VARIETY.toneStrength[0])}, ${f(WALL_VARIETY.toneStrength[1])}, fract(h2 * 5.3)));
+  return clamp(vec3<f32>(k * (1.0 + w), k, k * (1.0 - w)) * toned, vec3<f32>(${f(WALL_VARIETY.minFactor)}), vec3<f32>(${f(WALL_VARIETY.maxFactor)}));
 }
 `;

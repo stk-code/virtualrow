@@ -1064,6 +1064,12 @@ Checked with a temporary unit-index paint on Boston (61): the brick blocks there
 OSM buildings, not one terrace — their sameness is wall-variety's narrow shade range.
 Module: `src/lib/scenery/terraceUnits.ts`.
 
+`wall-variety` tones (same flag, 2026-12-26): each building also takes one of four tones
+(orange-red, purple-brown, neutral, cool) at a strength of its own, so pale render ranges from
+cream to grey and brick from orange to purple-brown; the hue spread across buildings went from
+1.21 to over 1.4 (`wallVariety.test.ts`). Small on deep red brick, clear on pale walls
+(reports/gfx/tone1-prague).
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |
