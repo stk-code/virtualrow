@@ -168,9 +168,12 @@ fn wallVariety(y: f32, u: f32, fp: f32, seed: f32, roof: bool) -> vec3<f32> {
     let mask = clamp((top - y) / max(fp, 1e-4) + 0.5, 0.0, 1.0);
     k = k * mix(1.0, tone, mask);
   }
-  let far = smoothstep(0.3, 1.2, fp);
-  let streak = 0.6 + 0.4 * wvNoise(u / 1.5, 0.5) * (1.0 - far) + 0.2 * far;
-  k = k * (1.0 - ${f(WALL_VARIETY.grime)} * streak * (1.0 - smoothstep(0.0, ${f(WALL_VARIETY.grimeM)}, y)));
+  // The grime runs only near the foot: skip its noise above (same pixels).
+  if (y < ${f(WALL_VARIETY.grimeM)}) {
+    let far = smoothstep(0.3, 1.2, fp);
+    let streak = 0.6 + 0.4 * wvNoise(u / 1.5, 0.5) * (1.0 - far) + 0.2 * far;
+    k = k * (1.0 - ${f(WALL_VARIETY.grime)} * streak * (1.0 - smoothstep(0.0, ${f(WALL_VARIETY.grimeM)}, y)));
+  }
   if (h3 > ${f(1 - WALL_VARIETY.courseShare)} && y > ${f(WALL_VARIETY.coursePitchM * 0.5)}) {
     let t = y / ${f(WALL_VARIETY.coursePitchM)};
     let d = abs(t - round(t)) * ${f(WALL_VARIETY.coursePitchM)};

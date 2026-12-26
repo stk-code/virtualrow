@@ -93,6 +93,14 @@ describe('wallVariety', () => {
 });
 
 describe('WALL_VARIETY_WGSL', () => {
+  // The grime is zero from grimeM up (TS twin), so the shader may skip its noise there.
+  it('skips the grime noise above the foot, where the grime is zero', () => {
+    expect(WALL_VARIETY_WGSL).toContain(`if (y < ${WALL_VARIETY.grimeM.toFixed(4)}) {`);
+    const above = wallVariety(WALL_VARIETY.grimeM + 0.01, 3.3, 0.01, 0.42, false);
+    const elsewhere = wallVariety(WALL_VARIETY.grimeM + 0.01, 7.9, 0.01, 0.42, false);
+    expect(above).toEqual(elsewhere);
+  });
+
   it('defines the function the scenery shader calls', () => {
     expect(WALL_VARIETY_WGSL).toContain('fn wallVariety(');
   });
