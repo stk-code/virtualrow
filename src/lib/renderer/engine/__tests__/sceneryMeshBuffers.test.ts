@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  markWallEaves,
+  markWallEaves, WALL_EAVE_MARK,
   markWindowPanes,
   paneIdOf,
   paneVOf,
@@ -468,12 +468,12 @@ describe('markWallEaves', () => {
     markWallEaves(merged);
     const uv = (v: number) => [merged.uvs[v * 3]!, merged.uvs[v * 3 + 1]!];
     // Side wall: vertices 0-3 (y 0, 0, 5, 5).
-    expect(uv(0)).toEqual([1, 5]);
-    expect(uv(2)).toEqual([1, 0]);
+    expect(uv(0)).toEqual([WALL_EAVE_MARK, 5]);
+    expect(uv(2)).toEqual([WALL_EAVE_MARK, 0]);
     // Gable: vertices 4-8; its corners at the eaves read 0, the apex -2.
-    expect(uv(6)).toEqual([1, 0]);
-    expect(uv(7)).toEqual([1, -2]);
-    expect(uv(4)).toEqual([1, 5]);
+    expect(uv(6)).toEqual([WALL_EAVE_MARK, 0]);
+    expect(uv(7)).toEqual([WALL_EAVE_MARK, -2]);
+    expect(uv(4)).toEqual([WALL_EAVE_MARK, 5]);
     // The roof (9-12) is not marked; the glass keeps its pane marks.
     expect(uv(9)).toEqual([0, 0]);
     expect(merged.uvs[13 * 3 + 1]!).toBeGreaterThan(0.5);
@@ -495,6 +495,11 @@ describe('markWallEaves', () => {
     expect(merged.uvs[2 * 3 + 1]).toBeCloseTo(4, 6);
     expect(merged.uvs[6 * 3 + 1]).toBeCloseTo(2, 6);
     expect(merged.uvs[10 * 3 + 1]).toBeCloseTo(0, 6);
+  });
+
+  // A plain wall can keep its GLB texcoords; the mark must not look like one.
+  it('marks with a value no texture coordinate takes', () => {
+    expect(WALL_EAVE_MARK).toBeLessThan(-2);
   });
 
   it('marks nothing on a model with no glass (a bridge, a bench)', () => {

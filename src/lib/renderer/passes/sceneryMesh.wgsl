@@ -352,6 +352,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // where few values are live: in the kit block it cost a wall-filled
   // close-up 0.26 ms in registers (reports/gfx/ic2). Identity elsewhere.
   var icAffine = vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  var shopGlass = false;
   // `ground-shops` shares the slot: a works has no shops.
   let codeI = u32(instances[in.instance].paint.w + 0.5);
   let worksI = INDUSTRIAL_CLADDING && (codeI / KIT_INDUSTRIAL_BIT) % 2u == 1u;
@@ -367,6 +368,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         icAffine = industrialCladding(uI, yI, fpI, in.treeSeed);
       } else if (yI < 3.8 + fpI) {
         icAffine = groundShops(uI, yI, fpI, bSeed);
+        // The kit's own ground-floor windows give way to the shopfront.
+        shopGlass = abs(icAffine.w - 1.0) > 1e-3 || icAffine.r + icAffine.g + icAffine.b > 1e-3;
       }
     }
   }
@@ -406,6 +409,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nW = normalize(in.worldNormal);
     let up = nW.y > 0.6;
     let glazing = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
+    if (GROUND_SHOPS && glazing && shopGlass) {
+      // Kit glass in a shop storey: the shopfront, its wall parts in stone.
+      albedo = surroundStone(bSeed) * icAffine.w + icAffine.rgb;
+    }
     if (!glazing && (!up || roofCode > 0u)) {
       let tile = select((code % 32u) - 1u, roofCode - 1u, up);
       let sideX = abs(nW.x) > abs(nW.z);
@@ -443,12 +450,21 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);
       }
       // `eave-cornices` — a cornice of the building's stone under the eave,
-      // its shadow under it, a frieze on some (`markWallEaves`: uv.x 1 and
+      // its shadow under it, a frieze on some (`markWallEaves`: uv.x WALL_EAVE_MARK and
       // uv.y the depth below the wall's eave, in model units).
-      if (EAVE_CORNICES && !up && !industrial && in.uv.x > 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+      if (EAVE_CORNICES && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
         let ec = eaveCornice(in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);
         albedo = mix(albedo, surroundStone(bSeed) * 0.95, ec.x * 0.9);
         albedo = albedo * (1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y);
+      }
+      // `storey-bands` — string courses on the kit's floor lines and a plinth
+      // (none under a shopfront `ground-shops` painted).
+      if (STOREY_BANDS && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+        // In metres: the decoded mesh's units are the instance matrix's.
+        let sbY = in.worldPos.y - instances[in.instance].model[3].y;
+        var sb = storeyBands(sbY, in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);
+        sb.x = select(sb.x, 0.0, sbY < 0.7 && icAffine.w < 0.999);
+        albedo = mix(albedo, surroundStone(bSeed) * 0.9, sb.x * 0.85) * (1.0 - 0.45 * sb.y);
       }
     }
   }
@@ -591,7 +607,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // overlay or per-building hue jitter: those were a procedural answer to
   // the extrusion-pass's abstract geometry; the authored kit ships them
   // in the GLB's materials.
-  let isWindow = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
+  let isWindow = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R && !shopGlass;
   // `scenery-pbr` — glass reflects the sky it faces (Schlick Fresnel, a
   // floor so a pane seen square-on still reads as glass), before the dusk
   // glow is added over it.

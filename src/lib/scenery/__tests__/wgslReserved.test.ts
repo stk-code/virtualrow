@@ -4,6 +4,7 @@ import { TERRACE_UNITS_WGSL } from '../terraceUnits';
 import { WINDOW_SURROUNDS_WGSL } from '../windowSurrounds';
 import { EAVE_CORNICE_WGSL } from '../eaveCornice';
 import { GROUND_SHOPS_WGSL } from '../groundShops';
+import { STOREY_BANDS_WGSL } from '../storeyBands';
 import { WALL_VARIETY_WGSL } from '../wallVariety';
 import { WINDOW_DETAIL_WGSL } from '../windowDetail';
 
@@ -37,6 +38,7 @@ describe('building WGSL snippets use no reserved word as a name', () => {
     ['window-surrounds', WINDOW_SURROUNDS_WGSL],
     ['eave-cornices', EAVE_CORNICE_WGSL],
     ['ground-shops', GROUND_SHOPS_WGSL],
+    ['storey-bands', STOREY_BANDS_WGSL],
   ])('%s', (_name, wgsl) => {
     const names = declared(wgsl);
     expect(names.length).toBeGreaterThan(5);

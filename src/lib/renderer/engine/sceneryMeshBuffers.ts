@@ -437,7 +437,7 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
 
 /**
  * `eave-cornices` — marks each wall vertex of a building (a model with kit
- * glass) with how far below its wall's eave it is: `uv.x` 1 (marked) and
+ * glass) with how far below its wall's eave it is: `uv.x` `WALL_EAVE_MARK` and
  * `uv.y` the eave's height less the vertex's, in model units. A wall is the
  * flat, unglazed triangles facing sideways in one plane (an office facade's
  * strips between its window rows are one wall); its eave is the top of its two vertical ends (the left- and rightmost
@@ -445,6 +445,14 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
  * apex goes negative. Linear over a flat wall, so the shader gets the exact
  * depth below the eave from the interpolated value. In place.
  */
+/**
+ * `uv.x` on a wall vertex `markWallEaves` marked. A plain wall can keep the
+ * texture coordinates its GLB shipped with (any value in [0, 1] and beyond),
+ * so the mark is a value no texcoord takes; the shader tests
+ * `abs(uv.x - WALL_EAVE_MARK) < 0.5`.
+ */
+export const WALL_EAVE_MARK = -7;
+
 export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
   const count = mesh.positions.length / 3;
   const pos = mesh.positions;
@@ -505,7 +513,7 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
     if (!w) continue;
-    mesh.uvs[v * 3] = 1;
+    mesh.uvs[v * 3] = WALL_EAVE_MARK;
     mesh.uvs[v * 3 + 1] = Math.max(w.topMin, w.topMax) - pos[v * 3 + 1]!;
   }
 };

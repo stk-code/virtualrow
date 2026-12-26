@@ -1097,7 +1097,7 @@ No frame cost; planning +4 ms once with 3,000 buildings.
 
 An old building's walls end in a cornice under the eaves or parapet; the kit's ran plain into
 the roof. The decoder now marks each wall vertex of a building (a model with kit glass) with its
-depth below its wall's eave (`markWallEaves`: `uv.x` 1, `uv.y` in model units). A wall is the
+depth below its wall's eave (`markWallEaves`: `uv.x` -7, a value no GLB texcoord takes, and `uv.y` in model units). A wall is the
 flat sideways faces of one plane, so an office facade's strips between window rows share one
 eave (found with a temporary depth paint on Boston: per-strip grouping had drawn a band at every
 floor), and a gable reads its eaves, not its ridge. Half the buildings (not a works) draw a
@@ -1119,6 +1119,25 @@ runs both: +0.22 ms on a close-up; an `if`, and skipping walls above the storey,
 +0.09 ms. Cost: +0.01-0.03 ms typical, +0.09 ms (2.2%) on a wall-filled close-up (reports/gfx/gs2,
 gs2t). An office whose ground floor is a glass band shows no change: shops paint the wall only.
 Module: `src/lib/scenery/groundShops.ts`.
+
+#### `storey-bands` (2026-12-26, experimental, minTier low)
+
+Masonry fronts mark their floors. Six in ten buildings now draw a stone string course (on every
+floor line, or only over the ground floor) with a thin shadow under it, and stand on a plinth
+(none under a shopfront). The kit lays a wall's windows on storeys of about 3.1 m from its foot
+(`round(height / 3.1)`, `scripts/scenery_kit/core.py`), so the floor lines come from the wall's
+height: the point's height plus its depth below the eave from `markWallEaves`, both in metres
+through the instance matrix. A depth paint showed the decoded mesh's units are not metres
+(Prague's walls read depths over 30, Boston's under 1); the first version read floors in model
+units and put its bands nowhere near the floors. The same paint showed walls with leftover GLB
+texcoords passing the old `uv.x > 0.5` mark test, so the mark is now `-7`
+(`WALL_EAVE_MARK`), which also keeps `eave-cornices` off unmarked walls.
+Cost: +0.01-0.06 ms typical, +0.04 ms close-up (reports/gfx/sb3, sb3t).
+Module: `src/lib/scenery/storeyBands.ts`.
+
+`ground-shops` fix (same day): the kit's own ground-floor windows were drawn over the shopfront,
+white frames floating in the shop glass. In a shop storey the kit glass now takes the shopfront
+paint, its wall parts in the building's stone, and is no longer treated as a window.
 
 #### Building flags together (2026-12-26)
 
