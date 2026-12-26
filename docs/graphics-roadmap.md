@@ -1169,6 +1169,23 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### The seven-storey block's pitched roofs (2026-12-26)
+
+`d-osm-residential-large` was a flat box behind a parapet everywhere, so Prague's and Hamburg's
+perimeter blocks, which stand under hips and mansards, read as post-war slabs. It gets two
+`regional-roofs` variants on the same walls: `-hip` (dormers, chimneys) and `-mansard`
+(lucarnes); kit, HQ, facade copies, far rungs, and an authored LOD1 each
+(`assets-src/scenery/lod1/`, 100 triangles; the simplifier declines them). `largeBlockForm`
+(`regionalRoofs.ts`) pitches 60 % of them in oceanic, continental and boreal climates, keeps the
+rest flat (the slabs), keeps every block flat in North America, the south and Asia, and above
+32 m; an OSM `roof:shape` wins either way, and a row of the block takes the mansard (hips side by
+side make a sawtooth). LOD0 1,308 → 1,576 / 1,948 triangles, but the flat block has no LOD1, so
+in the distance a pitched one is cheaper: on Prague's survey scenery triangles fell 4–6 %, GPU p50
+1.66 → 1.65, 1.74 → 1.71, 1.78 → 1.75 ms (+2–4 draws). Hamburg 124 has none near its course
+(unchanged). Note: the facade copies are built without `join-scenery-primitives` (it hides the
+pane boxes from `strip-facade-panes.mjs`), and that script, run on the whole folder, rewrites
+committed files on this laptop: run it on a folder of the new files only. reports/gfx/rl3-*.
+
 #### Windows on the hand-authored buildings (2026-12-26)
 
 Hamburg's riverside villa was a windowless white box under its roof (reports/gfx/hh2): the

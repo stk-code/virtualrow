@@ -455,6 +455,12 @@ describe('regional-roofs', () => {
     expect(buildingSpecToKitInstances({ ...at(0), halfWidth: 10 }, KIT_LOOKUP, { terraces: true }).assetId).toBe('d-osm-house-small-x3');
     const block = buildingSpecToKitInstances({ ...at(0), tagKind: 'residential', height: 13, halfWidth: 7, halfDepth: 5 }, KIT_LOOKUP, { terraces: true, roofs: 'arid' });
     expect(block.assetId).toBe('d-osm-residential-medium-flat');
+    // The seven-storey block: pitched among Europe's, flat in the Mediterranean's.
+    const large = (i: number, roofs: 'continental' | 'mediterranean') =>
+      buildingSpecToKitInstances({ ...at(i), tagKind: 'residential', height: 24, halfWidth: 9, halfDepth: 7 }, KIT_LOOKUP, { roofs }).assetId;
+    const europe = new Set(Array.from({ length: 40 }, (_, i) => large(i, 'continental')));
+    expect([...europe].sort()).toEqual(['d-osm-residential-large', 'd-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
+    expect(new Set(Array.from({ length: 40 }, (_, i) => large(i, 'mediterranean')))).toEqual(new Set(['d-osm-residential-large']));
     const shop = buildingSpecToKitInstance({ ...at(0), tagKind: 'commercial', height: 14, halfWidth: 10, halfDepth: 7 }, KIT_LOOKUP, { roofs: 'mediterranean' });
     expect(shop.assetId).toBe('d-osm-commercial-medium');
   });

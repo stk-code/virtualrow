@@ -707,6 +707,83 @@ def d_osm_residential_medium_flat():
 def d_osm_residential_medium_mansard():
     return "d-osm","14200 x 10450 x 14300mm (OSM residential medium, mansard roof)",_residential_medium("mansard")
 
+def _residential_large(form):
+    """The seven-storey block's walls, windows and entrance, under `form`:
+    the flat roof behind a parapet it always had, a hip with dormers (the
+    pitched roof of a north-European city block), or a mansard with lucarnes
+    (Paris, Prague, Vienna)."""
+    w, d, wall = 18000, 14000, 24000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    for i in range(7):
+        z = 1800 + i * 3200
+        p.append((box(w + 100, d + 100, 200, (0, 0, z + 1500)), OSM_RES_ROOF))     # floor band
+        for yo in (7050, -7050):
+            for xo in range(-7000, 7001, 2300):
+                p.append((box(1400, 80, 1600, (xo, yo, z)), OSM_COM_GLAZE))
+    p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
+    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    if form == "flat":
+        p.append((box(w + 400, d + 400, 600, (0, 0, wall + 300)), OSM_RES_TRIM))  # parapet cornice
+    elif form == "hip":
+        # 400 mm eaves; a 4.6 m rise over the 14 m depth, about 32 degrees.
+        p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
+        for side in (-1, 1):
+            for xo in (-4600, 0, 4600):
+                y = side * (d / 2 - 1500)
+                p.append((box(1400, 1600, 1700, (xo, y, wall + 1250)), OSM_RES_TRIM))
+                p.append((_hip(1700, 1900, wall + 2100, 600, xo, y), OSM_RES_ROOF))
+                p.append((box(800, 80, 1000, (xo, y + side * 840, wall + 1150)), OSM_COM_GLAZE))
+        for xo in (-6000, 6000):
+            p.append((box(900, 900, 4600, (xo, 1200, wall + 2300)), CHIM))
+    else:  # mansard: a steep lower slope, a shallow top, lucarnes front and back
+        p.append((cq.Workplane("XY").rect(w + 200, d + 200).workplane(offset=3400).rect(w - 3000, d - 3000)
+                  .loft(ruled=True).val().translate((0, 0, wall)), OSM_RES_ROOF))
+        p.append((_hip(w - 3000, d - 3000, wall + 3400, 900), OSM_RES_ROOF))
+        for side in (-1, 1):
+            for xo in range(-6900, 6901, 2300):
+                p.append((box(1300, 1300, 2000, (xo, side * (d / 2 - 550), wall + 1200)), OSM_RES_TRIM))
+                p.append((_hip(1500, 1500, wall + 2200, 500, xo, side * (d / 2 - 550)), OSM_RES_ROOF))
+                p.append((box(800, 80, 1200, (xo, side * (d / 2 + 120), wall + 1100)), OSM_COM_GLAZE))
+        for xo in (-6800, 6800):
+            p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
+    return p
+
+def _residential_large_lod1(form):
+    """The block from afar: its walls and roof, no windows, dormers or bands
+    (the simplifier cannot drop them and keep the silhouette's bounds)."""
+    w, d, wall = 18000, 14000, 24000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    if form == "hip":
+        p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
+        for xo in (-6000, 6000):
+            p.append((box(900, 900, 4600, (xo, 1200, wall + 2300)), CHIM))
+    else:
+        p.append((cq.Workplane("XY").rect(w + 200, d + 200).workplane(offset=3400).rect(w - 3000, d - 3000)
+                  .loft(ruled=True).val().translate((0, 0, wall)), OSM_RES_ROOF))
+        p.append((_hip(w - 3000, d - 3000, wall + 3400, 900), OSM_RES_ROOF))
+        for side in (-1, 1):   # the lucarnes' line, one box a side
+            p.append((box(15100, 1300, 2000, (0, side * (d / 2 - 550), wall + 1200)), OSM_RES_TRIM))
+        for xo in (-6800, 6800):
+            p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
+    return p
+
+def d_osm_residential_large_hip_lod1():
+    return "d-osm","18800 x 14800 x 28600mm (OSM residential large, hipped roof, LOD1)",_residential_large_lod1("hip")
+
+def d_osm_residential_large_mansard_lod1():
+    return "d-osm","18200 x 14450 x 29200mm (OSM residential large, mansard roof, LOD1)",_residential_large_lod1("mansard")
+
+def d_osm_residential_large_hip():
+    return "d-osm","18800 x 14800 x 28600mm (OSM residential large, hipped roof)",_residential_large("hip")
+
+def d_osm_residential_large_mansard():
+    return "d-osm","18200 x 14450 x 29200mm (OSM residential large, mansard roof)",_residential_large("mansard")
+
+d_osm_residential_large_hip = _with_facades(d_osm_residential_large_hip,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+d_osm_residential_large_mansard = _with_facades(d_osm_residential_large_mansard,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+
 d_osm_residential_medium_gable = _with_facades(d_osm_residential_medium_gable,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_flat = _with_facades(d_osm_residential_medium_flat,

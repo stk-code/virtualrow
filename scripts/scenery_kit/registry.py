@@ -573,6 +573,24 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `regional-roofs` — the seven-storey block's pitched roofs (north and central Europe).
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip,
+    d_osm_residential_large_mansard,
+)
+MODELS.update({
+    "d-osm-residential-large-hip": d_osm_residential_large_hip,
+    "d-osm-residential-large-mansard": d_osm_residential_large_mansard,
+})
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_lod1,
+    d_osm_residential_large_mansard_lod1,
+)
+LOD1_MODELS.update({
+    "d-osm-residential-large-hip": d_osm_residential_large_hip_lod1,
+    "d-osm-residential-large-mansard": d_osm_residential_large_mansard_lod1,
+})
+
 # `regional-roofs` — homes with a front veranda (the American South, Australia).
 from .tier_d_osm import (  # noqa: E402
     d_osm_house_small_veranda,

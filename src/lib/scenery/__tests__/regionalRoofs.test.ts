@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REGIONAL_ROOF_WEIGHTS, ROOF_FORMS, ROOF_VARIANT_BASES, roofFormFor, roofVariantId, roofedTerraceId } from '../regionalRoofs';
+import { LARGE_BLOCK, LARGE_BLOCK_PITCHED, REGIONAL_ROOF_WEIGHTS, ROOF_FORMS, ROOF_VARIANT_BASES, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from '../regionalRoofs';
 import { existsSync } from 'node:fs';
 import { TREE_CLIMATES } from '../treeClimate';
 
@@ -54,6 +54,32 @@ describe('roofVariantId', () => {
     expect(roofVariantId('d-osm-residential-medium', 'gambrel')).toBe('d-osm-residential-medium-mansard');
     expect(roofVariantId('d-osm-residential-medium', 'gable')).toBe('d-osm-residential-medium-gable');
     expect(roofVariantId('d-osm-residential-medium', 'hip')).toBe('d-osm-residential-medium');
+  });
+});
+
+describe('largeBlockForm', () => {
+  const forms = (climate: Parameters<typeof roofFormFor>[0], height = 24, inRow = false) =>
+    Array.from({ length: 4000 }, (_, id) => largeBlockForm(climate, roofFormFor(climate, id), id, undefined, height, inRow));
+
+  it('pitches about its share of the seven-storey blocks in north and central Europe, and keeps the rest flat', () => {
+    for (const climate of ['oceanic', 'continental', 'boreal'] as const) {
+      const pitched = forms(climate).filter((f) => f !== null).length / 4000;
+      expect(pitched).toBeCloseTo(LARGE_BLOCK_PITCHED.share, 1);
+    }
+    expect(new Set(forms('continental').map((f) => (f ? roofVariantId(LARGE_BLOCK, f) : LARGE_BLOCK)))).toEqual(
+      new Set([LARGE_BLOCK, `${LARGE_BLOCK}-hip`, `${LARGE_BLOCK}-mansard`]),
+    );
+  });
+
+  it('keeps every block flat elsewhere, above the height a pitched roof is drawn on, and where OSM tags it flat', () => {
+    for (const climate of ['na-east', 'mediterranean', 'arid', 'east-asia'] as const) expect(forms(climate).every((f) => f === null)).toBe(true);
+    expect(forms('continental', LARGE_BLOCK_PITCHED.maxHeightM + 1).every((f) => f === null)).toBe(true);
+    fc.assert(fc.property(fc.nat(), (id) => largeBlockForm('continental', 'steep', id, 'flat', 24, false) === null));
+  });
+
+  it('takes a tagged pitched roof anywhere, and a row of blocks a mansard, never a sawtooth of hips', () => {
+    fc.assert(fc.property(fc.nat(), (id) => largeBlockForm('na-east', 'hip', id, 'hipped', 24, false) !== null));
+    expect(forms('oceanic', 24, true).every((f) => f === null || roofVariantId(LARGE_BLOCK, f) === `${LARGE_BLOCK}-mansard`)).toBe(true);
   });
 });
 

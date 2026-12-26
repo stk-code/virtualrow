@@ -40,7 +40,7 @@ import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette'
 import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
 import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
-import { roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
+import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
 
@@ -266,7 +266,14 @@ export const buildingSpecToKitInstances = (
   const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
   const single = row.count * row.rows === 1;
   // `regional-roofs` — a home, or a row of them under one roof, wears its region's roof form.
-  const form = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
+  const regionForm = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
+  // The seven-storey block is flat but in Europe's perimeter blocks (`largeBlockForm`).
+  const form =
+    key.assetId === LARGE_BLOCK
+      ? regionForm && options.roofs
+        ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
+        : null
+      : regionForm;
   const assetId =
     built && !single
       ? form
