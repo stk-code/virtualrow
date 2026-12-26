@@ -21,7 +21,7 @@ export const MASONRY = {
     [0.55, 0.45, 0.3], // buff
     [0.27, 0.17, 0.13], // brownstone
     [0.36, 0.12, 0.12], // plum
-    [0.13, 0.08, 0.07], // dark clinker (Hamburg, Amsterdam)
+    [0.19, 0.115, 0.095], // dark clinker (Hamburg, Amsterdam); darker read black at noon
     [0.66, 0.56, 0.4], // cream brick (Milwaukee, Cambridge gault)
   ] as const,
   renders: [

@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'wall-bounce': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A kit building wall turned from the sun takes the bounce light of the sunlit street and facades, so shaded brick no longer reads black',
+  },
   'block-balconies': {
     minTier: 'low',
     phase: 3,

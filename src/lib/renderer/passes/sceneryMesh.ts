@@ -632,6 +632,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `storey-bands` — string courses on the floor lines and a plinth.
   // `masonry-palette` — another colour of the wall's material for a share of buildings.
   `const MASONRY_PALETTE: bool = ${graphics?.['masonry-palette'] === true};\n` +
+  // `wall-bounce` — street and facade bounce light on a kit wall in shade.
+  `const WALL_BOUNCE: bool = ${graphics?.['wall-bounce'] === true};\nconst WALL_BOUNCE_K: f32 = 0.24;\n` +
   // `roof-palette` — another tile or slate for a share of roofs.
   `const ROOF_PALETTE: bool = ${graphics?.['roof-palette'] === true};\n` +
   `const STOREY_BANDS: bool = ${graphics?.['storey-bands'] === true};\n` +

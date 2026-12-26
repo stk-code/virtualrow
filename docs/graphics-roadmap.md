@@ -1169,6 +1169,24 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Shaded brick, and wall-bounce (2026-12-26)
+
+A shaded brick wall read black. Unpicked with `-flag` shots on Boston 61: with `regional-buildings`
+off the same wall is grey (56 sRGB), with it on near black (6). Two causes. The regional bricks
+were darker than real masonry (luminance down to 0.065; real brick is 0.12 to 0.25), and below
+about 0.15 the ACES toe flattens a shaded wall to nothing. The fixes:
+
+- **Brick floor.** The seven darkest regional walls are lifted to luminance 0.13 to 0.18, same hue,
+  and a test holds every regional wall at 0.12 or more. The masonry palette's clinker is lifted to
+  match (0.19, 0.115, 0.095). Sunlit red walls go 49 → 89 in red, which matches photographs.
+- **`wall-bounce`** (added to the plan, **experimental**, from `low`). The hemisphere ambient
+  ignores what the sunlit street and the facades opposite throw back onto a wall in shade. A kit
+  building's wall now takes `0.24 × sun height × (1 − direct sun)`, tinted by the sun. That is
+  near zero at golden hour, where the ambient already carries the scene. The shaded balcony wall
+  goes 8 → 18 sRGB, enough to show brick and balconies. GPU p50 on Boston: 3.30 → 3.31
+  (bow-crew-midday), 3.10 → 3.10 (chase-bank-golden), 1.49 → 1.49 ms (phone-chase-low).
+  reports/gfx/wb1, wb2.
+
 #### block-balconies (2026-12-26)
 
 `block-balconies` (added to the plan, **experimental**, from `low`): the flat seven-storey block was

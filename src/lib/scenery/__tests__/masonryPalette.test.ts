@@ -69,6 +69,12 @@ describe('masonryPalette', () => {
 
 // `roof-palette`: a district of one roof colour. A share of roofs take
 // another of their own material: tile another tile, slate another slate.
+describe('masonryPalette bricks', () => {
+  it('holds every brick at luminance 0.12 or more: a darker one read black in shade', () => {
+    for (const c of MASONRY.bricks) expect(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]).toBeGreaterThanOrEqual(0.12);
+  });
+});
+
 describe('roofRecolour', () => {
   const seeds = Array.from({ length: 300 }, (_, i) => -1 + i / 150);
   const TILE: [number, number, number] = [0.5, 0.18, 0.1];

@@ -629,7 +629,15 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     ambientLit = ambient * lighting.ambient.rgb * mix(vec3<f32>(1.0), clamp(hue, vec3<f32>(0.6), vec3<f32>(1.6)), 0.45 * side);
   }
   let leafShade = foliageShade(n.y, halfLambert, sunVis) * select(vec3<f32>(1.0), mix(lighting.ambient.rgb, sunTint, halfLambert * sunVis), SKY_IBL);
-  let shade = select(ambientLit + halfLambert * halfLambert * 0.75 * sunVis * sunTint, leafShade, leaf) * aoMul;
+  var shade = select(ambientLit + halfLambert * halfLambert * 0.75 * sunVis * sunTint, leafShade, leaf) * aoMul;
+  // `wall-bounce` — a kit building's wall turned from the sun still takes
+  // the light the sunlit street and the facades across it throw back: a
+  // shaded brick wall read black under the hemisphere ambient alone. It
+  // grows with the sun's height and fades where the sun reaches the wall.
+  if (WALL_BOUNCE && paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5 && !leaf) {
+    let direct = clamp(dot(n, sun), 0.0, 1.0) * sunVis;
+    shade = shade + WALL_BOUNCE_K * max(sun.y, 0.0) * (1.0 - abs(n.y)) * (1.0 - direct) * sunTint * aoMul;
+  }
   let inst = instances[in.instance];
   var lit = albedo * shade;
   // #890 FR3 / #846 FR9 — a d-osm kit building's windows carry the sentinel
