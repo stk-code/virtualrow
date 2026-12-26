@@ -824,8 +824,9 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `eave-cornices` — walls the decoder marked, never a works or a roof.
     const cornices = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'eave-cornices').flags;
     expect(sceneryFeatureWgsl(cornices)).toContain('const EAVE_CORNICES: bool = true;');
-    expect(sceneryMeshWgsl).toContain('if (EAVE_CORNICES && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {');
-    expect(sceneryMeshWgsl).toContain('eaveCornice(in.uv.y * length(instances[in.instance].model[1].xyz)');
+    expect(sceneryMeshWgsl).toContain('if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {');
+    expect(sceneryMeshWgsl).toContain('let mD = in.uv.y * length(instances[in.instance].model[1].xyz);');
+    expect(sceneryMeshWgsl).toContain('let ec = eaveCornice(mD, mFp, bSeed);');
     // A marked wall is told by a value no GLB texcoord takes.
     expect(sceneryMeshWgsl).not.toContain('in.uv.x > 0.5 && (roofCode');
     // A shop storey takes over the kit's ground-floor glass.
@@ -834,16 +835,16 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `masonry-palette` — the wall's own colour, before the grain, not a works.
     const masonry = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'masonry-palette').flags;
     expect(sceneryFeatureWgsl(masonry)).toContain('const MASONRY_PALETTE: bool = true;');
-    expect(sceneryMeshWgsl).toContain('albedo = albedo * masonryRecolour(mpBase, bSeed) / max(mpBase, vec3<f32>(1e-3));');
-    expect(sceneryMeshWgsl).toContain('if (MASONRY_PALETTE && abs(nW.y) < 0.25 && !industrial) {');
+    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);');
+    expect(sceneryMeshWgsl).toContain('if (MASONRY_PALETTE && abs(ny) < 0.25) {');
     // `roof-palette` — roofs and a mansard's steep slopes, each on its lane.
     const roofs = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'roof-palette').flags;
     expect(sceneryFeatureWgsl(roofs)).toContain('const ROOF_PALETTE: bool = true;');
-    expect(sceneryMeshWgsl).toContain('albedo = albedo * roofRecolour(rpBase, bSeed) / max(rpBase, vec3<f32>(1e-3));');
+    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * roofRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);');
     // `storey-bands` — on marked walls, in metres through the instance matrix.
     const bands = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'storey-bands').flags;
     expect(sceneryFeatureWgsl(bands)).toContain('const STOREY_BANDS: bool = true;');
-    expect(sceneryMeshWgsl).toContain('var sb = storeyBands(sbY, in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);');
+    expect(sceneryMeshWgsl).toContain('var sb = storeyBands(sbY, mD, mFp, bSeed);');
     // `ground-shops` — shares the early affine slot with a works' cladding.
     const shops = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'ground-shops').flags;
     expect(sceneryFeatureWgsl(shops)).toContain('const GROUND_SHOPS: bool = true;');

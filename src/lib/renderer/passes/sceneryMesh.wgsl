@@ -164,6 +164,30 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
   let d = world.xyz - frame.camPos;
   out.worldDist = length(vec3<f32>(d.x, 0.0, d.z));
   out.color = in.color;
+  // `masonry-palette` / `roof-palette` — another brick or render for a
+  // share of walls, another tile or slate for a share of roofs. Everything
+  // they read is per vertex (the authored colour, the regional multiplier,
+  // the normal, the building's seed), so they run here, not per pixel. A
+  // terrace instance recolours as one (its houses part only per pixel).
+  let pp = instances[ii].paint;
+  if ((MASONRY_PALETTE || ROOF_PALETTE) && pp.x < 0.5 && pp.w > 0.5 && in.uv.z < 0.5) {
+    let c = in.color.rgb;
+    let glazingV = c.b > WINDOW_MIN_B && c.b > c.g * WINDOW_B_OVER_G && c.b > c.r * WINDOW_B_OVER_R;
+    let codeV = u32(pp.w + 0.5);
+    let industrialV = (codeV / KIT_INDUSTRIAL_BIT) % 2u == 1u;
+    let roofV = (codeV % KIT_INDUSTRIAL_BIT) / 32u > 0u;
+    let ny = out.worldNormal.y;
+    let lane = select(pp.z, pp.y, ny > 0.6);
+    let base = c * select(vec3<f32>(1.0), unpackRegionalMul(lane), lane > 0.5);
+    if (!glazingV && !industrialV) {
+      // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
+      if (MASONRY_PALETTE && abs(ny) < 0.25) {
+        out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
+      } else if (ROOF_PALETTE && abs(ny) >= 0.25 && roofV) {
+        out.color = vec4<f32>(c * roofRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
+      }
+    }
+  }
   out.toCamera = frame.camPos - world.xyz;
   out.instance = ii;
   out.worldPos = world.xyz;
@@ -427,22 +451,6 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       ddx.y = -ddx.y;
       ddy.y = -ddy.y;
       let detail = textureSampleGrad(albedoTex, albedoSampler, kitAtlasUv(tile, uv), ddx / KIT_MATERIAL_GRID, ddy / KIT_MATERIAL_GRID).rgb;
-      // `masonry-palette` — another brick or render for a share of buildings
-      // (not a works), on the wall's own colour before the grain.
-      // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
-      if (MASONRY_PALETTE && abs(nW.y) < 0.25 && !industrial) {
-        // Judged on the wall's final colour (with `regional-buildings`'
-        // multiplier, applied further down), applied as a factor here.
-        let mpBase = in.color.rgb * select(vec3<f32>(1.0), unpackRegionalMul(paint.z), paint.z > 0.5);
-        albedo = albedo * masonryRecolour(mpBase, bSeed) / max(mpBase, vec3<f32>(1e-3));
-      }
-      // `roof-palette` — another tile or slate for a share of roofs, a
-      // mansard's steep slopes too (their lane is the wall's, as below).
-      if (ROOF_PALETTE && abs(nW.y) >= 0.25 && roofCode > 0u && !industrial) {
-        let rpLane = select(paint.z, paint.y, up);
-        let rpBase = in.color.rgb * select(vec3<f32>(1.0), unpackRegionalMul(rpLane), rpLane > 0.5);
-        albedo = albedo * roofRecolour(rpBase, bSeed) / max(rpBase, vec3<f32>(1e-3));
-      }
       albedo = albedo * clamp(detail * KIT_DETAIL_GAIN, vec3<f32>(0.0), vec3<f32>(2.0));
       // `kit-weathering` — the wear a wall shows past the atlas grain: rain
       // streaks, patchy render, and a deck's formwork joints (no roof code).
@@ -465,22 +473,26 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let wvU = select(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.x, up);
         albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);
       }
-      // `eave-cornices` — a cornice of the building's stone under the eave,
-      // its shadow under it, a frieze on some (`markWallEaves`: uv.x WALL_EAVE_MARK and
-      // uv.y the depth below the wall's eave, in model units).
-      if (EAVE_CORNICES && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
-        let ec = eaveCornice(in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);
-        albedo = mix(albedo, surroundStone(bSeed) * 0.95, ec.x * 0.9);
-        albedo = albedo * (1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y);
-      }
-      // `storey-bands` — string courses on the kit's floor lines and a plinth
-      // (none under a shopfront `ground-shops` painted).
-      if (STOREY_BANDS && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
-        // In metres: the decoded mesh's units are the instance matrix's.
-        let sbY = in.worldPos.y - instances[in.instance].model[3].y;
-        var sb = storeyBands(sbY, in.uv.y * length(instances[in.instance].model[1].xyz), max(length(dWx), length(dWy)), bSeed);
-        sb.x = select(sb.x, 0.0, sbY < 0.7 && icAffine.w < 0.999);
-        albedo = mix(albedo, surroundStone(bSeed) * 0.9, sb.x * 0.85) * (1.0 - 0.45 * sb.y);
+      // `eave-cornices` and `storey-bands` share one block on a wall the
+      // decoder marked (`markWallEaves`: uv.x WALL_EAVE_MARK, uv.y the depth
+      // below the wall's eave in model units, metres through the matrix):
+      // a cornice of the building's stone under the eave with its shadow and,
+      // on some, a frieze; string courses on the kit's floor lines and a
+      // plinth (none under a shopfront `ground-shops` painted).
+      if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+        let mD = in.uv.y * length(instances[in.instance].model[1].xyz);
+        let mFp = max(length(dWx), length(dWy));
+        let mStone = surroundStone(bSeed);
+        if (EAVE_CORNICES) {
+          let ec = eaveCornice(mD, mFp, bSeed);
+          albedo = mix(albedo, mStone * 0.95, ec.x * 0.9) * ((1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y));
+        }
+        if (STOREY_BANDS) {
+          let sbY = in.worldPos.y - instances[in.instance].model[3].y;
+          var sb = storeyBands(sbY, mD, mFp, bSeed);
+          sb.x = select(sb.x, 0.0, sbY < 0.7 && icAffine.w < 0.999);
+          albedo = mix(albedo, mStone * 0.9, sb.x * 0.85) * (1.0 - 0.45 * sb.y);
+        }
       }
     }
   }

@@ -1162,8 +1162,21 @@ another tile (deep red, brown, orange, weathered), slate another slate (blue-gre
 green-grey, pale). The material is kept, because `regional-buildings` already chooses it per
 region (Prague is mostly red tile, and stays tile). Judged on the final roof colour (its regional
 lane: a roof's paint.y, a mansard's steep slope the wall's paint.z, as the shader does) and
-applied early as a factor; per house in a terrace (`terrace-units`' seed), so a row's roofs differ
-as real ones do. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high).
+applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Both palettes now
+run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
+crosses several houses within one triangle, and its houses part only per pixel.
+
+#### Building flags together, twelve (2026-12-26)
+
+With `eave-cornices`, `ground-shops`, `storey-bands`, `masonry-palette` and `roof-palette` added
+(baseline: the tier defaults, an empty spec; `none` also turns off the ready flags and doubles the
+apparent cost): +0.20-0.34 ms typical (6-9%), +0.07-0.12 ms phone, +0.50-0.79 ms on a close
+wall-filled frame (reports/gfx/opt1, opt1t). A leave-one-out on the close-up (reports/gfx/loo)
+gave each flag's share: window-detail 0.21, wall-variety 0.16, eave-cornices 0.10, ground-shops
+0.10, storey-bands 0.09, masonry-palette 0.09, terrace-units 0.07 ms, the rest about 0. Two cuts
+followed: the palettes read only per-vertex values, so they moved to the vertex shader and cost
+nothing measurable; cornices and bands share one block (depth, pixel size, stone once). The
+close-ups went from 4.10 to 3.97 ms and 3.23 to 3.15 ms, the frames unchanged.
 
 #### Building flags together (2026-12-26)
 
