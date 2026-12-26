@@ -777,31 +777,31 @@ const FEATURE_INFO = {
   'wall-bounce': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A kit building wall turned from the sun takes the bounce light of the sunlit street and facades, so shaded brick no longer reads black',
   },
   'block-balconies': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Four in ten of the plain flat seven-storey blocks carry two stacks of balconies up each long side, slab and solid front, a door behind each',
   },
   'block-setbacks': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third of the flat seven-storey blocks step their top storey back behind a terrace rail, so a skyline of them is not one roofline repeated',
   },
   'masonry-commercial': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Half the four-storey commercial blocks are masonry with punched windows, a glazed ground floor, a cornice and parapet, instead of glass bands and steel mullions',
   },
   'oriel-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Four in ten of the gabled and mansard three-storey blocks stand with two bay windows up the street front (bow fronts, oriels)',
   },
   'eave-cornices': {

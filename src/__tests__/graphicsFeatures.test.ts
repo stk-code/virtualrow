@@ -206,7 +206,9 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // building group (2026-12-26, the standing 2026-12-24 decision): masonry-palette, roof-palette,
     // relief-clears-buildings from basic; window-detail, wall-variety, window-surrounds,
     // industrial-cladding, terrace-units, eave-cornices, storey-bands, ground-shops from medium.
-    expect(ready.length).toBe(117);
+    // building variants and wall-bounce (owner's decision, 2026-12-26): oriel-fronts, masonry-commercial,
+    // block-setbacks, block-balconies, wall-bounce from low.
+    expect(ready.length).toBe(122);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

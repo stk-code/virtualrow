@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Building variants graduated (2026-12-26)
+
+Owner's decision: `oriel-fronts`, `masonry-commercial`, `block-setbacks`, `block-balconies` and
+`wall-bounce` are **ready** from `low`. Each measured within ±0.02 ms GPU when added (see their
+sections), and together they raise Boston 61 from 18.0 to 25.5 effective building models and
+Prague 14 from 8.6 to 13.3 (below). A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every
+tier's 90 s row, 7.8 minutes in all.
+
 #### Repetition, measured (2026-12-26)
 
 How repetitive the buildings are, from the route surveys' model counts (`scenery.models`, `d-*`
