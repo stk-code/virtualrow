@@ -1169,6 +1169,22 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### The building group graduated (2026-12-26)
+
+By the standing decision of 2026-12-24 (proven flags turn on by default, in groups, each checked
+with a pacing run), the building shader flags are **ready**: `masonry-palette`, `roof-palette`
+(both per vertex, about 0 ms) and `relief-clears-buildings` (placement only) from **basic**;
+`window-detail`, `wall-variety`, `window-surrounds`, `industrial-cladding`, `terrace-units`,
+`eave-cornices`, `storey-bands` and `ground-shops` from **medium**. Together they measured +0.20–0.34
+ms on typical desktop shots and up to +0.77 ms on building close-ups (Radeon VII), too much to hand
+the low and basic tiers, as with `embankment-scrub`. Pacing: `webgpu-frame-pacing.spec.ts` on the
+laptop GPU, all five tiers held their p95 budget over 90 s rows, no frame over 50 ms, no stall of
+100 ms (run with `PW_LOCAL_CHROME=/usr/bin/chromium PW_EXTRA_CHROME_ARGS=--use-angle=vulkan` and a
+config without the default's SwiftShader flags; with the default config the engine declines and the
+spec passes on the decline in seconds, which proves nothing). 117 ready flags. The kit-model
+variants (`oriel-fronts`, `masonry-commercial`, `block-setbacks`) stay experimental: kit swaps wait
+on the model decision.
+
 #### Tall blocks in masonry, a wider brick range (2026-12-26)
 
 Boston's seven-storey blocks were one wine red, or clapboard: `regionalLookFor` let the

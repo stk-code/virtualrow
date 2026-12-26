@@ -203,7 +203,10 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // ground-late (owner's decision, 2026-12-25).
     // embankment-scrub from medium (owner's decision, 2026-12-25).
     // governor-detail (owner's decision, 2026-12-25).
-    expect(ready.length).toBe(106);
+    // building group (2026-12-26, the standing 2026-12-24 decision): masonry-palette, roof-palette,
+    // relief-clears-buildings from basic; window-detail, wall-variety, window-surrounds,
+    // industrial-cladding, terrace-units, eave-cornices, storey-bands, ground-shops from medium.
+    expect(ready.length).toBe(117);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
