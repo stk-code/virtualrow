@@ -159,8 +159,21 @@ export type DecodedScenery = Awaited<ReturnType<GlbDecoderPool['decode']>>;
  * or it is a kit tree, whose UV lane holds the leaf codes. Without them a
  * card rung draws its cards as solid squares. Pure.
  */
-export const rungKeepsUvs = (id: string, rung: Pick<DecodedScenery, 'albedo'>): boolean =>
-  !!rung.albedo || sceneryFolderFor(id) === 'tier-e';
+export const rungKeepsUvs = (id: string, rung: Partial<Pick<DecodedScenery, 'albedo' | 'uvs'>>): boolean =>
+  !!rung.albedo || sceneryFolderFor(id) === 'tier-e' || (rung.uvs !== undefined && carriesPaneMarks(rung.uvs));
+
+/**
+ * `glass-variety` / `window-detail` — a flat rung (no texture) whose decoder
+ * marked window panes (`markWindowPanes`: a pane's flat vertex, uv.z 0, has
+ * its id and (u, v) in uv.xy). Without its UVs every pane reads the zero
+ * buffer: one id, no frame, no room.
+ */
+const carriesPaneMarks = (uvs: Float32Array): boolean => {
+  for (let i = 0; i + 2 < uvs.length; i += 3) {
+    if (uvs[i + 2] === 0 && (uvs[i] !== 0 || uvs[i + 1] !== 0)) return true;
+  }
+  return false;
+};
 
 export type DecodedSceneryLods = DecodedScenery & { lod1?: DecodedScenery; lod0_hq?: DecodedScenery; far?: DecodedScenery };
 
