@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'oriel-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Four in ten of the gabled and mansard three-storey blocks stand with two bay windows up the street front (bow fronts, oriels)',
+  },
   'eave-cornices': {
     minTier: 'low',
     phase: 3,

@@ -28,6 +28,7 @@ export interface OsmBuildingOptions {
   readonly terracesNear?: boolean | undefined;
   readonly regionalBuildings?: boolean | undefined;
   readonly regionalRoofs?: boolean | undefined;
+  readonly orielFronts?: boolean | undefined;
   readonly buildingVariety?: boolean | undefined;
   readonly bankFooting?: boolean | undefined;
   readonly gardenBoundaries?: boolean | undefined;
@@ -71,6 +72,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= REPEAT_NEAR_METRES } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
+    oriels: options.orielFronts === true,
   });
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const groups = kitGroups.map((group) => {

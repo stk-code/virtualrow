@@ -19,7 +19,9 @@ describe('readCameraAim', () => {
     expect(readCameraAim(host(undefined))).toBeNull();
     expect(readCameraAim(host({ at: [0, 0], distanceM: 1, eyeY: 1 }))).toBeNull();
     expect(readCameraAim(host({ at: [0, Number.NaN, 0], distanceM: 1, eyeY: 1 }))).toBeNull();
-    expect(readCameraAim(host({ at: [0, 0, 0], distanceM: -5, eyeY: 1 }))).toBeNull();
+    expect(readCameraAim(host({ at: [0, 0, 0], distanceM: 0, eyeY: 1 }))).toBeNull();
+    // A negative distance: the far side of the model (its street front).
+    expect(readCameraAim(host({ at: [0, 0, 0], distanceM: -5, eyeY: 1 }))).toEqual({ at: [0, 0, 0], distanceM: -5, eyeY: 1 });
     expect(readCameraAim(undefined)).toBeNull();
   });
 });
@@ -53,5 +55,9 @@ describe('aimCamera', () => {
         },
       ),
     );
+    // A negative distance stands as far on the other side.
+    const r = rig();
+    aimCamera(r, vec3(1000, 0, 0), host({ at: [0, 10, 0], distanceM: -60, eyeY: 3 }));
+    expect([r.position[0], r.position[2]]).toEqual([-60, 0]);
   });
 });

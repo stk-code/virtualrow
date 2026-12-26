@@ -573,6 +573,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `oriel-fronts` — the three-storey block with bay windows up its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_oriel,
+    d_osm_residential_medium_mansard_oriel,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-oriel": d_osm_residential_medium_gable_oriel,
+    "d-osm-residential-medium-mansard-oriel": d_osm_residential_medium_mansard_oriel,
+})
+
 # `regional-roofs` — the seven-storey block's pitched roofs (north and central Europe).
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_hip,

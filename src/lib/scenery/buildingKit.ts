@@ -40,6 +40,7 @@ import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette'
 import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
 import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
+import { orielVariantId } from './orielFronts';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -194,6 +195,8 @@ export interface BuildingKitOptions {
   roofs?: TreeClimate | null;
   /** `regional-roofs` — at most this many of the climate's roof forms (the tier's `maxRoofForms`). */
   roofForms?: number;
+  /** `oriel-fronts` — a share of the gabled and mansard three-storey blocks take bay windows. */
+  oriels?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -219,6 +222,7 @@ export const buildingSpecToKitInstance = (
     variety: options.variety === true,
     roofs: options.roofs ?? null,
     ...(options.roofForms !== undefined ? { roofForms: options.roofForms } : {}),
+    oriels: options.oriels === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -274,7 +278,7 @@ export const buildingSpecToKitInstances = (
         ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
         : null
       : regionForm;
-  const assetId =
+  const roofedId =
     built && !single
       ? form
         ? roofedTerraceId(key.assetId, row.count, row.rows, form)
@@ -282,6 +286,8 @@ export const buildingSpecToKitInstances = (
       : form
         ? roofVariantId(key.assetId, form)
         : key.assetId;
+  // `oriel-fronts` — a share of the blocks with bay windows up the front.
+  const assetId = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;

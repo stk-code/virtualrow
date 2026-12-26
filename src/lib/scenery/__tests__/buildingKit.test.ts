@@ -461,6 +461,11 @@ describe('regional-roofs', () => {
     const europe = new Set(Array.from({ length: 40 }, (_, i) => large(i, 'continental')));
     expect([...europe].sort()).toEqual(['d-osm-residential-large', 'd-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
     expect(new Set(Array.from({ length: 40 }, (_, i) => large(i, 'mediterranean')))).toEqual(new Set(['d-osm-residential-large']));
+    // `oriel-fronts` — the gabled block, with bay windows on some, only with the flag.
+    const gabled = (i: number, oriels: boolean) =>
+      buildingSpecToKitInstances({ ...at(i), tagKind: 'residential', height: 13, halfWidth: 7, halfDepth: 5 }, KIT_LOOKUP, { roofs: 'oceanic', roofForms: 1, oriels }).assetId;
+    expect(new Set(Array.from({ length: 40 }, (_, i) => gabled(i, true)))).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-oriel']));
+    expect(new Set(Array.from({ length: 40 }, (_, i) => gabled(i, false)))).toEqual(new Set(['d-osm-residential-medium-gable']));
     const shop = buildingSpecToKitInstance({ ...at(0), tagKind: 'commercial', height: 14, halfWidth: 10, halfDepth: 7 }, KIT_LOOKUP, { roofs: 'mediterranean' });
     expect(shop.assetId).toBe('d-osm-commercial-medium');
   });

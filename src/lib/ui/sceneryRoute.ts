@@ -492,6 +492,8 @@ export interface EngineRouteOptions {
   terracesNear?: boolean;
   /** `regional-roofs` — the commonest OSM-kit homes under their region's roof forms (`scenery/regionalRoofs.ts`). */
   regionalRoofs?: boolean;
+  /** `oriel-fronts` — a share of the three-storey blocks with bay windows up the front (`scenery/orielFronts.ts`). */
+  orielFronts?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */

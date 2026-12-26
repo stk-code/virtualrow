@@ -8,7 +8,8 @@
 //   window.__ROWER3D_CAMERA_AIM = { at: [x, y, z], distanceM: 150, eyeY: 2 }
 //
 // and the camera stands `distanceM` from `at`, on the boat's side of it, at
-// height `eyeY`, looking at `at`. Never read without `testSeamsEnabled`.
+// height `eyeY`, looking at `at`; a negative `distanceM` stands as far on
+// the other side (a building's street front). Never read without `testSeamsEnabled`.
 // ============================================================================
 
 import { testSeamsEnabled } from '../../deployEnv';
@@ -30,7 +31,7 @@ export const readCameraAim = (host: unknown): CameraAim | null => {
   const { at, distanceM, eyeY } = raw;
   if (!Array.isArray(at) || at.length !== 3) return null;
   const [x, y, z]: unknown[] = at;
-  if (!finite(x) || !finite(y) || !finite(z) || !finite(distanceM) || !(distanceM > 0) || !finite(eyeY)) return null;
+  if (!finite(x) || !finite(y) || !finite(z) || !finite(distanceM) || distanceM === 0 || !finite(eyeY)) return null;
   return { at: [x, y, z], distanceM, eyeY };
 };
 

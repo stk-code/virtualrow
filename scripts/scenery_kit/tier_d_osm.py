@@ -698,6 +698,54 @@ def _residential_medium(form):
             p.append((box(800, 800, 4300, (xo, 0, wall + 2150)), CHIM))
     return p
 
+def _pane(pts):
+    """A flat window pane through the four points, wound as given (outward
+    by the right hand)."""
+    return cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*q) for q in pts], close=True))
+
+def _oriels(w, d, wall):
+    """`oriel-fronts` — two bay windows up the street front of the three-storey
+    block, over its outer window bays (x = +-5000): a three-sided bow 2.4 m
+    wide at the wall, 1.4 m across the front and 0.8 m deep, from the plinth
+    to the eave, glazed on all three faces at each floor (Boston's bow
+    fronts, the Erker of Prague and Hamburg)."""
+    p = []
+    base, front, depth, z0 = 2400, 1400, 800, 500
+    y0 = d / 2
+    for cx in (-5000, 5000):
+        prof = [(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)]
+        bay = cq.Workplane("XY").polyline(prof).close().extrude(wall - z0).val().translate((0, 0, z0))
+        p.append((bay, OSM_RES_WALL))
+        p.append((cq.Workplane("XY").polyline([(cx - base / 2 - 100, y0), (cx + base / 2 + 100, y0),
+                  (cx + front / 2 + 150, y0 + depth + 150), (cx - front / 2 - 150, y0 + depth + 150)]).close()
+                  .extrude(250).val().translate((0, 0, wall - 50)), OSM_RES_TRIM))       # the bow's cap
+        out = 20
+        for z in (2200, 5400, 8600):
+            h = 1400
+            zl, zh = z - h / 2, z + h / 2
+            yf = y0 + depth + out
+            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)]), OSM_COM_GLAZE))
+            for sx in (-1, 1):
+                # The slanted face from (base/2, 0) to (front/2, depth), its pane at the middle.
+                ax, ay = cx + sx * base / 2, y0
+                bx, by = cx + sx * front / 2, y0 + depth
+                mx, my = (ax + bx) / 2, (ay + by) / 2
+                tx, ty = bx - ax, by - ay
+                ln = math.hypot(tx, ty)
+                tx, ty = tx / ln, ty / ln
+                nx, ny = ty * sx, -tx * sx
+                if ny < 0:
+                    nx, ny = -nx, -ny
+                hw = 250
+                q = [(mx - tx * hw + nx * out, my - ty * hw + ny * out), (mx + tx * hw + nx * out, my + ty * hw + ny * out)]
+                pts = [(q[0][0], q[0][1], zl), (q[1][0], q[1][1], zl), (q[1][0], q[1][1], zh), (q[0][0], q[0][1], zh)]
+                # Wind it to face (nx, ny): the right-hand normal of the first edge then up is (ty', -tx').
+                ex, ey = q[1][0] - q[0][0], q[1][1] - q[0][1]
+                if ey * 1 * nx - ex * ny < 0:
+                    pts.reverse()
+                p.append((_pane(pts), OSM_COM_GLAZE))
+    return p
+
 def d_osm_residential_medium_gable():
     return "d-osm","14600 x 10600 x 14900mm (OSM residential medium, gable roof)",_residential_medium("gable")
 
@@ -784,6 +832,16 @@ d_osm_residential_large_hip = _with_facades(d_osm_residential_large_hip,
 d_osm_residential_large_mansard = _with_facades(d_osm_residential_large_mansard,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
 
+def d_osm_residential_medium_gable_oriel():
+    return "d-osm","14600 x 11550 x 14900mm (OSM residential medium, gable roof, oriels)",_residential_medium("gable") + _oriels(14000, 10000, 10000)
+
+def d_osm_residential_medium_mansard_oriel():
+    return "d-osm","14200 x 11550 x 14300mm (OSM residential medium, mansard roof, oriels)",_residential_medium("mansard") + _oriels(14000, 10000, 10000)
+
+d_osm_residential_medium_gable_oriel = _with_facades(d_osm_residential_medium_gable_oriel,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_mansard_oriel = _with_facades(d_osm_residential_medium_mansard_oriel,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_gable = _with_facades(d_osm_residential_medium_gable,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_flat = _with_facades(d_osm_residential_medium_flat,

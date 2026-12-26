@@ -1,5 +1,5 @@
 {
-  "totalBytes": 9981228,
+  "totalBytes": 10027432,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1696,6 +1696,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-gable-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-oriel.glb",
+      "bytes": 27220,
+      "triangles": 296,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.3,
+        "maxX": 7.3,
+        "minZ": -5.95,
+        "maxZ": 5.3001,
+        "extentX": 14.6,
+        "extentZ": 11.2501,
+        "radius": 7.3,
+        "centreX": 0,
+        "centreZ": -0.325
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-oriel.lod0_hq.glb",
+        "bytes": 63016,
+        "triangles": 4316
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-oriel.far.glb",
+        "bytes": 2752,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-gable": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable.glb",
       "bytes": 13752,
@@ -1720,6 +1747,33 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable.far.glb",
         "bytes": 2752,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-mansard-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-oriel.glb",
+      "bytes": 18984,
+      "triangles": 676,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.1,
+        "maxX": 7.1,
+        "minZ": -5.9498,
+        "maxZ": 5.1999,
+        "extentX": 14.2,
+        "extentZ": 11.1497,
+        "radius": 7.1,
+        "centreX": 0,
+        "centreZ": -0.3749
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-oriel.lod0_hq.glb",
+        "bytes": 76492,
+        "triangles": 5944
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-oriel.far.glb",
+        "bytes": 2876,
         "triangles": 18
       }
     },

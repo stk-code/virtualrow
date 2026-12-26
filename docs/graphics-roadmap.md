@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### oriel-fronts (2026-12-26)
+
+`oriel-fronts` (added to the plan, **experimental**, from `low`): the three-storey block is the
+commonest kit building on the lab's city courses (its gable and mansard variants top the counts on
+Boston 61 and Prague 14), and every one had the same flat four-bay front. Four in ten of the gabled
+and mansard ones (`orielFronts.ts`, by id hash) now draw `<id>-oriel`: two three-sided bay windows
+up the street front over the outer bays, plinth to eave, with a cap, glazed on all three faces at
+each floor (`_oriels` in `scripts/scenery_kit/tier_d_osm.py`): Boston's bow fronts, the Erker of
+Prague and Hamburg. 212 → 296 triangles (gable), 592 → 676 (mansard); kit, HQ, facade copies, far
+rungs. Cost on six survey frames (Boston 61, Prague 14, flag off → on): GPU p50 within ±0.02 ms,
++0–3 draws. The street front faces the river only where the footprint or `building-variety` turns
+it so, so it shows on about half the blocks a rower passes. The lab's `GFX_AIM` takes a negative
+distance now, to stand on the far side of the focus model (its street front). reports/gfx/or5-90.
+
 #### The seven-storey block's pitched roofs (2026-12-26)
 
 `d-osm-residential-large` was a flat box behind a parapet everywhere, so Prague's and Hamburg's
