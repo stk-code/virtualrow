@@ -21,8 +21,8 @@ All on the fork owner's own Cloudflare account (free tier), apart from upstream'
 
 | | Name | URL |
 |---|---|---|
-| App (Cloudflare Pages) | `virtualrow-test` | https://virtualrow-test.pages.dev/virtualrow/test/ |
-| API (Worker) | `virtualrow-api-test` | `TEST_API_URL` in [`test.env`](test.env) |
+| App (static-assets Worker, [`wrangler.web.toml`](wrangler.web.toml)) | `virtualrow-test` | https://virtualrow-test.stk-code.workers.dev/virtualrow/test/ |
+| API (Worker, [`wrangler.api.toml`](wrangler.api.toml)) | `virtualrow-api-test` | https://virtualrow-api-test.stk-code.workers.dev |
 | Database (D1) | `virtualrow-test` | — |
 
 The app is built like upstream's dev tree (`VITE_DEPLOY_ENV=dev`: 🐛 debug panel and
@@ -33,13 +33,17 @@ upstream dev or production data. Landscape bundles are copied from upstream's
 **Not available on the test server:** sign-in with intervals.icu / Concept2 / Strava.
 Their OAuth apps belong upstream and only allow upstream's redirect URIs, and the
 test build carries no client IDs. Rows run as a guest (demo row, or the 🐛 simulators,
-or a real PM5 over Bluetooth). WebXR needs HTTPS, which `*.pages.dev` provides.
+or a real PM5 over Bluetooth). WebXR needs HTTPS, which `*.workers.dev` provides.
+
+The account's `workers.dev` subdomain is `stk-code` (renamed from the owner's name on
+2026-12-26). Cloudflare Pages is not used: `wrangler pages` now delegates to Workers
+and refused the project, so the app is a Worker with `[assets]`.
 
 ## Commands
 
 ```bash
 cd workers/api && npx wrangler login && cd -   # once per machine
-fork-test/setup.sh       # once: D1, Pages project, Worker, secrets; commit the ids it writes
+fork-test/setup.sh       # once: D1, API Worker, secrets; commit the ids and URLs it writes
 fork-test/refresh.sh     # merge origin/dev + branches.txt into test, then npm run verify
 git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push fork test
 fork-test/deploy.sh      # build + publish (web | api | both)
