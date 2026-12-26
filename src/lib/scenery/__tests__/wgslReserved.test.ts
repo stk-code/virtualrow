@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { INDUSTRIAL_CLADDING_WGSL } from '../industrialCladding';
 import { WALL_VARIETY_WGSL } from '../wallVariety';
 import { WINDOW_DETAIL_WGSL } from '../windowDetail';
 
@@ -27,6 +28,7 @@ describe('building WGSL snippets use no reserved word as a name', () => {
   it.each([
     ['wall-variety', WALL_VARIETY_WGSL],
     ['window-detail', WINDOW_DETAIL_WGSL],
+    ['industrial-cladding', INDUSTRIAL_CLADDING_WGSL],
   ])('%s', (_name, wgsl) => {
     const names = declared(wgsl);
     expect(names.length).toBeGreaterThan(5);

@@ -1039,6 +1039,18 @@ scenery pipeline on the GPU ("'patch' is a reserved keyword"); no ride
 could start. `src/lib/scenery/__tests__/wgslReserved.test.ts` now checks the
 building snippets' names against WGSL's reserved words.
 
+#### `industrial-cladding` (2026-12-26, experimental, minTier low)
+
+A mapped works was one huge blank tan box from the water (Boston side survey). An industrial
+kit building now carries `KIT_INDUSTRIAL_BIT` (1024) on its material code, and its walls show
+a column at every 5-7.5 m bay, ribbed sheet panels of slightly different tones, a concrete base
+course (70 % of works), a clerestory band of dark glass with mullions (65 %) and roller doors
+in about a fifth of the bays. Every band fades to its average below a pixel. The shader works
+it out at the top of the fragment as an affine map of the wall colour (`icAffine`, wall · w + rgb):
+in the kit block itself it cost 0.26 ms in registers. Cost (Radeon VII): within noise on the
+typical and phone shots; +0.15 ms on a close-up filled with a works' wall (reports/gfx/ic2, ic3).
+Module: `src/lib/scenery/industrialCladding.ts`.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |

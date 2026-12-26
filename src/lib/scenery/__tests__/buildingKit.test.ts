@@ -25,7 +25,7 @@ import {
 import type { FootprintLookup } from '../sceneryFootprints';
 import { buildingStyleFor, regionalLookFor } from '../regionalBuildings';
 import { REPEAT_OVERLAP } from '../osmTerraces';
-import { kitMaterialFor, packKitMaterial } from '../buildingMaterials';
+import { KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from '../buildingMaterials';
 import { buildingIdFor } from '../buildingPalette';
 import type { SceneryModelFootprint } from '../../utils/sceneryManifest';
 
@@ -243,6 +243,17 @@ describe('OSM look on the kit pick (#1194 FR3)', () => {
     const brick = buildingSpecToKitInstance({ x: 0, z: 0, halfWidth: 4, halfDepth: 3, height: 5, tagKind: 'house', material: 'brick' }, KIT_LOOKUP);
     expect(brick.instance.materialCode).toBe(packKitMaterial(kitMaterialFor({ profile: 'house', id: buildingIdFor({ x: 0, z: 0 }), material: 'brick' })));
     expect((brick.instance.materialCode! % 32) - 1).toBe(0);
+  });
+
+  // `industrial-cladding`: the shader draws bays, cladding ribs, a clerestory
+  // and roller doors on a works' walls only, so the code carries the class.
+  it('marks an industrial building in its material code, above the atlas codes', () => {
+    const works = buildingSpecToKitInstance({ x: 0, z: 0, halfWidth: 20, halfDepth: 12, height: 8, tagKind: 'industrial' }, KIT_LOOKUP);
+    const code = works.instance.materialCode!;
+    expect(code).toBeGreaterThanOrEqual(KIT_INDUSTRIAL_BIT);
+    expect(code % KIT_INDUSTRIAL_BIT).toBe(packKitMaterial(kitMaterialFor({ profile: 'industrial', id: buildingIdFor({ x: 0, z: 0 }) })));
+    const home = buildingSpecToKitInstance({ x: 0, z: 0, halfWidth: 4, halfDepth: 3, height: 5, tagKind: 'house' }, KIT_LOOKUP);
+    expect(home.instance.materialCode!).toBeLessThan(KIT_INDUSTRIAL_BIT);
   });
 });
 

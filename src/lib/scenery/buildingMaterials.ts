@@ -248,8 +248,16 @@ export const kitModelMaterial = (id: string, kitTextured: boolean): KitMaterialL
 export const packKitMaterial = (look: KitMaterialLook): number =>
   1 + MATERIAL_ATLAS_TILE[look.facade] + 32 * (look.roof ? 1 + MATERIAL_ATLAS_TILE[look.roof] : 0);
 
+/**
+ * `industrial-cladding` — added to an industrial building's material code, so
+ * the shader draws a works' bays, ribbed cladding, clerestory and roller
+ * doors on its walls only. Above every atlas code (at most 16 + 32 × 17).
+ */
+export const KIT_INDUSTRIAL_BIT = 1024;
+
 /** The shader's unpacking of {@link packKitMaterial}, and the atlas lookup. */
 export const KIT_MATERIAL_WGSL = /* wgsl */ `
+const KIT_INDUSTRIAL_BIT: u32 = ${KIT_INDUSTRIAL_BIT}u;
 const KIT_MATERIAL_TILE_M: f32 = ${BUILDING_MATERIAL_TILE_M.toFixed(3)};
 const KIT_MATERIAL_GRID: f32 = ${MATERIAL_ATLAS_GRID.toFixed(1)};
 // Detail averages BUILDING_DETAIL_MEAN: dividing by it keeps the kit colour's brightness.

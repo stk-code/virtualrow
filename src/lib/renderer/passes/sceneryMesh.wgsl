@@ -326,6 +326,17 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       }
     }
   }
+  // `industrial-cladding` — a works' wall as wall * w + rgb, worked out here
+  // where few values are live: in the kit block it cost a wall-filled
+  // close-up 0.26 ms in registers (reports/gfx/ic2). Identity elsewhere.
+  var icAffine = vec4<f32>(0.0, 0.0, 0.0, 1.0);
+  if (INDUSTRIAL_CLADDING && in.uv.z < 0.5 && u32(instances[in.instance].paint.w + 0.5) >= KIT_INDUSTRIAL_BIT) {
+    let nI = normalize(in.worldNormal);
+    if (nI.y <= 0.6) {
+      let uI = select(in.worldPos.x, in.worldPos.z, abs(nI.x) > abs(nI.z));
+      icAffine = industrialCladding(uI, in.worldPos.y - instances[in.instance].model[3].y, max(length(dWx), length(dWy)), in.treeSeed);
+    }
+  }
   // A leaf card (uv.z 6 deciduous, 7 evergreen) samples the leaf atlas too.
   let card = in.uv.z > 5.5;
   let textured = (in.uv.z > 0.5 && in.uv.z < 1.5) || card;
@@ -354,7 +365,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // colour: walls by a side projection, the roof (faces up) from above.
   // Glazing keeps its colour, and a bridge's deck (no roof code) too.
   if (paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5) {
-    let code = u32(paint.w + 0.5);
+    // `industrial-cladding` — the class rides above the atlas codes.
+    let codeAll = u32(paint.w + 0.5);
+    let code = codeAll % KIT_INDUSTRIAL_BIT;
+    let industrial = codeAll >= KIT_INDUSTRIAL_BIT;
     let roofCode = code / 32u;
     let nW = normalize(in.worldNormal);
     let up = nW.y > 0.6;
@@ -378,6 +392,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // streaks, patchy render, and a deck's formwork joints (no roof code).
       if (KIT_WEATHERING && !up) {
         albedo = albedo * kitWeathering(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.y, max(length(dWx), length(dWy)), roofCode == 0u);
+      }
+      // `industrial-cladding` — a works' wall shows its frame and skin: bay
+      // columns, ribbed panels, a base course, a clerestory, roller doors.
+      // Worked out at the top of the shader (`icAffine`), applied here.
+      if (INDUSTRIAL_CLADDING && industrial && !up) {
+        albedo = albedo * icAffine.w + icAffine.rgb;
       }
       // `wall-variety` — a building's own shade of its colour, a plinth,
       // string courses and grime at the foot; a roof's own shade and lichen.

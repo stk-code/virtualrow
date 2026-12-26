@@ -37,7 +37,7 @@ import type { SceneryModelFootprint } from '../utils/sceneryManifest';
 import type { FootprintLookup } from './sceneryFootprints';
 import { REPEATED_KIT_IDS, REPEAT_MAX_COUNT, REPEAT_MAX_LARGE, REPEAT_OVERLAP, REPEAT_MAX_ROWS, TERRACE_KIT_IDS, chooseTerrace, terraceId } from './osmTerraces';
 import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette';
-import { facadeFromOsm, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { facadeFromOsm, KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
@@ -267,15 +267,16 @@ export const buildingSpecToKitInstances = (
         flatRoof: spec.roofShape === 'flat',
       })
     : null;
-  const materialCode = packKitMaterial(
-    kitMaterialFor({
-      profile: key.profile,
-      id,
-      material: regional?.facade ?? spec.material,
-      roofMaterial: regional?.roof,
-      roofShape: spec.roofShape,
-    }),
-  );
+  const materialCode =
+    packKitMaterial(
+      kitMaterialFor({
+        profile: key.profile,
+        id,
+        material: regional?.facade ?? spec.material,
+        roofMaterial: regional?.roof,
+        roofShape: spec.roofShape,
+      }),
+    ) + (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0);
   const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;
   const endForEnd = varietyHash !== null && (varietyHash & 1) === 1;
   const rotationY = (spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
