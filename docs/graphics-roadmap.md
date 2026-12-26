@@ -1093,6 +1093,13 @@ and the bundle's footprints) steps back along its bearing as from the water, or 
 Prague's relief went from 16 placements to 10, the far ridges unchanged (reports/gfx/rcb1-prague).
 No frame cost; planning +4 ms once with 3,000 buildings.
 
+#### Building flags together (2026-12-26)
+
+`window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and
+`relief-clears-buildings` all on against the tier defaults (Radeon VII, reports/gfx/tot1, tot1c):
++0.10-0.13 ms on the typical high shots (3-4 %), +0.04-0.07 ms on the phone shots, +0.25 ms
+(+9 %) on a close-up filled with flats.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |
