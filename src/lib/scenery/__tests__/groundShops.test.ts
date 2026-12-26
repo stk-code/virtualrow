@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { SHOPS, GROUND_SHOPS_WGSL, groundShops, shopBayOf, shopStyleOf } from '../groundShops';
+import { SHOPS, GROUND_SHOPS_WGSL, groundShops, shopBayOf, shopGlassMask, shopStyleOf } from '../groundShops';
 
 // `ground-shops`: a town block's ground storey is often shops — pilasters
 // between the bays, shopfront glass over a stall riser, a door, a painted
@@ -68,5 +68,26 @@ describe('groundShops', () => {
 
   it('defines what the scenery shader calls', () => {
     expect(GROUND_SHOPS_WGSL).toContain('fn groundShops(');
+  });
+});
+
+describe('shopGlassMask', () => {
+  const shopSeed = Array.from({ length: 200 }, (_, i) => i * 0.37).find((s) => shopStyleOf(s) === 1)!;
+  it('is glass at a shopfront pane and nowhere above the glass top or below the riser', () => {
+    const bay = SHOPS.bayM[0] + (SHOPS.bayM[1] - SHOPS.bayM[0]) * shopBayOf(shopSeed);
+    // A quarter of the way across a bay, at chest height: glass unless that bay's door stands there.
+    const hits = Array.from({ length: 20 }, (_, k) => shopGlassMask((k + 0.25) * bay, 1.5, 0.001, shopSeed)[0]);
+    expect(hits.some((g) => g > 0.99)).toBe(true);
+    for (const y of [0.2, 3.0, 3.4]) expect(shopGlassMask(0.25 * bay, y, 0.001, shopSeed)[0]).toBe(0);
+  });
+
+  it('is never glass on a building without shops, and stays in [0, 1]', () => {
+    const plain = Array.from({ length: 200 }, (_, i) => i * 0.37).find((s) => shopStyleOf(s) === 0)!;
+    fc.assert(
+      fc.property(fc.double({ min: -50, max: 50, noNaN: true }), fc.double({ min: -1, max: 5, noNaN: true }), fc.double({ min: 0.001, max: 2, noNaN: true }), (u, y, fp) => {
+        const [g] = shopGlassMask(u, y, fp, shopSeed);
+        return g >= 0 && g <= 1 && shopGlassMask(u, y, fp, plain)[0] === 0;
+      }),
+    );
   });
 });

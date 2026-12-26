@@ -380,6 +380,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // close-up 0.26 ms in registers (reports/gfx/ic2). Identity elsewhere.
   var icAffine = vec4<f32>(0.0, 0.0, 0.0, 1.0);
   var shopGlass = false;
+  // `shop-glass` — the shopfront's glass coverage and its shop's hash.
+  var shopG = vec2<f32>(0.0);
   // `ground-shops` shares the slot: a works has no shops.
   let codeI = u32(instances[in.instance].paint.w + 0.5);
   let worksI = INDUSTRIAL_CLADDING && (codeI / KIT_INDUSTRIAL_BIT) % 2u == 1u;
@@ -397,6 +399,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         icAffine = groundShops(uI, yI, fpI, bSeed);
         // The kit's own ground-floor windows give way to the shopfront.
         shopGlass = abs(icAffine.w - 1.0) > 1e-3 || icAffine.r + icAffine.g + icAffine.b > 1e-3;
+        if (SHOP_GLASS) {
+          shopG = gsGlass(uI, yI, fpI, bSeed);
+        }
       }
     }
   }
@@ -663,6 +668,25 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let env = select(skyColourToward(r), GLOSS_WATER, r.y < 0.0) * lighting.ambient.rgb;
     let fresnel = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
     lit = mix(lit, env, clamp(GLOSS_REFLECT_MIN + fresnel, 0.0, GLOSS_REFLECT_MAX));
+  }
+  // `shop-glass` — a shopfront reflects the sky like the storeys' windows,
+  // over the shop's lit interior (warm or cool, brighter or dimmer, one per
+  // shop, darker towards the back of the display), where its flat
+  // near-black read as a void.
+  if (SHOP_GLASS && shopG.x > 0.0) {
+    let rS = reflect(-v, n);
+    let envS = select(skyColourToward(rS) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, rS.y < 0.0);
+    let fresS = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
+    let hS = shopG.y;
+    // The display: lit goods in the window's lower half, the shop dimmer
+    // behind, with racks as soft vertical stripes across the bay.
+    let yS = in.worldPos.y - instances[in.instance].model[3].y;
+    let display = 1.0 - smoothstep(0.9, 2.2, yS);
+    let racks = 0.8 + 0.2 * sin(in.worldPos.x * 3.1 + in.worldPos.z * 3.1 + hS * 40.0);
+    let room = mix(vec3<f32>(0.42, 0.33, 0.22), vec3<f32>(0.28, 0.30, 0.32), fract(hS * 5.7)) * (0.35 + 0.65 * fract(hS * 13.3)) * (0.45 + 0.75 * display * racks);
+    // A shop is lit from inside by day too: its own light, plus some daylight.
+    let paneS = room * (SHOP_ROOM_LIGHT + lighting.ambient.rgb * SHOP_ROOM_DAYLIGHT) + room * vegetation.y * SHOP_ROOM_GLOW;
+    lit = mix(lit, mix(paneS, envS, clamp(SHOP_REFLECT_MIN + fresS, 0.0, 0.6)), shopG.x);
   }
   // `window-detail` — the tint the room gives the dusk glow below.
   var glowTint = vec3<f32>(1.0);

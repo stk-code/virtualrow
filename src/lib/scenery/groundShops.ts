@@ -121,6 +121,32 @@ export const groundShops = (u: number, y: number, fp: number, seed: number): Aff
   return [c[0], c[1], c[2], clamp(w, 0, 1.2)];
 };
 
+/**
+ * `shop-glass` — how much of the point (u, y) is shopfront glass (0..1),
+ * and its shop's hash in [0, 1): the glass `groundShops` paints, without the
+ * mullion, the frame band or a door. The shader lays a reflection and a lit
+ * interior over it, as on the storeys' windows; the flat near-black read as
+ * a void. Pure; the WGSL `gsGlass` is the same.
+ */
+export const shopGlassMask = (u: number, y: number, fp: number, seed: number): [number, number] => {
+  const s = SHOPS;
+  if (shopStyleOf(seed) === 0 || y > s.glassTopM + fp || y < s.riserM - fp) return [0, 0];
+  const bay = mix(s.bayM[0], s.bayM[1], shopBayOf(seed));
+  const t = u / bay;
+  const k = Math.floor(t);
+  const x = (t - k) * bay;
+  const far = smoothstep(bay * 0.1, bay * 0.4, fp);
+  const hb = hash1(k * 3.7 + seed * 53);
+  const frontIn = inside(x, s.pilasterHalfM, bay - s.pilasterHalfM, fp);
+  const mull = clamp((s.mullionHalfM - Math.abs(x - bay * 0.5)) / Math.max(fp, 1e-4) + 0.5, 0, 1) * (1 - far);
+  let g = inside(y, s.riserM, s.glassTopM, fp) * frontIn * (1 - mull);
+  if (hash1(k * 5.3 + seed * 17) < s.doorShare) {
+    const x0 = hb < 0.5 ? s.pilasterHalfM + 0.25 : bay - s.pilasterHalfM - 0.25 - s.doorM;
+    g *= 1 - inside(x, x0, x0 + s.doorM, fp) * inside(y, 0, s.doorTopM, fp);
+  }
+  return [g, hb];
+};
+
 const f = (x: number): string => x.toFixed(4);
 const v3 = (c: readonly number[]): string => `vec3<f32>(${f(c[0]!)}, ${f(c[1]!)}, ${f(c[2]!)})`;
 const S = SHOPS;
@@ -179,5 +205,26 @@ fn groundShops(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
   w = mix(w, ${f(S.pilasterTone)}, pil);
   c = c * (1.0 - pil);
   return vec4<f32>(c, clamp(w, 0.0, 1.2));
+}
+// \`shop-glass\` — see \`shopGlassMask\`: (glass 0..1, the shop's hash).
+fn gsGlass(u: f32, y: f32, fp: f32, seed: f32) -> vec2<f32> {
+  if (fract(sin(seed * 71.3 + 4.7) * 43758.5453) >= ${f(S.share)} || y > ${f(S.glassTopM)} + fp || y < ${f(S.riserM)} - fp) {
+    return vec2<f32>(0.0);
+  }
+  let k4 = max(fp, 1e-4);
+  let bay = mix(${f(S.bayM[0])}, ${f(S.bayM[1])}, fract(sin(seed * 19.1 + 8.3) * 24634.6345));
+  let t = u / bay;
+  let k = floor(t);
+  let x = (t - k) * bay;
+  let far = smoothstep(bay * 0.1, bay * 0.4, fp);
+  let hb = gsHash(k * 3.7 + seed * 53.0);
+  let frontIn = gsInside(x, ${f(S.pilasterHalfM)}, bay - ${f(S.pilasterHalfM)}, fp);
+  let mull = clamp((${f(S.mullionHalfM)} - abs(x - bay * 0.5)) / k4 + 0.5, 0.0, 1.0) * (1.0 - far);
+  var g = gsInside(y, ${f(S.riserM)}, ${f(S.glassTopM)}, fp) * frontIn * (1.0 - mull);
+  if (gsHash(k * 5.3 + seed * 17.0) < ${f(S.doorShare)}) {
+    let x0 = select(bay - ${f(S.pilasterHalfM + 0.25 + S.doorM)}, ${f(S.pilasterHalfM + 0.25)}, hb < 0.5);
+    g = g * (1.0 - gsInside(x, x0, x0 + ${f(S.doorM)}, fp) * gsInside(y, 0.0, ${f(S.doorTopM)}, fp));
+  }
+  return vec2<f32>(g, hb);
 }
 `;

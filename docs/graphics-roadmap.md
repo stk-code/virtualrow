@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### shop-glass (2026-12-27)
+
+`shop-glass` (added to the plan, **experimental**, from `medium`): `ground-shops` painted shopfront
+glass a flat near-black (0.05, 0.06, 0.07), so every shop storey read as a row of black voids under
+the lit, reflecting windows above (reports/gfx/sg4, off). `shopGlassMask` / `gsGlass`
+(`groundShops.ts`) give the glass coverage of a point, without the mullion, the frame band or a
+door, and the shop's hash. Over it the shader lays the sky's reflection (Schlick, floor 0.12, cap
+0.6) and a lit interior: warm or cool, brighter or dimmer per shop, a display zone low in the
+window, racks as soft stripes, its own light (0.45) plus a little daylight, and the dusk glow.
+Prague 14 flag off → on, two runs: GPU p50 3.22 → 3.25 and 3.26 → 3.25 (bow-crew-midday),
+3.16 → 3.18 twice (chase-bank-golden), 1.43 → 1.43 and 1.43 → 1.42 ms (phone-chase-low).
+
 #### The mid-rise office's glazing (2026-12-27)
 
 An audit of the hand-authored tier-D models, window-blue pixels in each kit render's front view,

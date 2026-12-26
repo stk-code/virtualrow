@@ -632,6 +632,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `storey-bands` — string courses on the floor lines and a plinth.
   // `masonry-palette` — another colour of the wall's material for a share of buildings.
   `const MASONRY_PALETTE: bool = ${graphics?.['masonry-palette'] === true};\n` +
+  // `shop-glass` — shopfronts reflect the sky over a lit interior.
+  `const SHOP_GLASS: bool = ${graphics?.['shop-glass'] === true};\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\n` +
   // `wall-bounce` — street and facade bounce light on a kit wall in shade.
   `const WALL_BOUNCE: bool = ${graphics?.['wall-bounce'] === true};\nconst WALL_BOUNCE_K: f32 = 0.24;\n` +
   // `roof-palette` — another tile or slate for a share of roofs.
