@@ -1166,6 +1166,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Mansard cornices and absolute colours (2026-12-26)
+
+- A mansard's wall runs up behind its roof, so its eave (the wall's top) was hidden and its
+  cornice with it. `markWallEaves` now takes a wall's eave at the lowest edge of a roof face near
+  its plane, along it, in its upper third (a porch roof lower down does not count): the curb.
+  Boston's blocks show a stone cornice there, and their dormers one under their own roofs.
+- `roof-palette` told tile from slate on the final colour; a mansard's steep slope is painted in
+  the wall's regional lane (red in a brick region), and the authored roof colours are a neutral
+  dark brown, so Boston's slate mansards came out tile. It now asks the roof's own region colour
+  (authored colour by paint.y).
+- Cornice and band stone, shopfronts and industrial cladding were painted before the regional wall
+  multiplier, which then reddened them in a brick region (Boston's stone came out dark red). They
+  are now divided by that multiplier (`regionalWallMul`) where painted, so they land as painted.
+
 #### Building flags together, twelve (2026-12-26)
 
 With `eave-cornices`, `ground-shops`, `storey-bands`, `masonry-palette` and `roof-palette` added

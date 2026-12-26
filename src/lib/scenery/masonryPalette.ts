@@ -68,11 +68,21 @@ export const masonryRecolour = (c: Rgb, seed: number): [number, number, number] 
   return [clamp01(t[0] * k), clamp01(t[1] * k), clamp01(t[2] * k)];
 };
 
-/** `roof-palette` — another tile for a tile roof, another slate for slate. */
-export const roofRecolour = (c: Rgb, seed: number): [number, number, number] => {
+/** Tile (red over blue) or slate, told on the roof's authored colour. */
+export const isTileColour = (c: Rgb): boolean => c[0] > c[2] * 1.3;
+
+/**
+ * `roof-palette` — another tile for a tile roof, another slate for slate.
+ * `tile` comes from the roof's own colour in its region (authored colour by
+ * `regional-buildings`' roof multiplier): a mansard's steep slope is painted
+ * in the wall's lane (a red brick region reddens its slate), so the final
+ * colour `c` cannot tell the material, and the authored colours (a neutral
+ * dark brown) cannot either.
+ */
+export const roofRecolour = (c: Rgb, seed: number, tile: boolean): [number, number, number] => {
   const h = fract(Math.sin(seed * 29.3 + 7.1) * 43758.5453);
   if (h >= MASONRY.roofShare) return [c[0], c[1], c[2]];
-  const list = c[0] > c[2] * 1.3 ? MASONRY.tiles : MASONRY.slates;
+  const list = tile ? MASONRY.tiles : MASONRY.slates;
   const t = list[Math.min(list.length - 1, Math.floor((h / MASONRY.roofShare) * list.length))]!;
   const k = Math.pow(Math.max(lumOf(c), 1e-4) / lumOf(t), MASONRY.keepLum);
   return [clamp01(t[0] * k), clamp01(t[1] * k), clamp01(t[2] * k)];
@@ -98,14 +108,14 @@ fn masonryRecolour(c: vec3<f32>, seed: f32) -> vec3<f32> {
   let k = pow(lc / dot(t, Y), ${f(MASONRY.keepLum)});
   return clamp(t * k, vec3<f32>(0.0), vec3<f32>(1.0));
 }
-fn roofRecolour(c: vec3<f32>, seed: f32) -> vec3<f32> {
+fn roofRecolour(c: vec3<f32>, seed: f32, tile: bool) -> vec3<f32> {
   let h = fract(sin(seed * 29.3 + 7.1) * 43758.5453);
   if (h >= ${f(MASONRY.roofShare)}) {
     return c;
   }
   let Y = vec3<f32>(0.2126, 0.7152, 0.0722);
   let i = min(u32(h / ${f(MASONRY.roofShare)} * ${MASONRY.tiles.length}.0), ${MASONRY.tiles.length - 1}u);
-  let t = select(${pick(MASONRY.slates, 'i')}, ${pick(MASONRY.tiles, 'i')}, c.r > c.b * 1.3);
+  let t = select(${pick(MASONRY.slates, 'i')}, ${pick(MASONRY.tiles, 'i')}, tile);
   let k = pow(max(dot(c, Y), 1e-4) / dot(t, Y), ${f(MASONRY.keepLum)});
   return clamp(t * k, vec3<f32>(0.0), vec3<f32>(1.0));
 }

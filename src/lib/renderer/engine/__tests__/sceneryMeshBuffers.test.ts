@@ -502,6 +502,41 @@ describe('markWallEaves', () => {
     expect(WALL_EAVE_MARK).toBeLessThan(-2);
   });
 
+  // A mansard: the wall runs up to 10 m behind the roof, whose steep slope
+  // starts at its curb, 7.5 m up and a little out from the wall. The cornice
+  // belongs at the curb, where the wall is seen to end.
+  it('puts a mansard wall\'s eave at the roof\'s curb, not the hidden wall top', () => {
+    const tall = prim({
+      positions: new Float32Array([0, 0, 0, 6, 0, 0, 6, 10, 0, 0, 10, 0]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const slope = prim({
+      positions: new Float32Array([0, 7.5, 0.2, 6, 7.5, 0.2, 6, 10, -1, 0, 10, -1]),
+      normals: new Float32Array([0, 0.45, 0.9, 0, 0.45, 0.9, 0, 0.45, 0.9, 0, 0.45, 0.9]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: ROOF,
+    });
+    const merged = mergeSceneryPrimitives([tall, slope, pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3 + 1]).toBeCloseTo(7.5, 6);
+    expect(merged.uvs[2 * 3 + 1]).toBeCloseTo(-2.5, 6);
+  });
+
+  // A porch roof against the wall halfway up is not the eave.
+  it('keeps the eave at the top when a low roof leans on the wall', () => {
+    const porch = prim({
+      positions: new Float32Array([1, 3, 1.5, 5, 3, 1.5, 5, 3.6, 0, 1, 3.6, 0]),
+      normals: new Float32Array([0, 0.9, 0.4, 0, 0.9, 0.4, 0, 0.9, 0.4, 0, 0.9, 0.4]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: ROOF,
+    });
+    const merged = mergeSceneryPrimitives([side, porch, pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3 + 1]).toBeCloseTo(5, 6);
+  });
+
   it('marks nothing on a model with no glass (a bridge, a bench)', () => {
     const merged = mergeSceneryPrimitives([side, roof]);
     markWallEaves(merged);

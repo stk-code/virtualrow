@@ -184,7 +184,10 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
       if (MASONRY_PALETTE && abs(ny) < 0.25) {
         out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
       } else if (ROOF_PALETTE && abs(ny) >= 0.25 && roofV) {
-        out.color = vec4<f32>(c * roofRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
+        // Tile or slate is the region's roof colour (paint.y), even on a
+        // mansard's steep slope, which is painted in the wall's lane.
+        let roofC = c * select(vec3<f32>(1.0), unpackRegionalMul(pp.y), pp.y > 0.5);
+        out.color = vec4<f32>(c * roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3)), in.color.a);
       }
     }
   }
@@ -461,7 +464,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // columns, ribbed panels, a base course, a clerestory, roller doors.
       // Worked out at the top of the shader (`icAffine`), applied here.
       if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {
-        albedo = albedo * icAffine.w + icAffine.rgb;
+        // Its colours are absolute: divided by the wall's regional
+        // multiplier, applied further down, so they land as they are.
+        albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);
       }
       // `wall-variety` — a building's own shade of its colour, a plinth,
       // string courses and grime at the foot; a roof's own shade and lichen.
@@ -482,7 +487,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
         let mD = in.uv.y * length(instances[in.instance].model[1].xyz);
         let mFp = max(length(dWx), length(dWy));
-        let mStone = surroundStone(bSeed);
+        let mStone = surroundStone(bSeed) / regionalWallMul(paint.z);
         if (EAVE_CORNICES) {
           let ec = eaveCornice(mD, mFp, bSeed);
           albedo = mix(albedo, mStone * 0.95, ec.x * 0.9) * ((1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y));

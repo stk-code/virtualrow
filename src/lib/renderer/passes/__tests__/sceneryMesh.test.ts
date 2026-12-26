@@ -840,7 +840,10 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `roof-palette` — roofs and a mansard's steep slopes, each on its lane.
     const roofs = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'roof-palette').flags;
     expect(sceneryFeatureWgsl(roofs)).toContain('const ROOF_PALETTE: bool = true;');
-    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * roofRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);');
+    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3)), in.color.a);');
+    // Absolute colours on a wall survive the regional multiplier applied later.
+    expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);');
+    expect(sceneryMeshWgsl).toContain('let mStone = surroundStone(bSeed) / regionalWallMul(paint.z);');
     // `storey-bands` — on marked walls, in metres through the instance matrix.
     const bands = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'storey-bands').flags;
     expect(sceneryFeatureWgsl(bands)).toContain('const STOREY_BANDS: bool = true;');
@@ -852,7 +855,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryMeshWgsl).toContain('} else if (yI < 3.8 + fpI) {\n        icAffine = groundShops(uI, yI, fpI, bSeed);');
     expect(sceneryMeshWgsl).toContain('select(bSeed, in.treeSeed, up), up)');
     expect(sceneryMeshWgsl).toContain('if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {');
-    expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb;');
+    expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);');
     expect(sceneryMeshWgsl).toContain('let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);');
     expect(sceneryMeshWgsl).toContain('kitWeathering(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.y, max(length(dWx), length(dWy)), roofCode == 0u)');

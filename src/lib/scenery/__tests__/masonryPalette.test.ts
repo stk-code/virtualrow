@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { MASONRY, MASONRY_PALETTE_WGSL, isBrickColour, masonryRecolour, roofRecolour } from '../masonryPalette';
+import { MASONRY, MASONRY_PALETTE_WGSL, isBrickColour, isTileColour, masonryRecolour, roofRecolour } from '../masonryPalette';
 
 // `masonry-palette`: a row of one kit model all wore the model's own brick.
 // A share of buildings take another colour of their material: brick another
@@ -71,7 +71,7 @@ describe('roofRecolour', () => {
   const reddish = (c: readonly number[]) => c[0]! > c[2]! * 1.3;
 
   it('recolours about the set share and leaves the rest', () => {
-    const changed = seeds.filter((s) => key(roofRecolour(TILE, s)) !== key(TILE)).length;
+    const changed = seeds.filter((s) => key(roofRecolour(TILE, s, true)) !== key(TILE)).length;
     expect(changed / seeds.length).toBeGreaterThan(MASONRY.roofShare - 0.12);
     expect(changed / seeds.length).toBeLessThan(MASONRY.roofShare + 0.12);
   });
@@ -80,10 +80,10 @@ describe('roofRecolour', () => {
     const tiles = new Set<string>();
     const slates = new Set<string>();
     for (const s of seeds) {
-      const t = roofRecolour(TILE, s);
+      const t = roofRecolour(TILE, s, true);
       expect(reddish(t)).toBe(true);
       tiles.add(key(t));
-      const sl = roofRecolour(SLATE, s);
+      const sl = roofRecolour(SLATE, s, false);
       expect(reddish(sl)).toBe(false);
       slates.add(key(sl));
     }
@@ -91,10 +91,19 @@ describe('roofRecolour', () => {
     expect(slates.size).toBeGreaterThanOrEqual(MASONRY.slates.length);
   });
 
+  // A mansard's slate under a red brick region's wall multiplier comes out
+  // reddish; its authored grey still says slate.
+  it('keeps a reddened slate a slate, told by its authored colour', () => {
+    const authored: [number, number, number] = [0.15, 0.15, 0.16];
+    const reddened: [number, number, number] = [0.2, 0.1, 0.09];
+    expect(isTileColour(authored)).toBe(false);
+    for (const s of seeds) expect(reddish(roofRecolour(reddened, s, isTileColour(authored))) && key(roofRecolour(reddened, s, false)) !== key(reddened)).toBe(false);
+  });
+
   it('stays in range for any colour', () => {
     fc.assert(
       fc.property(fc.tuple(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true })), fc.double({ min: -1, max: 1, noNaN: true }), (c, s) => {
-        for (const x of roofRecolour(c, s)) {
+        for (const x of roofRecolour(c, s, isTileColour(c))) {
           expect(x).toBeGreaterThanOrEqual(0);
           expect(x).toBeLessThanOrEqual(1);
         }

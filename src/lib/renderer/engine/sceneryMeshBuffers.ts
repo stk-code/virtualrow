@@ -470,7 +470,10 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   }
   const q = Math.max((hi - lo) * 0.01, 1e-6);
   // Per plane: its horizontal, the span along it, and the tops at both ends.
-  type Wall = { hx: number; hz: number; min: number; max: number; topMin: number; topMax: number };
+  type Wall = { hx: number; hz: number; ux: number; uz: number; off: number; min: number; max: number; topMin: number; topMax: number; low: number; curb: number };
+  // Roof faces (flat, unglazed, not sideways): their lowest edges, for a
+  // mansard's curb.
+  const roofs: number[] = [];
   const walls = new Map<string, Wall>();
   const wallOf = new Array<Wall | undefined>(count);
   for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
@@ -484,14 +487,18 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
     const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!;
     const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!;
     const len = Math.hypot(nx, ny, nz);
-    if (len === 0 || Math.abs(ny) > 0.3 * len) continue;
+    if (len === 0) continue;
+    if (Math.abs(ny) > 0.3 * len) {
+      roofs.push(t);
+      continue;
+    }
     const hl = Math.hypot(nx, nz);
     const ux = nx / hl;
     const uz = nz / hl;
     const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round((ux * pos[a * 3]! + uz * pos[a * 3 + 2]!) / q)}`;
     let w = walls.get(key);
     if (!w) {
-      w = { hx: uz, hz: -ux, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity };
+      w = { hx: uz, hz: -ux, ux, uz, off: ux * pos[a * 3]! + uz * pos[a * 3 + 2]!, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity, low: Infinity, curb: Infinity };
       walls.set(key, w);
     }
     for (const v of [a, b, c]) {
@@ -499,6 +506,7 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
       w.min = Math.min(w.min, h);
       w.max = Math.max(w.max, h);
+      w.low = Math.min(w.low, pos[v * 3 + 1]!);
     }
   }
   for (let v = 0; v < count; v += 1) {
@@ -510,11 +518,31 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
     if (h - w.min <= eps) w.topMin = Math.max(w.topMin, y);
     if (w.max - h <= eps) w.topMax = Math.max(w.topMax, y);
   }
+  // A mansard's wall runs up behind its roof: the eave is where the roof
+  // starts, its lowest edge near the wall's plane, along it, in the wall's
+  // upper third (a porch roof leaning on it lower down is not the eave).
+  const near = 4 * q;
+  for (const t of roofs) {
+    const vs = [mesh.indices[t]!, mesh.indices[t + 1]!, mesh.indices[t + 2]!];
+    const bottom = Math.min(...vs.map((v) => pos[v * 3 + 1]!));
+    for (const w of walls.values()) {
+      const top = Math.max(w.topMin, w.topMax);
+      if (bottom >= top || bottom < w.low + (2 / 3) * (top - w.low)) continue;
+      const touches = vs.some((v) => {
+        if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
+        const x = pos[v * 3]!;
+        const z = pos[v * 3 + 2]!;
+        const h = x * w.hx + z * w.hz;
+        return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
+      });
+      if (touches) w.curb = Math.min(w.curb, bottom);
+    }
+  }
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
     if (!w) continue;
     mesh.uvs[v * 3] = WALL_EAVE_MARK;
-    mesh.uvs[v * 3 + 1] = Math.max(w.topMin, w.topMax) - pos[v * 3 + 1]!;
+    mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - pos[v * 3 + 1]!;
   }
 };
 

@@ -193,6 +193,12 @@ fn unpackRegionalMul(packed: f32) -> vec3<f32> {
   let c = vec3<f32>(f32(p / 65536u), f32((p / 256u) % 256u), f32(p % 256u));
   return exp2((c - 1.0) / 254.0 * ${LOG_SPAN.toFixed(1)} + ${LOG_MIN.toFixed(1)});
 }
+// The multiplier a wall's lane puts on it (1 for an unset lane): what an
+// absolute colour painted on the wall earlier (a cornice's stone, a shop's
+// fascia) is divided by, so the regional pass leaves it as painted.
+fn regionalWallMul(lane: f32) -> vec3<f32> {
+  return select(vec3<f32>(1.0), unpackRegionalMul(lane), lane > 0.5);
+}
 `;
 
 const pick = <T extends { weight: number }>(choices: readonly T[], h: number): T | undefined => {
