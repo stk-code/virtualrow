@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'masonry-commercial': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the four-storey commercial blocks are masonry with punched windows, a glazed ground floor, a cornice and parapet, instead of glass bands and steel mullions',
+  },
   'oriel-fronts': {
     minTier: 'low',
     phase: 3,

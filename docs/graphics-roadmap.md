@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### masonry-commercial (2026-12-26)
+
+`masonry-commercial` (added to the plan, **experimental**, from `low`): `d-osm-commercial-medium`
+(about as common on Boston 61 as the large residential block) was one glass-banded box with steel
+mullions everywhere, though an old city's commercial streets are mostly masonry. Half of them
+(`masonryCommercial.ts`, by id hash) draw `<id>-masonry`: punched windows on three upper floors
+front and back (the facade build adds the sides), a glazed ground floor between piers, a cornice,
+a parapet with coping; walls in the kit's residential wall colour, so the region's brick or
+render and `masonry-palette` reach them, and no colour is added to the biome. Flat panes: 160
+triangles against the glass box's 228. Boston, flag off → on: GPU p50 1.96 → 1.95, 1.75 → 1.75,
+1.82 → 1.83 (surveys), 3.28 → 3.26 (bow-crew-midday), 1.53 → 1.52 ms (phone-chase-low), +1 draw.
+reports/gfx/mc3-80.
+
 #### oriel-fronts (2026-12-26)
 
 `oriel-fronts` (added to the plan, **experimental**, from `low`): the three-storey block is the

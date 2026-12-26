@@ -746,6 +746,32 @@ def _oriels(w, d, wall):
                 p.append((_pane(pts), OSM_COM_GLAZE))
     return p
 
+def d_osm_commercial_medium_masonry():  # 20 x 14 x 14
+    """`masonry-commercial` — the four-storey commercial block as the older
+    city builds it: a masonry wall with punched windows front and back, a
+    glazed ground floor between piers, a cornice and a parapet; the walls'
+    colour (brick or render) comes from the region, like the homes'."""
+    w, d, wall = 20000, 14000, 13500
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, ys, zc, ww, wh):
+        # Flat, 20 mm proud, wound to face out (+y front, -y back).
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    for ys in (1, -1):
+        for xo in (-7500, -2500, 2500, 7500):
+            p.append((pane(xo, ys, 1700, 3600, 2600), OSM_COM_GLAZE))              # ground-floor glass
+        for z in (4700, 7700, 10700):
+            for xo in range(-8400, 8401, 2400):
+                p.append((pane(xo, ys, z, 1300, 1900), OSM_COM_GLAZE))
+    p.append((box(w + 600, d + 600, 500, (0, 0, wall - 150)), OSM_RES_TRIM))     # cornice
+    p.append((box(w, d, 900, (0, 0, wall + 550)), OSM_RES_WALL))                  # parapet
+    p.append((box(w + 200, d + 200, 150, (0, 0, wall + 1075)), OSM_RES_TRIM))    # its coping
+    return "d-osm","20600 x 14600 x 15150mm (OSM commercial medium, masonry)",p
+
+d_osm_commercial_medium_masonry = _with_facades(d_osm_commercial_medium_masonry,
+    facade_windows(20000, 14000, (4700, 7700, 10700), 1300, 1900, 2400, faces="s"))
+
 def d_osm_residential_medium_gable():
     return "d-osm","14600 x 10600 x 14900mm (OSM residential medium, gable roof)",_residential_medium("gable")
 

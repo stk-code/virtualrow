@@ -573,6 +573,14 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `masonry-commercial` — the commercial block in masonry with punched windows.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_medium_masonry,
+)
+MODELS.update({
+    "d-osm-commercial-medium-masonry": d_osm_commercial_medium_masonry,
+})
+
 # `oriel-fronts` — the three-storey block with bay windows up its front.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable_oriel,

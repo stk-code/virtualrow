@@ -1,0 +1,20 @@
+/**
+ * `masonry-commercial` (docs/graphics-roadmap.md) — the four-storey
+ * commercial block was one glass-banded box with steel mullions everywhere,
+ * though an old city's commercial streets are mostly masonry with punched
+ * windows. A share of them now draw `<id>-masonry`
+ * (scripts/scenery_kit/tier_d_osm.py): punched windows front and back, a
+ * glazed ground floor, a cornice and parapet, walls in the region's brick or
+ * render. A building picks by its id hash. Pure.
+ */
+import { hashBuildingId } from './buildingPalette';
+
+/** The kit models with a `-masonry` sibling. */
+export const MASONRY_COMMERCIAL_BASES: ReadonlySet<string> = new Set(['d-osm-commercial-medium']);
+
+/** The share of those that take it. */
+export const MASONRY_COMMERCIAL_SHARE = 0.5;
+
+/** The model a building of `id` draws with in place of `assetId`. */
+export const masonryCommercialId = (assetId: string, id: number): string =>
+  MASONRY_COMMERCIAL_BASES.has(assetId) && (hashBuildingId(id ^ 0x71d3c2e9) % 1000) / 1000 < MASONRY_COMMERCIAL_SHARE ? `${assetId}-masonry` : assetId;

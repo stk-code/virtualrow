@@ -363,6 +363,7 @@
     terracesNear: graphicsFlags()['terraces-near'],
     regionalRoofs: graphicsFlags()['regional-roofs'],
     orielFronts: graphicsFlags()['oriel-fronts'],
+    masonryCommercial: graphicsFlags()['masonry-commercial'],
     regionalReeds: graphicsFlags()['regional-reeds'],
     gardenBoundaries: graphicsFlags()['garden-boundaries'],
     bankFooting: graphicsFlags()['bank-footing'],

@@ -41,6 +41,7 @@ import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packK
 import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { orielVariantId } from './orielFronts';
+import { masonryCommercialId } from './masonryCommercial';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -197,6 +198,8 @@ export interface BuildingKitOptions {
   roofForms?: number;
   /** `oriel-fronts` — a share of the gabled and mansard three-storey blocks take bay windows. */
   oriels?: boolean;
+  /** `masonry-commercial` — half the commercial blocks in masonry with punched windows. */
+  masonryCommercial?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -223,6 +226,7 @@ export const buildingSpecToKitInstance = (
     roofs: options.roofs ?? null,
     ...(options.roofForms !== undefined ? { roofForms: options.roofForms } : {}),
     oriels: options.oriels === true,
+    masonryCommercial: options.masonryCommercial === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -287,7 +291,9 @@ export const buildingSpecToKitInstances = (
         ? roofVariantId(key.assetId, form)
         : key.assetId;
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
-  const assetId = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
+  const oriel = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
+  // `masonry-commercial` — half the commercial blocks in masonry.
+  const assetId = options.masonryCommercial === true ? masonryCommercialId(oriel, buildingIdFor(spec)) : oriel;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;

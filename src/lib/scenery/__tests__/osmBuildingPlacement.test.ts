@@ -23,4 +23,22 @@ describe('placeOsmBuildings', () => {
     expect(ids({ regionalRoofs: true, orielFronts: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-oriel']));
     expect(ids({ regionalRoofs: true })).toEqual(new Set(['d-osm-residential-medium-gable']));
   });
+
+  it('builds some commercial blocks in masonry with `masonry-commercial`, none without', () => {
+    const shops = blocks.map((b) => ({ ...b, tagKind: 'commercial', halfWidth: 10, halfDepth: 7, height: 14 }));
+    const placed = (masonryCommercial: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: shops,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options: { masonryCommercial },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(placed(true)).toEqual(new Set(['d-osm-commercial-medium', 'd-osm-commercial-medium-masonry']));
+    expect(placed(false)).toEqual(new Set(['d-osm-commercial-medium']));
+  });
 });

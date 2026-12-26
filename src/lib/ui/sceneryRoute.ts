@@ -494,6 +494,8 @@ export interface EngineRouteOptions {
   regionalRoofs?: boolean;
   /** `oriel-fronts` — a share of the three-storey blocks with bay windows up the front (`scenery/orielFronts.ts`). */
   orielFronts?: boolean;
+  /** `masonry-commercial` — half the commercial blocks in masonry (`scenery/masonryCommercial.ts`). */
+  masonryCommercial?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */
