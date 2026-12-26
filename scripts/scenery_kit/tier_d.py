@@ -9,6 +9,7 @@ import json as _json  # noqa: F401
 import struct as _struct  # noqa: F401
 
 from .palette import (  # noqa: F401
+    OSM_COM_GLAZE,
     BARN_RF,
     BARN_ST,
     BLOCK_MOD,
@@ -333,6 +334,25 @@ def d_ce_02():  # panelak slab 60x14x26
         p.append((box(60000,600,900,(0,7000,z+800)), PBALC))    # balcony band
     for xo in range(-27000,27001,6000):
         p.append((box(200,14200,26000,(xo,0,13000)), PJOINT))   # vertical joints
+    # Two windows in every 6 m panel on every floor of both long faces, one in
+    # each 3 m end panel; the gable ends stay blank, as on the real slabs. The
+    # LOD0 window pass's 3.25 m storeys missed the 3.1 m joints and left only
+    # the top floor glazed. Flat panes in the window sentinel blue (the
+    # shader draws frames on them), 20 mm proud.
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (7000 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        if ys > 0:
+            pts.reverse()
+        return cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*q) for q in pts], close=True))
+    for sx in (-1, 1):   # the blank gable ends: a cladding skin the window pass leaves alone
+        p.append((box(100,14000,26000,(sx*30050,0,13000)), PANEL))
+    centres = [-28500] + [c + s for c in range(-24000, 24001, 6000) for s in (-1500, 1500)] + [28500]
+    for i in range(8):
+        zc = 1600 + i * 3100 + 1500
+        for ys in (1, -1):
+            for xc in centres:
+                p.append((pane(xc, ys, zc, 1600, 1500), OSM_COM_GLAZE))
     return "d","60000 x 14000 x 26000mm (D-CE)",p
 
 def d_ce_03():  # riverside villa 16x14x14

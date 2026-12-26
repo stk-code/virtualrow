@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10177916,
+  "totalBytes": 10180888,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2164,24 +2164,24 @@
     },
     "d-ce-02-panelak-block": {
       "path": "assets/scenery/tier-d/d-ce-02-panelak-block.glb",
-      "bytes": 13192,
-      "triangles": 378,
+      "bytes": 16164,
+      "triangles": 988,
       "compressed": true,
       "footprint": {
         "minX": -30.1,
         "maxX": 30.1,
         "minZ": -7.3003,
-        "maxZ": 7.1009,
+        "maxZ": 7.099,
         "extentX": 60.2,
-        "extentZ": 14.4012,
+        "extentZ": 14.3993,
         "radius": 30.1,
         "centreX": 0,
-        "centreZ": -0.0997
+        "centreZ": -0.1007
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-ce-02-panelak-block.lod0_hq.glb",
-        "bytes": 36220,
-        "triangles": 2592
+        "bytes": 232880,
+        "triangles": 20188
       }
     },
     "d-ce-03-riverside-villa": {

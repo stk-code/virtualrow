@@ -47,7 +47,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'c25-ramp-abutment': { minX: -5, maxX: 5, minZ: -5.1, maxZ: 5.1, extentX: 10, extentZ: 10.2, radius: 5.1, centreX: 0, centreZ: 0 },
   'c26-ramp-embankment': { minX: -4.9994, maxX: 4.9994, minZ: -14, maxZ: 14, extentX: 9.9987, extentZ: 28, radius: 14, centreX: 0, centreZ: 0 },
   'd-ce-01-baroque-church-onion': { minX: -14.02, maxX: 14.02, minZ: -8.0208, maxZ: 8.0208, extentX: 28.04, extentZ: 16.0417, radius: 14.02, centreX: 0, centreZ: 0 },
-  'd-ce-02-panelak-block': { minX: -30.1, maxX: 30.1, minZ: -7.3003, maxZ: 7.1009, extentX: 60.2, extentZ: 14.4012, radius: 30.1, centreX: 0, centreZ: -0.0997 },
+  'd-ce-02-panelak-block': { minX: -30.1, maxX: 30.1, minZ: -7.3003, maxZ: 7.099, extentX: 60.2, extentZ: 14.3993, radius: 30.1, centreX: 0, centreZ: -0.1007 },
   'd-ce-03-riverside-villa': { minX: -8.8962, maxX: 8.5, minZ: -9.2499, maxZ: 7.8991, extentX: 17.3962, extentZ: 17.149, radius: 8.6981, centreX: -0.1981, centreZ: -0.6754 },
   'd-ce-04-hydro-weir-house': { minX: -21, maxX: 21, minZ: -6.02, maxZ: 6.02, extentX: 42, extentZ: 12.04, radius: 21, centreX: 0, centreZ: 0 },
   'd-gb-01-terrace-brick': { minX: -12.02, maxX: 12.02, minZ: -5.1999, maxZ: 4.0194, extentX: 24.04, extentZ: 9.2193, radius: 12.02, centreX: 0, centreZ: -0.5903 },

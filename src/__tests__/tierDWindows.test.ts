@@ -42,4 +42,12 @@ describe('tier-D buildings at LOD0', () => {
       .filter((id) => !materialColours(join(DIR, `${id}.glb`)).some(([r, g, b]) => isKitWindowColour(r, g, b)));
     expect(windowless).toEqual([]);
   });
+
+  it('glazes every floor of the panel slab, not only its top one', () => {
+    // The LOD0 pass's 3.25 m storeys missed the slab's 3.1 m joints and left
+    // seven of its eight floors blank (378 triangles, reports/gfx/cg4074);
+    // its recipe now lays 320 panes itself (640 triangles of them).
+    const manifest = JSON.parse(readFileSync(join(process.cwd(), 'public/assets/scenery/manifest.json'), 'utf8')) as { models: Record<string, { triangles: number }> };
+    expect(manifest.models['d-ce-02-panelak-block']?.triangles).toBeGreaterThanOrEqual(378 + 600);
+  });
 });

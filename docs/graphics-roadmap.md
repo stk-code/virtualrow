@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### The panel slab's windows (2026-12-26)
+
+Prague's panel slab (`d-ce-02-panelak-block`, 60 m long, eight floors) stood by the river as a tan
+wall with one row of windows under its roof. The LOD0 window pass (`_bare_wall_windows`) assumes
+3.25 m storeys, so on the slab's 3.1 m floor joints every window but the top row collided with a
+joint or the balcony band and was dropped. The recipe now lays its own glazing: two windows in
+every 6 m panel on every floor of both long faces, one in each 3 m end panel, 320 flat panes in
+the window sentinel blue. A thin cladding skin keeps the gable ends blank, as on the real slabs.
+378 → 988 triangles; GPU p50 on Prague 14 3.22 → 3.21 (bow-crew-midday), 3.16 → 3.16 ms
+(chase-bank-golden). A test holds the count. reports/gfx/cg4074 (before), pk1 (after).
+
 #### house-crossgables (2026-12-26)
 
 `house-crossgables` (added to the plan, **experimental**, from `low`): the three-storey block,
