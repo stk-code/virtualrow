@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-setbacks (2026-12-26)
+
+`block-setbacks` (added to the plan, **experimental**, from `low`): the flat seven-storey block
+(every large block in North America, the south and Asia, and Europe's slabs) stood to one roofline,
+so a skyline of them was one box repeated. A third of the flat ones (`blockSetbacks.ts`, by id
+hash; never a pitched one) draw `<id>-setback`: six storeys, then the top storey stepped back 2 m
+behind a terrace rail, with terrace doors. Flat panes: 384 triangles against the flat block's
+1,308 (it has no LOD1), so the variant is cheaper. Boston 61, flag off → on: GPU p50 1.95 → 1.93,
+1.75 → 1.75, 1.82 → 1.82 (surveys), 3.26 → 3.19 (bow-crew-midday), 1.52 → 1.51 ms
+(phone-chase-low); scenery triangles −0–4 %, +0–3 draws. From the water the step is subtle; it
+reads in the skyline from the bridges. reports/gfx/sb1.
+
 #### masonry-commercial (2026-12-26)
 
 `masonry-commercial` (added to the plan, **experimental**, from `low`): `d-osm-commercial-medium`

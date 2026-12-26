@@ -746,6 +746,41 @@ def _oriels(w, d, wall):
                 p.append((_pane(pts), OSM_COM_GLAZE))
     return p
 
+def d_osm_residential_large_setback():  # 18 x 14 x 25
+    """`block-setbacks` — the flat seven-storey block with its top storey
+    stepped back 2 m behind a terrace rail: a different roofline in the
+    skyline, where the flat blocks all stood to one height."""
+    w, d, wall, inset = 18000, 14000, 21000, 2000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, y, zc, ww, wh):
+        # Flat, 20 mm proud of the wall at y, wound to face away from the middle.
+        yy = y + (20 if y > 0 else -20)
+        pts = [(xc - ww / 2, yy, zc - wh / 2), (xc + ww / 2, yy, zc - wh / 2), (xc + ww / 2, yy, zc + wh / 2), (xc - ww / 2, yy, zc + wh / 2)]
+        return _pane(pts if y < 0 else pts[::-1])
+    for i in range(6):
+        z = 1800 + i * 3200
+        p.append((box(w + 100, d + 100, 200, (0, 0, z + 1500)), OSM_RES_ROOF))     # floor band
+        for yo in (7050, -7050):
+            for xo in range(-7000, 7001, 2300):
+                p.append((pane(xo, yo - 50 if yo > 0 else yo + 50, z, 1400, 1600), OSM_COM_GLAZE))
+    p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
+    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(w + 300, d + 300, 300, (0, 0, wall + 150)), OSM_RES_TRIM))      # terrace slab edge
+    for sy in (-1, 1):                                                           # terrace rail
+        p.append((box(w, 80, 1000, (0, sy * (d / 2 - 40), wall + 800)), OSM_RES_TRIM))
+    for sx in (-1, 1):
+        p.append((box(80, d, 1000, (sx * (w / 2 - 40), 0, wall + 800)), OSM_RES_TRIM))
+    tw, td, th = w - 2 * inset, d - 2 * inset, 3000
+    p.append((box(tw, td, th, (0, 0, wall + 300 + th / 2)), OSM_RES_WALL))       # the top storey
+    for yo in (td / 2 + 40, -(td / 2 + 40)):
+        for xo in range(-5750, 5751, 2300):
+            p.append((pane(xo, yo - 40 if yo > 0 else yo + 40, wall + 300 + 1250, 1400, 2100), OSM_COM_GLAZE))   # terrace doors
+    p.append((box(tw + 400, td + 400, 250, (0, 0, wall + 300 + th + 125)), OSM_RES_TRIM)) # its roof edge
+    return "d-osm","18300 x 14300 x 24550mm (OSM residential large, set-back top storey)",p
+
+d_osm_residential_large_setback = _with_facades(d_osm_residential_large_setback,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(6)], 1400, 1600, 2300, faces="s"))
+
 def d_osm_commercial_medium_masonry():  # 20 x 14 x 14
     """`masonry-commercial` — the four-storey commercial block as the older
     city builds it: a masonry wall with punched windows front and back, a

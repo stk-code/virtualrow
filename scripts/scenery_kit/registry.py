@@ -573,6 +573,14 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `block-setbacks` — the flat seven-storey block with a set-back top storey.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_setback,
+)
+MODELS.update({
+    "d-osm-residential-large-setback": d_osm_residential_large_setback,
+})
+
 # `masonry-commercial` — the commercial block in masonry with punched windows.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_medium_masonry,

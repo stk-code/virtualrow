@@ -42,6 +42,7 @@ import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { orielVariantId } from './orielFronts';
 import { masonryCommercialId } from './masonryCommercial';
+import { setbackId } from './blockSetbacks';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -200,6 +201,8 @@ export interface BuildingKitOptions {
   oriels?: boolean;
   /** `masonry-commercial` — half the commercial blocks in masonry with punched windows. */
   masonryCommercial?: boolean;
+  /** `block-setbacks` — a third of the flat large blocks with a set-back top storey. */
+  setbacks?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -227,6 +230,7 @@ export const buildingSpecToKitInstance = (
     ...(options.roofForms !== undefined ? { roofForms: options.roofForms } : {}),
     oriels: options.oriels === true,
     masonryCommercial: options.masonryCommercial === true,
+    setbacks: options.setbacks === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -293,7 +297,9 @@ export const buildingSpecToKitInstances = (
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
   const oriel = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
   // `masonry-commercial` — half the commercial blocks in masonry.
-  const assetId = options.masonryCommercial === true ? masonryCommercialId(oriel, buildingIdFor(spec)) : oriel;
+  const masonry = options.masonryCommercial === true ? masonryCommercialId(oriel, buildingIdFor(spec)) : oriel;
+  // `block-setbacks` — a third of the flat large blocks step their top storey back.
+  const assetId = options.setbacks === true ? setbackId(masonry, buildingIdFor(spec)) : masonry;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
