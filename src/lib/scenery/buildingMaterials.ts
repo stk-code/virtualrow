@@ -255,9 +255,18 @@ export const packKitMaterial = (look: KitMaterialLook): number =>
  */
 export const KIT_INDUSTRIAL_BIT = 1024;
 
+/**
+ * `ground-shops` — on the material code of a building that may keep shops on
+ * its ground floor (commercial, apartments, larger residential); the shader
+ * opens them in about half. Above the atlas codes, the industrial bit and
+ * `terrace-units`' packing (at most 2^22 - 1), exact in an f32.
+ */
+export const KIT_SHOPS_BIT = 4194304;
+
 /** The shader's unpacking of {@link packKitMaterial}, and the atlas lookup. */
 export const KIT_MATERIAL_WGSL = /* wgsl */ `
 const KIT_INDUSTRIAL_BIT: u32 = ${KIT_INDUSTRIAL_BIT}u;
+const KIT_SHOPS_BIT: u32 = ${KIT_SHOPS_BIT}u;
 const KIT_MATERIAL_TILE_M: f32 = ${BUILDING_MATERIAL_TILE_M.toFixed(3)};
 const KIT_MATERIAL_GRID: f32 = ${MATERIAL_ATLAS_GRID.toFixed(1)};
 // Detail averages BUILDING_DETAIL_MEAN: dividing by it keeps the kit colour's brightness.

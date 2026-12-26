@@ -25,7 +25,7 @@ import {
 import type { FootprintLookup } from '../sceneryFootprints';
 import { buildingStyleFor, regionalLookFor } from '../regionalBuildings';
 import { REPEAT_OVERLAP } from '../osmTerraces';
-import { KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from '../buildingMaterials';
+import { KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from '../buildingMaterials';
 import { TERRACE_UNIT_BIT, unpackTerraceUnits } from '../terraceUnits';
 import { buildingIdFor } from '../buildingPalette';
 import type { SceneryModelFootprint } from '../../utils/sceneryManifest';
@@ -248,6 +248,16 @@ describe('OSM look on the kit pick (#1194 FR3)', () => {
 
   // `industrial-cladding`: the shader draws bays, cladding ribs, a clerestory
   // and roller doors on a works' walls only, so the code carries the class.
+  // `ground-shops` — only town buildings may keep shops.
+  it('marks a building that may keep shops in its material code', () => {
+    const shops = (spec: BuildingSpec) => Math.floor(buildingSpecToKitInstance(spec, KIT_LOOKUP).instance.materialCode! / KIT_SHOPS_BIT) % 2;
+    expect(shops({ x: 0, z: 0, halfWidth: 10, halfDepth: 7, height: 12, tagKind: 'commercial' })).toBe(1);
+    expect(shops({ x: 0, z: 0, halfWidth: 15, halfDepth: 8, height: 20, tagKind: 'apartments' })).toBe(1);
+    expect(shops({ x: 0, z: 0, halfWidth: 4, halfDepth: 3, height: 5, tagKind: 'house' })).toBe(0);
+    expect(shops({ x: 0, z: 0, halfWidth: 20, halfDepth: 12, height: 8, tagKind: 'industrial' })).toBe(0);
+    expect(Math.fround(KIT_SHOPS_BIT * 2 - 1)).toBe(KIT_SHOPS_BIT * 2 - 1);
+  });
+
   it('marks an industrial building in its material code, above the atlas codes', () => {
     const works = buildingSpecToKitInstance({ x: 0, z: 0, halfWidth: 20, halfDepth: 12, height: 8, tagKind: 'industrial' }, KIT_LOOKUP);
     const code = works.instance.materialCode!;

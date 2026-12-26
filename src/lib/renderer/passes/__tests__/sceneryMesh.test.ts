@@ -768,11 +768,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -826,8 +826,13 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryFeatureWgsl(cornices)).toContain('const EAVE_CORNICES: bool = true;');
     expect(sceneryMeshWgsl).toContain('if (EAVE_CORNICES && !up && !industrial && in.uv.x > 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {');
     expect(sceneryMeshWgsl).toContain('eaveCornice(in.uv.y * length(instances[in.instance].model[1].xyz)');
+    // `ground-shops` — shares the early affine slot with a works' cladding.
+    const shops = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'ground-shops').flags;
+    expect(sceneryFeatureWgsl(shops)).toContain('const GROUND_SHOPS: bool = true;');
+    expect(sceneryMeshWgsl).toContain('let shopsI = GROUND_SHOPS && (codeI / KIT_SHOPS_BIT) % 2u == 1u;');
+    expect(sceneryMeshWgsl).toContain('} else if (yI < 3.8 + fpI) {\n        icAffine = groundShops(uI, yI, fpI, bSeed);');
     expect(sceneryMeshWgsl).toContain('select(bSeed, in.treeSeed, up), up)');
-    expect(sceneryMeshWgsl).toContain('if (INDUSTRIAL_CLADDING && industrial && !up) {');
+    expect(sceneryMeshWgsl).toContain('if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb;');
     expect(sceneryMeshWgsl).toContain('let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);');

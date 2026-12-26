@@ -750,6 +750,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The fern clump is a crown of arching fronds, the bramble a tangle with arching canes, the hedgerow has a lumpy top and the boulders are faceted stones (at a twentieth of the triangles) and the lily pads thin slit leaves with open flowers, instead of an X of slabs, a sunk ellipsoid, a smooth box, rounded crates and thick discs',
   },
+  'ground-shops': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
+  },
   'eave-cornices': {
     minTier: 'low',
     phase: 3,

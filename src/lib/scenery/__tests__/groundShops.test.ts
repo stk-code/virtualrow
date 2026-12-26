@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { SHOPS, GROUND_SHOPS_WGSL, groundShops, shopBayOf, shopStyleOf } from '../groundShops';
+
+// `ground-shops`: a town block's ground storey is often shops — pilasters
+// between the bays, shopfront glass over a stall riser, a door, a painted
+// fascia sign above. The kit's ground floors were the same wall as above.
+describe('groundShops', () => {
+  const seeds = Array.from({ length: 200 }, (_, i) => -1 + i / 100);
+  const shops = seeds.filter((s) => shopStyleOf(s) > 0);
+  const WALL: [number, number, number] = [0.6, 0.55, 0.5];
+  const apply = (a: readonly [number, number, number, number]): number[] => [WALL[0] * a[3] + a[0], WALL[1] * a[3] + a[1], WALL[2] * a[3] + a[2]];
+  const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+  const bayMid = (seed: number, k: number) => (k + 0.5) * (SHOPS.bayM[0] + (SHOPS.bayM[1] - SHOPS.bayM[0]) * shopBayOf(seed));
+
+  it('opens shops in about half the eligible buildings', () => {
+    expect(shops.length).toBeGreaterThan(70);
+    expect(shops.length).toBeLessThan(140);
+  });
+
+  it('leaves the wall above the shop storey, and a building with no shops, as it was', () => {
+    expect(groundShops(3, 5, 0.01, shops[0]!)).toEqual([0, 0, 0, 1]);
+    const none = seeds.find((s) => shopStyleOf(s) === 0)!;
+    expect(groundShops(3, 1.5, 0.01, none)).toEqual([0, 0, 0, 1]);
+  });
+
+  it('paints a fascia sign above the shopfront, and dark glass in it', () => {
+    let glassDark = 0;
+    for (const seed of shops.slice(0, 30)) {
+      const sign = groundShops(bayMid(seed, 2), (SHOPS.fasciaM[0] + SHOPS.fasciaM[1]) / 2 + 0.2, 0.005, seed);
+      expect(sign[3]).toBeCloseTo(0, 3);
+      const glass = apply(groundShops(bayMid(seed, 2) + 0.4, 1.6, 0.005, seed));
+      if (lum(glass) < 0.18) glassDark += 1;
+    }
+    expect(glassDark).toBeGreaterThan(24);
+  });
+
+  it('keeps the wall as pilasters between the bays and a darker stall riser under the glass', () => {
+    const seed = shops[3]!;
+    const bay = SHOPS.bayM[0] + (SHOPS.bayM[1] - SHOPS.bayM[0]) * shopBayOf(seed);
+    const pilaster = groundShops(bay * 3, 1.6, 0.005, seed);
+    expect(pilaster[3]).toBeGreaterThan(0.7);
+    const riser = groundShops(bayMid(seed, 3) + 0.4, SHOPS.riserM / 2, 0.005, seed);
+    expect(riser[3]).toBeGreaterThan(0.4);
+    expect(riser[3]).toBeLessThan(0.95);
+  });
+
+  it('gives neighbouring shops different fascias', () => {
+    const seed = shops[5]!;
+    const y = (SHOPS.fasciaM[0] + SHOPS.fasciaM[1]) / 2 + 0.2;
+    const colours = new Set([0, 1, 2, 3, 4, 5].map((k) => groundShops(bayMid(seed, k), y, 0.005, seed).slice(0, 3).map((c) => c.toFixed(2)).join()));
+    expect(colours.size).toBeGreaterThan(2);
+  });
+
+  it('stays sane for any point, near or far', () => {
+    fc.assert(
+      fc.property(fc.double({ min: -300, max: 300, noNaN: true }), fc.double({ min: -1, max: 20, noNaN: true }), fc.double({ min: 0.001, max: 10, noNaN: true }), fc.double({ min: -1, max: 1, noNaN: true }), (u, y, fp, seed) => {
+        const a = groundShops(u, y, fp, seed);
+        expect(a[3]).toBeGreaterThanOrEqual(0);
+        expect(a[3]).toBeLessThanOrEqual(1);
+        for (const c of apply(a)) {
+          expect(c).toBeGreaterThanOrEqual(0);
+          expect(c).toBeLessThanOrEqual(1.2);
+        }
+      }),
+    );
+  });
+
+  it('defines what the scenery shader calls', () => {
+    expect(GROUND_SHOPS_WGSL).toContain('fn groundShops(');
+  });
+});

@@ -1106,6 +1106,20 @@ mansard models the wall runs up behind the roof's curb, so the band hides behind
 Cost: +0.00-0.02 ms typical, +0.03-0.07 ms on close-ups (reports/gfx/ec2, ec2t).
 Module: `src/lib/scenery/eaveCornice.ts`.
 
+#### `ground-shops` (2026-12-26, experimental, minTier low)
+
+A town building's ground storey was the same wall as the floors above. Commercial, apartment and
+larger residential kit buildings now carry `KIT_SHOPS_BIT` (2^22) in their material code, and
+about half of them open a shop storey: pilasters between 4.5-6.5 m bays, shopfront glass with a
+mullion over a stall riser, a door in some bays, and a fascia sign over each shop in its own
+colour with a line of lettering, under a ledge. It is an affine map of the wall's albedo
+(`wall · w + rgb`) worked out at the top of the fragment in the slot `industrial-cladding` uses
+(a works has no shops). The first version chose between the two with a WGSL `select`, which
+runs both: +0.22 ms on a close-up; an `if`, and skipping walls above the storey, brought it to
++0.09 ms. Cost: +0.01-0.03 ms typical, +0.09 ms (2.2%) on a wall-filled close-up (reports/gfx/gs2,
+gs2t). An office whose ground floor is a glass band shows no change: shops paint the wall only.
+Module: `src/lib/scenery/groundShops.ts`.
+
 #### Building flags together (2026-12-26)
 
 `window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and

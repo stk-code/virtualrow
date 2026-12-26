@@ -352,11 +352,22 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // where few values are live: in the kit block it cost a wall-filled
   // close-up 0.26 ms in registers (reports/gfx/ic2). Identity elsewhere.
   var icAffine = vec4<f32>(0.0, 0.0, 0.0, 1.0);
-  if (INDUSTRIAL_CLADDING && in.uv.z < 0.5 && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 1u) {
+  // `ground-shops` shares the slot: a works has no shops.
+  let codeI = u32(instances[in.instance].paint.w + 0.5);
+  let worksI = INDUSTRIAL_CLADDING && (codeI / KIT_INDUSTRIAL_BIT) % 2u == 1u;
+  let shopsI = GROUND_SHOPS && (codeI / KIT_SHOPS_BIT) % 2u == 1u;
+  if ((worksI || shopsI) && in.uv.z < 0.5) {
     let nI = normalize(in.worldNormal);
     if (nI.y <= 0.6) {
       let uI = select(in.worldPos.x, in.worldPos.z, abs(nI.x) > abs(nI.z));
-      icAffine = industrialCladding(uI, in.worldPos.y - instances[in.instance].model[3].y, max(length(dWx), length(dWy)), in.treeSeed);
+      let yI = in.worldPos.y - instances[in.instance].model[3].y;
+      let fpI = max(length(dWx), length(dWy));
+      // An if, not a select: a select would run both.
+      if (worksI) {
+        icAffine = industrialCladding(uI, yI, fpI, in.treeSeed);
+      } else if (yI < 3.8 + fpI) {
+        icAffine = groundShops(uI, yI, fpI, bSeed);
+      }
     }
   }
   // A leaf card (uv.z 6 deciduous, 7 evergreen) samples the leaf atlas too.
@@ -418,7 +429,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // `industrial-cladding` — a works' wall shows its frame and skin: bay
       // columns, ribbed panels, a base course, a clerestory, roller doors.
       // Worked out at the top of the shader (`icAffine`), applied here.
-      if (INDUSTRIAL_CLADDING && industrial && !up) {
+      if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {
         albedo = albedo * icAffine.w + icAffine.rgb;
       }
       // `wall-variety` — a building's own shade of its colour, a plinth,

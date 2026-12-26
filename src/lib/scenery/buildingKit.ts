@@ -37,7 +37,7 @@ import type { SceneryModelFootprint } from '../utils/sceneryManifest';
 import type { FootprintLookup } from './sceneryFootprints';
 import { REPEATED_KIT_IDS, REPEAT_MAX_COUNT, REPEAT_MAX_LARGE, REPEAT_OVERLAP, REPEAT_MAX_ROWS, TERRACE_KIT_IDS, chooseTerrace, terraceId } from './osmTerraces';
 import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette';
-import { facadeFromOsm, KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
 import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
@@ -287,6 +287,8 @@ export const buildingSpecToKitInstances = (
       }),
     ) +
     (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
+    // `ground-shops` — town buildings that may keep shops on the ground floor.
+    (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small') ? KIT_SHOPS_BIT : 0) +
     // `terrace-units` — the row's houses, so the shader gives each its own seed.
     (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
   const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;
