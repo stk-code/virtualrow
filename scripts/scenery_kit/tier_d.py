@@ -432,10 +432,30 @@ def d_us_07():  # mid-rise commercial office 28x18x40
     p=[]
     # Main shaft: light panel cladding, tall and narrow.
     p.append((box(28000,18000,38000,(0,0,19000)), BLOCK_MOD))
-    # Dark glazing bands per storey (10 storeys @ ~3.6m).
+    # A glass pane in every 3 m bay between the mullions on every one of the
+    # ten storeys, all four faces, in the window sentinel blue: the shader
+    # frames, glazes and furnishes each one. The dark GLAZE_MOD bands it
+    # had read as plain wall (no glass, no windows), and the LOD0 window
+    # pass glazed only the storey above them.
+    def pane(ax, sgn, u, zc, ww, wh):
+        if ax == "y":
+            y = sgn * (9000 + 20)
+            pts = [(u - ww / 2, y, zc - wh / 2), (u + ww / 2, y, zc - wh / 2), (u + ww / 2, y, zc + wh / 2), (u - ww / 2, y, zc + wh / 2)]
+            if sgn > 0:
+                pts.reverse()
+        else:
+            x = sgn * (14000 + 20)
+            pts = [(x, u - ww / 2, zc - wh / 2), (x, u + ww / 2, zc - wh / 2), (x, u + ww / 2, zc + wh / 2), (x, u - ww / 2, zc + wh / 2)]
+            if sgn < 0:
+                pts.reverse()
+        return cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*q) for q in pts], close=True))
     for i in range(10):
         z = 2200 + i*3600
-        p.append((box(28200,18200,1800,(0,0,z)), GLAZE_MOD))
+        for sgn in (-1, 1):
+            for u in range(-10500, 10501, 3000):
+                p.append((pane("y", sgn, u, z, 2700, 2200), OSM_COM_GLAZE))
+            for u in range(-6000, 6001, 3000):
+                p.append((pane("x", sgn, u, z, 2700, 2200), OSM_COM_GLAZE))
     # Vertical mullion strips front and back.
     for xo in range(-12000, 12001, 3000):
         p.append((box(200,18300,38000,(xo,0,19000)), FRAME_STL))

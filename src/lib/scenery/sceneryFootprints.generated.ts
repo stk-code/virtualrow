@@ -114,7 +114,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-us-04-collegiate-tower': { minX: -6.3989, maxX: 6.4001, minZ: -6.3997, maxZ: 6.3997, extentX: 12.799, extentZ: 12.7995, radius: 6.3997, centreX: 0.0006, centreZ: 0 },
   'd-us-05-water-tower': { minX: -4.8936, maxX: 4.8997, minZ: -4.8985, maxZ: 4.8985, extentX: 9.7934, extentZ: 9.797, radius: 4.8985, centreX: 0.003, centreZ: 0 },
   'd-us-06-highway-sign-gantry': { minX: -10, maxX: 10, minZ: -0.3003, maxZ: 0.4753, extentX: 20, extentZ: 0.7756, radius: 10, centreX: 0, centreZ: 0.0875 },
-  'd-us-07-mid-rise-office': { minX: -14.5, maxX: 14.5, minZ: -11.4001, maxZ: 9.1506, extentX: 29, extentZ: 20.5507, radius: 14.5, centreX: 0, centreZ: -1.1247 },
+  'd-us-07-mid-rise-office': { minX: -14.5004, maxX: 14.5004, minZ: -11.4006, maxZ: 9.1486, extentX: 29.0007, extentZ: 20.5492, radius: 14.5004, centreX: 0, centreZ: -1.126 },
   'e01-london-plane': { minX: -7.6428, maxX: 8.4271, minZ: -7.9569, maxZ: 8.2455, extentX: 16.0699, extentZ: 16.2024, radius: 8.1012, centreX: 0.3921, centreZ: 0.1443 },
   'e01-london-plane-autumn': { minX: -7.9178, maxX: 8.0633, minZ: -8.3134, maxZ: 7.5994, extentX: 15.981, extentZ: 15.9128, radius: 7.9905, centreX: 0.0727, centreZ: -0.357 },
   'e02-weeping-willow': { minX: -6.4765, maxX: 6.6838, minZ: -6.3231, maxZ: 6.4757, extentX: 13.1603, extentZ: 12.7988, radius: 6.5801, centreX: 0.1036, centreZ: 0.0763 },

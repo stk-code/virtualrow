@@ -50,4 +50,11 @@ describe('tier-D buildings at LOD0', () => {
     const manifest = JSON.parse(readFileSync(join(process.cwd(), 'public/assets/scenery/manifest.json'), 'utf8')) as { models: Record<string, { triangles: number }> };
     expect(manifest.models['d-ce-02-panelak-block']?.triangles).toBeGreaterThanOrEqual(378 + 600);
   });
+
+  it('glazes every storey of the mid-rise office, not only its top one', () => {
+    // Its dark GLAZE_MOD bands read as wall; the recipe now lays 260 panes
+    // between the mullions (520 triangles) where it had 352 in all.
+    const manifest = JSON.parse(readFileSync(join(process.cwd(), 'public/assets/scenery/manifest.json'), 'utf8')) as { models: Record<string, { triangles: number }> };
+    expect(manifest.models['d-us-07-mid-rise-office']?.triangles).toBeGreaterThanOrEqual(352 + 300);
+  });
 });

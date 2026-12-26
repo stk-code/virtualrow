@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10180888,
+  "totalBytes": 10178576,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2766,24 +2766,24 @@
     },
     "d-us-07-mid-rise-office": {
       "path": "assets/scenery/tier-d/d-us-07-mid-rise-office.glb",
-      "bytes": 16884,
-      "triangles": 352,
+      "bytes": 14572,
+      "triangles": 712,
       "compressed": true,
       "footprint": {
-        "minX": -14.5,
-        "maxX": 14.5,
-        "minZ": -11.4001,
-        "maxZ": 9.1506,
-        "extentX": 29,
-        "extentZ": 20.5507,
-        "radius": 14.5,
+        "minX": -14.5004,
+        "maxX": 14.5004,
+        "minZ": -11.4006,
+        "maxZ": 9.1486,
+        "extentX": 29.0007,
+        "extentZ": 20.5492,
+        "radius": 14.5004,
         "centreX": 0,
-        "centreZ": -1.1247
+        "centreZ": -1.126
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-us-07-mid-rise-office.lod0_hq.glb",
-        "bytes": 31800,
-        "triangles": 1992
+        "bytes": 192012,
+        "triangles": 16312
       }
     },
     "e01-london-plane-autumn": {

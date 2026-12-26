@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### The mid-rise office's glazing (2026-12-27)
+
+An audit of the hand-authored tier-D models, window-blue pixels in each kit render's front view,
+put `d-us-07-mid-rise-office` last at 1.8%; the next lowest building with windows had 6.6%. Its
+storeys were dark `GLAZE_MOD` bands, which the shader reads as plain wall (no glass, no frames, no
+rooms), and the LOD0 window pass glazed only the storey above them. The recipe now lays a pane in
+every 3 m bay between the mullions on all ten storeys of all four faces, 260 flat panes in the
+window sentinel blue, so `window-detail` frames and furnishes each one, and the light cladding
+reads as spandrels. 352 → 712 triangles. A test holds the count. reports/gfx/of1-801548.
+
 #### The panel slab's windows (2026-12-26)
 
 Prague's panel slab (`d-ce-02-panelak-block`, 60 m long, eight floors) stood by the river as a tan
