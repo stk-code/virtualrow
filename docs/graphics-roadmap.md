@@ -1151,6 +1151,8 @@ recoloured the authored colour, judged nearly every wall as render and changed l
 a debug paint). The recolour now judges the final wall colour and applies early, as a factor on
 the wall alone, so stone, cornices and shopfronts painted later keep their colours.
 Cost: +0.01-0.03 ms (reports/gfx/mp2, mp2t). Module: `src/lib/scenery/masonryPalette.ts`.
+Walls only (`abs(normal.y) < 0.25`): a mansard's steep slate faces sideways enough to pass the
+shader's `!up` test, and took a brick colour in Boston (reports/gfx/mp2-boston vs mp3-boston).
 
 #### Building flags together (2026-12-26)
 

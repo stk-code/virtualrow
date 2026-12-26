@@ -835,6 +835,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const masonry = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'masonry-palette').flags;
     expect(sceneryFeatureWgsl(masonry)).toContain('const MASONRY_PALETTE: bool = true;');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * masonryRecolour(mpBase, bSeed) / max(mpBase, vec3<f32>(1e-3));');
+    expect(sceneryMeshWgsl).toContain('if (MASONRY_PALETTE && abs(nW.y) < 0.25 && !industrial) {');
     // `storey-bands` — on marked walls, in metres through the instance matrix.
     const bands = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'storey-bands').flags;
     expect(sceneryFeatureWgsl(bands)).toContain('const STOREY_BANDS: bool = true;');

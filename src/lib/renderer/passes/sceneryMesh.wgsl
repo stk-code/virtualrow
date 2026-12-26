@@ -429,7 +429,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       let detail = textureSampleGrad(albedoTex, albedoSampler, kitAtlasUv(tile, uv), ddx / KIT_MATERIAL_GRID, ddy / KIT_MATERIAL_GRID).rgb;
       // `masonry-palette` — another brick or render for a share of buildings
       // (not a works), on the wall's own colour before the grain.
-      if (MASONRY_PALETTE && !up && !industrial) {
+      // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
+      if (MASONRY_PALETTE && abs(nW.y) < 0.25 && !industrial) {
         // Judged on the wall's final colour (with `regional-buildings`'
         // multiplier, applied further down), applied as a factor here.
         let mpBase = in.color.rgb * select(vec3<f32>(1.0), unpackRegionalMul(paint.z), paint.z > 0.5);
