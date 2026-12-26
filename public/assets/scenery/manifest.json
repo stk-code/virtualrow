@@ -1,5 +1,5 @@
 {
-  "totalBytes": 9874092,
+  "totalBytes": 9917632,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1862,17 +1862,17 @@
     },
     "d-ce-01-baroque-church-onion": {
       "path": "assets/scenery/tier-d/d-ce-01-baroque-church-onion.glb",
-      "bytes": 22316,
-      "triangles": 1684,
+      "bytes": 26504,
+      "triangles": 2004,
       "compressed": true,
       "footprint": {
-        "minX": -14,
-        "maxX": 14,
-        "minZ": -8.0009,
-        "maxZ": 8.0009,
-        "extentX": 28,
-        "extentZ": 16.0017,
-        "radius": 14,
+        "minX": -14.02,
+        "maxX": 14.02,
+        "minZ": -8.0208,
+        "maxZ": 8.0208,
+        "extentX": 28.04,
+        "extentZ": 16.0417,
+        "radius": 14.02,
         "centreX": 0,
         "centreZ": 0
       },
@@ -1889,8 +1889,8 @@
     },
     "d-ce-02-panelak-block": {
       "path": "assets/scenery/tier-d/d-ce-02-panelak-block.glb",
-      "bytes": 11136,
-      "triangles": 324,
+      "bytes": 13192,
+      "triangles": 378,
       "compressed": true,
       "footprint": {
         "minX": -30.1,
@@ -1911,8 +1911,8 @@
     },
     "d-ce-03-riverside-villa": {
       "path": "assets/scenery/tier-d/d-ce-03-riverside-villa.glb",
-      "bytes": 10476,
-      "triangles": 406,
+      "bytes": 13012,
+      "triangles": 506,
       "compressed": true,
       "footprint": {
         "minX": -8.8962,
@@ -1933,16 +1933,16 @@
     },
     "d-ce-04-hydro-weir-house": {
       "path": "assets/scenery/tier-d/d-ce-04-hydro-weir-house.glb",
-      "bytes": 8044,
-      "triangles": 80,
+      "bytes": 10164,
+      "triangles": 144,
       "compressed": true,
       "footprint": {
         "minX": -21,
         "maxX": 21,
-        "minZ": -6,
-        "maxZ": 6,
+        "minZ": -6.02,
+        "maxZ": 6.02,
         "extentX": 42,
-        "extentZ": 12,
+        "extentZ": 12.04,
         "radius": 21,
         "centreX": 0,
         "centreZ": 0
@@ -1955,19 +1955,19 @@
     },
     "d-gb-01-terrace-brick": {
       "path": "assets/scenery/tier-d/d-gb-01-terrace-brick.glb",
-      "bytes": 10036,
-      "triangles": 128,
+      "bytes": 12384,
+      "triangles": 212,
       "compressed": true,
       "footprint": {
-        "minX": -12,
-        "maxX": 12,
+        "minX": -12.02,
+        "maxX": 12.02,
         "minZ": -5.1999,
-        "maxZ": 3.9995,
-        "extentX": 24,
-        "extentZ": 9.1994,
-        "radius": 12,
+        "maxZ": 4.0194,
+        "extentX": 24.04,
+        "extentZ": 9.2193,
+        "radius": 12.02,
         "centreX": 0,
-        "centreZ": -0.6002
+        "centreZ": -0.5903
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-gb-01-terrace-brick.lod0_hq.glb",
@@ -1977,18 +1977,18 @@
     },
     "d-gb-02-church-square-tower": {
       "path": "assets/scenery/tier-d/d-gb-02-church-square-tower.glb",
-      "bytes": 25404,
-      "triangles": 1916,
+      "bytes": 28880,
+      "triangles": 2116,
       "compressed": true,
       "footprint": {
         "minX": -17.6,
-        "maxX": 6,
-        "minZ": -7.0003,
-        "maxZ": 7.0003,
-        "extentX": 23.6,
-        "extentZ": 14.0007,
-        "radius": 11.8,
-        "centreX": -5.8,
+        "maxX": 6.02,
+        "minZ": -7.0195,
+        "maxZ": 7.0195,
+        "extentX": 23.62,
+        "extentZ": 14.0391,
+        "radius": 11.81,
+        "centreX": -5.79,
         "centreZ": 0
       },
       "lod1": {
@@ -2004,19 +2004,19 @@
     },
     "d-gb-03-riverside-pub": {
       "path": "assets/scenery/tier-d/d-gb-03-riverside-pub.glb",
-      "bytes": 22220,
-      "triangles": 1312,
+      "bytes": 24864,
+      "triangles": 1386,
       "compressed": true,
       "footprint": {
-        "minX": -8,
-        "maxX": 8,
+        "minX": -8.02,
+        "maxX": 8.02,
         "minZ": -9.9997,
-        "maxZ": 5.4997,
-        "extentX": 16,
-        "extentZ": 15.4994,
-        "radius": 8,
+        "maxZ": 5.5203,
+        "extentX": 16.04,
+        "extentZ": 15.52,
+        "radius": 8.02,
         "centreX": 0,
-        "centreZ": -2.25
+        "centreZ": -2.2397
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-gb-03-riverside-pub.lod0_hq.glb",
@@ -2026,19 +2026,19 @@
     },
     "d-gb-04-stone-cottage": {
       "path": "assets/scenery/tier-d/d-gb-04-stone-cottage.glb",
-      "bytes": 7656,
-      "triangles": 56,
+      "bytes": 9424,
+      "triangles": 74,
       "compressed": true,
       "footprint": {
-        "minX": -5,
-        "maxX": 5,
+        "minX": -5.02,
+        "maxX": 5.02,
         "minZ": -3.65,
-        "maxZ": 3.5002,
-        "extentX": 10,
-        "extentZ": 7.1501,
-        "radius": 5,
+        "maxZ": 3.5197,
+        "extentX": 10.04,
+        "extentZ": 7.1697,
+        "radius": 5.02,
         "centreX": 0,
-        "centreZ": -0.0749
+        "centreZ": -0.0651
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-gb-04-stone-cottage.lod0_hq.glb",
@@ -2097,19 +2097,19 @@
     },
     "d-gb-07-small-shop": {
       "path": "assets/scenery/tier-d/d-gb-07-small-shop.glb",
-      "bytes": 15048,
-      "triangles": 352,
+      "bytes": 16992,
+      "triangles": 380,
       "compressed": true,
       "footprint": {
-        "minX": -4,
-        "maxX": 4,
+        "minX": -4.02,
+        "maxX": 4.02,
         "minZ": -5.283,
-        "maxZ": 3.5,
-        "extentX": 8,
-        "extentZ": 8.783,
-        "radius": 4.3915,
+        "maxZ": 3.5199,
+        "extentX": 8.04,
+        "extentZ": 8.8029,
+        "radius": 4.4014,
         "centreX": 0,
-        "centreZ": -0.8915
+        "centreZ": -0.8815
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-gb-07-small-shop.lod0_hq.glb",
@@ -2119,8 +2119,8 @@
     },
     "d-it-01-po-palazzo": {
       "path": "assets/scenery/tier-d/d-it-01-po-palazzo.glb",
-      "bytes": 11500,
-      "triangles": 224,
+      "bytes": 13612,
+      "triangles": 602,
       "compressed": true,
       "footprint": {
         "minX": -15.5,
@@ -2141,19 +2141,19 @@
     },
     "d-it-02-castello-valentino": {
       "path": "assets/scenery/tier-d/d-it-02-castello-valentino.glb",
-      "bytes": 10948,
-      "triangles": 171,
+      "bytes": 18124,
+      "triangles": 1198,
       "compressed": true,
       "footprint": {
         "minX": -31.75,
         "maxX": 31.75,
         "minZ": -28.001,
-        "maxZ": 23.75,
+        "maxZ": 23.7493,
         "extentX": 63.5,
-        "extentZ": 51.751,
+        "extentZ": 51.7503,
         "radius": 31.75,
         "centreX": 0,
-        "centreZ": -2.1255
+        "centreZ": -2.1259
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-it-02-castello-valentino.lod0_hq.glb",
@@ -2201,8 +2201,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d/d-it-04-orchard-tree-row.lod1.glb",
-        "bytes": 44300,
-        "triangles": 3204
+        "bytes": 42336,
+        "triangles": 3224
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-it-04-orchard-tree-row.lod0_hq.glb",
@@ -2212,19 +2212,19 @@
     },
     "d-nl-01-gabled-canal-house": {
       "path": "assets/scenery/tier-d/d-nl-01-gabled-canal-house.glb",
-      "bytes": 12696,
-      "triangles": 156,
+      "bytes": 14416,
+      "triangles": 260,
       "compressed": true,
       "footprint": {
-        "minX": -3,
-        "maxX": 3,
+        "minX": -3.0202,
+        "maxX": 3.0202,
         "minZ": -6.9,
-        "maxZ": 6.0003,
-        "extentX": 6,
-        "extentZ": 12.9003,
-        "radius": 6.4502,
+        "maxZ": 6.0199,
+        "extentX": 6.0403,
+        "extentZ": 12.9199,
+        "radius": 6.46,
         "centreX": 0,
-        "centreZ": -0.4498
+        "centreZ": -0.44
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-nl-01-gabled-canal-house.lod0_hq.glb",
@@ -2256,8 +2256,8 @@
     },
     "d-nl-03-polder-farmhouse": {
       "path": "assets/scenery/tier-d/d-nl-03-polder-farmhouse.glb",
-      "bytes": 7236,
-      "triangles": 92,
+      "bytes": 10108,
+      "triangles": 228,
       "compressed": true,
       "footprint": {
         "minX": -12.5,
@@ -2272,7 +2272,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-nl-03-polder-farmhouse.lod0_hq.glb",
-        "bytes": 75276,
+        "bytes": 75280,
         "triangles": 5924
       }
     },
@@ -2316,8 +2316,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d/d-nl-05-wind-turbine.lod1.glb",
-        "bytes": 11652,
-        "triangles": 553
+        "bytes": 11452,
+        "triangles": 556
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-nl-05-wind-turbine.lod0_hq.glb",
@@ -2349,19 +2349,19 @@
     },
     "d-us-01-clapboard-house": {
       "path": "assets/scenery/tier-d/d-us-01-clapboard-house.glb",
-      "bytes": 9752,
-      "triangles": 292,
+      "bytes": 11832,
+      "triangles": 348,
       "compressed": true,
       "footprint": {
-        "minX": -6,
-        "maxX": 6,
+        "minX": -6.02,
+        "maxX": 6.02,
         "minZ": -4.65,
-        "maxZ": 4.4998,
-        "extentX": 12,
-        "extentZ": 9.1498,
-        "radius": 6,
+        "maxZ": 4.5201,
+        "extentX": 12.04,
+        "extentZ": 9.1701,
+        "radius": 6.02,
         "centreX": 0,
-        "centreZ": -0.0751
+        "centreZ": -0.065
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-us-01-clapboard-house.lod0_hq.glb",
@@ -2371,19 +2371,19 @@
     },
     "d-us-02-brick-mill": {
       "path": "assets/scenery/tier-d/d-us-02-brick-mill.glb",
-      "bytes": 8528,
-      "triangles": 74,
+      "bytes": 12600,
+      "triangles": 768,
       "compressed": true,
       "footprint": {
-        "minX": -35,
-        "maxX": 35,
+        "minX": -35.02,
+        "maxX": 35.02,
         "minZ": -10.0499,
-        "maxZ": 9.9989,
-        "extentX": 70,
-        "extentZ": 20.0488,
-        "radius": 35,
+        "maxZ": 10.0217,
+        "extentX": 70.04,
+        "extentZ": 20.0717,
+        "radius": 35.02,
         "centreX": 0,
-        "centreZ": -0.0255
+        "centreZ": -0.0141
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-us-02-brick-mill.lod0_hq.glb",
@@ -2393,24 +2393,24 @@
     },
     "d-us-03-collegiate-dome": {
       "path": "assets/scenery/tier-d/d-us-03-collegiate-dome.glb",
-      "bytes": 28644,
-      "triangles": 2340,
+      "bytes": 23004,
+      "triangles": 2242,
       "compressed": true,
       "footprint": {
-        "minX": -22.5,
-        "maxX": 22.5,
-        "minZ": -16.5,
-        "maxZ": 15.0009,
-        "extentX": 45,
-        "extentZ": 31.501,
-        "radius": 22.5,
+        "minX": -22.52,
+        "maxX": 22.52,
+        "minZ": -16.5008,
+        "maxZ": 15.0197,
+        "extentX": 45.04,
+        "extentZ": 31.5205,
+        "radius": 22.52,
         "centreX": 0,
-        "centreZ": -0.7496
+        "centreZ": -0.7405
       },
       "lod1": {
         "path": "assets/scenery/tier-d/d-us-03-collegiate-dome.lod1.glb",
-        "bytes": 20796,
-        "triangles": 750
+        "bytes": 12776,
+        "triangles": 703
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-us-03-collegiate-dome.lod0_hq.glb",
@@ -2420,8 +2420,8 @@
     },
     "d-us-04-collegiate-tower": {
       "path": "assets/scenery/tier-d/d-us-04-collegiate-tower.glb",
-      "bytes": 13176,
-      "triangles": 2220,
+      "bytes": 17260,
+      "triangles": 2532,
       "compressed": true,
       "footprint": {
         "minX": -6.3989,
@@ -2491,8 +2491,8 @@
     },
     "d-us-07-mid-rise-office": {
       "path": "assets/scenery/tier-d/d-us-07-mid-rise-office.glb",
-      "bytes": 14900,
-      "triangles": 312,
+      "bytes": 16884,
+      "triangles": 352,
       "compressed": true,
       "footprint": {
         "minX": -14.5,

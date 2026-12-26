@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Windows on the hand-authored buildings (2026-12-26)
+
+Hamburg's riverside villa was a windowless white box under its roof (reports/gfx/hh2): the
+tier-D heroes (`d-ce-*`, `d-gb-*`, `d-it-*`, `d-us-*`) drew windows only in their HQ rung, and the
+LOD0 the renderer draws everywhere else had none, so none of the window flags reached them.
+`_lod0_fenestrate` (`scripts/scenery_kit/core.py`) now lays the same bays as the HQ pass on their
+bare walls at LOD0, but only a flat pane in the window sentinel blue: the shader draws frames,
+bars, sills and surrounds on it. A first try with box panes took the brick mill from 74 to 4,208
+triangles; flat panes keep it at 768 and the villa at 676, all 19 under the 1,500 at which a model
+needs an LOD1. The existing LOD1s stay as they were (windowless, for the distance). Rebuilt with
+the CadQuery venv; `build:assets` also rewrote other tiers on this laptop (stale output, kept
+out), and `palette.json` takes only its tier-D section. `src/__tests__/tierDWindows.test.ts`
+holds it. reports/gfx/hh3-villa.
+
 #### Mansard cornices and absolute colours (2026-12-26)
 
 - A mansard's wall runs up behind its roof, so its eave (the wall's top) was hidden and its
