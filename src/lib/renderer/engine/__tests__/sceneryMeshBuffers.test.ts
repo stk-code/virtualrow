@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   markWindowPanes,
+  paneIdOf,
+  paneVOf,
   mergeSceneryPrimitives,
   scaleMeshColors,
   VEGETATION_ALBEDO_GAIN,
@@ -339,7 +341,7 @@ describe('markWindowPanes', () => {
   it('gives every vertex of one pane the same id, and two panes different ones', () => {
     const merged = mergeSceneryPrimitives([quad(0, GLASS), quad(3, GLASS)]);
     markWindowPanes(merged);
-    const id = (v: number) => merged.uvs[v * 3]!;
+    const id = (v: number) => paneIdOf(merged.uvs[v * 3 + 1]!);
     expect(new Set([id(0), id(1), id(2), id(3)]).size).toBe(1);
     expect(new Set([id(4), id(5), id(6), id(7)]).size).toBe(1);
     expect(id(0)).not.toBe(id(4));
@@ -348,6 +350,49 @@ describe('markWindowPanes', () => {
       expect(id(v)).toBeLessThan(1);
       expect(merged.uvs[v * 3 + 2]).toBe(0);
     }
+  });
+
+  // `window-detail`: the shader draws frames, glazing bars and the room
+  // behind a pane from where in the pane a fragment is. Each pane's corners
+  // carry (u, v) across its own face: u along the wall, v up it.
+  it('spans each pane 0..1 along the wall (u) and up it (v)', () => {
+    const merged = mergeSceneryPrimitives([quad(3, GLASS)]);
+    markWindowPanes(merged);
+    const uv = (v: number) => [merged.uvs[v * 3]!, paneVOf(merged.uvs[v * 3 + 1]!)];
+    const corners = [0, 1, 2, 3].map(uv);
+    for (const [u, v] of corners) {
+      expect(Math.min(Math.abs(u!), Math.abs(u! - 1))).toBeLessThan(1e-6);
+      expect(Math.min(Math.abs(v!), Math.abs(v! - 1))).toBeLessThan(1e-5);
+    }
+    // Bottom corners (y 0) at v 0, top (y 1) at v 1; the two x ends differ in u.
+    expect(corners[0]![1]).toBeCloseTo(0, 5);
+    expect(corners[2]![1]).toBeCloseTo(1, 5);
+    expect(corners[0]![0]).not.toBeCloseTo(corners[1]![0]!, 3);
+  });
+
+  it('keeps the id in the integer part of v, so v interpolates across the pane without touching it', () => {
+    const merged = mergeSceneryPrimitives([quad(3, GLASS)]);
+    markWindowPanes(merged);
+    const ys = [0, 1, 2, 3].map((v) => merged.uvs[v * 3 + 1]!);
+    expect(new Set(ys.map(Math.floor)).size).toBe(1);
+    for (const y of ys) {
+      const f = y - Math.floor(y);
+      expect(f).toBeGreaterThan(0);
+      expect(f).toBeLessThan(1);
+    }
+  });
+
+  it('gives a flat pane (a skylight) no span, so the shader draws it plain', () => {
+    const flat = prim({
+      positions: new Float32Array([0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1]),
+      normals: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
+      indices: new Uint16Array([0, 2, 1, 0, 3, 2]),
+      baseColor: GLASS,
+    });
+    const merged = mergeSceneryPrimitives([flat]);
+    markWindowPanes(merged);
+    const us = [0, 1, 2, 3].map((v) => merged.uvs[v * 3]!);
+    expect(new Set(us).size).toBe(1);
   });
 
   it('leaves walls, and textured vertices, as they were', () => {
@@ -364,7 +409,7 @@ describe('markWindowPanes', () => {
     const b = mergeSceneryPrimitives([quad(0, [0.5, 0.2, 0.1, 1]), quad(3, GLASS)]);
     markWindowPanes(a);
     markWindowPanes(b);
-    expect(a.uvs[0]).toBe(b.uvs[12]);
+    expect(paneIdOf(a.uvs[1]!)).toBe(paneIdOf(b.uvs[13]!));
   });
 });
 

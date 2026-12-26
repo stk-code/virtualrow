@@ -983,6 +983,39 @@ town as peaks. They now keep the kit's envelope (`f46` 250 × 27 m, `f10`
 `src/__tests__/ridgeBuildEnvelope.test.ts`: no rung taller than its kit
 model, none under 90 % of its width. GPU unchanged.
 
+#### `window-detail` (2026-12-26, **experimental**, from `low`)
+
+Close up (`GFX_FOCUS=d-osm-residential-medium GFX_AIM=55,6,2`), a kit
+window was a flat blue-grey rectangle: no frame, no glazing bars, nothing
+behind the glass, and every building's alike. Now, with no extra triangle:
+
+- **Pane coordinates.** `markWindowPanes` writes each pane's (u, v) from
+  its own plane (u along the wall, v up it, the id in v's integer part,
+  `scenery/windowDetail.ts`). The shader takes the pane's size in metres
+  from the screen derivatives of (u, v) against the world position, exact
+  on a flat quad whatever the kit's units or the instance's OSM stretch.
+- **Frame and bars** in a style per building (plain, casement mullion,
+  mullion + transom, sash panes; a pane wider than 2.4 m takes ribbon
+  mullions every 1.35 m), painted white, dark grey, stained wood, cream or
+  green per building. Each band fades to its average share once it shrinks
+  below a pixel, so far facades do not shimmer.
+- **Interior mapping.** A ray from the glass into a room box (wall colour,
+  floor, ceiling, a low piece of furniture and sometimes a picture, all by
+  a hash of the pane), darker with depth; curtains in three rooms in ten, a
+  roller blind part way down where `glass-variety` drew a pale pane; the
+  reveal shades the head and jambs. The dusk glow takes the room's colour.
+
+Found on the way: `rungKeepsUvs` dropped the UVs of every flat building
+rung, so the panes read the zero buffer and `glass-variety` (ready) never
+varied a kit building (fixed, b76af374).
+
+Cost (laptop, Radeon VII, wd2-wd6): typical shots within the run noise
+(-0.07 to +0.04 ms, phone shots included); glass-filled desktop close-ups
++0.10 to +0.15 ms. That is registers, not arithmetic (bisected with
+temporary switches in wdx: each part alone was +0.13 ms, all three +0.05).
+Solving the pane and the room where the derivatives are taken took the
+worst close-up from +0.24 to +0.15 ms (wd4, wd5).
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |

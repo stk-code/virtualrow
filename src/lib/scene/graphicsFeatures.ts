@@ -744,6 +744,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The fern clump is a crown of arching fronds, the bramble a tangle with arching canes, the hedgerow has a lumpy top and the boulders are faceted stones (at a twentieth of the triangles) and the lily pads thin slit leaves with open flowers, instead of an X of slabs, a sunk ellipsoid, a smooth box, rounded crates and thick discs',
   },
+  'window-detail': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Kit windows have frames and glazing bars in a style per building (casement, transom, sash, ribbon mullions) and a room behind the glass that shifts with the view, curtains and blinds in some (with scenery-pbr)',
+  },
   'glass-variety': {
     minTier: 'low',
     phase: 1,

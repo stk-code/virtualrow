@@ -90,6 +90,18 @@ const GLASS_REFLECT_SPREAD = 0.45;
 const GLASS_BLINDS = 0.2;
 const GLASS_BLIND_TINT = vec3<f32>(0.30, 0.28, 0.25);
 const GLASS_BLIND_REFLECT = 0.35;
+// `window-detail` — the room behind a pane by day: how bright against the
+// light outside, how far back the window's light reaches (m), the floor it
+// falls to, the share the glass reflects of what it did, curtains' share of
+// rooms and their light, and the room colour's weight in the dusk glow.
+const WD_ROOM_DAYLIGHT = 0.32;
+const WD_ROOM_FALL_M = 2.2;
+const WD_ROOM_BACK = 0.25;
+const WD_REFLECT = 0.8;
+const WD_CURTAINS = 0.3;
+const WD_CLOTH_LIGHT = 1.5;
+const WD_BLIND_LIGHT = 2.2;
+const WD_ROOM_GLOW = 1.6;
 // #846 FR5 — the mesh's albedo texture (1×1 white for a flat-colour mesh);
 // a vertex samples it where its `uv.z` is 1.
 @group(1) @binding(3) var albedoTex: texture_2d<f32>;
@@ -250,6 +262,70 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // textureSampleGrad below, taken here in uniform control flow.
   let dWx = dpdx(in.worldPos);
   let dWy = dpdy(in.worldPos);
+  // `window-detail` — a window pane's frame and the room behind it, worked
+  // out here, where the derivatives are taken and little else is live: the
+  // whole of it in the glass branch below cost the pass 0.15-0.25 ms in
+  // registers (reports/gfx/wdx, wd4). What goes down is the frame and bars'
+  // coverage and `wdRoom`: the room's colour before light (rgb) and what the
+  // glass keeps of its reflection (w; 0 for no detail).
+  //
+  // The pane's size in metres: the world position's screen derivatives
+  // solved for its (u, v) tangents (`markWindowPanes`), exact on a flat quad
+  // whatever the kit's units or the instance's stretch.
+  let paneDx = dpdx(in.uv.xy);
+  let paneDy = dpdy(in.uv.xy);
+  var frameK = 0.0;
+  var wdRoom = vec4<f32>(0.0);
+  if (WINDOW_DETAIL && SCENERY_PBR && in.uv.z == 0.0 && in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R) {
+    let vScale = 1.0 / (1.0 - 2.0 * PANE_V_PAD);
+    let du = vec2<f32>(paneDx.x, paneDy.x);
+    let dv = vec2<f32>(paneDx.y, paneDy.y) * vScale;
+    let det = du.x * dv.y - dv.x * du.y;
+    if (abs(det) > 1e-12) {
+      let tu = (dWx * dv.y - dWy * dv.x) / det;
+      let tv = (dWy * du.x - dWx * du.y) / det;
+      let W = length(tu);
+      let H = length(tv);
+      if (W > 0.25 && H > 0.25 && W < 60.0 && H < 30.0) {
+        let x = clamp(in.uv.x, 0.0, 1.0) * W;
+        let y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
+        let fp = max(length(dWx), length(dWy));
+        frameK = windowFrame(x, y, W, H, fp, windowStyleOf(in.treeSeed));
+        // The room (interior mapping): the view ray in the pane's frame, x
+        // along the wall (as u runs), y up, z into the room.
+        let nP = normalize(in.worldNormal);
+        let ray = -normalize(in.toCamera);
+        let dRoom = vec3<f32>(dot(ray, tu / W), dot(ray, tv / H), -dot(ray, nP));
+        let wdPane = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;
+        let roomH = fract(sin(wdPane * 61.3 + in.treeSeed * 23.9) * 31718.927);
+        let room = windowRoom(x, y, dRoom, W, H, roomH);
+        var col = room.rgb * (WD_ROOM_BACK + (1.0 - WD_ROOM_BACK) * exp(-room.w / WD_ROOM_FALL_M));
+        var keep = WD_REFLECT;
+        // At the glass: curtains drawn to the sides in some rooms, a roller
+        // blind part way down in others (`glass-variety`'s blinds).
+        if (fract(roomH * 5.3) < WD_CURTAINS) {
+          let cw = W * (0.1 + 0.12 * fract(roomH * 9.1));
+          if (x < cw || x > W - cw) {
+            let ck = u32(floor(fract(roomH * 2.9) * 5.0));
+            var cloth = vec3<f32>(0.62, 0.57, 0.48);
+            if (ck == 1u) { cloth = vec3<f32>(0.34, 0.08, 0.07); }
+            if (ck == 2u) { cloth = vec3<f32>(0.08, 0.10, 0.22); }
+            if (ck == 3u) { cloth = vec3<f32>(0.30, 0.30, 0.16); }
+            if (ck == 4u) { cloth = vec3<f32>(0.40, 0.40, 0.42); }
+            col = cloth * WD_CLOTH_LIGHT * (1.0 - 0.25 * (1.0 - smoothstep(0.01, 0.05, fp)) * (0.5 + 0.5 * sin(x * 38.0)));
+          }
+        }
+        let ph = fract(sin(wdPane * 91.7 + in.treeSeed * 37.3) * 43758.5453);
+        if (GLASS_VARIETY && ph < GLASS_BLINDS && y > H * (1.0 - mix(0.25, 1.0, fract(ph * 13.7)))) {
+          col = GLASS_BLIND_TINT * WD_BLIND_LIGHT;
+          keep = keep * GLASS_BLIND_REFLECT;
+        }
+        // The glass sits back in the wall: the head and the jambs shade it.
+        let reveal = mix(0.5, 1.0, smoothstep(0.0, 0.3, H - y)) * mix(0.75, 1.0, smoothstep(0.0, 0.12, min(x, W - x)));
+        wdRoom = vec4<f32>(col * reveal, keep * mix(0.7, 1.0, reveal));
+      }
+    }
+  }
   // A leaf card (uv.z 6 deciduous, 7 evergreen) samples the leaf atlas too.
   let card = in.uv.z > 5.5;
   let textured = (in.uv.z > 0.5 && in.uv.z < 1.5) || card;
@@ -460,6 +536,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let fresnel = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
     lit = mix(lit, env, clamp(GLOSS_REFLECT_MIN + fresnel, 0.0, GLOSS_REFLECT_MAX));
   }
+  // `window-detail` — the tint the room gives the dusk glow below.
+  var glowTint = vec3<f32>(1.0);
+  // The pane's id (`markWindowPanes` packs it in uv.y's integer part).
+  let paneId = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;
   if (SCENERY_PBR && isWindow) {
     let r = reflect(-v, n);
     let env = select(skyColourToward(r) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, r.y < 0.0);
@@ -469,15 +549,31 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     // sky it reflects. Saturated marker blue read as painted-on windows.
     var pane = GLASS_TINT * shade;
     var reflectK = clamp(GLASS_REFLECT_MIN + fresnel, 0.0, 0.95);
+    let ph = fract(sin(paneId * 91.7 + in.treeSeed * 37.3) * 43758.5453);
     if (GLASS_VARIETY) {
-      let ph = fract(sin(in.uv.x * 91.7 + in.treeSeed * 37.3) * 43758.5453);
       reflectK = reflectK * (1.0 - GLASS_REFLECT_SPREAD * fract(ph * 7.31));
-      if (ph < GLASS_BLINDS) {
+      if (ph < GLASS_BLINDS && !WINDOW_DETAIL) {
         pane = GLASS_BLIND_TINT * shade;
         reflectK = reflectK * GLASS_BLIND_REFLECT;
       }
     }
+    if (WINDOW_DETAIL && wdRoom.w > 0.0) {
+      pane = wdRoom.rgb * lighting.ambient.rgb * WD_ROOM_DAYLIGHT;
+      reflectK = reflectK * wdRoom.w;
+      glowTint = wdRoom.rgb * WD_ROOM_GLOW;
+    }
     lit = mix(pane, env, reflectK);
+    if (WINDOW_DETAIL && frameK > 0.0) {
+      // The frame's paint, one per building: white, dark grey, stained
+      // wood, cream, or a rare green.
+      let fh = fract(sin(in.treeSeed * 47.1 + 1.7) * 24634.6345);
+      var frameAlbedo = vec3<f32>(0.80, 0.79, 0.76);
+      if (fh > 0.45) { frameAlbedo = vec3<f32>(0.07, 0.07, 0.075); }
+      if (fh > 0.70) { frameAlbedo = vec3<f32>(0.20, 0.12, 0.07); }
+      if (fh > 0.85) { frameAlbedo = vec3<f32>(0.72, 0.68, 0.58); }
+      if (fh > 0.95) { frameAlbedo = vec3<f32>(0.08, 0.16, 0.10); }
+      lit = mix(lit, frameAlbedo * shade, frameK);
+    }
   }
   if (isWindow) {
     let dusk = vegetation.y;
@@ -494,12 +590,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // `glass-variety`: by the pane, so a lit window is never half lit.
       let h = select(
         fract(sin(dot(cell, vec3<f32>(12.9898, 78.233, 37.719))) * 43758.5453),
-        fract(sin(in.uv.x * 53.1 + in.treeSeed * 19.7) * 24634.6345),
+        fract(sin(paneId * 53.1 + in.treeSeed * 19.7) * 24634.6345),
         GLASS_VARIETY,
       );
       room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);
     }
-    lit = lit + warm * dusk * 0.55 * room;
+    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - frameK);
   }
   // `town-furniture` — a lamp post's lantern glass (the decoder codes it
   // uv.z −1, `markLampGlass`) lights with the hour's window glow: dark at
@@ -524,7 +620,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(0.7, 0.08, isWindow), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(0.7, 0.08, isWindow && frameK < 0.5), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;
