@@ -750,6 +750,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The fern clump is a crown of arching fronds, the bramble a tangle with arching canes, the hedgerow has a lumpy top and the boulders are faceted stones (at a twentieth of the triangles) and the lily pads thin slit leaves with open flowers, instead of an X of slabs, a sunk ellipsoid, a smooth box, rounded crates and thick discs',
   },
+  'masonry-palette': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the buildings take another colour of their own wall material (brown, orange, buff brick or brownstone; cream, ochre, pink, grey or green render), keeping the grain',
+  },
   'storey-bands': {
     minTier: 'low',
     phase: 3,

@@ -21,6 +21,7 @@ import { WINDOW_SURROUNDS_WGSL } from '../../scenery/windowSurrounds';
 import { EAVE_CORNICE_WGSL } from '../../scenery/eaveCornice';
 import { GROUND_SHOPS_WGSL } from '../../scenery/groundShops';
 import { STOREY_BANDS_WGSL } from '../../scenery/storeyBands';
+import { MASONRY_PALETTE_WGSL } from '../../scenery/masonryPalette';
 import { WALL_VARIETY_WGSL } from '../../scenery/wallVariety';
 import { WINDOW_DETAIL_WGSL } from '../../scenery/windowDetail';
 import { SEASONAL_GROUND_WGSL, VEGETATION_WGSL } from '../../scenery/vegetationPalette';
@@ -629,6 +630,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `ground-shops` — a shop storey (pilasters, shopfronts, doors, fascias) on town buildings.
   `const GROUND_SHOPS: bool = ${graphics?.['ground-shops'] === true};\n` +
   // `storey-bands` — string courses on the floor lines and a plinth.
+  // `masonry-palette` — another colour of the wall's material for a share of buildings.
+  `const MASONRY_PALETTE: bool = ${graphics?.['masonry-palette'] === true};\n` +
   `const STOREY_BANDS: bool = ${graphics?.['storey-bands'] === true};\n` +
   `const EAVE_CORNICES: bool = ${graphics?.['eave-cornices'] === true};\n` +
   `const WINDOW_SURROUNDS: bool = ${graphics?.['window-surrounds'] === true && graphics['window-detail'] === true};\n` +
@@ -696,7 +699,7 @@ export const createSceneryMeshPass = async ({
   const module = device.createShaderModule({
     label: 'sceneryMesh',
     // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
-    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STOREY_BANDS_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
+    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
   });
   const { pipeline, cutoutPipeline, cardsLitPipeline, translucentPipeline } = await createSceneryMeshPipelines(
     device,

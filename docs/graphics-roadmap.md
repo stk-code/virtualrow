@@ -1139,6 +1139,19 @@ Module: `src/lib/scenery/storeyBands.ts`.
 white frames floating in the shop glass. In a shop storey the kit glass now takes the shopfront
 paint, its wall parts in the building's stone, and is no longer treated as a window.
 
+#### `masonry-palette` (2026-12-26, experimental, minTier low)
+
+A street of one kit model wore one brick: `wall-variety`'s tones move it by about 10%, which
+hardly shows on a dark red. Half the buildings now take another colour of their own material
+from a muted palette: brick (red well over green and blue, dark) from brown, orange-red, buff,
+brownstone and plum; anything else from cream, ochre, dusty pink, grey and pale green render. Half
+of the texel's brightness against the palette colour is kept. The hue of a kit wall comes from
+`regional-buildings`' multiplier (paint.z), applied late in the shader, so the first version, which
+recoloured the authored colour, judged nearly every wall as render and changed little (seen with
+a debug paint). The recolour now judges the final wall colour and applies early, as a factor on
+the wall alone, so stone, cornices and shopfronts painted later keep their colours.
+Cost: +0.01-0.03 ms (reports/gfx/mp2, mp2t). Module: `src/lib/scenery/masonryPalette.ts`.
+
 #### Building flags together (2026-12-26)
 
 `window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and
