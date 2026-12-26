@@ -347,6 +347,7 @@
   const graphicsFlags = () => readGraphicsFeatures(typeof window === 'undefined' ? undefined : window, resolvedTier).flags;
   const layoutOptions = () => ({
     reliefWooded: graphicsFlags()['relief-wooded'],
+    reliefClearsBuildings: graphicsFlags()['relief-clears-buildings'],
     osmTerraces: graphicsFlags()['osm-terraces'],
     woodDrawnGround: graphicsFlags()['wood-drawn-ground'],
     bankGrass: graphicsFlags()['bank-grass'],

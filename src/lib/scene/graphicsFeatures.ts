@@ -202,6 +202,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'The canvas at the screen\'s own pixels, the scene drawn at the tier\'s budget and upscaled with a sharp bicubic instead of the browser\'s bilinear stretch, so a phone frame is not soft',
   },
+  'relief-clears-buildings': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A hill landform no longer stands over mapped buildings near the course: it steps back along its bearing or is left out, where a meadow dome had buried a riverside terrace up to its roof',
+  },
   'relief-wooded': {
     minTier: 'low',
     phase: 3,

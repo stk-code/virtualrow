@@ -1081,6 +1081,16 @@ sandstone. The frame sits inside the stone; its glazing bars are counted on the 
 opaque to the dusk glow and rough to the specular. Cost: +0.00-0.02 ms typical, +0.02-0.03 ms
 on a flats close-up (reports/gfx/ws3, ws3c). Module: `src/lib/scenery/windowSurrounds.ts`.
 
+#### `relief-clears-buildings` (2026-12-26, experimental, minTier low)
+
+On Prague (rownative 14) a meadow dome from the horizon relief stood over a riverside terrace,
+only its roof ridge showing: `planHorizonRelief` kept landforms off the water but never off
+buildings, which stand at the bank footing or 0. With the flag, a candidate whose dome stands
+more than `RELIEF_BUILDING_CLEAR_M` (0.5 m) over a building's middle (the layout's buildings
+and the bundle's footprints) steps back along its bearing as from the water, or is dropped.
+Prague's relief went from 16 placements to 10, the far ridges unchanged (reports/gfx/rcb1-prague).
+No frame cost; planning +4 ms once with 3,000 buildings.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |

@@ -38,6 +38,12 @@ export const RELIEF_FAR_M = 1200;
 const RELIEF_STEEP_SLOPE = 0.35;
 /** FR6 — the nearest a landform's footprint comes to the course, metres. */
 export const RELIEF_WATER_CLEAR_M = 80;
+/**
+ * `relief-clears-buildings` — how high (m) a landform's surface may stand at
+ * a building's middle: past this the landform covers the building, and steps
+ * back along its bearing as from the water, or is dropped.
+ */
+export const RELIEF_BUILDING_CLEAR_M = 0.5;
 /** #886 FR2 — and how far beyond the water's own edge it stays, metres. */
 export const RELIEF_BANK_MARGIN_M = 40;
 /** FR7 — landforms resident at once, `medium` being the issue's 24; none at `basic`. */
@@ -353,6 +359,12 @@ export interface HorizonReliefInput {
    * ({@link woodedShare} over {@link RELIEF_WOODED_SHARE}).
    */
   woodedWhereUnmapped?: boolean | undefined;
+  /**
+   * `relief-clears-buildings` — the middles of the buildings near the course
+   * (world XZ). A landform whose dome stands over one steps back or is
+   * dropped: a mapped house is real, the hill only stands for the terrain.
+   */
+  buildings?: readonly ScenePoint[] | undefined;
 }
 
 /** FR1-FR4, FR6, FR7 — the landforms the route's horizon calls for; null with no elevation data (FR8). */
@@ -365,6 +377,7 @@ export const planHorizonRelief = ({
   landSide,
   halfWidthAt,
   woodedWhereUnmapped = false,
+  buildings = [],
 }: HorizonReliefInput): ReliefPlan | null => {
   if (!grid || course.length < 2) return null;
   const unmappedWooded = woodedWhereUnmapped && (woodedShare(landCover) ?? 0) > RELIEF_WOODED_SHARE;
@@ -380,6 +393,15 @@ export const planHorizonRelief = ({
         (landCover !== null &&
           [LandCoverClass.water, LandCoverClass.sea].includes(classAt(landCover, x, z) as 9 | 11)),
     );
+  const onBuilt = (p: ReliefPlacement): boolean => {
+    if (buildings.length === 0) return false;
+    const { length, depth } = RELIEF_MODELS[p.id];
+    const reach = (Math.max(length, depth) * p.scale) / 2;
+    const one = [p];
+    return buildings.some(
+      ([x, z]) => Math.abs(x - p.x) < reach && Math.abs(z - p.z) < reach && landformSurfaceAt(one, x, z) > RELIEF_BUILDING_CLEAR_M,
+    );
+  };
   for (const station of stationsAlong(course)) {
     const profile = horizonProfile(grid, station.x, station.z);
     for (const s of profile) maxElevationDeg = Math.max(maxElevationDeg, s.angleDeg);
@@ -405,7 +427,7 @@ export const planHorizonRelief = ({
           angleDeg: peak.angleDeg,
           along: station.along,
         };
-        if (!onWater(p)) {
+        if (!onWater(p) && !onBuilt(p)) {
           placed = p;
           break;
         }

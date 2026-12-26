@@ -53,7 +53,7 @@ import {
 } from '../scenery/waterType';
 import { DEFAULT_WATER_WIDTH_METERS } from '../scenery/waterHalfWidth';
 import { latLngToMeters } from '../utils/geoUtils';
-import type { Landscape } from '../adapters/landscapeService';
+import type { Landscape, ScenePoint } from '../adapters/landscapeService';
 import { LAND_COVER_MAX_TEXELS, type LandCoverMask } from '../scenery/landCoverMask';
 import { TREELINE_BUDGET, coastLandSide, landscapeScenery, type LandCoverSummary } from '../scenery/landscapeScenery';
 import {
@@ -69,7 +69,7 @@ import { plantWoodland } from '../scenery/woodlandPlanting';
 import { placeOsmBuildings } from '../scenery/osmBuildingPlacement';
 import { WOODLAND_TREE_BUDGET } from '../scenery/woodlandTreePlan';
 import { WOODLAND_BLOCK_BUDGET } from '../scenery/woodlandBlockPlan';
-import { planBuiltForm, skylineModelFor, type BuiltFormPlan } from '../scenery/builtFormPlan';
+import { footprintToSpec, planBuiltForm, skylineModelFor, type BuiltFormPlan } from '../scenery/builtFormPlan';
 import { tierCapsFor } from '../renderer/engine/tierCaps';
 import type { OsmBuilding } from '../adapters/routeEnrichmentService';
 import { SCENE_SCALE } from '../utils/worldScale';
@@ -464,6 +464,8 @@ export const routeWaterEdgesMetres = (
 export interface EngineRouteOptions {
   /** `relief-wooded` — see `HorizonReliefInput.woodedWhereUnmapped`. */
   reliefWooded?: boolean;
+  /** `relief-clears-buildings` — see `HorizonReliefInput.buildings`. */
+  reliefClearsBuildings?: boolean;
   /** `osm-terraces` — a long OSM footprint takes a row of the kit building. */
   osmTerraces?: boolean;
   /**
@@ -976,6 +978,16 @@ export function* engineRouteSteps(
     ...(landSide ? { landSide } : {}),
     halfWidthAt: waterHalfWidthAt,
   };
+  // `relief-clears-buildings` — what is built near the course: the layout's
+  // buildings so far and the bundle's footprints, which the near band draws.
+  const reliefBuildingPoints = (): ScenePoint[] => {
+    const points: ScenePoint[] = buildings.map((b): ScenePoint => [b.x, b.z]);
+    for (const fp of landscape?.built.source !== 'unavailable' ? (landscape?.built.data?.footprints ?? []) : []) {
+      const made = footprintToSpec(fp);
+      if (made) points.push([made.spec.x, made.spec.z]);
+    }
+    return points;
+  };
   const relief =
     landscape?.elevation.source !== 'unavailable' && landscape?.elevation.data
       ? planHorizonRelief({
@@ -985,6 +997,7 @@ export function* engineRouteSteps(
           water: lakePolygons.map((lake) => lake.outer.map(({ x, z }) => [x, z] as [number, number])),
           ...reliefClearance,
           woodedWhereUnmapped: options.reliefWooded === true,
+          ...(options.reliefClearsBuildings === true ? { buildings: reliefBuildingPoints() } : {}),
         })
       : null;
   // The real-map plans (treelines, woods, landforms, skylines, landmarks,
