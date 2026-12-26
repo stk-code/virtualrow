@@ -573,6 +573,14 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `block-ribbons` — the flat seven-storey block as a ribbon-window slab.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_ribbons,
+)
+MODELS.update({
+    "d-osm-residential-large-ribbons": d_osm_residential_large_ribbons,
+})
+
 # `block-balconies` — the flat seven-storey block with balcony stacks.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_balconies,

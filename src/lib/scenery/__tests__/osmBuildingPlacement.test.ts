@@ -78,4 +78,20 @@ describe('placeOsmBuildings', () => {
     expect(placed(false)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies']));
     expect(placed(true)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-setback', 'd-osm-residential-large-balconies']));
   });
+
+  it('turns some plain flat large blocks into ribbon slabs with `block-ribbons`, never a balcony one', () => {
+    const large = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 24 }));
+    const ids = (blockBalconies: boolean) =>
+      placeOsmBuildings({
+        buildings: large,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { regionalRoofs: true, blockBalconies, blockRibbons: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(new Set(ids(false))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-ribbons']));
+    expect(new Set(ids(true))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-large-ribbons']));
+  });
 });

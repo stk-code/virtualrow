@@ -780,6 +780,32 @@ def d_osm_residential_large_balconies():  # 18 x 14 x 25
 d_osm_residential_large_balconies = _with_facades(d_osm_residential_large_balconies,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
 
+def d_osm_residential_large_ribbons():  # 18 x 14 x 25
+    """`block-ribbons` — the flat seven-storey block as a 1960s slab: a ribbon
+    of glazing on every floor of the long faces between light concrete
+    spandrels, solid ends, and a plant room and lift overrun on the roof."""
+    w, d, wall = 18000, 14000, 24000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    for i in range(7):
+        z = 1900 + i * 3200
+        # The spandrel under the ribbon wraps the block: sill to the floor below's head.
+        p.append((box(w + 60, d + 60, 1700, (0, 0, z - 750 - 850)), OSM_RES_TRIM))
+        for ys in (1, -1):
+            for k in range(15):
+                p.append((pane(-8400 + k * 1200, ys, z, 1080, 1500), OSM_COM_GLAZE))
+    p.append((box(3600, 400, 2700, (0, 7200, 1350)), OSM_HOUSE_DOOR))            # glazed entrance hall
+    p.append((box(w + 200, d + 200, 400, (0, 0, wall + 200)), OSM_RES_TRIM))      # coping
+    p.append((box(5200, 4200, 2800, (3200, 1200, wall + 1400)), OSM_RES_TRIM))    # plant room
+    p.append((box(2400, 2600, 3800, (-4200, -1400, wall + 1900)), OSM_RES_WALL))   # lift overrun
+    return "d-osm","18200 x 14500 x 28350mm (OSM residential large, ribbon windows)",p
+
+d_osm_residential_large_ribbons = _with_facades(d_osm_residential_large_ribbons,
+    facade_windows(18000, 14000, [1900 + i * 3200 for i in range(7)], 1100, 1500, 4600, faces="s"))
+
 def d_osm_residential_large_setback():  # 18 x 14 x 25
     """`block-setbacks` — the flat seven-storey block with its top storey
     stepped back 2 m behind a terrace rail: a different roofline in the

@@ -8,6 +8,7 @@ import { ORIEL_BASES } from '../orielFronts';
 import { MASONRY_COMMERCIAL_BASES } from '../masonryCommercial';
 import { SETBACK_BASES } from '../blockSetbacks';
 import { BALCONY_BASES } from '../blockBalconies';
+import { RIBBON_BASES } from '../blockRibbons';
 import rawManifest from '../../../../public/assets/scenery/manifest.json';
 import type { SceneryManifest } from '../../utils/sceneryManifest';
 
@@ -38,7 +39,8 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const masonry = [...MASONRY_COMMERCIAL_BASES].map((base) => `${base}-masonry`);
     const setbacks = [...SETBACK_BASES].map((base) => `${base}-setback`);
     const balconies = [...BALCONY_BASES].map((base) => `${base}-balconies`);
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies].sort());
+    const ribbons = [...RIBBON_BASES].map((base) => `${base}-ribbons`);
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

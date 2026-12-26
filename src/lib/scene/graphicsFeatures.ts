@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'block-ribbons': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A third of the flat seven-storey blocks left plain become 1960s slabs: ribbon windows between concrete spandrels, solid ends, roof plant',
+  },
   'wall-bounce': {
     minTier: 'low',
     phase: 3,

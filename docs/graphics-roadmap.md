@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-ribbons (2026-12-26)
+
+`block-ribbons` (added to the plan, **experimental**, from `low`): every flat seven-storey block
+had the same punched window grid, so a street of them repeated even in different bricks. A third of
+the plain flat ones left by `block-setbacks` and `block-balconies` (`blockRibbons.ts`, by id hash)
+draw `<id>-ribbons`, a 1960s slab. Each floor of the long faces has a ribbon of glazing between
+concrete spandrels, the ends are solid but for four windows a floor, and a plant room and a lift
+overrun break the roofline. Flat panes: 564 triangles against the plain block's 1,308, with a far
+rung of its own. The regional wall tint takes in the spandrels too, so in Boston they read as a
+lighter brick. Boston 61 flag off → on: GPU p50 3.18 → 3.19 (bow-crew-midday), 3.05 → 3.05
+(chase-bank-golden), 1.47 → 1.46 ms (phone-chase-low), +0–1 draw. Every Boston instance near the
+river turns an end to the water, so reports/gfx/rib7 was shot from a build where every plain flat
+block takes ribbons.
+
 #### Building variants graduated (2026-12-26)
 
 Owner's decision: `oriel-fronts`, `masonry-commercial`, `block-setbacks`, `block-balconies` and

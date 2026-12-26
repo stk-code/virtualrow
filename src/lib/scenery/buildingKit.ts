@@ -44,6 +44,7 @@ import { orielVariantId } from './orielFronts';
 import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { balconyId } from './blockBalconies';
+import { ribbonId } from './blockRibbons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -206,6 +207,8 @@ export interface BuildingKitOptions {
   setbacks?: boolean;
   /** `block-balconies` — some plain flat large blocks with balcony stacks. */
   balconies?: boolean;
+  /** `block-ribbons` — some plain flat large blocks as ribbon-window slabs. */
+  ribbons?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -235,6 +238,7 @@ export const buildingSpecToKitInstance = (
     masonryCommercial: options.masonryCommercial === true,
     setbacks: options.setbacks === true,
     balconies: options.balconies === true,
+    ribbons: options.ribbons === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -305,7 +309,9 @@ export const buildingSpecToKitInstances = (
   // `block-setbacks` — a third of the flat large blocks step their top storey back.
   const setback = options.setbacks === true ? setbackId(masonry, buildingIdFor(spec)) : masonry;
   // `block-balconies` — some of the plain flat ones take balcony stacks.
-  const assetId = options.balconies === true ? balconyId(setback, buildingIdFor(spec)) : setback;
+  const balcony = options.balconies === true ? balconyId(setback, buildingIdFor(spec)) : setback;
+  // `block-ribbons` — some of those still plain become ribbon-window slabs.
+  const assetId = options.ribbons === true ? ribbonId(balcony, buildingIdFor(spec)) : balcony;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
