@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-balconies (2026-12-26)
+
+`block-balconies` (added to the plan, **experimental**, from `low`): the flat seven-storey block was
+one flat window grid up close. Four in ten of the plain flat ones (`blockBalconies.ts`, by id hash,
+after `block-setbacks`, so never a set-back one) draw `<id>-balconies`: two stacks of balconies up
+each long side, a 1.3 m slab and a solid front on every floor but the ground, a door behind each.
+Flat panes: 904 triangles against the plain block's 1,308. No far rung (the far builder takes only
+a box with a roof; the mesh draws at every distance, as other kit models without one do). Boston 61
+with the other model variants on, flag off → on: GPU p50 3.19 → 3.18 (bow-crew-midday), 1.48 →
+1.47 (phone-chase-low), 3.04 → 3.05 and 3.05 → 3.06 ms (chase-bank-golden, two runs; a first run's
++0.14 was noise), +0–1 draw. reports/gfx/bal1.
+
 #### The building group graduated (2026-12-26)
 
 By the standing decision of 2026-12-24 (proven flags turn on by default, in groups, each checked

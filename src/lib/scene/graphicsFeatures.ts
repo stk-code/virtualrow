@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'block-balconies': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Four in ten of the plain flat seven-storey blocks carry two stacks of balconies up each long side, slab and solid front, a door behind each',
+  },
   'block-setbacks': {
     minTier: 'low',
     phase: 3,

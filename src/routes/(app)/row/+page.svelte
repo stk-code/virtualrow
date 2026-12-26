@@ -365,6 +365,7 @@
     orielFronts: graphicsFlags()['oriel-fronts'],
     masonryCommercial: graphicsFlags()['masonry-commercial'],
     blockSetbacks: graphicsFlags()['block-setbacks'],
+    blockBalconies: graphicsFlags()['block-balconies'],
     regionalReeds: graphicsFlags()['regional-reeds'],
     gardenBoundaries: graphicsFlags()['garden-boundaries'],
     bankFooting: graphicsFlags()['bank-footing'],

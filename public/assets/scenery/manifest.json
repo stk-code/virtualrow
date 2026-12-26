@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10086820,
+  "totalBytes": 10105908,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1603,6 +1603,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-small.far.glb",
         "bytes": 2544,
         "triangles": 14
+      }
+    },
+    "d-osm-residential-large-balconies": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies.glb",
+      "bytes": 19088,
+      "triangles": 904,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -8.2996,
+        "maxZ": 8.2996,
+        "extentX": 18.401,
+        "extentZ": 16.5992,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies.lod0_hq.glb",
+        "bytes": 116904,
+        "triangles": 9304
       }
     },
     "d-osm-residential-large-hip": {

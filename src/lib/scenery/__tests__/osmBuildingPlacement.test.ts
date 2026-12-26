@@ -60,4 +60,22 @@ describe('placeOsmBuildings', () => {
     expect(placed('na-east', false)).toEqual(new Set(['d-osm-residential-large']));
     expect([...placed('continental', true)].filter((id) => id.endsWith('-setback') && id !== 'd-osm-residential-large-setback')).toEqual([]);
   });
+
+  it('gives some plain flat large blocks balconies with `block-balconies`, never a set-back one', () => {
+    const large = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 24 }));
+    const placed = (blockSetbacks: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: large,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { regionalRoofs: true, blockSetbacks, blockBalconies: true },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(placed(false)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies']));
+    expect(placed(true)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-setback', 'd-osm-residential-large-balconies']));
+  });
 });

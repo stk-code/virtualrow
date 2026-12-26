@@ -746,6 +746,40 @@ def _oriels(w, d, wall):
                 p.append((_pane(pts), OSM_COM_GLAZE))
     return p
 
+def d_osm_residential_large_balconies():  # 18 x 14 x 25
+    """`block-balconies` — the flat seven-storey block with two stacks of
+    balconies up each long side (a slab and a solid front on every floor but
+    the ground), the post-war apartment block's commonest relief."""
+    w, d, wall = 18000, 14000, 24000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    stacks = (-4600, 4600)
+    for i in range(7):
+        z = 1800 + i * 3200
+        p.append((box(w + 100, d + 100, 200, (0, 0, z + 1500)), OSM_RES_ROOF))     # floor band
+        for ys in (1, -1):
+            for xo in range(-6900, 6901, 2300):
+                if i > 0 and xo in stacks:
+                    p.append((pane(xo, ys, z - 250, 1000, 2100), OSM_COM_GLAZE))     # balcony door
+                else:
+                    p.append((pane(xo, ys, z, 1400, 1600), OSM_COM_GLAZE))
+            if i > 0:
+                for xo in stacks:
+                    floor = z - 1300
+                    y = ys * (d / 2 + 650)
+                    p.append((box(2800, 1300, 200, (xo, y, floor)), OSM_RES_TRIM))              # slab
+                    p.append((box(2800, 100, 1000, (xo, ys * (d / 2 + 1250), floor + 600)), OSM_RES_TRIM))  # front
+    p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
+    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(w + 400, d + 400, 600, (0, 0, wall + 300)), OSM_RES_TRIM))      # parapet cornice
+    return "d-osm","18400 x 16600 x 24600mm (OSM residential large, balconies)",p
+
+d_osm_residential_large_balconies = _with_facades(d_osm_residential_large_balconies,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+
 def d_osm_residential_large_setback():  # 18 x 14 x 25
     """`block-setbacks` — the flat seven-storey block with its top storey
     stepped back 2 m behind a terrace rail: a different roofline in the

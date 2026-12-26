@@ -573,6 +573,14 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `block-balconies` — the flat seven-storey block with balcony stacks.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_balconies,
+)
+MODELS.update({
+    "d-osm-residential-large-balconies": d_osm_residential_large_balconies,
+})
+
 # `block-setbacks` — the flat seven-storey block with a set-back top storey.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_setback,

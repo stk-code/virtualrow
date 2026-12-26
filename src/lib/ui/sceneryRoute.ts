@@ -498,6 +498,8 @@ export interface EngineRouteOptions {
   masonryCommercial?: boolean;
   /** `block-setbacks` — a third of the flat large blocks with a set-back top storey (`scenery/blockSetbacks.ts`). */
   blockSetbacks?: boolean;
+  /** `block-balconies` — some plain flat large blocks with balcony stacks (`scenery/blockBalconies.ts`). */
+  blockBalconies?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */

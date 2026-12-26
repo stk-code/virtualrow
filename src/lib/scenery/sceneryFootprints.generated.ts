@@ -89,6 +89,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-industrial-medium': { minX: -15, maxX: 15, minZ: -7.6599, maxZ: 7.6, extentX: 30, extentZ: 15.2599, radius: 15, centreX: 0, centreZ: -0.03 },
   'd-osm-industrial-small': { minX: -7.5, maxX: 7.5, minZ: -5.16, maxZ: 5.05, extentX: 15, extentZ: 10.21, radius: 7.5, centreX: 0, centreZ: -0.055 },
   'd-osm-residential-large': { minX: -9.2, maxX: 9.2, minZ: -7.3, maxZ: 7.1998, extentX: 18.4, extentZ: 14.4998, radius: 9.2, centreX: 0, centreZ: -0.0501 },
+  'd-osm-residential-large-balconies': { minX: -9.2005, maxX: 9.2005, minZ: -8.2996, maxZ: 8.2996, extentX: 18.401, extentZ: 16.5992, radius: 9.2005, centreX: 0, centreZ: 0 },
   'd-osm-residential-large-hip': { minX: -9.4005, maxX: 9.4005, minZ: -7.4, maxZ: 7.4, extentX: 18.8009, extentZ: 14.8, radius: 9.4005, centreX: 0, centreZ: 0 },
   'd-osm-residential-large-mansard': { minX: -9.0995, maxX: 9.0995, minZ: -7.3003, maxZ: 7.1998, extentX: 18.199, extentZ: 14.5, radius: 9.0995, centreX: 0, centreZ: -0.0502 },
   'd-osm-residential-large-setback': { minX: -9.15, maxX: 9.15, minZ: -7.3, maxZ: 7.1506, extentX: 18.3, extentZ: 14.4506, radius: 9.15, centreX: 0, centreZ: -0.0747 },

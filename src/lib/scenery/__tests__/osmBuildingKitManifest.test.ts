@@ -7,6 +7,7 @@ import { ROOF_FORMS, ROOF_VARIANT_BASES, roofVariantId } from '../regionalRoofs'
 import { ORIEL_BASES } from '../orielFronts';
 import { MASONRY_COMMERCIAL_BASES } from '../masonryCommercial';
 import { SETBACK_BASES } from '../blockSetbacks';
+import { BALCONY_BASES } from '../blockBalconies';
 import rawManifest from '../../../../public/assets/scenery/manifest.json';
 import type { SceneryManifest } from '../../utils/sceneryManifest';
 
@@ -36,7 +37,8 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const oriels = [...ORIEL_BASES].map((base) => `${base}-oriel`);
     const masonry = [...MASONRY_COMMERCIAL_BASES].map((base) => `${base}-masonry`);
     const setbacks = [...SETBACK_BASES].map((base) => `${base}-setback`);
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks].sort());
+    const balconies = [...BALCONY_BASES].map((base) => `${base}-balconies`);
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {
