@@ -29,6 +29,20 @@ export const MASONRY = {
     [0.7, 0.71, 0.7], // grey
     [0.7, 0.75, 0.65], // pale green
   ] as const,
+  /** `roof-palette`: share of roofs recoloured, within their material. */
+  roofShare: 0.5,
+  tiles: [
+    [0.42, 0.13, 0.08], // deep red
+    [0.36, 0.2, 0.13], // brown
+    [0.56, 0.25, 0.12], // orange
+    [0.33, 0.21, 0.15], // mossy, weathered
+  ] as const,
+  slates: [
+    [0.17, 0.19, 0.23], // blue-grey
+    [0.11, 0.11, 0.12], // anthracite
+    [0.2, 0.22, 0.2], // green-grey
+    [0.25, 0.25, 0.26], // pale
+  ] as const,
   /** How much of the texel's own brightness rides on the new colour. */
   keepLum: 0.5,
 } as const;
@@ -54,6 +68,16 @@ export const masonryRecolour = (c: Rgb, seed: number): [number, number, number] 
   return [clamp01(t[0] * k), clamp01(t[1] * k), clamp01(t[2] * k)];
 };
 
+/** `roof-palette` — another tile for a tile roof, another slate for slate. */
+export const roofRecolour = (c: Rgb, seed: number): [number, number, number] => {
+  const h = fract(Math.sin(seed * 29.3 + 7.1) * 43758.5453);
+  if (h >= MASONRY.roofShare) return [c[0], c[1], c[2]];
+  const list = c[0] > c[2] * 1.3 ? MASONRY.tiles : MASONRY.slates;
+  const t = list[Math.min(list.length - 1, Math.floor((h / MASONRY.roofShare) * list.length))]!;
+  const k = Math.pow(Math.max(lumOf(c), 1e-4) / lumOf(t), MASONRY.keepLum);
+  return [clamp01(t[0] * k), clamp01(t[1] * k), clamp01(t[2] * k)];
+};
+
 const f = (x: number): string => x.toFixed(4);
 const v3 = (c: readonly number[]): string => `vec3<f32>(${f(c[0]!)}, ${f(c[1]!)}, ${f(c[2]!)})`;
 const pick = (list: readonly (readonly number[])[], i: string): string =>
@@ -72,6 +96,17 @@ fn masonryRecolour(c: vec3<f32>, seed: f32) -> vec3<f32> {
   let i = min(u32(h / ${f(MASONRY.share)} * ${MASONRY.bricks.length}.0), ${MASONRY.bricks.length - 1}u);
   let t = select(${pick(MASONRY.renders, 'i')}, ${pick(MASONRY.bricks, 'i')}, brick);
   let k = pow(lc / dot(t, Y), ${f(MASONRY.keepLum)});
+  return clamp(t * k, vec3<f32>(0.0), vec3<f32>(1.0));
+}
+fn roofRecolour(c: vec3<f32>, seed: f32) -> vec3<f32> {
+  let h = fract(sin(seed * 29.3 + 7.1) * 43758.5453);
+  if (h >= ${f(MASONRY.roofShare)}) {
+    return c;
+  }
+  let Y = vec3<f32>(0.2126, 0.7152, 0.0722);
+  let i = min(u32(h / ${f(MASONRY.roofShare)} * ${MASONRY.tiles.length}.0), ${MASONRY.tiles.length - 1}u);
+  let t = select(${pick(MASONRY.slates, 'i')}, ${pick(MASONRY.tiles, 'i')}, c.r > c.b * 1.3);
+  let k = pow(max(dot(c, Y), 1e-4) / dot(t, Y), ${f(MASONRY.keepLum)});
   return clamp(t * k, vec3<f32>(0.0), vec3<f32>(1.0));
 }
 `;

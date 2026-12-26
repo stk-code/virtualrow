@@ -436,6 +436,13 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let mpBase = in.color.rgb * select(vec3<f32>(1.0), unpackRegionalMul(paint.z), paint.z > 0.5);
         albedo = albedo * masonryRecolour(mpBase, bSeed) / max(mpBase, vec3<f32>(1e-3));
       }
+      // `roof-palette` — another tile or slate for a share of roofs, a
+      // mansard's steep slopes too (their lane is the wall's, as below).
+      if (ROOF_PALETTE && abs(nW.y) >= 0.25 && roofCode > 0u && !industrial) {
+        let rpLane = select(paint.z, paint.y, up);
+        let rpBase = in.color.rgb * select(vec3<f32>(1.0), unpackRegionalMul(rpLane), rpLane > 0.5);
+        albedo = albedo * roofRecolour(rpBase, bSeed) / max(rpBase, vec3<f32>(1e-3));
+      }
       albedo = albedo * clamp(detail * KIT_DETAIL_GAIN, vec3<f32>(0.0), vec3<f32>(2.0));
       // `kit-weathering` — the wear a wall shows past the atlas grain: rain
       // streaks, patchy render, and a deck's formwork joints (no roof code).

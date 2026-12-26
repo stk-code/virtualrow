@@ -768,11 +768,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst ROOF_PALETTE: bool = false;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst ROOF_PALETTE: bool = false;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -836,6 +836,10 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryFeatureWgsl(masonry)).toContain('const MASONRY_PALETTE: bool = true;');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * masonryRecolour(mpBase, bSeed) / max(mpBase, vec3<f32>(1e-3));');
     expect(sceneryMeshWgsl).toContain('if (MASONRY_PALETTE && abs(nW.y) < 0.25 && !industrial) {');
+    // `roof-palette` — roofs and a mansard's steep slopes, each on its lane.
+    const roofs = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'roof-palette').flags;
+    expect(sceneryFeatureWgsl(roofs)).toContain('const ROOF_PALETTE: bool = true;');
+    expect(sceneryMeshWgsl).toContain('albedo = albedo * roofRecolour(rpBase, bSeed) / max(rpBase, vec3<f32>(1e-3));');
     // `storey-bands` — on marked walls, in metres through the instance matrix.
     const bands = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'storey-bands').flags;
     expect(sceneryFeatureWgsl(bands)).toContain('const STOREY_BANDS: bool = true;');

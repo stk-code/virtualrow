@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { MASONRY, MASONRY_PALETTE_WGSL, isBrickColour, masonryRecolour } from '../masonryPalette';
+import { MASONRY, MASONRY_PALETTE_WGSL, isBrickColour, masonryRecolour, roofRecolour } from '../masonryPalette';
 
 // `masonry-palette`: a row of one kit model all wore the model's own brick.
 // A share of buildings take another colour of their material: brick another
@@ -58,5 +58,51 @@ describe('masonryPalette', () => {
 
   it('defines what the scenery shader calls', () => {
     expect(MASONRY_PALETTE_WGSL).toContain('fn masonryRecolour(');
+  });
+});
+
+// `roof-palette`: a district of one roof colour. A share of roofs take
+// another of their own material: tile another tile, slate another slate.
+describe('roofRecolour', () => {
+  const seeds = Array.from({ length: 300 }, (_, i) => -1 + i / 150);
+  const TILE: [number, number, number] = [0.5, 0.18, 0.1];
+  const SLATE: [number, number, number] = [0.16, 0.17, 0.19];
+  const key = (c: readonly number[]) => c.map((x) => x.toFixed(3)).join();
+  const reddish = (c: readonly number[]) => c[0]! > c[2]! * 1.3;
+
+  it('recolours about the set share and leaves the rest', () => {
+    const changed = seeds.filter((s) => key(roofRecolour(TILE, s)) !== key(TILE)).length;
+    expect(changed / seeds.length).toBeGreaterThan(MASONRY.roofShare - 0.12);
+    expect(changed / seeds.length).toBeLessThan(MASONRY.roofShare + 0.12);
+  });
+
+  it('keeps tile a tile and slate a slate, in several colours each', () => {
+    const tiles = new Set<string>();
+    const slates = new Set<string>();
+    for (const s of seeds) {
+      const t = roofRecolour(TILE, s);
+      expect(reddish(t)).toBe(true);
+      tiles.add(key(t));
+      const sl = roofRecolour(SLATE, s);
+      expect(reddish(sl)).toBe(false);
+      slates.add(key(sl));
+    }
+    expect(tiles.size).toBeGreaterThanOrEqual(MASONRY.tiles.length);
+    expect(slates.size).toBeGreaterThanOrEqual(MASONRY.slates.length);
+  });
+
+  it('stays in range for any colour', () => {
+    fc.assert(
+      fc.property(fc.tuple(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true })), fc.double({ min: -1, max: 1, noNaN: true }), (c, s) => {
+        for (const x of roofRecolour(c, s)) {
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(x).toBeLessThanOrEqual(1);
+        }
+      }),
+    );
+  });
+
+  it('defines what the scenery shader calls', () => {
+    expect(MASONRY_PALETTE_WGSL).toContain('fn roofRecolour(');
   });
 });

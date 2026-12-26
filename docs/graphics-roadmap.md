@@ -1154,6 +1154,17 @@ Cost: +0.01-0.03 ms (reports/gfx/mp2, mp2t). Module: `src/lib/scenery/masonryPal
 Walls only (`abs(normal.y) < 0.25`): a mansard's steep slate faces sideways enough to pass the
 shader's `!up` test, and took a brick colour in Boston (reports/gfx/mp2-boston vs mp3-boston).
 
+#### `roof-palette` (2026-12-26, experimental, minTier low)
+
+A district's roofs were one terracotta (or one slate), `wall-variety`'s roof tones moving them by
+about 10%. Half the roofs now take another colour of their own material: tile (red over blue)
+another tile (deep red, brown, orange, weathered), slate another slate (blue-grey, anthracite,
+green-grey, pale). The material is kept, because `regional-buildings` already chooses it per
+region (Prague is mostly red tile, and stays tile). Judged on the final roof colour (its regional
+lane: a roof's paint.y, a mansard's steep slope the wall's paint.z, as the shader does) and
+applied early as a factor; per house in a terrace (`terrace-units`' seed), so a row's roofs differ
+as real ones do. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high).
+
 #### Building flags together (2026-12-26)
 
 `window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and
