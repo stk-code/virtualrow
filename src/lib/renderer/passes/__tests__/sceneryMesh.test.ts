@@ -768,18 +768,18 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
     expect(sceneryFeatureWgsl(glass)).toContain('const GLASS_VARIETY: bool = true;');
     const glassBranch = sceneryMeshWgsl.slice(sceneryMeshWgsl.indexOf('if (SCENERY_PBR && isWindow) {'), sceneryMeshWgsl.indexOf('if (isWindow) {'));
     expect(glassBranch).toContain('if (GLASS_VARIETY) {');
-    expect(glassBranch).toContain('let ph = fract(sin(paneId * 91.7 + in.treeSeed * 37.3) * 43758.5453);');
+    expect(glassBranch).toContain('let ph = fract(sin(paneId * 91.7 + bSeed * 37.3) * 43758.5453);');
     expect(glassBranch).not.toContain('worldPos');
     // The pane's id is the integer part of uv.y (`markWindowPanes`).
     expect(sceneryMeshWgsl).toContain('let paneId = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;');
@@ -789,11 +789,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(glassBranch).toContain('if (WINDOW_DETAIL && wdRoom.w > 0.0) {');
     // Framed and roomed where the derivatives are taken, so only a vec4 and a scalar stay live (registers).
     const early = sceneryMeshWgsl.slice(0, sceneryMeshWgsl.indexOf('if (SCENERY_PBR && isWindow) {'));
-    expect(early).toContain('frameK = windowFrame(x, y, W, H, fp, windowStyleOf(in.treeSeed));');
+    expect(early).toContain('frameK = windowFrame(x, y, W, H, fp, windowStyleOf(bSeed));');
     expect(early).toContain('let room = windowRoom(x, y, dRoom, W, H, roomH);');
     expect(glassBranch).toContain('if (WINDOW_DETAIL && frameK > 0.0) {');
     // The dusk rooms light by the pane too under the flag, so no window is half lit.
-    expect(sceneryMeshWgsl).toMatch(/let h = select\(\s*fract\(sin\(dot\(cell,[^;]*fract\(sin\(paneId \* 53\.1 \+ in\.treeSeed \* 19\.7\)[^;]*GLASS_VARIETY,\s*\);/);
+    expect(sceneryMeshWgsl).toMatch(/let h = select\(\s*fract\(sin\(dot\(cell,[^;]*fract\(sin\(paneId \* 53\.1 \+ bSeed \* 19\.7\)[^;]*GLASS_VARIETY,\s*\);/);
     // `kit-weathering` — metre-scale wear on the atlas walls, the formwork
     // joints on a deck (no roof code), not on a roof seen from above.
     const worn = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'kit-weathering').flags;
@@ -806,11 +806,19 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `industrial-cladding` — only on a works (the class bit above the atlas codes), only on walls.
     const works = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'industrial-cladding').flags;
     expect(sceneryFeatureWgsl(works)).toContain('const INDUSTRIAL_CLADDING: bool = true;');
-    expect(sceneryMeshWgsl).toContain('let industrial = codeAll >= KIT_INDUSTRIAL_BIT;');
+    // A bit, not a threshold: `terrace-units` packs above it.
+    expect(sceneryMeshWgsl).toContain('let industrial = (codeAll / KIT_INDUSTRIAL_BIT) % 2u == 1u;');
+    expect(sceneryMeshWgsl).not.toContain('>= KIT_INDUSTRIAL_BIT');
+    // `terrace-units` — the house's seed drives the wall, window and frame looks; the roof keeps the row's.
+    const rows = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'terrace-units').flags;
+    expect(sceneryFeatureWgsl(rows)).toContain('const TERRACE_UNITS: bool = true;');
+    expect(sceneryMeshWgsl).toContain('bSeed = buildingSeed(u32(instances[in.instance].paint.w + 0.5), in.worldPos, instances[in.instance].model, in.treeSeed);');
+    expect(sceneryMeshWgsl).toContain('windowStyleOf(bSeed)');
+    expect(sceneryMeshWgsl).toContain('select(bSeed, in.treeSeed, up), up)');
     expect(sceneryMeshWgsl).toContain('if (INDUSTRIAL_CLADDING && industrial && !up) {');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb;');
     expect(sceneryMeshWgsl).toContain('let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);');
-    expect(sceneryMeshWgsl).toContain('albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), in.treeSeed, up);');
+    expect(sceneryMeshWgsl).toContain('albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);');
     expect(sceneryMeshWgsl).toContain('kitWeathering(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.y, max(length(dWx), length(dWy)), roofCode == 0u)');
     // `bank-detail` carries its grass onto the kit's grassy ground.
     const bank = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'bank-detail').flags;

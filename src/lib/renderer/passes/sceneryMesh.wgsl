@@ -274,6 +274,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // whatever the kit's units or the instance's stretch.
   let paneDx = dpdx(in.uv.xy);
   let paneDy = dpdy(in.uv.xy);
+  // `terrace-units` — a kit building's seed, per house on a terrace (one
+  // instance draws two or three houses); the instance's own elsewhere.
+  var bSeed = in.treeSeed;
+  if (TERRACE_UNITS && in.uv.z < 0.5 && instances[in.instance].paint.w > 0.5) {
+    bSeed = buildingSeed(u32(instances[in.instance].paint.w + 0.5), in.worldPos, instances[in.instance].model, in.treeSeed);
+  }
   var frameK = 0.0;
   var wdRoom = vec4<f32>(0.0);
   if (WINDOW_DETAIL && SCENERY_PBR && in.uv.z == 0.0 && in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R) {
@@ -290,14 +296,14 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let x = clamp(in.uv.x, 0.0, 1.0) * W;
         let y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
         let fp = max(length(dWx), length(dWy));
-        frameK = windowFrame(x, y, W, H, fp, windowStyleOf(in.treeSeed));
+        frameK = windowFrame(x, y, W, H, fp, windowStyleOf(bSeed));
         // The room (interior mapping): the view ray in the pane's frame, x
         // along the wall (as u runs), y up, z into the room.
         let nP = normalize(in.worldNormal);
         let ray = -normalize(in.toCamera);
         let dRoom = vec3<f32>(dot(ray, tu / W), dot(ray, tv / H), -dot(ray, nP));
         let wdPane = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;
-        let roomH = fract(sin(wdPane * 61.3 + in.treeSeed * 23.9) * 31718.927);
+        let roomH = fract(sin(wdPane * 61.3 + bSeed * 23.9) * 31718.927);
         let room = windowRoom(x, y, dRoom, W, H, roomH);
         var col = room.rgb * (WD_ROOM_BACK + (1.0 - WD_ROOM_BACK) * exp(-room.w / WD_ROOM_FALL_M));
         var keep = WD_REFLECT;
@@ -315,7 +321,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
             col = cloth * WD_CLOTH_LIGHT * (1.0 - 0.25 * (1.0 - smoothstep(0.01, 0.05, fp)) * (0.5 + 0.5 * sin(x * 38.0)));
           }
         }
-        let ph = fract(sin(wdPane * 91.7 + in.treeSeed * 37.3) * 43758.5453);
+        let ph = fract(sin(wdPane * 91.7 + bSeed * 37.3) * 43758.5453);
         if (GLASS_VARIETY && ph < GLASS_BLINDS && y > H * (1.0 - mix(0.25, 1.0, fract(ph * 13.7)))) {
           col = GLASS_BLIND_TINT * WD_BLIND_LIGHT;
           keep = keep * GLASS_BLIND_REFLECT;
@@ -330,7 +336,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // where few values are live: in the kit block it cost a wall-filled
   // close-up 0.26 ms in registers (reports/gfx/ic2). Identity elsewhere.
   var icAffine = vec4<f32>(0.0, 0.0, 0.0, 1.0);
-  if (INDUSTRIAL_CLADDING && in.uv.z < 0.5 && u32(instances[in.instance].paint.w + 0.5) >= KIT_INDUSTRIAL_BIT) {
+  if (INDUSTRIAL_CLADDING && in.uv.z < 0.5 && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 1u) {
     let nI = normalize(in.worldNormal);
     if (nI.y <= 0.6) {
       let uI = select(in.worldPos.x, in.worldPos.z, abs(nI.x) > abs(nI.z));
@@ -368,7 +374,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     // `industrial-cladding` — the class rides above the atlas codes.
     let codeAll = u32(paint.w + 0.5);
     let code = codeAll % KIT_INDUSTRIAL_BIT;
-    let industrial = codeAll >= KIT_INDUSTRIAL_BIT;
+    let industrial = (codeAll / KIT_INDUSTRIAL_BIT) % 2u == 1u;
     let roofCode = code / 32u;
     let nW = normalize(in.worldNormal);
     let up = nW.y > 0.6;
@@ -407,7 +413,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         // One call (inlined once): on a roof the lichen runs on world x/z.
         let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);
         let wvU = select(select(in.worldPos.x, in.worldPos.z, sideX), in.worldPos.x, up);
-        albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), in.treeSeed, up);
+        albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);
       }
     }
   }
@@ -579,7 +585,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     // sky it reflects. Saturated marker blue read as painted-on windows.
     var pane = GLASS_TINT * shade;
     var reflectK = clamp(GLASS_REFLECT_MIN + fresnel, 0.0, 0.95);
-    let ph = fract(sin(paneId * 91.7 + in.treeSeed * 37.3) * 43758.5453);
+    let ph = fract(sin(paneId * 91.7 + bSeed * 37.3) * 43758.5453);
     if (GLASS_VARIETY) {
       reflectK = reflectK * (1.0 - GLASS_REFLECT_SPREAD * fract(ph * 7.31));
       if (ph < GLASS_BLINDS && !WINDOW_DETAIL) {
@@ -596,7 +602,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     if (WINDOW_DETAIL && frameK > 0.0) {
       // The frame's paint, one per building: white, dark grey, stained
       // wood, cream, or a rare green.
-      let fh = fract(sin(in.treeSeed * 47.1 + 1.7) * 24634.6345);
+      let fh = fract(sin(bSeed * 47.1 + 1.7) * 24634.6345);
       var frameAlbedo = vec3<f32>(0.80, 0.79, 0.76);
       if (fh > 0.45) { frameAlbedo = vec3<f32>(0.07, 0.07, 0.075); }
       if (fh > 0.70) { frameAlbedo = vec3<f32>(0.20, 0.12, 0.07); }
@@ -620,7 +626,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // `glass-variety`: by the pane, so a lit window is never half lit.
       let h = select(
         fract(sin(dot(cell, vec3<f32>(12.9898, 78.233, 37.719))) * 43758.5453),
-        fract(sin(paneId * 53.1 + in.treeSeed * 19.7) * 24634.6345),
+        fract(sin(paneId * 53.1 + bSeed * 19.7) * 24634.6345),
         GLASS_VARIETY,
       );
       room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);

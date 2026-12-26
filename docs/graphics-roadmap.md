@@ -1051,6 +1051,19 @@ in the kit block itself it cost 0.26 ms in registers. Cost (Radeon VII): within 
 typical and phone shots; +0.15 ms on a close-up filled with a works' wall (reports/gfx/ic2, ic3).
 Module: `src/lib/scenery/industrialCladding.ts`.
 
+#### `terrace-units` (2026-12-26, experimental, minTier low)
+
+A terrace GLB (`-x2`, `-x3`, `-d2`) is two or three kit houses in one mesh, so one instance and
+one seed: every house of a row wore the same shade, window style and frame paint. A built
+terrace now packs its houses into the material code (`TERRACE_UNIT_BIT` 2048 and up: count,
+back row, pitch in tenths of a model unit; exact in an f32), and the shader finds the house
+a point falls in from its position in the model's frame (`buildingSeed`). The walls, windows
+and frames use that house's seed; the roof, one piece down the row, keeps the row's. The
+industrial class became a bit test, not a threshold. Cost: +0.01-0.02 ms (reports/gfx/tu5).
+Checked with a temporary unit-index paint on Boston (61): the brick blocks there are separate
+OSM buildings, not one terrace — their sameness is wall-variety's narrow shade range.
+Module: `src/lib/scenery/terraceUnits.ts`.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |

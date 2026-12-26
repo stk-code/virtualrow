@@ -38,6 +38,7 @@ import type { FootprintLookup } from './sceneryFootprints';
 import { REPEATED_KIT_IDS, REPEAT_MAX_COUNT, REPEAT_MAX_LARGE, REPEAT_OVERLAP, REPEAT_MAX_ROWS, TERRACE_KIT_IDS, chooseTerrace, terraceId } from './osmTerraces';
 import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette';
 import { facadeFromOsm, KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
@@ -145,6 +146,14 @@ export interface BuildingKitInstance extends SceneryInstance {
 
 const AUTHORED_HALF_X = (fp: SceneryModelFootprint): number => Math.max(1e-3, fp.extentX / 2);
 const AUTHORED_HALF_Z = (fp: SceneryModelFootprint): number => Math.max(1e-3, fp.extentZ / 2);
+
+/**
+ * `terrace-units` — the pitch of a row's houses in model units: from the row
+ * model's own extent where the lookup knows it (the end houses' eaves stick
+ * out past the pitch), else the house's.
+ */
+const terracePitch = (house: SceneryModelFootprint, rowFp: SceneryModelFootprint | null, count: number): number =>
+  rowFp && count > 1 && rowFp.extentX > house.extentX ? (rowFp.extentX - house.extentX) / (count - 1) : house.extentX;
 
 /**
  * Canonical centre height per size band. Our kit's GLBs don't carry a Y
@@ -276,7 +285,10 @@ export const buildingSpecToKitInstances = (
         roofMaterial: regional?.roof,
         roofShape: spec.roofShape,
       }),
-    ) + (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0);
+    ) +
+    (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
+    // `terrace-units` — the row's houses, so the shader gives each its own seed.
+    (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
   const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;
   const endForEnd = varietyHash !== null && (varietyHash & 1) === 1;
   const rotationY = (spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);

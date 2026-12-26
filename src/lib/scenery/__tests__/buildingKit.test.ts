@@ -26,6 +26,7 @@ import type { FootprintLookup } from '../sceneryFootprints';
 import { buildingStyleFor, regionalLookFor } from '../regionalBuildings';
 import { REPEAT_OVERLAP } from '../osmTerraces';
 import { KIT_INDUSTRIAL_BIT, kitMaterialFor, packKitMaterial } from '../buildingMaterials';
+import { TERRACE_UNIT_BIT, unpackTerraceUnits } from '../terraceUnits';
 import { buildingIdFor } from '../buildingPalette';
 import type { SceneryModelFootprint } from '../../utils/sceneryManifest';
 
@@ -283,6 +284,16 @@ describe('buildingSpecToKitInstance (osm-terraces)', () => {
     const { assetId, instance } = buildingSpecToKitInstance({ ...long, halfDepth: 6 }, KIT_LOOKUP, { terraces: true });
     expect(assetId).toBe('d-osm-house-small-x3-d2');
     expect(instance.scaleXZ[1]).toBeCloseTo(6 / (3 * 2), 6);
+  });
+
+  // `terrace-units` — the shader gives each house of the row its own seed.
+  it('carries the row\'s houses and their width in the material code', () => {
+    const row = buildingSpecToKitInstance(long, KIT_LOOKUP, { terraces: true }).instance.materialCode!;
+    expect(unpackTerraceUnits(row)).toEqual({ count: 3, rows: 1, unitM: 7 });
+    const deep = buildingSpecToKitInstance({ ...long, halfDepth: 6 }, KIT_LOOKUP, { terraces: true }).instance.materialCode!;
+    expect(unpackTerraceUnits(deep)).toMatchObject({ count: 3, rows: 2 });
+    expect(row % TERRACE_UNIT_BIT).toBe(buildingSpecToKitInstance(long, KIT_LOOKUP).instance.materialCode! % TERRACE_UNIT_BIT);
+    expect(unpackTerraceUnits(buildingSpecToKitInstance(long, KIT_LOOKUP).instance.materialCode!).count).toBe(1);
   });
 
   it('keeps today\'s stretched model with the flag off, and for a kit building with no terraces', () => {

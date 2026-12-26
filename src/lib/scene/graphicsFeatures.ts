@@ -744,6 +744,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The fern clump is a crown of arching fronds, the bramble a tangle with arching canes, the hedgerow has a lumpy top and the boulders are faceted stones (at a twentieth of the triangles) and the lily pads thin slit leaves with open flowers, instead of an X of slabs, a sunk ellipsoid, a smooth box, rounded crates and thick discs',
   },
+  'terrace-units': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Each house of a terrace row has its own shade, window style and frame paint, where the whole row drawn from one model looked like one house repeated',
+  },
   'industrial-cladding': {
     minTier: 'low',
     phase: 3,
