@@ -1068,7 +1068,9 @@ Module: `src/lib/scenery/terraceUnits.ts`.
 (orange-red, purple-brown, neutral, cool) at a strength of its own, so pale render ranges from
 cream to grey and brick from orange to purple-brown; the hue spread across buildings went from
 1.21 to over 1.4 (`wallVariety.test.ts`). Small on deep red brick, clear on pale walls
-(reports/gfx/tone1-prague).
+(reports/gfx/tone1-prague). Roofs take a milder tone of their own (fresh terracotta, brown, as
+laid, greyed; roof hue spread 1.0 -> over 1.2), so a town's roofs are not one red
+(reports/gfx/roof1-prague).
 
 #### `window-surrounds` (2026-12-26, experimental, minTier low, needs `window-detail`)
 

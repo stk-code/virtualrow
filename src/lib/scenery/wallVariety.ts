@@ -33,6 +33,14 @@ export const WALL_VARIETY = {
     [0.95, 0.98, 1.05],
   ] as const,
   toneStrength: [0.4, 1] as const,
+  /** A roof's own weathering: fresh terracotta, brown, as laid, greyed. */
+  roofTones: [
+    [1.07, 0.96, 0.86],
+    [0.9, 0.84, 0.82],
+    [1, 1, 1],
+    [0.92, 0.95, 1.0],
+  ] as const,
+  roofToneStrength: [0.3, 0.9] as const,
   /** A roof's own lightness. */
   roofLightness: [0.82, 1.1] as const,
   /**
@@ -96,7 +104,9 @@ export const wallVariety = (y: number, u: number, fp: number, seed: number, roof
     const l = mix(v.roofLightness[0], v.roofLightness[1], h1);
     const lichenAt = smoothstep(0.5, 0.8, noise(u / v.lichenM + 7.3, y / v.lichenM - 2.1)) * (1 - smoothstep(0.6, 2.5, fp));
     const d = 1 - v.lichen * h2 * lichenAt;
-    return bound([l * d, l * mix(d, 1, 0.4), l * d * 0.95]);
+    const rt = v.roofTones[Math.min(v.roofTones.length - 1, Math.floor(fract(h1 * 5.7 + h3 * 2.9) * v.roofTones.length))]!;
+    const rs = mix(v.roofToneStrength[0], v.roofToneStrength[1], fract(h3 * 4.1));
+    return bound([l * d * mix(1, rt[0], rs), l * mix(d, 1, 0.4) * mix(1, rt[1], rs), l * d * 0.95 * mix(1, rt[2], rs)]);
   }
   const l = mix(v.lightness[0], v.lightness[1], h1);
   const w = v.warmth * (h2 - 0.5) * 2;
@@ -143,7 +153,10 @@ fn wallVariety(y: f32, u: f32, fp: f32, seed: f32, roof: bool) -> vec3<f32> {
     let l = mix(${f(WALL_VARIETY.roofLightness[0])}, ${f(WALL_VARIETY.roofLightness[1])}, h1);
     let lichenAt = smoothstep(0.5, 0.8, wvNoise(u / ${f(WALL_VARIETY.lichenM)} + 7.3, y / ${f(WALL_VARIETY.lichenM)} - 2.1)) * (1.0 - smoothstep(0.6, 2.5, fp));
     let d = 1.0 - ${f(WALL_VARIETY.lichen)} * h2 * lichenAt;
-    return clamp(vec3<f32>(l * d, l * mix(d, 1.0, 0.4), l * d * 0.95), vec3<f32>(${f(WALL_VARIETY.minFactor)}), vec3<f32>(${f(WALL_VARIETY.maxFactor)}));
+    let rti = min(u32(fract(h1 * 5.7 + h3 * 2.9) * 4.0), 3u);
+    let rt = select(select(select(vec3<f32>(${f(WALL_VARIETY.roofTones[3][0])}, ${f(WALL_VARIETY.roofTones[3][1])}, ${f(WALL_VARIETY.roofTones[3][2])}), vec3<f32>(${f(WALL_VARIETY.roofTones[2][0])}, ${f(WALL_VARIETY.roofTones[2][1])}, ${f(WALL_VARIETY.roofTones[2][2])}), rti == 2u), vec3<f32>(${f(WALL_VARIETY.roofTones[1][0])}, ${f(WALL_VARIETY.roofTones[1][1])}, ${f(WALL_VARIETY.roofTones[1][2])}), rti == 1u), vec3<f32>(${f(WALL_VARIETY.roofTones[0][0])}, ${f(WALL_VARIETY.roofTones[0][1])}, ${f(WALL_VARIETY.roofTones[0][2])}), rti == 0u);
+    let rk = mix(vec3<f32>(1.0), rt, mix(${f(WALL_VARIETY.roofToneStrength[0])}, ${f(WALL_VARIETY.roofToneStrength[1])}, fract(h3 * 4.1)));
+    return clamp(vec3<f32>(l * d, l * mix(d, 1.0, 0.4), l * d * 0.95) * rk, vec3<f32>(${f(WALL_VARIETY.minFactor)}), vec3<f32>(${f(WALL_VARIETY.maxFactor)}));
   }
   let l = mix(${f(WALL_VARIETY.lightness[0])}, ${f(WALL_VARIETY.lightness[1])}, h1);
   let w = ${f(WALL_VARIETY.warmth)} * (h2 - 0.5) * 2.0;

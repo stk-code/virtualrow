@@ -26,6 +26,16 @@ describe('wallVariety', () => {
     expect(Math.max(...hues) / Math.min(...hues)).toBeGreaterThan(1.4);
   });
 
+  // Prague from above (reports/gfx/rcb1-prague): hundreds of roofs in one
+  // red. Tiles weather: fresh terracotta, brown, greyed.
+  it('spreads roofs across hues as well', () => {
+    const hues = Array.from({ length: 60 }, (_, i) => {
+      const k = wallVariety(5, 0.3, 3, -1 + i / 30, true);
+      return k[0] / k[2];
+    });
+    expect(Math.max(...hues) / Math.min(...hues)).toBeGreaterThan(1.2);
+  });
+
   it('keeps every factor within its bounds, wall or roof, near or far', () => {
     fc.assert(
       fc.property(
