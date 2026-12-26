@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Repetition, measured (2026-12-26)
+
+How repetitive the buildings are, from the route surveys' model counts (`scenery.models`, `d-*`
+ids): the effective number of distinct models, exp(Shannon entropy), and the most common model's
+share. "Variants" is the defaults plus oriel-fronts, masonry-commercial, block-setbacks,
+block-balconies and wall-bounce. This counts geometry only: the palettes and wall shaders vary
+colour and detail on top. reports/gfx/rep-61, rep-14, rep-124.
+
+| Route | Buildings | Defaults | Variants |
+|---|---|---|---|
+| Boston 61 | 1,115 | 18.0 effective of 34, top 16% | 25.5 of 39, top 9% |
+| Prague 14 | 938 | 8.6 of 23, top 26% | 13.3 of 28, top 14% |
+| Hamburg 124 | 20 | 6.7 of 8, top 30% | unchanged (few blocks) |
+
 #### Shaded brick, and wall-bounce (2026-12-26)
 
 A shaded brick wall read black. Unpicked with `-flag` shots on Boston 61: with `regional-buildings`
