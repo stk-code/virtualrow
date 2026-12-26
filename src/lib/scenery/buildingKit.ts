@@ -105,6 +105,20 @@ export const tagKindWithRoof = (tagKind: string | undefined, roofShape: string |
   return tagKind;
 };
 
+/**
+ * `ground-shops` — OSM tags that fold into the residential kit profile (it
+ * takes every tag it does not know) but never keep a shop storey: farm
+ * buildings, outbuildings and civic buildings.
+ */
+const NO_SHOP_TAGS: ReadonlySet<string> = new Set([
+  'farm', 'farm_auxiliary', 'barn', 'cowshed', 'stable', 'sty', 'greenhouse', 'shed', 'hut', 'cabin',
+  'garage', 'garages', 'carport', 'boathouse', 'hangar', 'service', 'storage_tank', 'silo',
+  'school', 'university', 'college', 'kindergarten', 'hospital', 'public', 'civic', 'government',
+  'train_station', 'transportation', 'sports_hall', 'grandstand', 'pavilion', 'chapel', 'church',
+]);
+
+const mayKeepShops = (tagKind: string | undefined): boolean => !NO_SHOP_TAGS.has((tagKind ?? '').toLowerCase().trim());
+
 /** The four-palette `BuildingSpec.profile` maps onto the six kit profiles. */
 const PROFILE_TO_KIT: Record<BuildingProfile, OsmBuildingProfile> = {
   residential: 'residential',
@@ -288,7 +302,7 @@ export const buildingSpecToKitInstances = (
     ) +
     (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
     // `ground-shops` — town buildings that may keep shops on the ground floor.
-    (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small') ? KIT_SHOPS_BIT : 0) +
+    (mayKeepShops(spec.tagKind) && (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small')) ? KIT_SHOPS_BIT : 0) +
     // `terrace-units` — the row's houses, so the shader gives each its own seed.
     (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
   const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;

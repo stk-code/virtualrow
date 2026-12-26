@@ -1119,6 +1119,9 @@ runs both: +0.22 ms on a close-up; an `if`, and skipping walls above the storey,
 +0.09 ms. Cost: +0.01-0.03 ms typical, +0.09 ms (2.2%) on a wall-filled close-up (reports/gfx/gs2,
 gs2t). An office whose ground floor is a glass band shows no change: shops paint the wall only.
 Module: `src/lib/scenery/groundShops.ts`.
+The residential kit profile takes every OSM tag the kit does not know, so a tall barn, farmhouse
+or school was eligible; farm, outbuilding and civic tags now never keep shops (`NO_SHOP_TAGS` in
+`buildingKit.ts`), while `yes` and `residential`, which most town houses carry, still do.
 
 #### `storey-bands` (2026-12-26, experimental, minTier low)
 
