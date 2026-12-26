@@ -605,6 +605,16 @@ MODELS.update({
     "d-osm-commercial-medium-masonry": d_osm_commercial_medium_masonry,
 })
 
+# `house-crossgables` — the three-storey block with a street-facing cross-gable.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_cross,
+    d_osm_residential_medium_mansard_cross,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-cross": d_osm_residential_medium_gable_cross,
+    "d-osm-residential-medium-mansard-cross": d_osm_residential_medium_mansard_cross,
+})
+
 # `oriel-fronts` — the three-storey block with bay windows up its front.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable_oriel,

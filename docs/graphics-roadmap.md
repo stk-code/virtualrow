@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-crossgables (2026-12-26)
+
+`house-crossgables` (added to the plan, **experimental**, from `low`): the three-storey block,
+Prague's commonest building, was one front of four bays under an even roof. A third of the gable-
+and mansard-roofed ones without bay windows (`houseCrossgables.ts`, by id hash, after
+`oriel-fronts`) draw `<id>-cross`. The middle bays rise through the eave into a street-facing gable
+with two windows under a 300 mm verge, the Zwerchhaus of Hamburg and Prague, with a balcony across
+them on the first floor. The mansard version leaves out the two lucarnes the gable replaces. 268
+and 552 triangles against the plain 212 and 592. Prague 14 flag off → on: GPU p50 3.22 → 3.20
+(bow-crew-midday), 3.16 → 3.17 (chase-bank-golden), 1.43 → 1.43 ms (phone-chase-low), scenery
+triangles −1 to −2%, +1 to +5 draws. reports/gfx/cgm61, from a build where every eligible house
+takes it.
+
 #### block-ribbons (2026-12-26)
 
 `block-ribbons` (added to the plan, **experimental**, from `low`): every flat seven-storey block

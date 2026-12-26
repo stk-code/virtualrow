@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'house-crossgables': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A third of the three-storey gable and mansard houses without bay windows carry a street-facing cross-gable over their middle bays, with a first-floor balcony',
+  },
   'block-ribbons': {
     minTier: 'low',
     phase: 3,

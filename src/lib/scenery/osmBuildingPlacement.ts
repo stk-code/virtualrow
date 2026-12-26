@@ -29,6 +29,7 @@ export interface OsmBuildingOptions {
   readonly regionalBuildings?: boolean | undefined;
   readonly regionalRoofs?: boolean | undefined;
   readonly orielFronts?: boolean | undefined;
+  readonly houseCrossgables?: boolean | undefined;
   readonly masonryCommercial?: boolean | undefined;
   readonly blockSetbacks?: boolean | undefined;
   readonly blockBalconies?: boolean | undefined;
@@ -77,6 +78,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
     oriels: options.orielFronts === true,
+    crossGables: options.houseCrossgables === true,
     masonryCommercial: options.masonryCommercial === true,
     setbacks: options.blockSetbacks === true,
     balconies: options.blockBalconies === true,

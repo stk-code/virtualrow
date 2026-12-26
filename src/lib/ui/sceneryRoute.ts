@@ -494,6 +494,8 @@ export interface EngineRouteOptions {
   regionalRoofs?: boolean;
   /** `oriel-fronts` — a share of the three-storey blocks with bay windows up the front (`scenery/orielFronts.ts`). */
   orielFronts?: boolean;
+  /** `house-crossgables` — some three-storey blocks with a street-facing cross-gable (`scenery/houseCrossgables.ts`). */
+  houseCrossgables?: boolean;
   /** `masonry-commercial` — half the commercial blocks in masonry (`scenery/masonryCommercial.ts`). */
   masonryCommercial?: boolean;
   /** `block-setbacks` — a third of the flat large blocks with a set-back top storey (`scenery/blockSetbacks.ts`). */

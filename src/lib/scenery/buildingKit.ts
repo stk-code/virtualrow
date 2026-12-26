@@ -41,6 +41,7 @@ import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packK
 import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { orielVariantId } from './orielFronts';
+import { crossGableId } from './houseCrossgables';
 import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { balconyId } from './blockBalconies';
@@ -201,6 +202,8 @@ export interface BuildingKitOptions {
   roofForms?: number;
   /** `oriel-fronts` — a share of the gabled and mansard three-storey blocks take bay windows. */
   oriels?: boolean;
+  /** `house-crossgables` — some three-storey blocks with a street-facing cross-gable. */
+  crossGables?: boolean;
   /** `masonry-commercial` — half the commercial blocks in masonry with punched windows. */
   masonryCommercial?: boolean;
   /** `block-setbacks` — a third of the flat large blocks with a set-back top storey. */
@@ -235,6 +238,7 @@ export const buildingSpecToKitInstance = (
     roofs: options.roofs ?? null,
     ...(options.roofForms !== undefined ? { roofForms: options.roofForms } : {}),
     oriels: options.oriels === true,
+    crossGables: options.crossGables === true,
     masonryCommercial: options.masonryCommercial === true,
     setbacks: options.setbacks === true,
     balconies: options.balconies === true,
@@ -303,7 +307,9 @@ export const buildingSpecToKitInstances = (
         ? roofVariantId(key.assetId, form)
         : key.assetId;
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
-  const oriel = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
+  const orielled = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
+  // `house-crossgables` — some of those without bays take a cross-gable.
+  const oriel = options.crossGables === true ? crossGableId(orielled, buildingIdFor(spec)) : orielled;
   // `masonry-commercial` — half the commercial blocks in masonry.
   const masonry = options.masonryCommercial === true ? masonryCommercialId(oriel, buildingIdFor(spec)) : oriel;
   // `block-setbacks` — a third of the flat large blocks step their top storey back.

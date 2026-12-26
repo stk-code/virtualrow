@@ -24,6 +24,13 @@ describe('placeOsmBuildings', () => {
     expect(ids({ regionalRoofs: true })).toEqual(new Set(['d-osm-residential-medium-gable']));
   });
 
+  it('gives some gabled blocks a cross-gable with `house-crossgables`, never an oriel one', () => {
+    expect(ids({ regionalRoofs: true, houseCrossgables: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-cross']));
+    expect(ids({ regionalRoofs: true, orielFronts: true, houseCrossgables: true })).toEqual(
+      new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-gable-cross']),
+    );
+  });
+
   it('builds some commercial blocks in masonry with `masonry-commercial`, none without', () => {
     const shops = blocks.map((b) => ({ ...b, tagKind: 'commercial', halfWidth: 10, halfDepth: 7, height: 14 }));
     const placed = (masonryCommercial: boolean) =>

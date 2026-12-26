@@ -656,7 +656,7 @@ def _block_profile(points, length, cy=0):
     return (cq.Workplane("YZ").polyline(points).close().extrude(length)
             .val().translate((-length / 2, cy, 0)))
 
-def _residential_medium(form):
+def _residential_medium(form, cross=False):
     w, d, wall = 14000, 10000, 10000
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
     for z in (2200, 5400, 8600):
@@ -691,6 +691,8 @@ def _residential_medium(form):
         p.append((_hip(w - 2000, d - 2000, wall + 2800, 700), OSM_RES_ROOF))
         for side in (-1, 1):
             for xo in (-5000, -1700, 1700, 5000):
+                if cross and side == 1 and abs(xo) < 3000:
+                    continue   # the cross-gable stands there
                 p.append((box(1300, 1300, 1900, (xo, side * (d / 2 - 550), wall + 1150)), OSM_RES_TRIM))
                 p.append((_hip(1500, 1500, wall + 2100, 500, xo, side * (d / 2 - 550)), OSM_RES_ROOF))
                 p.append((box(800, 80, 1100, (xo, side * (d / 2 + 120), wall + 1050)), OSM_COM_GLAZE))
@@ -952,6 +954,41 @@ d_osm_residential_large_hip = _with_facades(d_osm_residential_large_hip,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
 d_osm_residential_large_mansard = _with_facades(d_osm_residential_large_mansard,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+
+def _cross_gable(w, d, wall, rise):
+    """`house-crossgables` — the middle two bays of the three-storey block's
+    street front carried up through the eave into a gable facing the street
+    (the Zwerchhaus of Hamburg and Prague), two windows in it, under a
+    300 mm verge; and a balcony across those bays on the first floor."""
+    half, verge, t = 3000, 300, 250
+    def prism(pts, y0, y1):
+        # A profile in x-z, extruded along y from y0 to y1.
+        return cq.Solid.extrudeLinear(cq.Wire.makePolygon([cq.Vector(x, y0, z) for x, z in pts], close=True), [], cq.Vector(0, y1 - y0, 0))
+    p = []
+    p.append((prism([(-half, wall - 10), (half, wall - 10), (0, wall + rise)], 0, d / 2), OSM_RES_WALL))
+    s = rise / half    # slope of the gable's edge
+    ox, oz = half + verge, (half + verge) * s
+    ix = half + verge - t * (1 + s * s) ** 0.5 / s
+    p.append((prism([(-ox, wall + rise - oz), (0, wall + rise + t * (1 + s * s) ** 0.5), (ox, wall + rise - oz),
+                     (ix, wall + rise - oz), (0, wall + rise), (-ix, wall + rise - oz)], -200, d / 2 + verge), OSM_RES_ROOF))
+    for xo in (-800, 800):
+        zl, zh = wall + 500, wall + 1600
+        y = d / 2 + 20
+        p.append((_pane([(xo + 450, y, zl), (xo - 450, y, zl), (xo - 450, y, zh), (xo + 450, y, zh)][::-1]), OSM_COM_GLAZE))
+    p.append((box(4600, 1000, 160, (0, d / 2 + 500, 5400 - 980)), OSM_RES_TRIM))     # balcony slab
+    p.append((box(4600, 60, 900, (0, d / 2 + 970, 5400 - 450)), OSM_RES_TRIM))       # its parapet
+    return p
+
+def d_osm_residential_medium_gable_cross():
+    return "d-osm","14600 x 11300 x 14900mm (OSM residential medium, gable roof, cross-gable)",_residential_medium("gable") + _cross_gable(14000, 10000, 10000, 3400)
+
+def d_osm_residential_medium_mansard_cross():
+    return "d-osm","14200 x 11200 x 14300mm (OSM residential medium, mansard roof, cross-gable)",_residential_medium("mansard", cross=True) + _cross_gable(14000, 10000, 10000, 3000)
+
+d_osm_residential_medium_gable_cross = _with_facades(d_osm_residential_medium_gable_cross,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_mansard_cross = _with_facades(d_osm_residential_medium_mansard_cross,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 
 def d_osm_residential_medium_gable_oriel():
     return "d-osm","14600 x 11550 x 14900mm (OSM residential medium, gable roof, oriels)",_residential_medium("gable") + _oriels(14000, 10000, 10000)
