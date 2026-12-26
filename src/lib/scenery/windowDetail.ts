@@ -96,17 +96,18 @@ const toDivision = (x: number, span: number, n: number): number => {
   return Math.abs(t - Math.round(t)) * (span / n);
 };
 
-export const windowFrame = (x: number, y: number, W: number, H: number, fp: number, style: number): number => {
+/** `cW` × `cH`: the window whose bars are counted, the whole pane where stone (`window-surrounds`) narrows the opening. */
+export const windowFrame = (x: number, y: number, W: number, H: number, fp: number, style: number, cW = W, cH = H): number => {
   const fw = Math.min(WINDOW.frameM, WINDOW.frameShare * Math.min(W, H));
   // The frame is a band of width fw inside each edge: half-width fw/2 centred fw/2 in.
   const ex = Math.min(x, W - x);
   const ey = Math.min(y, H - y);
   let m = Math.max(band(Math.abs(ex - fw / 2), fw / 2, fp, W), band(Math.abs(ey - fw / 2), fw / 2, fp, H));
-  const [cols, rows] = windowBarCount(W, H, style);
-  const bw = style === 3 && W <= WINDOW.wideM ? WINDOW.sashBarM : WINDOW.barM;
+  const [cols, rows] = windowBarCount(cW, cH, style);
+  const bw = style === 3 && cW <= WINDOW.wideM ? WINDOW.sashBarM : WINDOW.barM;
   if (cols > 1) m = Math.max(m, band(toDivision(x, W, cols), bw / 2, fp, W / cols));
   if (rows > 1) {
-    if (style === 3 && W <= WINDOW.wideM) {
+    if (style === 3 && cW <= WINDOW.wideM) {
       m = Math.max(m, band(toDivision(y, H, rows), bw / 2, fp, H / rows));
     } else {
       // A transom: one bar high in the pane. Its far average is centred, so
@@ -162,23 +163,23 @@ fn wdDivision(x: f32, span: f32, n: f32) -> f32 {
   let t = x / span * n;
   return abs(t - round(t)) * (span / n);
 }
-fn windowFrame(x: f32, y: f32, W: f32, H: f32, fp: f32, style: u32) -> f32 {
+fn windowFrame(x: f32, y: f32, W: f32, H: f32, fp: f32, style: u32, cW: f32, cH: f32) -> f32 {
   let fw = min(${f(WINDOW.frameM)}, ${f(WINDOW.frameShare)} * min(W, H));
   let ex = min(x, W - x);
   let ey = min(y, H - y);
   var m = max(wdBand(abs(ex - fw * 0.5), fw * 0.5, fp, W), wdBand(abs(ey - fw * 0.5), fw * 0.5, fp, H));
-  let wide = W > ${f(WINDOW.wideM)};
+  let wide = cW > ${f(WINDOW.wideM)};
   var cols = 1.0;
   var rows = 1.0;
   if (wide) {
-    cols = max(2.0, round(W / ${f(WINDOW.ribbonPitchM)}));
-    rows = select(1.0, 2.0, style == 2u && H > 1.2);
+    cols = max(2.0, round(cW / ${f(WINDOW.ribbonPitchM)}));
+    rows = select(1.0, 2.0, style == 2u && cH > 1.2);
   } else if (style == 3u) {
-    cols = clamp(round(W / ${f(WINDOW.sashPaneM[0])}), 2.0, 4.0);
-    rows = clamp(round(H / ${f(WINDOW.sashPaneM[1])}), 2.0, 5.0);
+    cols = clamp(round(cW / ${f(WINDOW.sashPaneM[0])}), 2.0, 4.0);
+    rows = clamp(round(cH / ${f(WINDOW.sashPaneM[1])}), 2.0, 5.0);
   } else {
-    cols = select(1.0, 2.0, (style == 1u || style == 2u) && W > 0.8);
-    rows = select(1.0, 2.0, style == 2u && H > 1.2);
+    cols = select(1.0, 2.0, (style == 1u || style == 2u) && cW > 0.8);
+    rows = select(1.0, 2.0, style == 2u && cH > 1.2);
   }
   let sash = style == 3u && !wide;
   let bw = select(${f(WINDOW.barM)}, ${f(WINDOW.sashBarM)}, sash);

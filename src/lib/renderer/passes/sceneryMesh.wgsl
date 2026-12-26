@@ -281,6 +281,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     bSeed = buildingSeed(u32(instances[in.instance].paint.w + 0.5), in.worldPos, instances[in.instance].model, in.treeSeed);
   }
   var frameK = 0.0;
+  var surroundK = 0.0;
   var wdRoom = vec4<f32>(0.0);
   if (WINDOW_DETAIL && SCENERY_PBR && in.uv.z == 0.0 && in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R) {
     let vScale = 1.0 / (1.0 - 2.0 * PANE_V_PAD);
@@ -296,7 +297,22 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let x = clamp(in.uv.x, 0.0, 1.0) * W;
         let y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
         let fp = max(length(dWx), length(dWy));
-        frameK = windowFrame(x, y, W, H, fp, windowStyleOf(bSeed));
+        // `window-surrounds` — a historic window's stone on the pane's outer
+        // band (not a works', nor a ribbon pane), the frame inside it.
+        var fx = x;
+        var fy = y;
+        var fW = W;
+        var fH = H;
+        if (WINDOW_SURROUNDS && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
+          let sStyle = surroundStyleOf(bSeed);
+          let ins = surroundInsets(W, H, sStyle);
+          surroundK = windowSurround(x, y, W, H, fp, ins, sStyle);
+          fx = x - ins.x;
+          fy = y - ins.z;
+          fW = W - ins.x - ins.y;
+          fH = H - ins.z - ins.w;
+        }
+        frameK = windowFrame(fx, fy, fW, fH, fp, windowStyleOf(bSeed), W, H);
         // The room (interior mapping): the view ray in the pane's frame, x
         // along the wall (as u runs), y up, z into the room.
         let nP = normalize(in.worldNormal);
@@ -610,6 +626,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       if (fh > 0.95) { frameAlbedo = vec3<f32>(0.08, 0.16, 0.10); }
       lit = mix(lit, frameAlbedo * shade, frameK);
     }
+    if (WINDOW_SURROUNDS && surroundK > 0.0) {
+      lit = mix(lit, surroundStone(bSeed) * shade, surroundK);
+    }
   }
   if (isWindow) {
     let dusk = vegetation.y;
@@ -631,7 +650,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       );
       room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);
     }
-    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - frameK);
+    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(frameK, surroundK));
   }
   // `town-furniture` — a lamp post's lantern glass (the decoder codes it
   // uv.z −1, `markLampGlass`) lights with the hour's window glow: dark at
@@ -656,7 +675,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(0.7, 0.08, isWindow && frameK < 0.5), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(0.7, 0.08, isWindow && max(frameK, surroundK) < 0.5), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;

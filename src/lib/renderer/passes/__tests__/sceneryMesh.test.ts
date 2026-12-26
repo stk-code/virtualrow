@@ -768,11 +768,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -789,7 +789,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(glassBranch).toContain('if (WINDOW_DETAIL && wdRoom.w > 0.0) {');
     // Framed and roomed where the derivatives are taken, so only a vec4 and a scalar stay live (registers).
     const early = sceneryMeshWgsl.slice(0, sceneryMeshWgsl.indexOf('if (SCENERY_PBR && isWindow) {'));
-    expect(early).toContain('frameK = windowFrame(x, y, W, H, fp, windowStyleOf(bSeed));');
+    expect(early).toContain('frameK = windowFrame(fx, fy, fW, fH, fp, windowStyleOf(bSeed), W, H);');
     expect(early).toContain('let room = windowRoom(x, y, dRoom, W, H, roomH);');
     expect(glassBranch).toContain('if (WINDOW_DETAIL && frameK > 0.0) {');
     // The dusk rooms light by the pane too under the flag, so no window is half lit.
@@ -814,6 +814,13 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryFeatureWgsl(rows)).toContain('const TERRACE_UNITS: bool = true;');
     expect(sceneryMeshWgsl).toContain('bSeed = buildingSeed(u32(instances[in.instance].paint.w + 0.5), in.worldPos, instances[in.instance].model, in.treeSeed);');
     expect(sceneryMeshWgsl).toContain('windowStyleOf(bSeed)');
+    // `window-surrounds` — only with window-detail (it needs the pane's size), never on a works.
+    const stone = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'window-surrounds').flags;
+    expect(sceneryFeatureWgsl(stone)).toContain('const WINDOW_SURROUNDS: bool = false;');
+    const stoneOn = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'window-surrounds,window-detail').flags;
+    expect(sceneryFeatureWgsl(stoneOn)).toContain('const WINDOW_SURROUNDS: bool = true;');
+    expect(sceneryMeshWgsl).toContain('if (WINDOW_SURROUNDS && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 0u) {');
+    expect(sceneryMeshWgsl).toContain('lit = mix(lit, surroundStone(bSeed) * shade, surroundK);');
     expect(sceneryMeshWgsl).toContain('select(bSeed, in.treeSeed, up), up)');
     expect(sceneryMeshWgsl).toContain('if (INDUSTRIAL_CLADDING && industrial && !up) {');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb;');
@@ -861,7 +868,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryMeshWgsl).toContain('var glowTint = vec3<f32>(1.0);');
     // The dusk glow lights rooms, not whole buildings; off, every pane glows.
     expect(sceneryMeshWgsl).toContain('room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);');
-    expect(sceneryMeshWgsl).toContain('lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - frameK);');
+    expect(sceneryMeshWgsl).toContain('lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(frameK, surroundK));');
     expect(sceneryMeshWgsl).toContain('if (SCENERY_PBR && !leaf) {');
     // Off, the sun tint is white and the ambient is the fixed midday one.
     expect(sceneryMeshWgsl).toContain('var sunTint = vec3<f32>(1.0);');
@@ -1607,7 +1614,7 @@ describe('kit grass (bank-detail on kit ground)', () => {
 describe('gelcoat hull (scenery-pbr)', () => {
   it('gives a gloss vertex (uv.z < 0) a sharp highlight and a Fresnel reflection, behind SCENERY_PBR', () => {
     expect(sceneryMeshWgsl).toContain('let gloss = in.uv.z < -0.5;');
-    expect(sceneryMeshWgsl).toContain('let rough = select(select(0.7, 0.08, isWindow && frameK < 0.5), GLOSS_ROUGHNESS, gloss);');
+    expect(sceneryMeshWgsl).toContain('let rough = select(select(0.7, 0.08, isWindow && max(frameK, surroundK) < 0.5), GLOSS_ROUGHNESS, gloss);');
     const at = sceneryMeshWgsl.indexOf('if (SCENERY_PBR && gloss)');
     expect(at).toBeGreaterThan(0);
     expect(sceneryMeshWgsl.slice(at, at + 600)).toContain('skyColourToward(r)');

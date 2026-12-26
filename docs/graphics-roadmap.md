@@ -1070,6 +1070,17 @@ cream to grey and brick from orange to purple-brown; the hue spread across build
 1.21 to over 1.4 (`wallVariety.test.ts`). Small on deep red brick, clear on pale walls
 (reports/gfx/tone1-prague).
 
+#### `window-surrounds` (2026-12-26, experimental, minTier low, needs `window-detail`)
+
+Historic masonry sets its windows in dressed stone; the kit's panes were bare holes, so old
+town rows read as one modern block repeated. Half the buildings (not a works, not a ribbon
+pane over 2.4 m) now draw stone on each pane's outer band: a sill and lintel, an architrave
+all round with a sill, or a sill and lintel with a keystone, in sandstone, white, grey or red
+sandstone. The frame sits inside the stone; its glazing bars are counted on the whole pane
+(`windowFrame`'s `cW`, `cH`), so a 1 m sash window in an architrave keeps its bars. Stone is
+opaque to the dusk glow and rough to the specular. Cost: +0.00-0.02 ms typical, +0.02-0.03 ms
+on a flats close-up (reports/gfx/ws3, ws3c). Module: `src/lib/scenery/windowSurrounds.ts`.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |
