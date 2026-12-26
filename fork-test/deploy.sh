@@ -35,11 +35,13 @@ if [ "$what" = all ] || [ "$what" = web ]; then
   # which is the app shell (absolute asset URLs), as on GitHub Pages.
   cp build/index.html "$site$TEST_BASE_PATH/404.html"
   cp build/index.html "$site/404.html"
-  # Landscape bundles sit beside the app (/virtualrow/landscape/v1/), as on GitHub Pages.
+  # Landscape bundles (pre-baked map data; a guest may row only those courses).
+  # landscapeBundleBaseUrl() strips only /app and /dev from the base, so a
+  # /virtualrow/test build reads them under /virtualrow/test/landscape/v1/.
   if git ls-remote --exit-code --heads origin landscape-bundles >/dev/null 2>&1; then
     git fetch -q --depth 1 origin landscape-bundles
-    mkdir -p "$site$(dirname "$TEST_BASE_PATH")/landscape"
-    git archive FETCH_HEAD | tar -x -C "$site$(dirname "$TEST_BASE_PATH")/landscape"
+    mkdir -p "$site$TEST_BASE_PATH/landscape"
+    git archive FETCH_HEAD | tar -x -C "$site$TEST_BASE_PATH/landscape"
   fi
   printf '/ %s/ 302\n' "$TEST_BASE_PATH" > "$site/_redirects"
   big="$(find "$site" -type f -size +25M)"

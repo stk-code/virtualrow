@@ -28,7 +28,8 @@ All on the fork owner's own Cloudflare account (free tier), apart from upstream'
 The app is built like upstream's dev tree (`VITE_DEPLOY_ENV=dev`: 🐛 debug panel and
 simulators on) and talks only to the test Worker, so it never reads or writes
 upstream dev or production data. Landscape bundles are copied from upstream's
-`landscape-bundles` branch to `/virtualrow/landscape/`, as on GitHub Pages.
+`landscape-bundles` branch to `/virtualrow/test/landscape/` (the app strips only `/app` and `/dev`
+from its base when it looks for them; elsewhere every course would ask a guest to sign in).
 
 **Not available on the test server:** sign-in with intervals.icu / Concept2 / Strava.
 Their OAuth apps belong upstream and only allow upstream's redirect URIs, and the
