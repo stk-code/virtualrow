@@ -768,11 +768,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -1502,7 +1502,7 @@ describe('kit trees (#847 FR3, FR4, FR5, FR10)', () => {
   });
 
   it('jitters, seasons, cools and rims the leaves the decoder flagged', () => {
-    expect(sceneryMeshWgsl).toContain('seasonalCrown(jitterCrown(albedo, in.treeSeed), season, in.treeSeed, evergreen)');
+    expect(sceneryMeshWgsl).toContain('seasonalCrown(jitterCrown(crownBase, in.treeSeed), season, in.treeSeed, evergreen)');
     expect(sceneryMeshWgsl).toContain('shadeCrown(lit, 1.0 - halfLambert * mix(1.0, sunLit, FOLIAGE_SHADOW_STRENGTH))');
     expect(sceneryMeshWgsl).toContain('rimLight(abs(rimNDotV))');
   });
@@ -1592,5 +1592,16 @@ describe('canopy-depth', () => {
     const wgsl = readFileSync(join(__dirname, '..', 'sceneryMesh.wgsl'), 'utf8');
     expect(wgsl).toContain('let aoBaked = select(aoRaw, aoRaw * aoRaw, CANOPY_DEPTH && leaf);');
     expect(wgsl).toContain('let aoMul = mix(1.0, aoBaked, clamp(vegetation.z, 0.0, 1.0));');
+  });
+});
+
+describe('card-shade', () => {
+  it('clamps the crown colour, then lays the card over it, so the painted light and dark survive', () => {
+    const from = sceneryMeshWgsl.indexOf('let crownBase = select(albedo, in.color.rgb, CARD_SHADE && card);');
+    const clamp = sceneryMeshWgsl.indexOf('seasonalCrown(jitterCrown(crownBase, in.treeSeed)');
+    const card = sceneryMeshWgsl.indexOf('if (CARD_SHADE && card) { albedo = albedo * texel * CARD_SHADE_GAIN; }');
+    expect(from).toBeGreaterThan(0);
+    expect(clamp).toBeGreaterThan(from);
+    expect(card).toBeGreaterThan(clamp);
   });
 });

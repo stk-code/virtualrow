@@ -388,6 +388,18 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'A tidal flat is brown mud and a beach is dark and wet at the water, not a white strip along the bank',
   },
+  'card-shade': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'Leaves, reeds and grass keep the light and dark painted in their cards instead of one flat brightness',
+  },
+  'mixed-reeds': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'Reeds with stems and buff plumes, and uncut grass in green, olive and straw with seed heads, not blocks of one green',
+  },
   'grass-hue': {
     minTier: 'basic',
     phase: 3,

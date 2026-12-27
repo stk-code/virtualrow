@@ -22,8 +22,10 @@ import {
 } from '../tree-cards/treeGen.mjs';
 import { ATLAS_COLUMNS, ATLAS_ROWS, BARK_TILES, LEAF_TILES, REED_PLUME_SHARE, REED_TILE, paintLeafAtlas, tileCoverage } from '../tree-cards/leafAtlas.mjs';
 import { quadMesh, reedClump } from '../tree-cards/reedGen.mjs';
+import { MIXED_REED_IDS } from '../../src/lib/scenery/mixedReedIds';
+import { paintMeadowGrass, paintReedStand } from '../tree-cards/standCards.mjs';
 import { FULL_CROWN_IDS } from '../../src/lib/scenery/fullCrownIds';
-import { FAR_CARDS_RUNG, FULL_CROWNS, REEDS, RUNGS, SPECIES, isColumnar } from '../build-tree-cards.mjs';
+import { FAR_CARDS_RUNG, FULL_CROWNS, MIXED_REEDS, REEDS, RUNGS, SPECIES, isColumnar } from '../build-tree-cards.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -544,6 +546,36 @@ describe('full crowns', () => {
       for (const rung of ['', '.lod1', '.lod0_hq', '.far', '.far-cards']) {
         expect(existsSync(join(dir, 'tree-cards-full', `${id}${rung}.glb`))).toBe(existsSync(join(dir, 'tree-cards', `${id}${rung}.glb`)));
       }
+    }
+  });
+});
+
+describe('mixed reeds (standCards)', () => {
+  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const covered = (img) => Array.from({ length: img.width * img.height }, (_, i) => img.data.slice(i * 4, i * 4 + 4)).filter((p) => p[3] >= 128);
+
+  it.each([['reed stand', paintReedStand], ['meadow grass', paintMeadowGrass]])('%s: deterministic, clear at both sides, about as bright as the leaves, more than one hue', (_name, paint) => {
+    const img = paint(128);
+    expect(paint(128).data).toEqual(img.data);
+    for (let y = 0; y < 64; y += 1) {
+      expect(img.data[(y * 128) * 4 + 3]).toBe(0);
+      expect(img.data[(y * 128 + 127) * 4 + 3]).toBe(0);
+    }
+    const px = covered(img);
+    const mean = px.reduce((n, p) => n + 0.2126 * linear(p[0] / 255) + 0.7152 * linear(p[1] / 255) + 0.0722 * linear(p[2] / 255), 0) / px.length;
+    expect(mean).toBeGreaterThan(0.42);
+    expect(mean).toBeLessThan(0.75);
+    const redder = px.filter((p) => p[0] > p[1]).length / px.length;
+    expect(redder).toBeGreaterThan(0.2);
+    expect(redder).toBeLessThan(0.8);
+  });
+
+  it('has every model and its texture built', () => {
+    const dir = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/flora/mixed-reeds');
+    expect(Object.keys(MIXED_REEDS).sort()).toEqual([...MIXED_REED_IDS].sort());
+    for (const [id, reed] of Object.entries(MIXED_REEDS)) {
+      expect(existsSync(join(dir, `${id}.glb`))).toBe(true);
+      expect(existsSync(join(dir, reed.texture))).toBe(true);
     }
   });
 });

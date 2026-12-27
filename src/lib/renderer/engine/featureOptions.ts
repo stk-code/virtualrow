@@ -19,6 +19,7 @@ export type SceneryLoaderFeatureOptions = Pick<
   SceneryLoaderDeps,
   | 'foliageCards'
   | 'fullCrowns'
+  | 'mixedReeds'
   | 'barkNatural'
   | 'rampTurf'
   | 'cardGround'
@@ -50,6 +51,7 @@ export type SceneryLoaderFeatureOptions = Pick<
 export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions => ({
   foliageCards: on(flags, 'foliage-cards'),
   fullCrowns: on(flags, 'full-crowns'),
+  mixedReeds: on(flags, 'mixed-reeds'),
   barkNatural: on(flags, 'bark-natural'),
   rampTurf: on(flags, 'ramp-turf'),
   cardGround: on(flags, 'card-ground'),

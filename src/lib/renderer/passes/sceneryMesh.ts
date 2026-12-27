@@ -599,6 +599,13 @@ export interface CreateSceneryMeshPassOptions {
 }
 
 /** The WGSL constants the graphics-overhaul flags compile to in `sceneryMesh.wgsl`. */
+/**
+ * `card-shade` — the leaf photos average 0.60 in linear light, and the clamp
+ * drew them at a mean of 0.150 of the crown's 0.2: this gain keeps that mean
+ * with the shading back in.
+ */
+export const CARD_SHADE_GAIN = 1.26;
+
 export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, sampleCount = 1): string =>
   `const SKY_IBL: bool = ${graphics?.['sky-ibl'] === true};\n` +
   `const SCENERY_PBR: bool = ${graphics?.['scenery-pbr'] === true};\n` +
@@ -611,6 +618,9 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const GROUND_CLIMATE: bool = ${graphics?.['ground-climate'] === true};\n` +
   // `canopy-depth` — leaves square their baked AO: the crown's shell stays lit, its inside goes into shade.
   `const CANOPY_DEPTH: bool = ${graphics?.['canopy-depth'] === true};\n` +
+  // `card-shade` — a leaf card keeps the light and dark painted in it.
+  `const CARD_SHADE: bool = ${graphics?.['card-shade'] === true};\n` +
+  `const CARD_SHADE_GAIN: f32 = ${CARD_SHADE_GAIN.toFixed(2)};\n` +
   // `kit-ground-season` — the kit grass takes the bank's seasonal ground tint.
   `const KIT_GROUND_SEASON: bool = ${graphics?.['kit-ground-season'] === true};\n` +
   // `winter-bare` — fewer winter leaf cells near the camera, darkened to twigs.

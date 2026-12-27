@@ -466,6 +466,11 @@ describe('full-crowns', () => {
     expect(dirOf('e04-english-oak', false, true)).toBe('scenery/tier-e');
     expect(dirOf('e28-mediterranean-stone-pine', true, true)).toBe('flora/tree-cards');
   });
+  it('mixed-reeds: serves the whole-plant reeds only under the flag', () => {
+    const reed = (on: boolean) => sceneryAssetDirFor('f20-reed-stand', true, new Set(['f20-reed-stand']), false, false, false, false, false, false, false, false, false, true, on);
+    expect(reed(true)).toBe('flora/mixed-reeds');
+    expect(reed(false)).toBe('flora/tree-cards');
+  });
   it('keeps the card far rung in either folder', () => {
     expect(farRungSuffix('flora/tree-cards-full', true)).toBe('.far-cards');
     expect(isTreeCardDir('tier-e')).toBe(false);

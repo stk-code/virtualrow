@@ -19,6 +19,7 @@ describe('sceneryLoaderFeatures', () => {
   it.each([
     ['foliage-cards', 'foliageCards'],
     ['full-crowns', 'fullCrowns'],
+    ['mixed-reeds', 'mixedReeds'],
     ['card-core-shade', 'coreShade'],
     ['kit-facades', 'facades'],
     ['kit-pylon', 'pylon'],

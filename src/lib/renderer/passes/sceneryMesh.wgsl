@@ -341,7 +341,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     albedo = seasonalGround(albedo, season);
   }
   if (leaf) {
-    albedo = seasonalCrown(jitterCrown(albedo, in.treeSeed), season, in.treeSeed, evergreen);
+    // `card-shade` — the per-tree tone and its luminance clamp belong to the
+    // crown's colour. Taken on the textured pixel they pull every leaf to one
+    // brightness, and a crown to a flat cut-out: colour first, then the card.
+    let crownBase = select(albedo, in.color.rgb, CARD_SHADE && card);
+    albedo = seasonalCrown(jitterCrown(crownBase, in.treeSeed), season, in.treeSeed, evergreen);
+    if (CARD_SHADE && card) { albedo = albedo * texel * CARD_SHADE_GAIN; }
     if (WINTER_BARE && season == 3u && !evergreen) { albedo = albedo * WINTER_TWIG_SHADE; }
     // Winter thins a deciduous crown to twig clusters. #1185: by world-space
     // cell, not per screen pixel (which drew a dotted screen door), filling
