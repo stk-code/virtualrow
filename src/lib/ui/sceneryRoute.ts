@@ -1146,7 +1146,7 @@ export function* engineRouteSteps(
       addKit(b.id, kitInstanceInModelUnits({ position: [b.x, b.y, b.z], rotationY: b.yaw, scale: 1, scaleXZ: [b.scaleX, 1] }));
     }
     // `trees-clear-buildings` — no tree growing through a roof.
-    if (options.treesClearBuildings === true) sceneryGlbsResult = clearTreesFromBuildings(sceneryGlbsResult, buildings, KIT_TREE_IDS).groups;
+    if (options.treesClearBuildings === true) sceneryGlbsResult = clearTreesFromBuildings(sceneryGlbsResult, buildings).groups;
   }
   // #886 FR4 — any kit tree placed (bank-strip or woodland) that falls over
   // the dome of a planned kit landform stands on it, so bank-edge trees

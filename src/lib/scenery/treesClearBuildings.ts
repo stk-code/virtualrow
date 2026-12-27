@@ -18,6 +18,12 @@ export interface TreeClearBox {
   readonly yaw?: number | undefined;
 }
 
+/**
+ * Every tier-e kit plant: the species of every region (not only the base
+ * set the landform lift knows), autumn and bare forms, woodland blocks, reeds.
+ */
+export const isKitPlant = (id: string): boolean => /^e\d\d-/.test(id);
+
 /** How far outside a wall a trunk must stand (m). */
 export const TREE_WALL_MARGIN_M = 1;
 
@@ -56,19 +62,19 @@ export const insideAnyBuilding = (boxes: readonly TreeClearBox[], margin = TREE_
 };
 
 /**
- * The instance groups without the trees (`treeIds`) standing inside a
+ * The instance groups without the plants (`isTree` ids) standing inside a
  * building, and how many were dropped. Other groups pass through.
  */
 export const clearTreesFromBuildings = <G extends { readonly id: string; readonly instances: readonly { readonly position: readonly [number, number, number] }[] }>(
   groups: readonly G[],
   boxes: readonly TreeClearBox[],
-  treeIds: ReadonlySet<string>,
+  isTree: (id: string) => boolean = isKitPlant,
 ): { groups: G[]; removed: number } => {
   if (boxes.length === 0) return { groups: groups.slice(), removed: 0 };
   const inside = insideAnyBuilding(boxes);
   let removed = 0;
   const out = groups.map((g) => {
-    if (!treeIds.has(g.id)) return g;
+    if (!isTree(g.id)) return g;
     const kept = g.instances.filter((t) => !inside(t.position[0], t.position[2]));
     removed += g.instances.length - kept.length;
     return kept.length === g.instances.length ? g : { ...g, instances: kept };

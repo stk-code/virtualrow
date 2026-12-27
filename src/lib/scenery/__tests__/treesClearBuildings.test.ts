@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { clearTreesFromBuildings, insideAnyBuilding, TREE_WALL_MARGIN_M } from '../treesClearBuildings';
+import { clearTreesFromBuildings, insideAnyBuilding, isKitPlant, TREE_WALL_MARGIN_M } from '../treesClearBuildings';
 
 const tree = (x: number, z: number) => ({ position: [x, 0, z] as [number, number, number] });
 
@@ -13,10 +13,18 @@ describe('trees-clear-buildings', () => {
       { id: 'e01-london-plane', instances: [tree(...along(15, 0)), tree(...along(0, 8)), tree(...along(25, 0))] },
       { id: 'd-osm-residential-large', instances: [tree(100, 100)] },
     ];
-    const { groups: out, removed } = clearTreesFromBuildings(groups, [block], new Set(['e01-london-plane']));
+    const { groups: out, removed } = clearTreesFromBuildings(groups, [block], (id) => id === 'e01-london-plane');
     expect(removed).toBe(1);
     expect(out[0]!.instances).toHaveLength(2);
     expect(out[1]).toBe(groups[1]);
+  });
+
+  it('takes every regional species, autumn form, woodland block and reed for a plant, and no building', () => {
+    for (const id of ['e17-horse-chestnut', 'e24-american-sycamore-autumn', 'e30-woodland-block-broadleaved', 'e11-reed-bed-clump']) expect(isKitPlant(id)).toBe(true);
+    for (const id of ['d-osm-residential-large', 'f19-flower-meadow-patch', 'd-osm-roof-plant-a']) expect(isKitPlant(id)).toBe(false);
+    // By default the regional species are cleared too.
+    const { removed } = clearTreesFromBuildings([{ id: 'e18-lime-linden', instances: [tree(0, 0)] }], [{ x: 0, z: 0, halfWidth: 10, halfDepth: 5 }]);
+    expect(removed).toBe(1);
   });
 
   it('keeps a trunk just outside the wall margin and drops one just inside it', () => {
