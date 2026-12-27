@@ -258,6 +258,12 @@ for (const variant of VARIANTS) {
         }, aim);
       }
 
+      if (shot.boatCam !== undefined) {
+        await page.evaluate((boat) => {
+          (window as unknown as { __ROWER3D_CAMERA_AIM?: unknown }).__ROWER3D_CAMERA_AIM = { boat };
+        }, shot.boatCam);
+      }
+
       const settleStart = Date.now();
       while (Date.now() - settleStart < SETTLE_MS) {
         await forceRender(page);

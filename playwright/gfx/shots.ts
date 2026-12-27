@@ -41,6 +41,16 @@ export interface GfxShot {
    * `GFX_ROUTE` overrides it.
    */
   readonly route?: string;
+  /**
+   * A close-up of the player's own boat (`cameraAim.ts`): eye and target in
+   * metres from its middle ([starboard, up, toward the bow]), and the vertical
+   * field of view. The rig's views show the crew a few pixels tall.
+   */
+  readonly boatCam?: {
+    readonly eye: readonly [number, number, number];
+    readonly look: readonly [number, number, number];
+    readonly fov: number;
+  };
 }
 
 export type GfxSeason = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -183,6 +193,79 @@ export const GFX_SHOTS: readonly GfxShot[] = [
     progress: 0.55,
     time: 12.5,
     viewport: DESKTOP,
+  },
+  // The crew and boat up close. The stroke pose is the fraction of `time`:
+  // .0 the catch, ~.2 mid-drive, ~.4 the finish, ~.7 mid-recovery.
+  ...([
+    ['catch', 12.0, [4.6, 1.0, -0.2]],
+    ['drive', 12.17, [4.6, 1.0, -0.2]],
+    ['finish', 12.35, [4.6, 1.0, -0.2]],
+    ['recovery', 12.7, [4.6, 1.0, -0.2]],
+  ] as const).map(([name, time, eye]): GfxShot => ({
+    id: `crew-side-${name}`,
+    focus: `The rower at the ${name}, side on: seat, back, arms and the near blade`,
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time,
+    viewport: DESKTOP,
+    boatCam: { eye, look: [0, 0.35, -0.2], fov: 32 },
+  })),
+  {
+    id: 'crew-front-midday',
+    focus: 'The rower\'s face and hands from the chase side, close',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    boatCam: { eye: [1.3, 1.25, -3.4], look: [0, 0.4, 0], fov: 34 },
+  },
+  {
+    id: 'crew-front-golden',
+    focus: 'The same close view under a low sun, mid-recovery: blades off the water',
+    tier: 'high',
+    lighting: 'golden',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.7,
+    viewport: DESKTOP,
+    boatCam: { eye: [-1.9, 1.3, -4.4], look: [0, 0.3, 0], fov: 42 },
+  },
+  {
+    id: 'crew-back-overcast',
+    focus: 'The rower\'s back, the riggers and the bow deck, flat light',
+    tier: 'high',
+    lighting: 'overcast',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.0,
+    viewport: DESKTOP,
+    boatCam: { eye: [-2.4, 1.5, 3.2], look: [0, 0.3, -0.1], fov: 38 },
+  },
+  {
+    id: 'boat-whole-midday',
+    focus: 'The whole shell on the water: its waterline, deck and both blades',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    boatCam: { eye: [6.5, 2.6, -4.5], look: [0, 0.1, 0], fov: 42 },
+  },
+  {
+    id: 'blade-close-midday',
+    focus: 'The near blade in the water mid-drive: depth, splash, ripples',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    boatCam: { eye: [4.3, 0.9, -2.2], look: [2.3, -0.1, 0], fov: 36 },
   },
 ];
 

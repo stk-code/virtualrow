@@ -1129,7 +1129,7 @@ export const createRideScene = async (
       // A spec's seek teleports the boat; the camera goes with it.
       snap: cameraSnaps(freeze, seekMeters !== null),
     });
-    aimCamera(cameraRig.applied, camBoat); // the gfx lab's GFX_AIM, test seams only
+    aimCamera(cameraRig.applied, camBoat, camTangent); // the gfx lab's GFX_AIM, test seams only
     const eye = cameraRig.applied.position;
     const target = cameraRig.applied.lookAt;
     const fovY = (cameraRig.applied.fov * Math.PI) / 180;
