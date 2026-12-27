@@ -783,7 +783,7 @@ const FEATURE_INFO = {
   'brick-tones': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "The brick walls masonry-palette leaves in the kit's red each take one of five reds (deep, orange, purple-brown, weathered, dark), so a row of red blocks is not one red",
   },
   'footprint-fit': {

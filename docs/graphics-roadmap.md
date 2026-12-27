@@ -1169,6 +1169,11 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### brick-tones graduated (2026-12-27)
+
+`brick-tones` is **ready** from `basic` (owner's standing go-ahead). A real-GPU frame-pacing run
+passed every tier's 90 s row.
+
 #### brick-tones (2026-12-27)
 
 `brick-tones` (**experimental**, from `basic`): `masonry-palette` recolours half the buildings; the
