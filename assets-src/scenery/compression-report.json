@@ -478,17 +478,17 @@
     },
     "d-ce-01-baroque-church-onion": {
       "path": "public/assets/scenery/tier-d/d-ce-01-baroque-church-onion.glb",
-      "bytesBefore": 139820,
-      "bytesAfter": 43832,
-      "trianglesBefore": 5880,
-      "trianglesAfter": 4155,
+      "bytesBefore": 313988,
+      "bytesAfter": 34924,
+      "trianglesBefore": 6834,
+      "trianglesAfter": 4228,
       "bounds": [
-        -14000,
+        -14020,
         -1.7763568394002505e-12,
-        -7999.999999999998,
-        14000,
-        31499.999999999993,
-        8000.000000000003
+        -8019.999999999998,
+        14020,
+        37299.99999999999,
+        8020.000000000002
       ],
       "simplified": true,
       "boundsDrift": 0
@@ -6843,20 +6843,21 @@
     },
     "d-ce-01-baroque-church-onion.lod0_hq": {
       "path": "public/assets/scenery/tier-d/d-ce-01-baroque-church-onion.lod0_hq.glb",
-      "bytesBefore": 3817704,
-      "bytesAfter": 218764,
-      "trianglesBefore": 32666,
-      "trianglesAfter": 32000,
+      "bytesBefore": 4544300,
+      "bytesAfter": 240112,
+      "trianglesBefore": 60702,
+      "trianglesAfter": 35452,
       "bounds": [
         -14150,
         -1.7763568394002505e-12,
         -8149.999999999998,
         14150,
-        31499.999999999993,
+        37299.99999999999,
         8150.000000000001
       ],
       "simplified": false,
-      "boundsDrift": 0.00003
+      "hqCapped": true,
+      "boundsDrift": 0
     },
     "d-ce-02-panelak-block.lod0_hq": {
       "path": "public/assets/scenery/tier-d/d-ce-02-panelak-block.lod0_hq.glb",

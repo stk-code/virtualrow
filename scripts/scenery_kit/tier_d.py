@@ -314,16 +314,44 @@ def d_nl_06():  # reed bank edge 8x3x1.5
     return "d","8000 x 3000 x 1500mm (D-NL, tiles)",p
 
 # --- D-CE ---
-def d_ce_01():  # baroque onion church 28x16x30
+def d_ce_01():  # baroque onion church 28x16x37
     p=[]
     p.append((box(28000,16000,16000,(0,0,8000)), CE_REN))
     p.append((gable(28000,16000,16000,20000,0,0,0), VILLA_RF))
-    p.append((box(7000,7000,22000,(-9000,0,11000)), CE_REN))    # tower
-    p.append((cyl(3600,3000,(-9000,0,22000)), CE_DOME))         # onion base
-    p.append((ellipsoid(4200,4200,4500,(-9000,0,25500)), CE_DOME))  # bulbous onion
-    p.append((cone(1200,80,2500,(-9000,0,29000)), CE_DOME))     # lantern spike
-    p.append((cyl(1200,1600,(-9000,0,29500)), CE_TRIM))         # lantern
-    return "d","28000 x 16000 x 30000mm (D-CE)",p
+    # The tower stands in the nave and clears its 20 m ridge by a belfry storey:
+    # a bare 22 m shaft showed 2 m of blank wall under a dome wider than itself.
+    tx, th = -9000, 27000
+    p.append((box(7000,7000,th,(tx,0,th/2)), CE_REN))             # tower
+    for z in (20600, th-450):                                     # cornice bands
+        p.append((box(7500,7500,500,(tx,0,z)), CE_TRIM))
+    for sx in (-1, 1):                                            # corner pilasters
+        for sy in (-1, 1):
+            p.append((box(700,700,th-500,(tx+sx*3250,sy*3250,(th-500)/2)), CE_TRIM))
+    # Each face: a clock under the belfry and an arched louvred opening in it.
+    for f in range(4):
+        ax = f < 2
+        sg = 1 if f % 2 == 0 else -1
+        def on_face(off, w, h, z, depth):   # a slab proud of face f
+            cx = tx + (0 if ax else sg*(3500+off))
+            cy = sg*(3500+off) if ax else 0
+            return box(w if ax else depth, depth if ax else w, h, (cx, cy, z))
+        p.append((on_face(20, 2000, 2700, 24200, 40), LOUVRE))     # belfry opening
+        def disc(rad, depth, z, off):   # a thin cylinder lying on face f
+            cx = tx + (0 if ax else sg*(3500+off)); cy = sg*(3500+off) if ax else 0
+            nrm = cq.Vector(0, sg, 0) if ax else cq.Vector(sg, 0, 0)
+            return cq.Solid.makeCylinder(rad, depth, cq.Vector(cx, cy, z) - nrm*(depth/2), nrm)
+        p.append((disc(1000, 40, 25550, 20), LOUVRE))             # its round head
+        p.append((disc(1300, 30, 21900, 15), CE_TRIM))            # clock surround
+        p.append((disc(1050, 30, 21900, 45), CLOCK))              # clock face
+    # Drum, bulb narrower than the shaft, neck, lantern and spike.
+    p.append((cyl(2900,1500,(tx,0,th)), CE_REN))                  # drum
+    p.append((cyl(3100,300,(tx,0,th+1500)), CE_TRIM))             # drum cornice
+    p.append((ellipsoid(3300,3300,3000,(tx,0,th+4000)), CE_DOME))  # bulbous onion
+    p.append((cyl(800,800,(tx,0,th+6700)), CE_DOME))              # neck
+    p.append((cyl(900,1000,(tx,0,th+7400)), CE_TRIM))             # lantern
+    p.append((ellipsoid(1000,1000,500,(tx,0,th+8500)), CE_DOME))  # lantern cap
+    p.append((cone(220,20,1500,(tx,0,th+8800)), CE_DOME))         # spike
+    return "d","28000 x 16000 x 37300mm (D-CE)",p
 
 def d_ce_02():  # panelak slab 60x14x26
     p=[]

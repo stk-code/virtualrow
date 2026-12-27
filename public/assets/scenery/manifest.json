@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10522596,
+  "totalBytes": 10536028,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2645,8 +2645,8 @@
     },
     "d-ce-01-baroque-church-onion": {
       "path": "assets/scenery/tier-d/d-ce-01-baroque-church-onion.glb",
-      "bytes": 26504,
-      "triangles": 2004,
+      "bytes": 39936,
+      "triangles": 4228,
       "compressed": true,
       "footprint": {
         "minX": -14.02,
@@ -2661,13 +2661,13 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d/d-ce-01-baroque-church-onion.lod1.glb",
-        "bytes": 15496,
-        "triangles": 546
+        "bytes": 22696,
+        "triangles": 1332
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-ce-01-baroque-church-onion.lod0_hq.glb",
-        "bytes": 248132,
-        "triangles": 32000
+        "bytes": 271968,
+        "triangles": 35452
       }
     },
     "d-ce-02-panelak-block": {
