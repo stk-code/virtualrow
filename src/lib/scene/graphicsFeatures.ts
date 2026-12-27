@@ -783,7 +783,7 @@ const FEATURE_INFO = {
   'street-doors': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Town buildings without shops get front doors on the street: a step, a coloured leaf under a fanlight, a small canopy, one every 14 to 24 m',
   },
   'brick-tones': {

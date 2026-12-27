@@ -1169,6 +1169,11 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### street-doors graduated (2026-12-27)
+
+`street-doors` is **ready** from `low` (owner's standing go-ahead). A real-GPU frame-pacing run
+passed every tier's 90 s row, with the yaw fix in; the full unit suite passed.
+
 #### street-doors (2026-12-27)
 
 `street-doors` (**experimental**, from `low`): `ground-shops` opens shops in about half the buildings

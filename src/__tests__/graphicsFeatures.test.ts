@@ -217,7 +217,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // window-curtains from low (standing go-ahead, 2026-12-27).
     // footprint-fit from basic (standing go-ahead, 2026-12-27).
     // brick-tones from basic (standing go-ahead, 2026-12-27).
-    expect(ready.length).toBe(137);
+    // street-doors from low (standing go-ahead, 2026-12-27).
+    expect(ready.length).toBe(138);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
