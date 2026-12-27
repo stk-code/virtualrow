@@ -62,3 +62,13 @@ const UNTINTED = /windmill|turbine|lock|marquee|orchard|embankment|bridge|weir-h
  * not a landmark, nor a mill, lock or tent.
  */
 export const bankTintable = (id: string): boolean => /^d-[a-z]{2}-\d{2}-/.test(id) && !LANDMARK_IDS.has(id) && !UNTINTED.test(id);
+
+/** `bank-clusters` — buildings to a frontage: the stretch's rate is kept, a third as many places. */
+export const CLUSTER_SIZE = 3;
+/** The gap (m) between neighbours in a frontage, from a lane's width to a garden's. */
+export const CLUSTER_GAP_M: readonly [number, number] = [3, 9];
+/**
+ * Centre-to-centre distance (m) along the bank from a building of footprint
+ * radius `r1` to its neighbour of radius `r2`, by `u` in [0, 1).
+ */
+export const clusterStep = (r1: number, r2: number, u: number): number => r1 + r2 + CLUSTER_GAP_M[0] + u * (CLUSTER_GAP_M[1] - CLUSTER_GAP_M[0]);

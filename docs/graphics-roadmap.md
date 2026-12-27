@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### bank-clusters (2026-12-27)
+
+`bank-clusters` (**experimental**, from `basic`): with `bank-mix` the regional bank buildings were
+spaced one per 250–1875 m of a bank (by profile), each alone in open lawn, which read as objects
+set in a field rather than a hamlet or a street end. Under the flag a stretch places its buildings
+in frontages of three, a third as often, so the rate holds: each placed building gets a neighbour
+each side along the bank, the same way round and as far from the water, its footprint and a 3–9 m
+lane apart (`clusterStep`), picked by `bank-mix`'s rules when that is on. Bank buildings on rural
+179: 52 → 51; Hamburg 124: 14 → 10 (few to start with). GPU p50 flag off → on: rural 179 2.18 →
+2.18, 2.79 → 2.81, 1.39 → 1.38 ms; Hamburg 124 2.80 → 2.85, 2.31 → 2.29, 1.43 → 1.43 ms.
+On the inside of a bend a neighbour stands nearer the water than its frontage (the tangent is
+straight); the shore filter still keeps it off the water. reports/gfx/bc-179, bcsh-*.
+
 #### town-aprons (2026-12-27)
 
 `town-aprons` (**experimental**, from `low`): shop rows and city blocks stood straight on the lawn,
