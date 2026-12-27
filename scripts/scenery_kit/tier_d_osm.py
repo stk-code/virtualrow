@@ -47,6 +47,7 @@ def d_osm_residential_small():  # 8 x 7 x 6
     p=[]
     p.append((box(8000,7000,3200,(0,0,1600)), OSM_RES_WALL))
     p.append((gable(8000,7000,3200,6000,0,0,0), OSM_RES_ROOF))
+    p += _gable_attic(7000, 3200, 2800)
     p.append((box(900,200,2000,(0,3550,1000)), OSM_HOUSE_DOOR))        # front door
     for xo in (-2600, 2600):
         p.append((box(900,80,1200,(xo,3580,2000)), OSM_COM_GLAZE))     # window
@@ -166,6 +167,7 @@ def d_osm_house_small():  # 7 x 6 x 5
     p=[]
     p.append((box(7000,6000,2800,(0,0,1400)), OSM_HOUSE_WALL))
     p.append((gable(7000,6000,2800,5000,0,0,0), OSM_HOUSE_ROOF))
+    p += _gable_attic(6000, 2800, 2200, 700, 800)
     p.append((box(900,200,2000,(0,3050,1000)), OSM_HOUSE_DOOR))
     for xo in (-2200, 2200):
         p.append((box(900,80,1100,(xo,3080,2000)), OSM_COM_GLAZE))
@@ -439,6 +441,9 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable"):
                     if form != "gable" and colour == CHIM:
                         continue
                     s = _shape(s)
+                    # The single home's attic windows sit in gables the row's roof turns away.
+                    if roof is not None and colour in (OSM_COM_GLAZE, OSM_RES_TRIM) and s.BoundingBox().center.z > roof[2]:
+                        continue
                     if colour == OSM_COM_GLAZE:
                         c = s.BoundingBox().center
                         if (k > 0 and c.x < -w / 2 + 500) or (k < n - 1 and c.x > w / 2 - 500):
@@ -461,8 +466,14 @@ def _row_roof(roof, w, n, dy, form, rows, r):
         return (cq.Workplane("YZ").polyline(points).close().extrude(length)
                 .val().translate((-length / 2, dy, 0)))
     out = []
+    def attic(gable_rise):
+        # An attic window in the row's two gable ends (they face +-x).
+        z = eave + gable_rise * 0.3 + 450
+        return [part for sx in (-1, 1) for part in (
+            (box(40, 1000, 1100, (sx * (length / 2 + 20), dy, z)), OSM_RES_TRIM),
+            (box(40, 800, 900, (sx * (length / 2 + 50), dy, z)), OSM_COM_GLAZE))]
     if form == "gable":
-        return [(profile([(-rd / 2, eave), (0, ridge), (rd / 2, eave)]), colour)]
+        return [(profile([(-rd / 2, eave), (0, ridge), (rd / 2, eave)]), colour)] + attic(rise)
     if form == "hip":
         out.append((_hip(length + 300, rd + 300, eave, rise * 0.85, 0, dy), colour))
         top = eave + rise * 0.85
@@ -472,10 +483,12 @@ def _row_roof(roof, w, n, dy, form, rows, r):
     elif form == "gambrel":
         knee_y, knee_z = rd / 2 * 0.72, eave + rise * 0.72
         out.append((profile([(-rd / 2, eave), (-knee_y, knee_z), (0, eave + rise * 1.05), (knee_y, knee_z), (rd / 2, eave)]), colour))
+        out += attic(rise)
         top = eave + rise * 1.05
     else:  # steep, a dormer a house on each slope that faces out of the block
         steep = rise * 1.55
         out.append((profile([(-rd / 2, eave), (0, eave + steep), (rd / 2, eave)]), colour))
+        out += attic(steep)
         top = eave + steep
         roof_z = eave + steep * (900 / (rd / 2))
         for side in (-1, 1):
@@ -542,6 +555,17 @@ def _gambrel(w, d, wall_h, rise):
     return prof.val().translate((0, d / 2, 0))
 
 
+def _gable_attic(d, wall_h, rise, ww=800, wh=900):
+    """An attic window in each gable end (they face +-y): a trimmed pane low
+    in the triangle, where it is still wide. The ends stood blank."""
+    z = wall_h + rise * 0.3 + wh / 2
+    p = []
+    for sy in (-1, 1):
+        p.append((box(ww + 200, 40, wh + 200, (0, sy * (d / 2 + 20), z)), OSM_RES_TRIM))
+        p.append((box(ww, 40, wh, (0, sy * (d / 2 + 50), z)), OSM_COM_GLAZE))
+    return p
+
+
 def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimney_x):
     rise = ridge_h - wall_h
     p = []
@@ -556,6 +580,7 @@ def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimne
     elif form == "steep":
         steep = rise * 1.55
         p.append((gable(w, d, wall_h, wall_h + steep, 0, 0, 0), roof))
+        p += _gable_attic(d, wall_h, steep)
         dx = w / 2 - 900
         roof_z = wall_h + steep * (900 / (w / 2))           # the slope's height above the dormer's face
         for yo in (-d / 4, d / 4):
@@ -565,6 +590,7 @@ def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimne
             p.append((box(80, 800, 650, (dx + 560, yo, roof_z + 350)), OSM_COM_GLAZE))
     elif form == "gambrel":
         p.append((_gambrel(w, d, wall_h, rise), roof))
+        p += _gable_attic(d, wall_h, rise)
     elif form == "veranda":
         # The hip, and a veranda across the front: a lean-to roof on posts
         # over a deck, as in the American South and Australia.
