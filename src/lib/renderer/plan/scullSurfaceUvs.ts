@@ -17,6 +17,7 @@
  * rule works in scull space (vertex × the node's world matrix). Pure and
  * GPU-free.
  */
+import type { PuppetStyle } from '../../scene/graphicsFeatures';
 
 export const UV_BLADE = 4;
 export const UV_CARBON = 5;
@@ -29,8 +30,6 @@ export const UV_WOOD = -3;
 export const UV_CLOTH = -4;
 export const UV_VINYL = -5;
 
-/** What the figure's body is made of (`puppet-rower` and its alternatives). */
-export type PuppetStyle = 'wood' | 'felt' | 'vinyl';
 
 /** One carbon-weave cell, in metres along and around the loom. */
 export const CARBON_CELL_METRES = 0.012;

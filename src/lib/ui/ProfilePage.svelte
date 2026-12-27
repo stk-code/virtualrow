@@ -11,6 +11,8 @@
   import { CrewPreferenceStore } from './useCrewPreference.svelte';
   import { RowerAppearanceStore } from './useRowerAppearance.svelte';
   import RowerAppearancePicker from './RowerAppearancePicker.svelte';
+  import { readGraphicsFeatures } from '../adapters/graphicsFeatureSource';
+  import { puppetStyleFor } from '../scene/graphicsFeatures';
   import type { C2AuthService, C2User } from '../adapters/c2AuthService';
   import { sharedC2Auth } from './sharedC2';
   import { c2PushPreferenceStore, type C2PushPreferenceStore } from '../adapters/c2PushPreferenceStore';
@@ -66,6 +68,9 @@
     onOpenSettings = undefined,
     devices = undefined,
   }: Props = $props();
+
+  // `puppet-rower` draws on every tier or on none, so any tier answers.
+  const puppetRows = puppetStyleFor(readGraphicsFeatures(typeof window === 'undefined' ? undefined : window, 'medium').flags) !== null;
 
   const auth = getAuth();
   let loginError = $state<string | null>(null);
@@ -328,6 +333,8 @@
       onChange={rowerAppearance.setSlot.bind(rowerAppearance)}
       crew={crew.preference}
       onCrewChange={(preference) => crew.setPreference(preference)}
+      puppet={puppetRows}
+      onKit={(colours) => rowerAppearance.apply(colours)}
     />
   </section>
 

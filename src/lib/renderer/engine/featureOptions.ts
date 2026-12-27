@@ -4,12 +4,11 @@
  * only wires them (#1141).
  */
 
-import type { GraphicsFeature, GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
+import { puppetStyleFor, type GraphicsFeature, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
 import type { SceneryLoaderDeps } from './assetStreaming';
 import type { CoursePlacementInput } from './coursePlacement';
 import type { PostFxOptions } from './postFx';
 import { PUPPET_WATERLINE_Y } from '../plan/puppetRig';
-import type { PuppetStyle } from '../plan/scullSurfaceUvs';
 import { exposureKeyFor, gradeContrastFor } from './postFxMath';
 import { taaSharpen } from './taa';
 
@@ -47,10 +46,6 @@ export type SceneryLoaderFeatureOptions = Pick<
   | 'kitTextured'
   | 'puppet'
 >;
-
-/** The figure that rows every boat, or null for the first crews. A material proposal brings the puppet with it. */
-export const puppetStyleFor = (flags: Flags): PuppetStyle | null =>
-  on(flags, 'puppet-felt') ? 'felt' : on(flags, 'puppet-vinyl') ? 'vinyl' : on(flags, 'puppet-rower') ? 'wood' : null;
 
 /** The puppet's hull lies in the water to its painted waterline; the first hull rests on it. */
 export const hullSitFor = (flags: Flags): number | undefined => (puppetStyleFor(flags) === null ? undefined : -PUPPET_WATERLINE_Y);

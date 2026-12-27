@@ -24,6 +24,7 @@
 
 import {
   resolveAppearanceColors,
+  resolveFigureColors,
   resolveBoatColors,
   classifyBoatSlot,
   type BoatSlot,
@@ -328,6 +329,7 @@ export const paletteFromPreference = (
 ): CrewPalette => {
   const colors = resolveAppearanceColors(preference);
   const boat = resolveBoatColors(preference);
+  const figure = resolveFigureColors(preference);
   return {
     hull: boatHexToRgba(boat.hull),
     hullUnderside: boatHexToRgba(boat.hullUnderside),
@@ -346,6 +348,9 @@ export const paletteFromPreference = (
     hat: hexToRgba(colors.hatColor),
     hairstyle: preference.hairstyle,
     hatStyle: preference.hat,
+    body: boatHexToRgba(figure.body),
+    joints: boatHexToRgba(figure.joints),
+    trim: boatHexToRgba(figure.trim),
   };
 };
 

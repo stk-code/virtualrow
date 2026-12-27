@@ -912,6 +912,13 @@ export const applyGraphicsFeatureSpec = (
 export const formatGraphicsFeatureSpec = (flags: GraphicsFeatureFlags): string =>
   GRAPHICS_FEATURE_IDS.map((id) => (flags[id] ? id : `-${id}`)).join(',');
 
+/** What the figure's body is made of (`puppet-rower` and its alternatives). */
+export type PuppetStyle = 'wood' | 'felt' | 'vinyl';
+
+/** The figure that rows every boat, or null for the first crews. A material proposal brings the puppet with it. */
+export const puppetStyleFor = (flags: GraphicsFeatureFlags | undefined): PuppetStyle | null =>
+  flags?.['puppet-felt'] ? 'felt' : flags?.['puppet-vinyl'] ? 'vinyl' : flags?.['puppet-rower'] ? 'wood' : null;
+
 export const enabledGraphicsFeatures = (flags: GraphicsFeatureFlags): GraphicsFeature[] =>
   GRAPHICS_FEATURE_IDS.filter((id) => flags[id]);
 

@@ -15,7 +15,7 @@
 
 import { mat4, mat4FromRotationY, mat4Identity, type Mat4 } from '../math/mat4';
 import type { RouteCurve } from '../math/curve';
-import type { GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
+import { puppetStyleFor, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
 import type { SurfacePoint } from '../plan/waterSwell';
 import type { BoatPass } from '../passes/boat';
 import { FLEET_INSTANCE_CAPACITY } from '../passes/boat';
@@ -50,7 +50,7 @@ import {
   driveFractionFromRate,
   driveFractionFromTimings,
 } from '../plan/driveFraction';
-import { fleetKitFor, fleetStrokeOffsetFor } from '../plan/fleetKit';
+import { figureFor, fleetKitFor, fleetStrokeOffsetFor } from '../plan/fleetKit';
 import { ghostLaneLayout, type GhostLaneLayout } from '../plan/ghostLanes';
 import { GHOST_SCULL_STYLE } from '../plan/ghostStyle';
 import { ghostStyleForSlot } from '../plan/ghostStylePerSlot';
@@ -80,7 +80,7 @@ import {
 import { routeCurvatureAt } from './boatRoll';
 import { hiddenInCockpit, type CameraRigState } from './camera';
 import { crewDriverFor, type ScullPoseArgs } from './crewDriver';
-import { hullSitFor, puppetStyleFor } from './featureOptions';
+import { hullSitFor } from './featureOptions';
 import { boatFloatMotion } from '../plan/boatFloat';
 import {
   createPlacement,
@@ -1354,7 +1354,7 @@ export const createScullPosing = (deps: ScullPosingDeps) => {
       for (let i = 0; i < remoteFleetSlotCount; i += 1) {
         const slot = slots[i]!;
         const kit = slot.appearance
-          ? crewPaletteFromPresence(slot.appearance)
+          ? { ...crewPaletteFromPresence(slot.appearance), ...figureFor(slot.appearanceKey) }
           : fleetKitFor(slot.appearanceKey, currentAppearance.top);
         remoteKits[i] = kit;
         const entry = remoteHullSlots[i]!;

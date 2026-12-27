@@ -135,7 +135,8 @@ import {
 } from '../plan/conditionsLighting';
 import { createScullPosing } from './scullPosing';
 import { createSceneryLoader, createSceneryStreaming, BOAT_SCULL_ALT_PREFIX, BOAT_SCULL_PREFIX } from './assetStreaming';
-import { coursePlacementFeatures, hullSitFor, postFxFeatures, puppetStyleFor, sceneryLoaderFeatures } from './featureOptions';
+import { puppetStyleFor } from '../../scene/graphicsFeatures';
+import { coursePlacementFeatures, hullSitFor, postFxFeatures, sceneryLoaderFeatures } from './featureOptions';
 import { framePasses, kitReflects } from './framePasses';
 import { placeCourse, raceFinishProgress } from './coursePlacement';
 import { planCourseRamps } from './courseRamps';

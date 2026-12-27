@@ -4,6 +4,8 @@ import {
   SHORTS_PALETTE,
   SHOES_PALETTE,
   HAIR_PALETTE,
+  BODY_PALETTE,
+  TRIM_PALETTE,
 } from '../lib/scene/rowerAppearance';
 import { chromaticApart, parseHexColor } from '../lib/utils/colorContrast';
 
@@ -24,6 +26,8 @@ const paletteCases: ReadonlyArray<[string, readonly { id: string; hex: string }[
   ['shorts', SHORTS_PALETTE],
   ['shoes', SHOES_PALETTE],
   ['hair', HAIR_PALETTE],
+  ['body', BODY_PALETTE],
+  ['trim', TRIM_PALETTE],
 ];
 
 describe('rower appearance palette — chromatic contrast against water', () => {

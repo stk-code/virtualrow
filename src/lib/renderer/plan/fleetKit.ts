@@ -19,6 +19,8 @@ import {
   SHOES_PALETTE,
   TOP_PALETTE,
   OAR_BLADE_PALETTE,
+  BODY_PALETTE,
+  TRIM_PALETTE,
   type HairstyleId,
   type HatId,
 } from '../../scene/rowerAppearance';
@@ -104,9 +106,28 @@ export const fleetKitPreference = (
     oarBlade: pick(OAR_BLADE_PALETTE, seed, 0x9e3779b9).id,
     bladePattern: pick(BLADE_PATTERNS, seed, 0x7f4a7c15),
     bladeAccent: pick(OAR_BLADE_PALETTE, seed, 0x94d049bb).id,
+    body: pick(BODY_PALETTE, seed, 0x2545f491).id,
+    trim: pick(TRIM_PALETTE.filter((o) => o.id !== top!.id), seed, 0x6c62272e).id,
   };
 };
 
 /** The engine palette for member `seed`'s kit. */
 export const fleetKitFor = (seed: number, playerTop?: readonly [number, number, number, number]): CrewPalette =>
   paletteFromPreference(fleetKitPreference(seed, playerTop));
+
+const figures = new Map<number, Pick<CrewPalette, 'body' | 'joints' | 'trim'>>();
+
+/**
+ * `puppet-rower` — the timber and trim of a live rower. Their presence frame
+ * carries their clothes and boat but not these, so they come from who they are
+ * and stay the same all session.
+ */
+export const figureFor = (seed: number): Pick<CrewPalette, 'body' | 'joints' | 'trim'> => {
+  let figure = figures.get(seed);
+  if (!figure) {
+    const { body, joints, trim } = fleetKitFor(seed);
+    figure = { ...(body ? { body } : {}), ...(joints ? { joints } : {}), ...(trim ? { trim } : {}) };
+    figures.set(seed, figure);
+  }
+  return figure;
+};

@@ -6,7 +6,8 @@ import {
   DEFAULT_ROWER_APPEARANCE,
   type RowerAppearancePreference,
 } from '../lib/adapters/rowerAppearanceService';
-import { TOP_PALETTE } from '../lib/scene/rowerAppearance';
+import { HULL_PALETTE, TOP_PALETTE } from '../lib/scene/rowerAppearance';
+import { APPEARANCE_KITS } from '../lib/scene/appearanceKits';
 
 // #542 P1 Row screen: RowerAppearancePicker ported to Svelte, same DOM/testid.
 describe('RowerAppearancePicker.svelte', () => {
@@ -38,7 +39,7 @@ describe('RowerAppearancePicker.svelte', () => {
     // FR9 — every swatch is named, and the authored default is the checked one.
     const hull = boat!.querySelector('[role="radiogroup"][aria-label="Hull"]')!;
     const swatches = Array.from(hull.querySelectorAll('[role="radio"]'));
-    expect(swatches).toHaveLength(8);
+    expect(swatches).toHaveLength(HULL_PALETTE.length);
     for (const s of swatches) expect(s.getAttribute('aria-label')).toBeTruthy();
     expect(hull.querySelector('[aria-checked="true"]')?.getAttribute('aria-label')).toBe('Ivory');
   });
@@ -129,5 +130,27 @@ describe('RowerAppearancePicker.svelte', () => {
     });
     await fireEvent.click(getByRole('radio', { name: 'Male' }));
     expect(onCrewChange).toHaveBeenCalledWith('male');
+  });
+
+  it('with the puppet crew: a figure and a trim to choose, no sex and no hair', () => {
+    const { container, queryByRole } = render(RowerAppearancePicker, {
+      appearance: DEFAULT_ROWER_APPEARANCE, onChange: vi.fn(), crew: 'female', onCrewChange: vi.fn(), puppet: true, onKit: vi.fn(),
+    });
+    const rower = container.querySelector('details[data-testid="rower-appearance"]')!;
+    const labels = Array.from(rower.querySelectorAll('.rower-appearance-label')).map((n) => n.textContent);
+    expect(labels).toEqual(['Figure', 'Top', 'Shorts', 'Shoes', 'Trim', 'Hat']);
+    expect(queryByRole('radio', { name: 'Female' })).toBeNull();
+  });
+
+  it('a matching kit sets every colour in one change, and shows which is worn', async () => {
+    const onKit = vi.fn();
+    const kit = APPEARANCE_KITS[1]!;
+    const { getByRole } = render(RowerAppearancePicker, {
+      appearance: { ...DEFAULT_ROWER_APPEARANCE, ...kit.colours }, onChange: vi.fn(), puppet: true, onKit,
+    });
+    const button = getByRole('button', { name: kit.label });
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(getByRole('button', { name: APPEARANCE_KITS[2]!.label }));
+    expect(onKit).toHaveBeenCalledWith(APPEARANCE_KITS[2]!.colours);
   });
 });

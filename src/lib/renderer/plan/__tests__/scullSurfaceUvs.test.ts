@@ -139,4 +139,14 @@ describe('the puppet scull\u2019s surfaces', () => {
     expect(isCrewNodeVisible('Headband_Trim', { ...DEFAULT_CREW_PALETTE, hatStyle: 'none' })).toBe(true);
     expect(isCrewNodeVisible('Headband_Trim', { ...DEFAULT_CREW_PALETTE, hatStyle: 'cap' })).toBe(false);
   });
+
+  it('scullPartUvs gives a puppet node its code, and the first crews none of them', () => {
+    const positions = new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 1, 0]);
+    const nodeWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const code = (nodeName: string, puppet: 'wood' | 'felt' | 'vinyl' | null) => scullPartUvs({ slot: undefined, positions, nodeWorld, nodeName, puppet })?.[2];
+    expect(code('Head_Wood', 'wood')).toBe(UV_WOOD);
+    expect(code('Head_Wood', 'felt')).toBe(UV_CLOTH);
+    expect(code('Head_Wood', 'vinyl')).toBe(UV_VINYL);
+    expect(code('Deck', null)).toBeUndefined();
+  });
 });

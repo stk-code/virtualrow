@@ -21,6 +21,8 @@ import {
   SHOES_PALETTE,
   HAIR_PALETTE,
   HAT_PALETTE,
+  BODY_PALETTE,
+  TRIM_PALETTE,
 } from '../scene/rowerAppearance';
 
 export const ROWER_APPEARANCE_STORAGE_KEY = 'virtualrow:appearance:v2';
@@ -47,6 +49,9 @@ export interface RowerAppearancePreference {
   /** #1142 FR3 — club blades: the pattern, and its accent (an `OAR_BLADE_PALETTE` id) over `oarBlade`. */
   bladePattern: BladePatternId;
   bladeAccent: string;
+  /** `puppet-rower` — what the figure is made of (`BODY_PALETTE`), and the kit's second colour (`TRIM_PALETTE`). */
+  body: string;
+  trim: string;
 }
 
 /** #1142 FR3 — a plain blade until the rower picks a pattern; white is the commonest accent. */
@@ -74,6 +79,8 @@ export const DEFAULT_ROWER_APPEARANCE: RowerAppearancePreference = {
   ...DEFAULT_SCULL_APPEARANCE,
   bladePattern: DEFAULT_BLADE_PATTERN,
   bladeAccent: DEFAULT_BLADE_ACCENT,
+  body: BODY_PALETTE[0]!.id,
+  trim: TRIM_PALETTE[0]!.id,
 };
 
 const idSet = (palette: readonly { id: string }[]): Set<string> =>
@@ -85,6 +92,8 @@ const SHOES_IDS = idSet(SHOES_PALETTE);
 const HAIR_IDS = idSet(HAIR_PALETTE);
 const BLADE_ACCENT_IDS = idSet(OAR_BLADE_PALETTE);
 const HAT_COLOR_IDS = idSet(HAT_PALETTE);
+const BODY_IDS = idSet(BODY_PALETTE);
+const TRIM_IDS = idSet(TRIM_PALETTE);
 const HAIRSTYLES = new Set<HairstyleId>(['short', 'long', 'buzz', 'bun']);
 const HATS = new Set<HatId>(['none', 'cap', 'visor', 'beanie']);
 
@@ -113,6 +122,8 @@ export const sanitizeAppearance = (value: unknown): RowerAppearancePreference =>
       typeof raw.bladeAccent === 'string' && BLADE_ACCENT_IDS.has(raw.bladeAccent)
         ? raw.bladeAccent
         : DEFAULT_BLADE_ACCENT,
+    body: raw.body && BODY_IDS.has(raw.body) ? raw.body : DEFAULT_ROWER_APPEARANCE.body,
+    trim: raw.trim && TRIM_IDS.has(raw.trim) ? raw.trim : DEFAULT_ROWER_APPEARANCE.trim,
   };
 };
 

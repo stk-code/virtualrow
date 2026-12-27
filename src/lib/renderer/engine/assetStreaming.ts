@@ -54,7 +54,8 @@ import {
   buildingFarDistances,
 } from '../plan/sceneryDrawDistance';
 import { mergeNodeGeometry } from '../plan/scullNodeMerge';
-import { scullPartUvs, type PuppetStyle } from '../plan/scullSurfaceUvs';
+import { scullPartUvs } from '../plan/scullSurfaceUvs';
+import type { PuppetStyle } from '../../scene/graphicsFeatures';
 import {
   createGlbDecoderPool,
   type GlbDecoderPool,
