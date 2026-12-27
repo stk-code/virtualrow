@@ -881,7 +881,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryMeshWgsl).toContain('let shopsI = GROUND_SHOPS && (codeI / KIT_SHOPS_BIT) % 2u == 1u;');
     expect(sceneryMeshWgsl).toContain('} else if (yI < 3.8 + fpI) {\n        icAffine = groundShops(uI, yI, fpI, bSeed);');
     expect(sceneryMeshWgsl).toContain('select(bSeed, in.treeSeed, up), up)');
-    expect(sceneryMeshWgsl).toContain('if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {');
+    expect(sceneryMeshWgsl).toContain('if ((INDUSTRIAL_CLADDING || GROUND_SHOPS || CURTAIN_WALL) && !up) {');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);');
     expect(sceneryMeshWgsl).toContain('let wvY = select(in.worldPos.y - instances[in.instance].model[3].y, in.worldPos.z, up);');
     expect(sceneryMeshWgsl).toContain('albedo = albedo * wallVariety(wvY, wvU, max(length(dWx), length(dWy)), select(bSeed, in.treeSeed, up), up);');

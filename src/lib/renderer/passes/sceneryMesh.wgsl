@@ -408,6 +408,16 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   let codeI = u32(instances[in.instance].paint.w + 0.5);
   let worksI = INDUSTRIAL_CLADDING && (codeI / KIT_INDUSTRIAL_BIT) % 2u == 1u;
   let shopsI = GROUND_SHOPS && (codeI / KIT_SHOPS_BIT) % 2u == 1u;
+  // `curtain-wall` — a glass-office wall as its grid (not a works, no shops).
+  let curtainI = CURTAIN_WALL && !worksI && !shopsI && (codeI % KIT_INDUSTRIAL_BIT) % 32u == CURTAIN_GLASS_OFFICE;
+  if (curtainI && in.uv.z < 0.5) {
+    let nC = normalize(in.worldNormal);
+    let glazingC = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
+    if (nC.y <= 0.6 && !glazingC) {
+      let uC = select(in.worldPos.x * sign(nC.z), -in.worldPos.z * sign(nC.x), abs(nC.x) > abs(nC.z));
+      icAffine = curtainFacade(uC, in.worldPos.y - instances[in.instance].model[3].y, max(length(dWx), length(dWy)), bSeed);
+    }
+  }
   if ((worksI || shopsI) && in.uv.z < 0.5) {
     let nI = normalize(in.worldNormal);
     if (nI.y <= 0.6) {
@@ -503,7 +513,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // `industrial-cladding` — a works' wall shows its frame and skin: bay
       // columns, ribbed panels, a base course, a clerestory, roller doors.
       // Worked out at the top of the shader (`icAffine`), applied here.
-      if ((INDUSTRIAL_CLADDING || GROUND_SHOPS) && !up) {
+      if ((INDUSTRIAL_CLADDING || GROUND_SHOPS || CURTAIN_WALL) && !up) {
         // Its colours are absolute: divided by the wall's regional
         // multiplier, applied further down, so they land as they are.
         albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);

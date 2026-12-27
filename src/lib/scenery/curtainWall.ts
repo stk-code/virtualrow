@@ -36,6 +36,51 @@ export const curtainCell = (x: number, y: number, W: number, H: number): [number
   return [x - ix * cw, y - iy * ch, cw, ch, ix, iy];
 };
 
+/** The atlas code (1 + tile) of a `glass-office` facade: its walls are a curtain wall too. */
+export const GLASS_OFFICE_CODE = 7;
+
+/** Tones of a curtain wall's lights: dark glass, sky-lit, a blind, a lit room. */
+export const LIGHTS = {
+  dark: [0.05, 0.06, 0.075] as const,
+  sky: [0.2, 0.25, 0.31] as const,
+  blind: [0.52, 0.5, 0.45] as const,
+  room: [0.42, 0.36, 0.26] as const,
+  /** Cumulative shares: dark, sky, blind, then room. */
+  shares: [0.45, 0.8, 0.94] as const,
+  mullion: [0.55, 0.56, 0.57] as const,
+  mullionHalfM: 0.05,
+} as const;
+
+const fract = (x: number): number => x - Math.floor(x);
+const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
+const hash = (x: number): number => fract(Math.sin(x * 127.1 + 311.7) * 43758.5453);
+
+/**
+ * A `glass-office` wall as a curtain wall: `[r, g, b, w]`, the wall's albedo
+ * as `wall · w + rgb`. `u` metres along the wall, `y` above the foot, `fp`
+ * metres a pixel. Lights tone by their cell's hash, the spandrel at each
+ * storey's foot, mullions between; far off, where a cell is a few pixels,
+ * it all averages (the mullion and spandrel fade to their share).
+ */
+export const curtainFacade = (u: number, y: number, fp: number, seed: number): [number, number, number, number] => {
+  const cw = CURTAIN.cellW;
+  const ch = CURTAIN.storeyM;
+  const ix = Math.floor(u / cw);
+  const iy = Math.floor(y / ch);
+  const x = u - ix * cw;
+  const yy = y - iy * ch;
+  const h = hash(ix * 7.13 + iy * 31.7 + seed * 3.1);
+  const L = LIGHTS;
+  const light = h < L.shares[0] ? L.dark : h < L.shares[1] ? L.sky : h < L.shares[2] ? L.blind : L.room;
+  const k = Math.max(fp, 1e-4);
+  const far = clamp((fp - 0.05) / 0.25, 0, 1);
+  const mull = clamp((L.mullionHalfM - Math.min(x, cw - x)) / k + 0.5, 0, 1) * (1 - far) + far * ((2 * L.mullionHalfM) / cw);
+  const span = clamp((CURTAIN.spandrelM - yy) / k + 0.5, 0, 1) * (1 - far) + far * (CURTAIN.spandrelM / ch);
+  const mix3 = (a: readonly number[], b: readonly number[], t: number): number[] => a.map((v, i) => v + (b[i]! - v) * t);
+  const c = mix3(mix3(light, CURTAIN.spandrel, span), L.mullion, mull);
+  return [c[0]!, c[1]!, c[2]!, 0];
+};
+
 const f = (x: number): string => x.toFixed(4);
 const v3 = (c: readonly number[]): string => `vec3<f32>(${c.map(f).join(', ')})`;
 
@@ -50,6 +95,26 @@ fn curtainCell(x: f32, y: f32, W: f32, H: f32) -> array<vec3<f32>, 2> {
   let iy = min(floor(y / ch), ny - 1.0);
   return array<vec3<f32>, 2>(vec3<f32>(x - ix * cw, y - iy * ch, cw), vec3<f32>(ch, ix, iy));
 }
+fn curtainFacade(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
+  let cw = ${f(CURTAIN.cellW)};
+  let ch = ${f(CURTAIN.storeyM)};
+  let ix = floor(u / cw);
+  let iy = floor(y / ch);
+  let x = u - ix * cw;
+  let yy = y - iy * ch;
+  let h = fract(sin((ix * 7.13 + iy * 31.7 + seed * 3.1) * 127.1 + 311.7) * 43758.5453);
+  var light = ${v3(LIGHTS.room)};
+  if (h < ${f(LIGHTS.shares[2])}) { light = ${v3(LIGHTS.blind)}; }
+  if (h < ${f(LIGHTS.shares[1])}) { light = ${v3(LIGHTS.sky)}; }
+  if (h < ${f(LIGHTS.shares[0])}) { light = ${v3(LIGHTS.dark)}; }
+  let k = max(fp, 1e-4);
+  let far = clamp((fp - 0.05) / 0.25, 0.0, 1.0);
+  let mull = clamp((${f(LIGHTS.mullionHalfM)} - min(x, cw - x)) / k + 0.5, 0.0, 1.0) * (1.0 - far) + far * ${f((2 * LIGHTS.mullionHalfM) / CURTAIN.cellW)};
+  let span = clamp((${f(CURTAIN.spandrelM)} - yy) / k + 0.5, 0.0, 1.0) * (1.0 - far) + far * ${f(CURTAIN.spandrelM / CURTAIN.storeyM)};
+  let c = mix(mix(light, ${v3(CURTAIN.spandrel)}, span), ${v3(LIGHTS.mullion)}, mull);
+  return vec4<f32>(c, 0.0);
+}
+const CURTAIN_GLASS_OFFICE: u32 = ${GLASS_OFFICE_CODE}u;
 const CURTAIN_MIN_H: f32 = ${f(CURTAIN.minH)};
 const CURTAIN_SPANDREL_M: f32 = ${f(CURTAIN.spandrelM)};
 const CURTAIN_SPANDREL = ${v3(CURTAIN.spandrel)};
