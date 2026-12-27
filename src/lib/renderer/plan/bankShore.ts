@@ -29,6 +29,8 @@ export const SHORE_ALBEDO: Readonly<Record<Exclude<ShoreBiome, 'grass'>, readonl
 /** `shore-wet` — how dark sand is where the water has just left it, and how far up it dries, metres. */
 export const WET_SAND_SHADE = 0.42;
 export const WET_SAND_M = 3.5;
+/** `shore-wet` — damp soil under a grass bank, relative to the dry earth tile: darker, and less orange. */
+export const WET_SOIL = [0.4, 0.46, 0.8] as const;
 
 /**
  * Writes the one-hot weights of `biome` into `out` (grass writes zeros).
@@ -58,6 +60,7 @@ export const bankShoreWgsl = (wet = false): string => `
 const SHORE_WET: bool = ${wet};
 const SHORE_MUD: vec3<f32> = ${v3(SHORE_ALBEDO.mud)};
 const WET_SAND_SHADE: f32 = ${WET_SAND_SHADE.toFixed(2)};
+const WET_SOIL: vec3<f32> = ${v3(WET_SOIL)};
 const WET_SAND_M: f32 = ${WET_SAND_M.toFixed(1)};
 const SHORE_BAND_M: f32 = ${SHORE_BAND_M.toFixed(1)};
 const SHORE_FADE_M: f32 = ${SHORE_FADE_M.toFixed(1)};

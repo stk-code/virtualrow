@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RouteCurve } from '../../math/curve';
 import { vec3 } from '../../math/vec3';
 import { buildBankStrips } from '../bankStrip';
-import { SHORE_ALBEDO, SHORE_BAND_M, SHORE_FADE_M, SHORE_WEIGHTS, WET_SAND_SHADE, bankShoreWgsl, shoreBandWeight, writeShoreWeights } from '../bankShore';
+import { SHORE_ALBEDO, SHORE_BAND_M, SHORE_FADE_M, SHORE_WEIGHTS, WET_SAND_SHADE, WET_SOIL, bankShoreWgsl, shoreBandWeight, writeShoreWeights } from '../bankShore';
 import bankWgsl from '../../passes/bank.wgsl?raw';
 
 describe('bank shoreline band (#725 FR10)', () => {
@@ -66,5 +66,18 @@ describe('bank shoreline band (#725 FR10)', () => {
     expect(bankShoreWgsl()).toContain('fn shoreBandWeight(shoreDist: f32) -> f32');
     expect(bankWgsl).toContain('let shoreW = vec4<f32>(abs(in.shore.x), in.shore.yzw) * shoreBandWeight(shoreDist);');
     expect(bankWgsl).toContain('@location(4) shore: vec4<f32>');
+  });
+});
+
+describe('damp soil and the flattened grass tile', () => {
+  it('`shore-wet` darkens the soil at the waterline and takes the orange out of it', () => {
+    const [r, g, b] = WET_SOIL;
+    expect(Math.max(r, g, b)).toBeLessThan(1);
+    expect(b).toBeGreaterThan(r);
+    expect(bankShoreWgsl(true)).toContain('const WET_SOIL: vec3<f32> = vec3<f32>(0.400, 0.460, 0.800);');
+    expect(bankWgsl).toMatch(/let soil = select\(earthTex, earthTex \* mix\(WET_SOIL,.*SHORE_WET\);/);
+  });
+  it('only `bank-detail` flattens the tile, whose clumps it replaces', () => {
+    expect(bankWgsl).toContain('select(farTex, max(farTex, BANK_TILE_FLATTEN), BANK_DETAIL)');
   });
 });

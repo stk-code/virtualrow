@@ -243,6 +243,7 @@ fn climateDry(c: vec3<f32>, dryness: f32) -> vec3<f32> {
   return mix(c, straw, dryness);
 }
 const BANK_SATURATION = 0.7;
+const BANK_TILE_FLATTEN = 0.65;
 
 fn valueNoise(p: vec2<f32>) -> f32 {
   let i = floor(p);
@@ -568,8 +569,12 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // The atlas has no mip chain. Past the middle distance a 12 m tile is
   // sub-pixel and shimmers, so ease to its mean colour instead.
   let farTex = smoothstep(90.0, 320.0, camDist);
-  let grassCol = mix(grassTex, grass.grassMean, farTex);
-  var albedo = mix(earthTex, grassCol, shoreMix);
+  // `bank-detail` draws its own clumps, which never repeat: the tile's dark
+  // tufts under them read as camouflage, so most of its contrast goes.
+  let grassCol = mix(grassTex, grass.grassMean, select(farTex, max(farTex, BANK_TILE_FLATTEN), BANK_DETAIL));
+  // `shore-wet` — the soil at the water's edge is damp and dark, not dry sand.
+  let soil = select(earthTex, earthTex * mix(WET_SOIL, vec3<f32>(1.0), smoothstep(0.4, WET_SAND_M, shoreDist)), SHORE_WET);
+  var albedo = mix(soil, grassCol, shoreMix);
   // #725 FR5: the biome's own ground takes over from riverside grass across
   // the bank strip and covers the whole ground plane.
   // #764 FR2: where the map knows the land, its class decides the ground;
