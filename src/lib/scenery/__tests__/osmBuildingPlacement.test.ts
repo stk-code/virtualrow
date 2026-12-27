@@ -101,4 +101,21 @@ describe('placeOsmBuildings', () => {
     expect(new Set(ids(false))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-ribbons']));
     expect(new Set(ids(true))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-large-ribbons']));
   });
+
+  it('gives the copies of a repeated row their own heights with `row-variety`', () => {
+    const rows = blocks.map((b) => ({ ...b, halfWidth: 30, halfDepth: 3, height: 12, tagKind: 'commercial' }));
+    const heights = (rowVariety: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: rows,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { osmTerraces: true, rowVariety },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.flatMap((g) => g.instances.map((i) => i.scaleY ?? 1)),
+      ).size;
+    expect(heights(true)).toBeGreaterThan(heights(false));
+  });
 });

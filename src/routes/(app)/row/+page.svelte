@@ -368,6 +368,7 @@
     blockSetbacks: graphicsFlags()['block-setbacks'],
     blockBalconies: graphicsFlags()['block-balconies'],
     blockRibbons: graphicsFlags()['block-ribbons'],
+    rowVariety: graphicsFlags()['row-variety'],
     regionalReeds: graphicsFlags()['regional-reeds'],
     gardenBoundaries: graphicsFlags()['garden-boundaries'],
     bankFooting: graphicsFlags()['bank-footing'],

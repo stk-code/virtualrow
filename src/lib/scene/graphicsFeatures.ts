@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'row-variety': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A long footprint drawn as a row of kit buildings gives each its own height, colours and variant, a street of separate houses rather than one repeated',
+  },
   'glass-occlusion': {
     minTier: 'medium',
     phase: 3,

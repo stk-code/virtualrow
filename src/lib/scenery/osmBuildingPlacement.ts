@@ -34,6 +34,7 @@ export interface OsmBuildingOptions {
   readonly blockSetbacks?: boolean | undefined;
   readonly blockBalconies?: boolean | undefined;
   readonly blockRibbons?: boolean | undefined;
+  readonly rowVariety?: boolean | undefined;
   readonly buildingVariety?: boolean | undefined;
   readonly bankFooting?: boolean | undefined;
   readonly gardenBoundaries?: boolean | undefined;
@@ -83,6 +84,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     setbacks: options.blockSetbacks === true,
     balconies: options.blockBalconies === true,
     ribbons: options.blockRibbons === true,
+    rowVariety: options.rowVariety === true,
   });
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const groups = kitGroups.map((group) => {

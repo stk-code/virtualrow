@@ -162,6 +162,8 @@ export interface BuildingKitInstance extends SceneryInstance {
   materialCode?: number;
   /** `regional-buildings` — packed [roof, wall] colour multipliers (`regionalBuildings.ts`); 0 keeps a surface as authored. */
   regionPaint?: [number, number];
+  /** `row-variety` — this copy of a row draws another variant than the row's model. */
+  variantId?: string;
 }
 
 const AUTHORED_HALF_X = (fp: SceneryModelFootprint): number => Math.max(1e-3, fp.extentX / 2);
@@ -212,6 +214,8 @@ export interface BuildingKitOptions {
   balconies?: boolean;
   /** `block-ribbons` — some plain flat large blocks as ribbon-window slabs. */
   ribbons?: boolean;
+  /** `row-variety` — each copy of a repeated row its own height, colours and variant. */
+  rowVariety?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -243,6 +247,7 @@ export const buildingSpecToKitInstance = (
     setbacks: options.setbacks === true,
     balconies: options.balconies === true,
     ribbons: options.ribbons === true,
+    rowVariety: options.rowVariety === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -254,6 +259,28 @@ export const buildingSpecToKitInstance = (
  * stretched only by what is left over, placed along the model's own axes as
  * the engine turns them (+x to (cos r, -sin r), +z to (sin r, cos r)).
  */
+/** `row-variety` — the id of a row's copy (k along, r deep): its own hash of the building's. */
+export const rowCopyId = (id: number, k: number, r: number): number => hashBuildingId(id ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(r + 1, 0x85ebca77));
+/** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
+export const ROW_HEIGHT = 0.08;
+export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((copyId >>> 3) & 0xff) / 0xff) * 2 - 1);
+
+/** The variant a building of `id` draws in place of `baseId`, by the switched-on variant flags. */
+const variantFor = (baseId: string, id: number, options: BuildingKitOptions): string => {
+  // `oriel-fronts` — a share of the blocks with bay windows up the front.
+  const orielled = options.oriels === true ? orielVariantId(baseId, id) : baseId;
+  // `house-crossgables` — some of those without bays take a cross-gable.
+  const oriel = options.crossGables === true ? crossGableId(orielled, id) : orielled;
+  // `masonry-commercial` — half the commercial blocks in masonry.
+  const masonry = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
+  // `block-setbacks` — a third of the flat large blocks step their top storey back.
+  const setback = options.setbacks === true ? setbackId(masonry, id) : masonry;
+  // `block-balconies` — some of the plain flat ones take balcony stacks.
+  const balcony = options.balconies === true ? balconyId(setback, id) : setback;
+  // `block-ribbons` — some of those still plain become ribbon-window slabs.
+  return options.ribbons === true ? ribbonId(balcony, id) : balcony;
+};
+
 export const buildingSpecToKitInstances = (
   spec: BuildingSpec,
   lookup: FootprintLookup,
@@ -306,27 +333,16 @@ export const buildingSpecToKitInstances = (
       : form
         ? roofVariantId(key.assetId, form)
         : key.assetId;
-  // `oriel-fronts` — a share of the blocks with bay windows up the front.
-  const orielled = options.oriels === true ? orielVariantId(roofedId, buildingIdFor(spec)) : roofedId;
-  // `house-crossgables` — some of those without bays take a cross-gable.
-  const oriel = options.crossGables === true ? crossGableId(orielled, buildingIdFor(spec)) : orielled;
-  // `masonry-commercial` — half the commercial blocks in masonry.
-  const masonry = options.masonryCommercial === true ? masonryCommercialId(oriel, buildingIdFor(spec)) : oriel;
-  // `block-setbacks` — a third of the flat large blocks step their top storey back.
-  const setback = options.setbacks === true ? setbackId(masonry, buildingIdFor(spec)) : masonry;
-  // `block-balconies` — some of the plain flat ones take balcony stacks.
-  const balcony = options.balconies === true ? balconyId(setback, buildingIdFor(spec)) : setback;
-  // `block-ribbons` — some of those still plain become ribbon-window slabs.
-  const assetId = options.ribbons === true ? ribbonId(balcony, buildingIdFor(spec)) : balcony;
+  const assetId = variantFor(roofedId, buildingIdFor(spec), options);
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
   const id = buildingIdFor(spec);
-  const regional = options.style
+  const lookFor = (lookId: number) => options.style
     ? regionalLookFor({
         style: options.style,
         profile: key.profile,
-        id,
+        id: lookId,
         // The seven-storey block under a hip or mansard (`largeBlockForm`) takes the region's roof too.
         pitched: (key.sizeBand !== 'large' || (key.assetId === LARGE_BLOCK && form !== null)) && (key.profile === 'house' || key.profile === 'residential'),
         tall: key.sizeBand === 'large',
@@ -335,6 +351,7 @@ export const buildingSpecToKitInstances = (
         flatRoof: spec.roofShape === 'flat',
       })
     : null;
+  const regional = lookFor(id);
   const materialCode =
     packKitMaterial(
       kitMaterialFor({
@@ -350,7 +367,8 @@ export const buildingSpecToKitInstances = (
     (mayKeepShops(spec.tagKind) && (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small')) ? KIT_SHOPS_BIT : 0) +
     // `terrace-units` — the row's houses, so the shader gives each its own seed.
     (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
-  const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;
+  const paintOf = (look: typeof regional): [number, number] | null => (look && (look.wall > 0 || look.roofMul > 0) ? [look.roofMul, look.wall] : null);
+  const regionPaint = paintOf(regional);
   const endForEnd = varietyHash !== null && (varietyHash & 1) === 1;
   const rotationY = (spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
@@ -363,6 +381,11 @@ export const buildingSpecToKitInstances = (
     for (let r = 0; r < deep; r += 1) {
       const a = ((k - (along - 1) / 2) * 2 * halfAlong) / along;
       const b = ((r - (deep - 1) / 2) * 2 * halfAcross) / deep;
+      // `row-variety` — each copy of a row past the first is its own building:
+      // its own height, colours and variant, as a street of separate houses.
+      const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
+      const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
+      const ownVariant = own === null ? assetId : variantFor(roofedId, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,
@@ -370,10 +393,11 @@ export const buildingSpecToKitInstances = (
         // Copies overlap a little: the footprint's extent counts the parapet's
         // overhang, so walls spaced by it left a crack of sky between them.
         scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
-        scaleY,
+        scaleY: own === null ? scaleY : scaleY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         materialCode,
-        ...(regionPaint ? { regionPaint } : {}),
+        ...(ownPaint ? { regionPaint: ownPaint } : {}),
+        ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });
     }
   }
@@ -394,9 +418,12 @@ export const buildingSpecsToSceneryGlbs = (
   for (const spec of specs) {
     const repeat = options.repeatNear ? options.repeatNear(spec.x, spec.z) : true;
     const { assetId, instances } = buildingSpecToKitInstances(spec, lookup, { ...options, repeat });
-    const list = byId.get(assetId);
-    if (list) list.push(...instances);
-    else byId.set(assetId, [...instances]);
+    for (const { variantId, ...instance } of instances) {
+      const groupId = variantId ?? assetId;
+      const list = byId.get(groupId);
+      if (list) list.push(instance);
+      else byId.set(groupId, [instance]);
+    }
   }
   return [...byId.entries()].map(([id, instances]) => ({ id: id as SceneryGlbGroup['id'], instances }));
 };

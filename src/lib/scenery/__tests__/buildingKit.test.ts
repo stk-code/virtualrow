@@ -8,12 +8,16 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
 import {
   applyMaxBuildingsPerSegment,
   buildingKitKeyForSpec,
   buildingSpecToKitInstance,
   buildingSpecToKitInstances,
   buildingSpecsToSceneryGlbs,
+  ROW_HEIGHT,
+  rowCopyHeight,
+  rowCopyId,
   courseDistance,
   HEIGHT_RATIO_MAX,
   HEIGHT_RATIO_MIN,
@@ -370,6 +374,50 @@ describe('buildingSpecToKitInstances (osm-terraces, repeated kit buildings)', ()
     const groups = buildingSpecsToSceneryGlbs([block], KIT_LOOKUP, { terraces: true });
     expect(groups).toEqual([expect.objectContaining({ id: 'd-osm-commercial-medium' })]);
     expect(groups[0]!.instances).toHaveLength(3);
+  });
+});
+
+// `row-variety` — a row of kit copies reads as separate buildings: past the
+// first, each copy has its own height and may draw another variant.
+describe('row-variety', () => {
+  const block = { x: 100, z: 50, halfWidth: 30, halfDepth: 3, height: 12, tagKind: 'commercial', yaw: 0.4 } satisfies BuildingSpec;
+
+  it('keeps the first copy as the row, and gives the others their own height within ROW_HEIGHT', () => {
+    const plain = buildingSpecToKitInstances(block, KIT_LOOKUP, { terraces: true }).instances;
+    const varied = buildingSpecToKitInstances(block, KIT_LOOKUP, { terraces: true, rowVariety: true }).instances;
+    expect(varied).toHaveLength(plain.length);
+    expect(varied[0]!.scaleY).toBe(plain[0]!.scaleY);
+    for (let k = 1; k < varied.length; k += 1) {
+      const ratio = varied[k]!.scaleY / plain[k]!.scaleY;
+      expect(Math.abs(ratio - 1)).toBeLessThanOrEqual(ROW_HEIGHT + 1e-9);
+    }
+    expect(new Set(varied.map((i) => i.scaleY)).size).toBeGreaterThan(1);
+  });
+
+  it('holds every copy height within ROW_HEIGHT, and the copy ids apart', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 0x7fffffff }), fc.integer({ min: 0, max: 5 }), fc.integer({ min: 0, max: 2 }), (id, k, r) => {
+        const h = rowCopyHeight(rowCopyId(id, k, r));
+        expect(h).toBeGreaterThanOrEqual(1 - ROW_HEIGHT);
+        expect(h).toBeLessThanOrEqual(1 + ROW_HEIGHT);
+        expect(rowCopyId(id, k, r)).not.toBe(rowCopyId(id, k + 1, r));
+      }),
+    );
+  });
+
+  it('groups a copy that draws another variant under that variant, and leaks no variant id', () => {
+    const blocks = Array.from({ length: 40 }, (_, i) => ({ ...block, id: 1000 + i, x: i * 100 }));
+    const groups = buildingSpecsToSceneryGlbs(blocks, KIT_LOOKUP, { terraces: true, rowVariety: true, masonryCommercial: true });
+    const ids = groups.map((g) => g.id);
+    expect(ids).toContain('d-osm-commercial-medium');
+    expect(ids.some((id) => id !== 'd-osm-commercial-medium')).toBe(true);
+    expect(groups.reduce((n, g) => n + g.instances.length, 0)).toBe(blocks.length * 3);
+    for (const g of groups) for (const i of g.instances) expect('variantId' in i).toBe(false);
+  });
+
+  it('changes nothing with the flag off', () => {
+    const groups = buildingSpecsToSceneryGlbs([block], KIT_LOOKUP, { terraces: true });
+    expect(new Set(groups[0]!.instances.map((i) => i.scaleY)).size).toBe(1);
   });
 });
 
