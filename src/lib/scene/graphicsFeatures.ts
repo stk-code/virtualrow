@@ -804,6 +804,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: "An OSM building's box fits its outline on a tilted street grid, instead of being mirrored past it into the house next door",
   },
+  'trees-clear-buildings': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'No kit tree grows through a building: a trunk inside a block\'s footprint (or within a metre of its wall) is dropped',
+  },
   'window-curtains': {
     minTier: 'low',
     phase: 3,

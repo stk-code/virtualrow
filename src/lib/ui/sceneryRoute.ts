@@ -30,6 +30,7 @@
  * `pools`, which is what it already does on the fallback route).
  */
 import { fitFootprint, trimOverlaps } from '../scenery/footprintFit';
+import { clearTreesFromBuildings } from '../scenery/treesClearBuildings';
 import { climateOverride, groundDrynessFor, regionalTreeIds, treeClimateFor, type TreeClimate } from '../scenery/treeClimate';
 import { regionalReedAt } from '../scenery/regionalReeds';
 import { marginVariantId } from '../scenery/marginVariants';
@@ -534,6 +535,8 @@ export interface EngineRouteOptions {
   townAprons?: boolean;
   /** `footprint-fit` — an OSM outline's box fitted to it, not mirrored about its AABB centre (`scenery/footprintFit.ts`). */
   footprintFit?: boolean;
+  /** `trees-clear-buildings` — no kit tree's trunk inside a building (`scenery/treesClearBuildings.ts`). */
+  treesClearBuildings?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */
@@ -1142,6 +1145,8 @@ export function* engineRouteSteps(
     for (const b of placed.gardens) {
       addKit(b.id, kitInstanceInModelUnits({ position: [b.x, b.y, b.z], rotationY: b.yaw, scale: 1, scaleXZ: [b.scaleX, 1] }));
     }
+    // `trees-clear-buildings` — no tree growing through a roof.
+    if (options.treesClearBuildings === true) sceneryGlbsResult = clearTreesFromBuildings(sceneryGlbsResult, buildings, KIT_TREE_IDS).groups;
   }
   // #886 FR4 — any kit tree placed (bank-strip or woodland) that falls over
   // the dome of a planned kit landform stands on it, so bank-edge trees
