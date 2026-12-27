@@ -777,19 +777,19 @@ const FEATURE_INFO = {
   'shop-glass': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Shopfront glass reflects the sky over a lit interior, one tone per shop, where it was a flat near-black void',
   },
   'house-crossgables': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third of the three-storey gable and mansard houses without bay windows carry a street-facing cross-gable over their middle bays, with a first-floor balcony',
   },
   'block-ribbons': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third of the flat seven-storey blocks left plain become 1960s slabs: ribbon windows between concrete spandrels, solid ends, roof plant',
   },
   'wall-bounce': {

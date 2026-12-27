@@ -208,7 +208,9 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // industrial-cladding, terrace-units, eave-cornices, storey-bands, ground-shops from medium.
     // building variants and wall-bounce (owner's decision, 2026-12-26): oriel-fronts, masonry-commercial,
     // block-setbacks, block-balconies, wall-bounce from low.
-    expect(ready.length).toBe(122);
+    // building variants II (owner's decision, 2026-12-27): block-ribbons, house-crossgables from low;
+    // shop-glass from medium.
+    expect(ready.length).toBe(125);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
