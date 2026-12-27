@@ -482,6 +482,8 @@ export interface EngineRouteOptions {
    * point of the course), not on the DEM, which nothing draws past the bank.
    */
   woodDrawnGround?: boolean;
+  /** `mapped-houses` — with the map's buildings, none of the layout's invented ones. */
+  mappedHouses?: boolean;
   /** `bank-grass` — the grass margin (`f48`) along each bare run of the waterline margin (`scenery/waterlineMargin.ts`). */
   bankGrass?: boolean;
   /** `town-furniture` — lamps, benches and bins along each town reach. */
@@ -1060,7 +1062,9 @@ export function* engineRouteSteps(
         })
       : null;
   if (built) {
-    buildings = [...buildings.slice(0, enrichmentBuildingsFrom), ...built.buildings];
+    // `mapped-houses` — the layout's invented facades stand in for a map without
+    // buildings; beside the real ones they put a house at the water's edge.
+    buildings = [...(options.mappedHouses === true ? [] : buildings.slice(0, enrichmentBuildingsFrom)), ...built.buildings];
     const skylineId = skylineModelFor(landscape?.built.data ?? null, options.skylineHeights === true);
     for (const s of built.skylines) addKit(options.townscapeVariants === true ? townscapeVariantId(skylineId, s.x, s.z) : skylineId, { position: [s.x, s.y, s.z], rotationY: s.yaw, scale: s.scale * ASSET_SCALE });
     for (const l of built.landmarks) addKit(l.id, { position: [l.x, l.y, l.z], rotationY: 0, scale: l.scale * ASSET_SCALE });

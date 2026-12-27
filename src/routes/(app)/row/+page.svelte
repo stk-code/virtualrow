@@ -349,6 +349,7 @@
     reliefWooded: graphicsFlags()['relief-wooded'],
     osmTerraces: graphicsFlags()['osm-terraces'],
     woodDrawnGround: graphicsFlags()['wood-drawn-ground'],
+    mappedHouses: graphicsFlags()['mapped-houses'],
     bankGrass: graphicsFlags()['bank-grass'],
     shoreTreeline: graphicsFlags()['shore-treeline'],
     regionalTrees: graphicsFlags()['regional-trees'],

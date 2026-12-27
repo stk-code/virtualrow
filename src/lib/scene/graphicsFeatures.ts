@@ -786,11 +786,11 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'The venue landmarks on the bank face the river: seawalls show their stone, boathouses their bays and docks, instead of their backs',
   },
-  'tree-clear': {
+  'mapped-houses': {
     minTier: 'basic',
     phase: 2,
     status: 'experimental',
-    summary: 'No tree grows through a house: one standing in a building or right against its wall is not drawn',
+    summary: 'Where the map has the buildings, only its buildings stand on the bank: no invented houses at the water beside them',
   },
   'landmark-clear': {
     minTier: 'basic',

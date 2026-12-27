@@ -56,9 +56,8 @@ describe('coursePlacementFeatures', () => {
   });
 
   it('maps its switches', () => {
-    expect(trueFields(coursePlacementFeatures(only('trees-off-water', 'tree-clear', 'bank-ashore'), lake))).toEqual([
+    expect(trueFields(coursePlacementFeatures(only('trees-off-water', 'bank-ashore'), lake))).toEqual([
       'treesOffWater',
-      'treeClear',
       'bankAshore',
     ]);
   });

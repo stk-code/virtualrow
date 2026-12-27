@@ -346,7 +346,7 @@ export const REEDS = {
  * (`standCards.mjs`). A card holds a stand, not a few blades, so fewer do;
  * their colours are in the texture, so one material does.
  */
-const STAND = { plumes: false, fullTexture: true, widthShare: 0.7, margin: 0.06, even: true };
+const STAND = { plumes: false, fullTexture: true, widthShare: 0.7, margin: 0.06, even: true, mound: 0.45 };
 const MEADOW = { plumes: false, fullTexture: true, widthShare: 0.95, margin: 0.06, even: true };
 const GRASS_STRIP = { x: [-2.0, 2.0], z: [-0.5, 0.45] };
 export const MIXED_REEDS = {
@@ -453,6 +453,8 @@ const buildReedRung = async (id, cad, reed, count) => {
         .setIndices(accessor('SCALAR', geom.indices))
         .setMaterial(mat),
     );
+    // Dark at the foot, light at the tips (`mound`), as the trees' `crownAo`.
+    if (geom.ao) mesh.listPrimitives().at(-1).setAttribute('_AO', accessor('SCALAR', geom.ao).setNormalized(true));
   }
   doc.createScene().addChild(doc.createNode(id).setMesh(mesh));
   await doc.transform(weld(), quantize({ pattern: /^(POSITION|NORMAL)$/ }), meshopt({ encoder: MeshoptEncoder }));

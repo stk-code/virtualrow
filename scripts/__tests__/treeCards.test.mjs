@@ -628,3 +628,26 @@ describe('mixed reeds (standCards)', () => {
     }
   });
 });
+
+describe('a mounded reed stand', () => {
+  const extent = { x: [-4, 4], z: [-1.8, 2.2] };
+  const stand = (mound) => reedClump({ height: 2.4, extent, count: 60, minShare: 0.9, plumes: false, fullTexture: true, even: true, mound }, 9).blades;
+  const mean = (list) => list.reduce((t, b) => t + b.top, 0) / list.length;
+
+  it('stands lower at its edges than in its middle, and never taller than a flat one', () => {
+    const blades = stand(0.45);
+    const edge = blades.filter((b) => Math.min(b.base[2] + 1.8, 2.2 - b.base[2]) < 0.6);
+    const middle = blades.filter((b) => Math.abs(b.base[2] - 0.2) < 0.7);
+    expect(mean(edge)).toBeLessThan(mean(middle) * 0.85);
+    stand(0).forEach((flat, i) => expect(blades[i].top).toBeLessThanOrEqual(flat.top + 1e-9));
+  });
+
+  it('is dark at the foot and light at the tips; a flat stand carries no shade', () => {
+    const { ao, positions } = quadMesh(stand(0.45), { u0: 0, tw: 1 });
+    for (let v = 0; v < ao.length; v += 1) {
+      if (positions[v * 3 + 1] < 1e-6) expect(ao[v]).toBeLessThan(110);
+      else expect(ao[v]).toBeGreaterThan(200);
+    }
+    expect(quadMesh(stand(0), { u0: 0, tw: 1 }).ao).toBeUndefined();
+  });
+});

@@ -81,7 +81,7 @@ export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions
 
 export type CoursePlacementFeatureOptions = Pick<
   CoursePlacementInput,
-  'treesOffWater' | 'kitTextured' | 'landmarkClear' | 'treeClear' | 'venueFacing' | 'drawnLake' | 'bankAshore'
+  'treesOffWater' | 'kitTextured' | 'landmarkClear' | 'venueFacing' | 'drawnLake' | 'bankAshore'
 >;
 
 /** What course placement (`coursePlacement.ts`) takes from the flags; `lake-clear` hands it the drawn lake. */
@@ -92,7 +92,6 @@ export const coursePlacementFeatures = (
   treesOffWater: on(flags, 'trees-off-water'),
   kitTextured: on(flags, 'kit-textured'),
   landmarkClear: on(flags, 'landmark-clear'),
-  treeClear: on(flags, 'tree-clear'),
   venueFacing: on(flags, 'venue-facing'),
   drawnLake: on(flags, 'lake-clear') ? drawnLake : undefined,
   bankAshore: on(flags, 'bank-ashore'),

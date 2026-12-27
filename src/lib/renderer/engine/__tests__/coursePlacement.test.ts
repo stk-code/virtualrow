@@ -285,21 +285,6 @@ describe('placeCourse', () => {
     releaseTelemetry();
   });
 
-  it('tree-clear: drops a tree growing in a house, keeps one beside it; off, both stay', () => {
-    const at = (x: number) => ({ position: [x, 0, -50] as [number, number, number], rotationY: 0, scale: 0.001 });
-    const glbs = [
-      { id: 'd-osm-commercial-medium', instances: [at(900)] },
-      { id: 'e04-english-oak', instances: [at(902), at(960)] },
-    ];
-    const place = (treeClear: boolean) => {
-      const course = placeCourse(input({ treeClear, opts: { route: sceneryRoute({ sceneryGlbs: glbs }), routeId: 'test-route' } }));
-      releaseTelemetry();
-      return course.sceneryInstanceMats.get('e04-english-oak');
-    };
-    expect(place(false)).toHaveLength(2);
-    expect(place(true)!.map((m) => m[12])).toEqual([960]);
-  });
-
   it('lake-clear: drops a route model standing in the drawn lake, and an OSM building that reaches into it; off, all stay', () => {
     // The drawn lake: everything west of x = -1000, far from the racing strip.
     const drawnLake = (x: number) => x < -1000;
