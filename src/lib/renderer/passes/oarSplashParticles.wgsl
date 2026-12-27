@@ -38,7 +38,7 @@ const RING_END_RADIUS: f32 = 0.3;     // mirror: OAR_SPLASH_RING_END_RADIUS_METR
 const WATER_SURFACE_Y: f32 = -0.1;    // mirror: WATER_SURFACE_Y (waterStrip.ts)
 const DROP_PEAK_ALPHA: f32 = 0.5;
 const RING_PEAK_ALPHA: f32 = 0.3;
-const WASH_PEAK_ALPHA: f32 = 0.42;
+const WASH_PEAK_ALPHA: f32 = 0.34;
 const DRIP_PEAK_ALPHA: f32 = 0.85;    // mirror: OAR_DRIP_PEAK_ALPHA (#1165)
 const DRIP_STREAK: f32 = 1.8;         // mirror: OAR_DRIP_STREAK (#1165)
 const NEAR_FADE_START: f32 = 1.5;     // mirror: PARTICLE_NEAR_FADE_START_METRES
@@ -124,6 +124,16 @@ fn vs_main(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> 
   return out;
 }
 
+fn washHash(p: vec2<f32>) -> f32 {
+  return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453);
+}
+fn washNoise(p: vec2<f32>) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(washHash(i), washHash(i + vec2<f32>(1.0, 0.0)), u.x), mix(washHash(i + vec2<f32>(0.0, 1.0)), washHash(i + vec2<f32>(1.0, 1.0)), u.x), u.y);
+}
+
 @fragment
 fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let r = length(in.local);
@@ -133,9 +143,8 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let isDrip = in.flags.x > 1.5 && !isWash;
   if (isWash) {
     // A soft patch broken into bubbles that thin out as it spreads.
-    let q = in.world.xz * 22.0;
-    let bubbles = 0.5 + 0.25 * (sin(q.x + 1.7 * sin(q.y * 0.7)) + sin(q.y * 1.3 + 1.9 * sin(q.x * 0.6)));
-    shape = (1.0 - smoothstep(0.35, 1.0, r)) * smoothstep(0.15 + 0.6 * in.lifeFrac, 0.95, bubbles + 0.25);
+    let bubbles = 0.6 * washNoise(in.world.xz * 16.0) + 0.4 * washNoise(in.world.xz * 47.0);
+    shape = pow(1.0 - smoothstep(0.1, 1.0, r), 1.5) * smoothstep(0.25 + 0.35 * in.lifeFrac, 0.9, bubbles);
     peak = WASH_PEAK_ALPHA;
   } else if (in.flags.x > 0.5 && !isDrip) {
     // Thin annulus that thins further as it spreads.

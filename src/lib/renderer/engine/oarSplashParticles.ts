@@ -88,6 +88,8 @@ export interface OarSplashState {
   dripAccumSec: number;
   /** `oar-water` — seconds towards the next patch of wash off the working blades. */
   washAccumSec: number;
+  /** `oar-water` — where the spoons were last frame, so a slow frame lays its wash along their path. */
+  readonly lastTips: OarDripTips;
   /**
    * #1146 FR5 — the water state's spray multiplier on drops per burst. 1 is
    * Flat (today's spray); chop throws more water off the blades.
@@ -107,6 +109,7 @@ export const createOarSplashState = (
   spawnCount: 0,
   dripAccumSec: 0,
   washAccumSec: 0,
+  lastTips: { portX: 0, portZ: 0, stbdX: 0, stbdZ: 0 },
   sprayScale: 1,
 });
 
@@ -450,14 +453,19 @@ export const updateBladeWater = (
     throwDrops(state, tips.portX, tips.portZ, port, stern, BLADE_EXIT_DROPS, 0.6, 1.1);
     throwDrops(state, tips.stbdX, tips.stbdZ, stbd, stern, BLADE_EXIT_DROPS, 0.6, 1.1);
   }
-  if (warpedPhase < WASH_FROM || warpedPhase > WASH_TO || !(dt > 0)) {
+  const from = { ...state.lastTips };
+  Object.assign(state.lastTips, tips);
+  // Only while the blade was and is in the water: the first frame has no path yet.
+  if (prev < WASH_FROM || prev > WASH_TO || warpedPhase < prev || warpedPhase > WASH_TO || !(dt > 0)) {
     state.washAccumSec = 0;
     return;
   }
   state.washAccumSec = Math.min(state.washAccumSec + dt, 0.2);
   while (state.washAccumSec >= BLADE_WASH_INTERVAL_SEC) {
     state.washAccumSec -= BLADE_WASH_INTERVAL_SEC;
-    for (const [x, z] of [[tips.portX, tips.portZ], [tips.stbdX, tips.stbdZ]] as const) {
+    const back = Math.min(1, state.washAccumSec / dt);
+    const between = (now: number, then: number): number => now + (then - now) * back;
+    for (const [x, z] of [[between(tips.portX, from.portX), between(tips.portZ, from.portZ)], [between(tips.stbdX, from.stbdX), between(tips.stbdZ, from.stbdZ)]] as const) {
       const seed = state.spawnCount * 2.3;
       const size = BLADE_WASH_RADIUS_METRES * (0.7 + 0.6 * jitter(seed)) * Math.min(1, 0.5 + strokeAmp / 2);
       spawnOne(state, OAR_SPLASH_KIND_WASH, x + (jitter(seed + 1) - 0.5) * 0.14, OAR_SPLASH_RING_Y, z + (jitter(seed + 2) - 0.5) * 0.14, size, 0, 0, BLADE_WASH_LIFETIME_SEC);

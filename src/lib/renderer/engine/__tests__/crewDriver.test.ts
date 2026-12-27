@@ -121,6 +121,13 @@ describe('oar-water', () => {
     };
     expect(wash(0.25, 1).length).toBeGreaterThanOrEqual(2);
     expect(wash(0.25, 1).every((p) => Math.abs(p[4]! - BLADE_WASH_LIFETIME_SEC) < 1e-6)).toBe(true);
+    // A slow frame spreads its patches along the way the blade went, not in one white heap.
+    const s = createOarSplashState();
+    s.lastPhase = 0.1;
+    updateBladeWater(s, blades, 0, 0.1, 1, 0.01);
+    updateBladeWater(s, { portX: 3, portZ: 9, stbdX: -3, stbdZ: 10 }, 0, 0.3, 1, 0.2);
+    const port = particles(s).filter((p) => p[0]! > 0).map((p) => p[2]!);
+    expect(Math.max(...port) - Math.min(...port)).toBeGreaterThan(1);
     expect(wash(0.75, 1)).toEqual([]);
     expect(wash(0.25, 0)).toEqual([]);
     expect(cross(0.99, 0.01, 0)).toEqual([]);
