@@ -1169,6 +1169,12 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Roofs graduated (2026-12-27)
+
+`roof-clutter` and `flat-roofs` are **ready** from `low`, on the owner's standing go-ahead to
+graduate measured features. A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every tier's
+90 s row, 7.8 minutes in all.
+
 #### flat-roofs (2026-12-27)
 
 `flat-roofs` (**experimental**, from `low`): every flat block's deck was its authored grey. Under

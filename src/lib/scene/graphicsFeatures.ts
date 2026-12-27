@@ -777,13 +777,13 @@ const FEATURE_INFO = {
   'flat-roofs': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "A flat roof's covering by building: dark bitumen with patches, pale gravel, a light membrane in strips, or a patchy sedum roof",
   },
   'roof-clutter': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Most flat city blocks carry a plant room, a stair head with a water tank, or condensers under an antenna mast on the roof, placed and turned per building',
   },
   'bank-mix': {
