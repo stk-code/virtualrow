@@ -224,6 +224,17 @@ export const GFX_SHOTS: readonly GfxShot[] = [
     boatCam: { eye: [1.3, 1.25, -3.4], look: [0, 0.4, 0], fov: 34 },
   },
   {
+    id: 'crew-head-midday',
+    focus: 'The rower\'s head, collar and sleeves, closer than any view of the game',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    boatCam: { eye: [0.75, 1.1, -2.1], look: [0, 0.72, 0], fov: 24 },
+  },
+  {
     id: 'crew-front-golden',
     focus: 'The same close view under a low sun, mid-recovery: blades off the water',
     tier: 'high',

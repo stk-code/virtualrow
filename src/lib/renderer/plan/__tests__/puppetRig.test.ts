@@ -70,6 +70,30 @@ describe('the puppet GLBs match the rig', () => {
   });
 });
 
+describe('the clothes fit', () => {
+  const width = (style: string, node: string): number => {
+    const b = readGlbWorldBounds(glb(style), (n) => n === node);
+    return b ? b.max[0]! - b.min[0]! : NaN;
+  };
+
+  it.each(['wood', 'neutral', 'male'])('%s: the cuff lies on the arm, it does not balloon off it', (style) => {
+    for (const side of ['Left', 'Right']) {
+      expect(width(style, `${side}Arm_Upper_Trim`) / width(style, `${side}Arm_Upper_Wood`), side).toBeLessThan(0.93); // the puffed sleeves: 0.97 and more
+    }
+  });
+
+  it('the wooden figure\'s collar goes round its neck, not its shoulders', () => {
+    expect(width('wood', 'Torso_Collar_Trim')).toBeLessThan(0.13);
+  });
+
+  it('the wooden figure has eyes and a skull deeper than it is wide, and no mouth', () => {
+    const b = readGlbWorldBounds(glb('wood'), (n) => n === 'Head_Wood')!;
+    expect(b.max[2]! - b.min[2]!).toBeGreaterThan(1.1 * (b.max[0]! - b.min[0]!));
+    expect(names('wood')).toContain('Head_Eyes');
+    expect(names('wood').filter((n) => n.startsWith('Head_Mouth'))).toEqual([]);
+  });
+});
+
 describe('the puppet stroke', () => {
   it('slides a real slide and swings a real arc', () => {
     expect(PUPPET_SLIDE_M).toBeGreaterThan(0.35);
