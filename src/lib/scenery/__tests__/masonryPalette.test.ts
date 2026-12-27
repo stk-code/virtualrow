@@ -126,4 +126,24 @@ describe('roofRecolour', () => {
   it('defines what the scenery shader calls', () => {
     expect(MASONRY_PALETTE_WGSL).toContain('fn roofRecolour(');
   });
+
+  it('gives every brick wall a red of its own with brick-tones, leaving renders alone where unpicked', () => {
+    const BRICK: [number, number, number] = [0.42, 0.13, 0.1];
+    const seeds = Array.from({ length: 400 }, (_, i) => i * 0.731 + 0.17);
+    const key = (c: readonly number[]): string => c.map((n) => n.toFixed(3)).join(',');
+    const untouched = seeds.filter((s) => key(masonryRecolour(BRICK, s, true)) === key(BRICK)).length;
+    expect(untouched).toBeLessThan(seeds.length * 0.05);
+    const tones = new Set(seeds.map((s) => key(masonryRecolour(BRICK, s, true))));
+    expect(tones.size).toBeGreaterThanOrEqual(MASONRY.bricks.length + MASONRY.reds.length - 1);
+    // Without the flag, the same walls as before.
+    for (const s of seeds) expect(masonryRecolour(BRICK, s)).toEqual(masonryRecolour(BRICK, s, false));
+    for (const s of seeds) {
+      const c = masonryRecolour(BRICK, s, true);
+      expect(c[0]).toBeGreaterThan(c[2]);
+    }
+  });
+
+  it('carries the reds into the shader behind BRICK_TONES', () => {
+    expect(MASONRY_PALETTE_WGSL).toContain('BRICK_TONES && brick');
+  });
 });

@@ -33,6 +33,17 @@ export const MASONRY = {
     [0.88, 0.87, 0.84], // white
     [0.78, 0.55, 0.42], // salmon
   ] as const,
+  /**
+   * `brick-tones`: the brick walls the palette leaves alone take one of these
+   * reds instead of the kit's one, so a row of red blocks is not one red.
+   */
+  reds: [
+    [0.42, 0.1, 0.07], // deep red
+    [0.52, 0.25, 0.14], // orange-red
+    [0.31, 0.14, 0.13], // purple-brown
+    [0.5, 0.27, 0.21], // weathered, sooted pink-red
+    [0.27, 0.11, 0.08], // dark red
+  ] as const,
   /** `roof-palette`: share of roofs recoloured, within their material. */
   roofShare: 0.5,
   tiles: [
@@ -59,12 +70,16 @@ const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 
 export const isBrickColour = (c: Rgb): boolean => c[0] > c[1] * 1.5 && c[0] > c[2] * 1.5 && lumOf(c) < 0.45;
 
-export const masonryRecolour = (c: Rgb, seed: number): [number, number, number] => {
+export const masonryRecolour = (c: Rgb, seed: number, tones = false): [number, number, number] => {
   const h = fract(Math.sin(seed * 41.9 + 3.3) * 43758.5453);
-  if (h >= MASONRY.share) return [c[0], c[1], c[2]];
   const brick = isBrickColour(c);
+  if (h >= MASONRY.share && !(tones && brick)) return [c[0], c[1], c[2]];
+  const reds = MASONRY.reds;
   const list = brick ? MASONRY.bricks : MASONRY.renders;
-  const t = list[Math.min(list.length - 1, Math.floor((h / MASONRY.share) * list.length))]!;
+  const t =
+    h >= MASONRY.share
+      ? reds[Math.min(reds.length - 1, Math.floor(((h - MASONRY.share) / (1 - MASONRY.share)) * reds.length))]!
+      : list[Math.min(list.length - 1, Math.floor((h / MASONRY.share) * list.length))]!;
   const lc = Math.max(lumOf(c), 1e-4);
   const lt = lumOf(t);
   // The texel's brightness relative to the palette colour, half kept.
@@ -101,14 +116,18 @@ export const MASONRY_PALETTE_WGSL = /* wgsl */ `
 // \`masonry-palette\` — see \`scenery/masonryPalette.ts\`.
 fn masonryRecolour(c: vec3<f32>, seed: f32) -> vec3<f32> {
   let h = fract(sin(seed * 41.9 + 3.3) * 43758.5453);
-  if (h >= ${f(MASONRY.share)}) {
-    return c;
-  }
   let Y = vec3<f32>(0.2126, 0.7152, 0.0722);
   let lc = max(dot(c, Y), 1e-4);
   let brick = c.r > c.g * 1.5 && c.r > c.b * 1.5 && lc < 0.45;
+  if (h >= ${f(MASONRY.share)} && !(BRICK_TONES && brick)) {
+    return c;
+  }
   let i = min(u32(h / ${f(MASONRY.share)} * ${MASONRY.bricks.length}.0), ${MASONRY.bricks.length - 1}u);
-  let t = select(${pick(MASONRY.renders, 'i')}, ${pick(MASONRY.bricks, 'i')}, brick);
+  let r = min(u32((h - ${f(MASONRY.share)}) / ${f(1 - MASONRY.share)} * ${MASONRY.reds.length}.0), ${MASONRY.reds.length - 1}u);
+  var t = select(${pick(MASONRY.renders, 'i')}, ${pick(MASONRY.bricks, 'i')}, brick);
+  if (h >= ${f(MASONRY.share)}) {
+    t = ${pick(MASONRY.reds, 'r')};
+  }
   let k = pow(lc / dot(t, Y), ${f(MASONRY.keepLum)});
   return clamp(t * k, vec3<f32>(0.0), vec3<f32>(1.0));
 }

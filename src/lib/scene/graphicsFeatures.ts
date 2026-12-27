@@ -780,6 +780,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: "Where the map has no buildings, the bank's regional buildings stand in frontages of three, side by side, a third as often: a hamlet or a street end, not a lone house in a field",
   },
+  'brick-tones': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: "The brick walls masonry-palette leaves in the kit's red each take one of five reds (deep, orange, purple-brown, weathered, dark), so a row of red blocks is not one red",
+  },
   'footprint-fit': {
     minTier: 'basic',
     phase: 3,

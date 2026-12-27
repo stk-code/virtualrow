@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### brick-tones (2026-12-27)
+
+`brick-tones` (**experimental**, from `basic`): `masonry-palette` recolours half the buildings; the
+other half kept the kit's one saturated red, so Boston's riverside blocks still stood in a row of the
+same red (reports/gfx/mp3-61). Under the flag those keep-red brick walls take one of five reds
+by the same hash (deep, orange-red, purple-brown, weathered pink-red, dark), brightness kept as the
+palette keeps it; renders the palette leaves alone stay as they are. GPU p50 flag off → on: Boston
+61 3.22 → 3.22, 2.90 → 2.90, 1.33 → 1.33 ms; Hamburg 124 2.52 → 2.52, 2.14 → 2.14, 1.29 → 1.29 ms.
+reports/gfx/bt-*, bt2-61.
+
 #### footprint-fit graduated (2026-12-27)
 
 `footprint-fit` is **ready** from `basic` (owner's standing go-ahead). A real-GPU frame-pacing run
