@@ -40,6 +40,8 @@ describe('grassHueWgsl', () => {
       expect(calls.length).toBeGreaterThan(0);
       for (const call of calls) expect(call).toContain('if (GRASS_HUE');
     }
+    // Leaves and cards carry uv.z codes past 1.5: only the plain kit ground is held to them.
+    expect(pass('sceneryMesh.wgsl')).toContain('if (GRASS_HUE && (leaf || (');
     expect(pass('bank.ts')).toContain("grassHueWgsl(graphics?.['grass-hue'] === true)");
     expect(pass('sceneryMesh.ts')).toContain("grassHueWgsl(graphics?.['grass-hue'] === true)");
   });
