@@ -109,10 +109,11 @@ export const featherAngleRad = (warpedPhase: number): number => {
 // --- `puppet-rower`: the blade a jointed crew carries ------------------------
 //
 // Heights are of the shaft line at the middle of the spoon over still water.
-// The spoon hangs mostly below the shaft (6 cm above it, 17 cm below), so it is
-// just covered at -5 cm; feathered, it is a flat plate and clears at +9 cm.
+// The spoon hangs mostly below the shaft (6 cm above it, 17 cm below), so at
+// -3 cm it is covered but for a sliver of its top edge at the catch, and goes
+// under as the drive loads it; feathered, it is a flat plate and clears at +9 cm.
 
-export const PUPPET_BLADE_DEPTH_M = 0.05;
+export const PUPPET_BLADE_DEPTH_M = 0.03;
 export const PUPPET_BLADE_CLEARANCE_M = 0.1;
 /** Of the recovery: the blade is lifted out square, and only then feathered. */
 const LIFT_END = 0.1;
@@ -133,7 +134,7 @@ export const puppetBladeHeightM = (warpedPhase: number): number => {
   const { segment, localPhase: t } = strokeSegment(warpedPhase);
   const depth = -PUPPET_BLADE_DEPTH_M;
   // On the drive the handle rises a little through the middle, so the blade runs deepest there.
-  if (segment === 'drive') return depth - 0.025 * Math.sin(Math.PI * t);
+  if (segment === 'drive') return depth - 0.02 * Math.sin(Math.PI * t);
   const up = smooth01(0, LIFT_END, t) * (1 - smooth01(DROP_START, 1, t));
   return depth + (PUPPET_BLADE_CLEARANCE_M - depth) * up;
 };

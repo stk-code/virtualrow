@@ -61,7 +61,7 @@ STYLES = {
     "vinyl": dict(body="#F2F2F0", joint="#E07A3F", eyes="#1E2A33", arm=0.94, leg=0.96, joint_k=1.06, head=(1.04, 1.0, 1.12)),
 }
 TOP, SHORTS, TRIM, SHOE, SOLE = "#1E3A5F", "#1E3A5F", "#F2F2F0", "#2A2A28", "#D8D8D4"
-HULL, UNDER, DECK = "#E8E4D8", "#1E2A33", "#B9814B"
+HULL, UNDER, DECK = "#E8E4D8", "#1E2A33", "#A97B4E"
 METAL, BLACK, SEAT, LOOM, BLADE, GRIP = "#C8CCD0", "#1A1A1A", "#3E4348", "#2B2D30", "#C8102E", "#2E6B4A"
 X = (1.0, 0.0, 0.0)
 SIDES = (("Left", -1.0), ("Right", 1.0))
@@ -269,15 +269,17 @@ SHEER_Y = 0.085
 
 
 def half_beam(z):
-    return max(.140 * (1 - abs(z / HALF_LENGTH) ** 2.3) ** .85, .010)
+    return max(.140 * (1 - abs(z / HALF_LENGTH) ** 2.3) ** .85, .006)
 
 
 def keel_y(z):
-    return -.112 + .080 * abs(z / HALF_LENGTH) ** 2.6
+    # The last half metre sweeps up to a fine stem, clear of the water.
+    t = min(max((abs(z) - 3.5) / .6, 0), 1)
+    return -.112 + .080 * abs(z / HALF_LENGTH) ** 2.6 + .066 * t * t * (3 - 2 * t)
 
 
 def loft_wires(make):
-    zs = [-4.10, -4.0, -3.7, -3.2, -2.5, -1.7, -.85, 0, .85, 1.7, 2.5, 3.2, 3.7, 4.0, 4.10]
+    zs = [-4.10, -4.0, -3.9, -3.7, -3.2, -2.5, -1.7, -.85, 0, .85, 1.7, 2.5, 3.2, 3.7, 3.9, 4.0, 4.10]
     return cq.Solid.makeLoft([make(z) for z in zs], False)
 
 
@@ -352,7 +354,7 @@ def scull():
     flank = hull.intersect(slab(-.045, .2)).cut(opening)
     a.add(flank, name="Hull", color=col(HULL))
     a.add(hull.intersect(slab(-.3, -.045)), name="Hull_Underside", color=col(UNDER))
-    band = hull.intersect(slab(.050, .064))
+    band = hull.intersect(slab(.050, .064)).cut(opening)
     a.add(stretched(band, 1.02, 1, 1), name="Sheer_Trim", color=col(TRIM))
     a.add(loft_wires(deck_wire).cut(opening), name="Deck", color=col(DECK))
     a.add(well(.107, -.85, 1.165, .006, .018, .010), name="Cockpit", color=col("#7A4E2D"))

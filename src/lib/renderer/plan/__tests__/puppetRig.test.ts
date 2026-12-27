@@ -116,7 +116,7 @@ describe('the puppet blade', () => {
   it('law: covered on the drive, clear of the water in the middle of the recovery', () => {
     fc.assert(
       fc.property(fc.double({ min: 0, max: 0.499, noNaN: true }), (phase) => {
-        expect(puppetBladeHeightM(phase)).toBeLessThan(-0.03);
+        expect(puppetBladeHeightM(phase)).toBeLessThanOrEqual(-0.03);
         expect(puppetFeatherRad(phase)).toBe(0);
       }),
     );
