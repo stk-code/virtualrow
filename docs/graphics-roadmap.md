@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Baroque onion church tower (2026-12-27)
+
+`d-ce-01-baroque-church-onion`, Prague's landmark church, showed 2 m of blank tower over the nave
+ridge under an onion wider than the shaft. The tower now rises a belfry storey (27 m) with cornice
+bands, corner pilasters, a clock and an arched louvred opening on each face, and a drum, onion,
+lantern and spike sized to the shaft. 4,228 triangles (was 2,004), far rung 1,332. Prague 14: GPU
+p50 3.476 → 3.478 ms, triangles +0.2 %.
+
 #### block-oriels and house-dormers re-paced (2026-12-27)
 
 Both had graduated on pacing runs taken under other load. A joint re-run (both built in, low and
