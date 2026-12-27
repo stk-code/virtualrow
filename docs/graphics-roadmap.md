@@ -1169,6 +1169,13 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-balconies on the two-storey houses (2026-12-27)
+
+The two-storey mansard houses (Boston's commonest of them) still took no variant. All three
+two-storey forms now take `house-balconies` on their one upper floor at the three-storey share
+(three kit models, `*-low-balconies`); those without may still take dormers. Boston 61's 191
+two-storey homes now spread over eight models. GPU p50 3.324 → 3.332 ms, triangles +0.1 %.
+
 #### house-dormers on the two-storey houses (2026-12-27)
 
 `storey-fit`'s two-storey houses skipped every variant, so a Boston row of them repeated one house.
