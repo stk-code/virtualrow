@@ -783,7 +783,7 @@ const FEATURE_INFO = {
   'footprint-fit': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "An OSM building's box fits its outline on a tilted street grid, instead of being mirrored past it into the house next door",
   },
   'window-curtains': {
