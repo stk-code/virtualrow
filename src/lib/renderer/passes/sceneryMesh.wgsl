@@ -352,7 +352,14 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         var keep = WD_REFLECT;
         // At the glass: curtains drawn to the sides in some rooms, a roller
         // blind part way down in others (`glass-variety`'s blinds).
-        if (fract(roomH * 5.3) < WD_CURTAINS) {
+        let ph = fract(sin(wdPane * 91.7 + bSeed * 37.3) * 43758.5453);
+        if (WINDOW_CURTAINS) {
+          // `window-curtains` — each pane dressed: bare, side curtains, nets,
+          // a blind or drawn; cloth covers the room and cuts the reflection.
+          let dr = windowDressing(x, y, W, H, fract(roomH * 5.3), ph);
+          col = mix(col, dr.rgb * WD_CLOTH_LIGHT, dr.w);
+          keep = keep * (1.0 - dr.w * (1.0 - CLOTH_REFLECT));
+        } else if (fract(roomH * 5.3) < WD_CURTAINS) {
           let cw = W * (0.1 + 0.12 * fract(roomH * 9.1));
           if (x < cw || x > W - cw) {
             let ck = u32(floor(fract(roomH * 2.9) * 5.0));
@@ -364,8 +371,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
             col = cloth * WD_CLOTH_LIGHT * (1.0 - 0.25 * (1.0 - smoothstep(0.01, 0.05, fp)) * (0.5 + 0.5 * sin(x * 38.0)));
           }
         }
-        let ph = fract(sin(wdPane * 91.7 + bSeed * 37.3) * 43758.5453);
-        if (GLASS_VARIETY && ph < GLASS_BLINDS && y > H * (1.0 - mix(0.25, 1.0, fract(ph * 13.7)))) {
+        if (!WINDOW_CURTAINS && GLASS_VARIETY && ph < GLASS_BLINDS && y > H * (1.0 - mix(0.25, 1.0, fract(ph * 13.7)))) {
           col = GLASS_BLIND_TINT * WD_BLIND_LIGHT;
           keep = keep * GLASS_BLIND_REFLECT;
         }

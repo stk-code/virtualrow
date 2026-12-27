@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### window-curtains (2026-12-27)
+
+`window-curtains` (**experimental**, from `low`): a long block's panes all read the same pale blue
+from across the water. At a distance a pane is mostly the sky it reflects, and `window-detail`'s
+curtained rooms (30 %) reflected as strongly as bare glass. Under the flag each pane is dressed by
+its hash (`scenery/windowCurtains.ts`, WGSL twin): bare 36 %, curtains to the sides 26 %
+(16–32 % of the width each, six cloths), sheer nets 16 %, a blind 25–90 % down 14 %, curtains drawn
+8 %. Cloth covers the room in proportion and keeps only 30 % of the reflection under full cover, so
+the panes read apart even a few pixels across. Replaces `window-detail`'s curtains and
+`glass-variety`'s blinds on that path. GPU p50 flag off → on: Prague 14 3.25 → 3.25, 3.22 → 3.22,
+1.43 → 1.43 ms; Boston 61 3.11 → 3.11, 3.08 → 3.08, 1.47 → 1.47 ms. reports/gfx/wc-prague, wcsh-*.
+
 #### Ground and frontages graduated (2026-12-27)
 
 `town-aprons` (from `low`) and `bank-clusters` (from `basic`) are **ready**, on the owner's standing
