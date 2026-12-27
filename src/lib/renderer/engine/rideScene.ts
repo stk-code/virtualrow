@@ -1129,7 +1129,8 @@ export const createRideScene = async (
       // A spec's seek teleports the boat; the camera goes with it.
       snap: cameraSnaps(freeze, seekMeters !== null),
     });
-    aimCamera(cameraRig.applied, camBoat, camTangent); // the gfx lab's GFX_AIM, test seams only
+    // The gfx lab's GFX_AIM and close-ups, test seams only; a close-up fills the canvas.
+    const drawInsets = aimCamera(cameraRig.applied, camBoat, camTangent) ? sanitiseInsets(undefined) : viewportInsets;
     const eye = cameraRig.applied.position;
     const target = cameraRig.applied.lookAt;
     const fovY = (cameraRig.applied.fov * Math.PI) / 180;
@@ -1150,17 +1151,17 @@ export const createRideScene = async (
         frame.proj.set(e.proj);
       } else {
         mat4LookAt(frame.view, eye, target, up);
-        projectionWithInsets(frame.proj, fovY, w, h, viewportInsets, cameraNearFor(cameraRig.view ?? 'chase', opts.graphicsFeatures), CAMERA_FAR_M);
+        projectionWithInsets(frame.proj, fovY, w, h, drawInsets, cameraNearFor(cameraRig.view ?? 'chase', opts.graphicsFeatures), CAMERA_FAR_M);
       }
       mat4Multiply(frame.viewProj, frame.proj, frame.view);
       // #727 FR1 — kit scenery draws only the cells inside this view.
       sceneryMeshPass.setView(frame.viewProj, camPos);
       // The markers place themselves in CSS px on the flat page; an eye has no page to place them on.
-      if (!e) overlays.update(rideFrame, ghostInfo, ghostSuppressed, extraGhostsActive, frame.viewProj, w, h, viewportInsets);
+      if (!e) overlays.update(rideFrame, ghostInfo, ghostSuppressed, extraGhostsActive, frame.viewProj, w, h, drawInsets);
       postFx.prepareFrame({ ...frame, camPos }, targets.pixelWidth, targets.pixelHeight);
       uniforms.writeFrame(camPos);
       // #1187 FR5 — the governor may shed the farthest cascade. Fitted once, to the first eye.
-      if (index === 0) uniforms.writeShadows(camPos, e ? e.lookAt : target, up, e ? e.fovY : fovY, w, h, viewportInsets, governor.cascadesShed);
+      if (index === 0) uniforms.writeShadows(camPos, e ? e.lookAt : target, up, e ? e.fovY : fovY, w, h, drawInsets, governor.cascadesShed);
       const outputTexture = e ? null : context.getCurrentTexture();
       // `!`: the flat pass just set it.
       const output = e ? e.output : targets.presentView(outputTexture!.createView());

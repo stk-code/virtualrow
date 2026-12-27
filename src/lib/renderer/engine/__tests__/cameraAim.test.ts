@@ -27,7 +27,7 @@ describe('readCameraAim', () => {
 describe('aimCamera', () => {
   it('leaves the rig alone with no aim', () => {
     const r = rig();
-    aimCamera(r, vec3(0, 0, 0), vec3(0, 0, 1), host(undefined));
+    expect(aimCamera(r, vec3(0, 0, 0), vec3(0, 0, 1), host(undefined))).toBe(false);
     expect([...r.position]).toEqual([1, 2, 3]);
     expect([...r.lookAt]).toEqual([4, 5, 6]);
   });
@@ -72,7 +72,7 @@ describe('a close-up of the boat', () => {
       fc.property(fc.double({ min: 0, max: 2 * Math.PI, noNaN: true }), (heading) => {
         const r = { ...rig(), fov: 50 };
         const f = vec3(Math.sin(heading), 0, Math.cos(heading));
-        aimCamera(r, vec3(10, 0.2, -5), f, host(close));
+        expect(aimCamera(r, vec3(10, 0.2, -5), f, host(close))).toBe(true);
         const d = [r.position[0]! - 10, r.position[2]! + 5] as const;
         expect(d[0] * f[0]! + d[1] * f[2]!).toBeCloseTo(-2, 4);
         expect(d[0] * f[2]! - d[1] * f[0]!).toBeCloseTo(3, 4);

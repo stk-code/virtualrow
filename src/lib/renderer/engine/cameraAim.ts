@@ -68,14 +68,17 @@ export const readCameraAim = (host: unknown): CameraAim | null => {
   return { at: point, distanceM, eyeY };
 };
 
-/** Re-aim the applied camera at the lab's target, when one is set. */
+/**
+ * Re-aim the applied camera at the lab's target, when one is set. True for a
+ * close-up, which fills the whole canvas: the HUD's insets do not apply.
+ */
 export const aimCamera = (
   applied: { position: Vec3; lookAt: Vec3; fov?: number },
   boat: Vec3,
   /** The boat's direction of travel, for a close-up of it. */
   travel: ArrayLike<number> = [0, 0, 1],
   host: unknown = globalThis,
-): void => {
+): boolean => {
   const close = readBoatAim(host);
   if (close !== null) {
     const l = Math.hypot(travel[0]!, travel[2]!) || 1;
@@ -89,10 +92,10 @@ export const aimCamera = (
     place(applied.position, close.eye);
     place(applied.lookAt, close.look);
     applied.fov = close.fov;
-    return;
+    return true;
   }
   const aim = readCameraAim(host);
-  if (aim === null) return;
+  if (aim === null) return false;
   const [x, y, z] = aim.at;
   let dx = boat[0]! - x;
   let dz = boat[2]! - z;
@@ -110,4 +113,5 @@ export const aimCamera = (
   applied.lookAt[0] = x;
   applied.lookAt[1] = y;
   applied.lookAt[2] = z;
+  return false;
 };
