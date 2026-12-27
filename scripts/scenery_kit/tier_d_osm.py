@@ -1115,3 +1115,58 @@ d_osm_residential_medium_gable_balconies = _with_facades(d_osm_residential_mediu
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_mansard_balconies = _with_facades(d_osm_residential_medium_mansard_balconies,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+
+
+def _block_oriels(w, d, wall):
+    """`block-oriels` — two bay windows up the street front of the seven-storey
+    block with a pitched roof, over its second window bays out (x = +-4600):
+    a three-sided bow 2.4 m wide at the wall, 1.4 m across the front and 0.8 m
+    deep, from over the ground floor to 0.6 m under the eave, glazed on all
+    three faces at each upper floor (the Erker of Prague's and Vienna's
+    period blocks)."""
+    p = []
+    base, front, depth = 2400, 1400, 800
+    z0, top = 3300, wall - 600
+    y0 = d / 2
+    out = 20
+    for cx in (-4600, 4600):
+        prof = [(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)]
+        p.append((cq.Workplane("XY").polyline(prof).close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_WALL))
+        cap = [(cx - base / 2 - 100, y0), (cx + base / 2 + 100, y0), (cx + front / 2 + 150, y0 + depth + 150), (cx - front / 2 - 150, y0 + depth + 150)]
+        p.append((cq.Workplane("XY").polyline(cap).close().extrude(250).val().translate((0, 0, top - 50)), OSM_RES_TRIM))   # the bow's cap
+        p.append((cq.Workplane("XY").polyline(cap).close().extrude(250).val().translate((0, 0, z0 - 250)), OSM_RES_TRIM))  # its corbel
+        for i in range(1, 7):
+            z = 1800 + i * 3200
+            h = 1600
+            zl, zh = z - h / 2, z + h / 2
+            yf = y0 + depth + out
+            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)]), OSM_COM_GLAZE))
+            for sx in (-1, 1):
+                ax, ay = cx + sx * base / 2, y0
+                bx, by = cx + sx * front / 2, y0 + depth
+                mx, my = (ax + bx) / 2, (ay + by) / 2
+                tx, ty = bx - ax, by - ay
+                ln = math.hypot(tx, ty)
+                tx, ty = tx / ln, ty / ln
+                nx, ny = ty * sx, -tx * sx
+                if ny < 0:
+                    nx, ny = -nx, -ny
+                hw = 250
+                q = [(mx - tx * hw + nx * out, my - ty * hw + ny * out), (mx + tx * hw + nx * out, my + ty * hw + ny * out)]
+                pts = [(q[0][0], q[0][1], zl), (q[1][0], q[1][1], zl), (q[1][0], q[1][1], zh), (q[0][0], q[0][1], zh)]
+                ex, ey = q[1][0] - q[0][0], q[1][1] - q[0][1]
+                if ey * nx - ex * ny < 0:
+                    pts.reverse()
+                p.append((_pane(pts), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_large_hip_oriel():
+    return "d-osm","18800 x 15950 x 28600mm (OSM residential large, hipped roof, oriels)",_residential_large("hip") + _block_oriels(18000, 14000, 24000)
+
+def d_osm_residential_large_mansard_oriel():
+    return "d-osm","18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels)",_residential_large("mansard") + _block_oriels(18000, 14000, 24000)
+
+d_osm_residential_large_hip_oriel = _with_facades(d_osm_residential_large_hip_oriel,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+d_osm_residential_large_mansard_oriel = _with_facades(d_osm_residential_large_mansard_oriel,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))

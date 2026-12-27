@@ -1,0 +1,31 @@
+// `block-oriels` — the pitched seven-storey block with bay windows up its front.
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BLOCK_ORIEL_BASES, BLOCK_ORIEL_SHARE, blockOrielId } from '../blockOriels';
+
+describe('blockOrielId', () => {
+  it('gives about its share of each base bay windows, stably per building', () => {
+    for (const base of BLOCK_ORIEL_BASES) {
+      const ids = Array.from({ length: 4000 }, (_, id) => blockOrielId(base, id));
+      expect(ids.filter((v) => v === `${base}-oriel`).length / 4000).toBeCloseTo(BLOCK_ORIEL_SHARE, 1);
+      expect(Array.from({ length: 4000 }, (_, id) => blockOrielId(base, id))).toEqual(ids);
+    }
+  });
+
+  it('leaves the flat block and the three-storey houses as they are', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-medium-mansard', 'd-osm-residential-medium-gable'),
+        fc.nat(),
+        (base, id) => blockOrielId(base, id) === base,
+      ),
+    );
+  });
+
+  it('names models the kit ships', () => {
+    const manifest = JSON.parse(readFileSync(join(process.cwd(), 'public/assets/scenery/manifest.json'), 'utf8')) as { models: Record<string, unknown> };
+    for (const base of BLOCK_ORIEL_BASES) expect(manifest.models[`${base}-oriel`]).toBeDefined();
+  });
+});

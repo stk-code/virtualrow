@@ -37,6 +37,24 @@ describe('placeOsmBuildings', () => {
     expect([...all].filter((id) => id.includes('-oriel-') || id.includes('-cross-'))).toEqual([]);
   });
 
+  it('gives some pitched large blocks bay windows with `block-oriels`, none without', () => {
+    const tall: BuildingSpec[] = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 26 }));
+    const tallIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: tall,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect([...tallIds({ regionalRoofs: true, blockOriels: true })].some((id) => id.startsWith('d-osm-residential-large-') && id.endsWith('-oriel'))).toBe(true);
+    expect([...tallIds({ regionalRoofs: true })].some((id) => id.endsWith('-oriel'))).toBe(false);
+  });
+
   it('builds some commercial blocks in masonry with `masonry-commercial`, none without', () => {
     const shops = blocks.map((b) => ({ ...b, tagKind: 'commercial', halfWidth: 10, halfDepth: 7, height: 14 }));
     const placed = (masonryCommercial: boolean) =>

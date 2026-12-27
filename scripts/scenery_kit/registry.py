@@ -581,6 +581,16 @@ MODELS.update({
     "d-osm-residential-large-ribbons": d_osm_residential_large_ribbons,
 })
 
+# `block-oriels` — the pitched seven-storey block with bay windows up its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_oriel,
+    d_osm_residential_large_mansard_oriel,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-oriel": d_osm_residential_large_hip_oriel,
+    "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel,
+})
+
 # `house-balconies` — the three-storey block with balconies on its front.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_balconies,
