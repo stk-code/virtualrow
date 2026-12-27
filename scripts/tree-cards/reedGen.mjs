@@ -68,18 +68,21 @@ export const quadMesh = (quads, rect = tileUv()) => {
  * (`plumes: false`, a grass tuft: none, and the blades run full height).
  * `fullTexture` (`bank-grass`): each card cuts its own whole texture, not
  * the reed tile; `widthShare` a card's width over its height (0.32-0.44).
+ * `margin` keeps a full texture's UVs that far off its top and bottom: the
+ * sampler repeats, and the solid foot bled in as a dark line over the tips.
+ * `even` spaces the cards along the box instead of leaving gaps to chance.
  * Returns `{ blades, plumes }` quads.
  */
-export const reedClump = ({ height, radius = 0.5, extent, count, minShare = 0.72, tanEvery = 0, plumes: withPlumes = true, fullTexture = false, widthShare }, seed) => {
+export const reedClump = ({ height, radius = 0.5, extent, count, minShare = 0.72, tanEvery = 0, plumes: withPlumes = true, fullTexture = false, widthShare, margin = 0, even = false }, seed) => {
   const r = rng(seed);
-  const { v0, th } = fullTexture ? { v0: 0, th: 1 } : tileUv();
+  const { v0, th } = fullTexture ? { v0: margin, th: 1 - 2 * margin } : tileUv();
   const vPlume = v0 + th * REED_PLUME_SHARE;
   const blades = [];
   const plumes = [];
   for (let k = 0; k < count; k += 1) {
     let base;
     if (extent) {
-      base = [extent.x[0] + (extent.x[1] - extent.x[0]) * r(), 0, extent.z[0] + (extent.z[1] - extent.z[0]) * r()];
+      base = [extent.x[0] + (extent.x[1] - extent.x[0]) * (even ? (k + r()) / count : r()), 0, extent.z[0] + (extent.z[1] - extent.z[0]) * r()];
     } else {
       const a = r() * Math.PI * 2;
       const d = radius * Math.sqrt(r());

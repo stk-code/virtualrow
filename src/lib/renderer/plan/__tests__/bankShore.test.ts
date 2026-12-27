@@ -77,6 +77,11 @@ describe('damp soil and the flattened grass tile', () => {
     expect(bankShoreWgsl(true)).toContain('const WET_SOIL: vec3<f32> = vec3<f32>(0.400, 0.460, 0.800);');
     expect(bankWgsl).toMatch(/let soil = select\(earthTex, earthTex \* mix\(WET_SOIL,.*SHORE_WET\);/);
   });
+  it('`shore-wet` fills mapped sea beside the drawn water with tidal flat; without it the ground stays cut', () => {
+    expect(bankWgsl).toContain('if (!SHORE_WET || shoreDist > TIDAL_FLAT_M');
+    expect(bankWgsl).toMatch(/if \(SHORE_WET\) \{ col = mix\(col, SHORE_MUD .*, tidal\); \}/);
+    expect(bankShoreWgsl(true)).toContain('const TIDAL_FLAT_M: f32 = 45.0;');
+  });
   it('only `bank-detail` flattens the tile, whose clumps it replaces', () => {
     expect(bankWgsl).toContain('select(farTex, max(farTex, BANK_TILE_FLATTEN), BANK_DETAIL)');
   });

@@ -570,6 +570,20 @@ describe('mixed reeds (standCards)', () => {
     expect(redder).toBeLessThan(0.8);
   });
 
+  it('keeps the tips and the UVs off the texture edge, where the repeat brings in the dark foot', () => {
+    for (const paint of [paintReedStand, paintMeadowGrass]) {
+      const img = paint(128);
+      for (let i = 0; i < 128 * 7; i += 1) expect(img.data[i * 4 + 3]).toBe(0);
+    }
+    for (const reed of Object.values(MIXED_REEDS)) {
+      const { blades } = reedClump({ ...reed.shape, height: 1, count: 6 }, 1);
+      for (const b of blades) {
+        expect(b.vTop).toBeGreaterThan(0.04);
+        expect(b.vBottom).toBeLessThan(0.96);
+      }
+    }
+  });
+
   it('has every model and its texture built', () => {
     const dir = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/flora/mixed-reeds');
     expect(Object.keys(MIXED_REEDS).sort()).toEqual([...MIXED_REED_IDS].sort());

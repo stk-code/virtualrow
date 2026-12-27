@@ -275,7 +275,7 @@ describe('the ground from the map land cover (#764 FR1-FR3, FR9)', () => {
   it('draws no ground seaward of the coastline, and shades the shore beside it as marsh (FR6)', () => {
     const wgsl = read('bank.wgsl');
     expect(wgsl).toContain('let raw = maskTexel(here);');
-    expect(wgsl).toMatch(/if \(\(raw & 15u\) == 11u\) \{ discard; \}/);
+    expect(wgsl).toMatch(/if \(\(raw & 15u\) == 11u\) \{\s*if \(!SHORE_WET \|\| [^{]*\{ discard; \}/);
     expect(wgsl).toContain('case 5u, 9u, 11u: { w.a.w = 1.0; }');
   });
 });

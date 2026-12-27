@@ -39,7 +39,7 @@ const canvas = (size) => {
       const half = Math.max(0.35, (width / 2) * (1 - t) ** taper);
       // The clump shades its own foot.
       const height = 1 - y / size;
-      const shade = light * (0.56 + 0.44 * Math.min(1, height / 0.45));
+      const shade = light * (0.7 + 0.3 * Math.min(1, height / 0.4));
       for (let x = Math.floor(centre - half - 1); x <= Math.ceil(centre + half + 1); x += 1) {
         dab(x, y, Math.max(0, Math.min(1, half - Math.abs(x + 0.5 - centre) + 0.5)), tone, shade);
       }
@@ -79,12 +79,12 @@ export const paintReedStand = (size = 256, seed = 20) => {
   for (let i = 0; i < 46; i += 1) {
     const u = across(r);
     // Shorter toward the sides: the stand is a dome.
-    const tall = size * (0.5 + 0.46 * r() ** 0.6) * (1 - 1.5 * Math.abs(u - 0.5) ** 1.5);
+    const tall = size * (0.5 + 0.4 * r() ** 0.6) * (1 - 0.7 * Math.abs(u - 0.5) ** 1.5);
     const x = u * size;
     const bend = (u - 0.5) * size * 0.22 + (r() - 0.5) * size * 0.09;
     const old = r() < 0.2;
     const tone = old ? STRAW : r() < 0.4 ? OLIVE : GREEN;
-    const light = 0.8 + 0.2 * r();
+    const light = 0.88 + 0.12 * r();
     c.blade(x, size, tall, bend, size * 0.014, tone, light, 0.35);
     for (let k = 0; k < 3; k += 1) {
       const t = 0.25 + 0.6 * r();
@@ -102,7 +102,7 @@ export const paintMeadowGrass = (size = 256, seed = 49) => {
   for (let i = 0; i < 120; i += 1) {
     const u = across(r);
     const stalk = i > 96;
-    const tall = size * (stalk ? 0.62 + 0.34 * r() : 0.26 + 0.42 * r()) * (1 - 1.7 * Math.abs(u - 0.5) ** 1.5);
+    const tall = size * (stalk ? 0.6 + 0.3 * r() : 0.26 + 0.42 * r()) * (1 - 0.9 * Math.abs(u - 0.5) ** 1.5);
     const roll = r();
     const tone = stalk || roll < 0.14 ? STRAW : roll < 0.45 ? OLIVE : GREEN;
     const light = 0.8 + 0.2 * r();

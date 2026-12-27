@@ -584,6 +584,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   var built = 0.0;
   var realHedge = 0.0;
   var inventedHedges = 1.0;
+  var tidal = 0.0;
   if (grass.maskOn > 0.5) {
     let lc = landCoverAt(in.worldXZ);
     let known = lc.b.w;
@@ -594,7 +595,12 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let here = vec2<i32>(floor((in.worldXZ - grass.maskOrigin) / grass.maskTexel));
     let raw = maskTexel(here);
     // #764 FR6: seaward of the coastline there is no ground; the sea shows.
-    if ((raw & 15u) == 11u) { discard; }
+    // Where the water drawn is narrower than the sea mapped, that left a hole
+    // with the sky in it: `shore-wet` draws the tidal flat between them.
+    if ((raw & 15u) == 11u) {
+      if (!SHORE_WET || shoreDist > TIDAL_FLAT_M * (0.7 + 0.6 * valueNoise(in.worldXZ / 13.0))) { discard; }
+      tidal = 1.0;
+    }
     inventedHedges = select(1.0, 0.0, (raw & 128u) != 0u);
   }
   var ground = biomeGround(biome, wood, built, inventedHedges, in.worldXZ, camDist);
@@ -694,6 +700,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
 
   // `grass-hue` — no greener than a plant is (scenery/grassHue.ts).
   if (GRASS_HUE) { col = naturalGreen(col); }
+  if (SHORE_WET) { col = mix(col, SHORE_MUD * (0.75 + 0.5 * valueNoise(in.worldXZ / vec2<f32>(1.7, 4.1))), tidal); }
 
   // Metres a pixel covers along the shore, taken here because derivatives
   // need uniform control flow.

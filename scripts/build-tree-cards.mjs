@@ -331,19 +331,19 @@ export const REEDS = {
  * (`standCards.mjs`). A card holds a stand, not a few blades, so fewer do;
  * their colours are in the texture, so one material does.
  */
-const STAND = { plumes: false, fullTexture: true, widthShare: 0.78 };
-const MEADOW = { plumes: false, fullTexture: true, widthShare: 0.95 };
+const STAND = { plumes: false, fullTexture: true, widthShare: 0.7, margin: 0.06, even: true };
+const MEADOW = { plumes: false, fullTexture: true, widthShare: 0.95, margin: 0.06, even: true };
 const GRASS_STRIP = { x: [-2.0, 2.0], z: [-0.5, 0.45] };
 export const MIXED_REEDS = {
   'e11-reed-bed-clump': { blade: '#7E9058', texture: REED_STAND_URI, shape: { ...STAND, radius: 0.55, minShare: 0.6 }, rungs: { '': 6, '.lod0_hq': 10 } },
   'f03-bank-reed-margin': {
     blade: '#7E9058', texture: REED_STAND_URI, keepBelowMm: 160,
-    shape: { ...STAND, extent: { x: [-4.0, 4.0], z: [-1.8, 2.2] }, minShare: 0.45 }, rungs: { '': 24, '.lod0_hq': 38 },
+    shape: { ...STAND, extent: { x: [-4.0, 4.0], z: [-1.8, 2.2] }, minShare: 0.6 }, rungs: { '': 30, '.lod0_hq': 44 },
   },
   'f20-reed-stand': { blade: '#7E9058', texture: REED_STAND_URI, shape: { ...STAND, radius: 0.45, minShare: 0.6 }, rungs: { '': 6, '.lod0_hq': 10 } },
-  'f48-grass-margin': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.4 }, rungs: { '': 18, '.lod0_hq': 28 } },
-  'f48-grass-margin-b': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.3 }, rungs: { '': 16, '.lod0_hq': 26 } },
-  'f48-grass-margin-c': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.5 }, rungs: { '': 14, '.lod0_hq': 24 } },
+  'f48-grass-margin': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.4 }, rungs: { '': 22, '.lod0_hq': 32 } },
+  'f48-grass-margin-b': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.3 }, rungs: { '': 20, '.lod0_hq': 30 } },
+  'f48-grass-margin-c': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.5 }, rungs: { '': 18, '.lod0_hq': 28 } },
   'f18-grass-tuft-clump': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, radius: 0.18, minShare: 0.6 }, rungs: { '': 4, '.lod0_hq': 6 } },
 };
 const MIXED_OUT = path.join(ROOT, 'public', 'assets', 'flora', 'mixed-reeds');
