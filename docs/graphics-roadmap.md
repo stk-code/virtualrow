@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-dormers graduated (2026-12-27)
+
+`house-dormers` is **ready** from `low` (owner's standing go-ahead), after the dormers were widened
+from 1.4 to 2 m with a larger cap and window: from the Prague bridge they now read as hip-capped
+dormers, not boxes. Prague 14 bridge, flag off → on: GPU p50 3.213 → 3.224 ms, triangles +0.4 %.
+Frame pacing with the flag built in, low and high, under other load (52 % CPU): p50 16.7 ms, longest
+stall 45.9 ms against 56.7 ms in the same run without it.
+
 #### house-dormers (2026-12-27, experimental)
 
 `house-dormers` (**experimental**, from `low`): four in ten of the plain three-storey houses with a

@@ -873,7 +873,7 @@ const FEATURE_INFO = {
   'house-dormers': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Four in ten plain three-storey houses with a hip or gable roof carry two dormers on the street side of the roof',
   },
   'block-oriels': {

@@ -221,7 +221,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // curtain-wall from low (standing go-ahead, 2026-12-27).
     // house-balconies from low (standing go-ahead, 2026-12-27).
     // block-oriels from low (standing go-ahead, 2026-12-27).
-    expect(ready.length).toBe(141);
+    // house-dormers from low (standing go-ahead, 2026-12-27).
+    expect(ready.length).toBe(142);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
