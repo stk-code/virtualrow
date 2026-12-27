@@ -448,3 +448,15 @@ describe('ground-climate', () => {
     expect(bank).toContain('      long = climateDry(long, grass.dryness);');
   });
 });
+
+describe('meadow flowers (meadow-flowers)', () => {
+  it('blooms only under the flag, in spring and summer, and fades from heads to a tint by pixel size', async () => {
+    const bank = read('bank.wgsl');
+    const { bankFeatureWgsl } = await import('../bank');
+    const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
+    expect(bankFeatureWgsl(undefined)).toContain('const MEADOW_FLOWERS: bool = false;');
+    expect(bankFeatureWgsl(applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'meadow-flowers').flags)).toContain('const MEADOW_FLOWERS: bool = true;');
+    expect(bank).toContain('if (MEADOW_FLOWERS && grass.season < 1.5) {');
+    expect(bank).toMatch(/let cover = mix\(mix\(head, cluster, smoothstep\([^)]*px\)\), 0\.18, smoothstep\([^)]*px\)\);/);
+  });
+});

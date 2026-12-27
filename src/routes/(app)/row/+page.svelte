@@ -372,6 +372,7 @@
     shoreFillEdge: graphicsFlags()['shore-fill-edge'],
     waterfront: graphicsFlags()['waterfront'],
     bankPaths: graphicsFlags()['bank-paths'],
+    bankPlanting: graphicsFlags()['bank-planting'],
   });
   /** The first stage after the page's first paint, each later one in the next task. */
   const layoutStep = () => {

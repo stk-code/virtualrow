@@ -370,6 +370,18 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'Broadleaf and fir crowns leafed down to their foot with the same number of cards, not a tuft on top of bare limbs',
   },
+  'bank-planting': {
+    minTier: 'low',
+    phase: 2,
+    status: 'experimental',
+    summary: 'The bank grows what the map says is there: drifts of tall grass in a meadow, fern and bramble under a wood, reeds at a wetland; rails on a promenade, bollards on a quay',
+  },
+  'meadow-flowers': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Drifts of white, yellow and violet flowers and buff seed heads painted over meadow ground, in spring and summer',
+  },
   'grass-hue': {
     minTier: 'basic',
     phase: 3,

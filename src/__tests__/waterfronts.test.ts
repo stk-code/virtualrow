@@ -10,6 +10,7 @@ import {
   settleRuns,
   waterfrontAt,
   waterfrontFrom,
+  waterfrontLandAt,
   waterfrontLandFor,
   waterfrontsAlong,
   type WaterfrontEvidence,
@@ -104,6 +105,9 @@ describe('waterfrontsAlong', () => {
     expect(waterfrontAt(strip, 'right', 250)).toBe('harbour');
     expect(waterfrontAt(strip, 'right', 750)).toBe('soft');
     expect(waterfrontAt(strip, 'left', 500)).toBe('promenade');
+    expect(waterfrontLandAt(strip, 'right', 750)).toBe('meadow');
+    expect(waterfrontLandAt(strip, 'left', 500)).toBe('town');
+    expect(waterfrontLandAt(undefined, 'left', 0)).toBe('unknown');
   });
 
   it('measures the path from the shore, on its own bank only', () => {

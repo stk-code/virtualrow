@@ -509,6 +509,24 @@ fn bankPath(xz: vec2<f32>, off: f32, px: f32) -> vec4<f32> {
   return vec4<f32>(vec3<f32>(0.33, 0.295, 0.24) * (0.82 + 0.18 * grit + 0.2 * worn), cover);
 }
 
+// `meadow-flowers` — a flowering meadow: drifts a few metres across, each
+// mostly one colour, of heads drawn one by one near the boat, then as
+// clusters, then as the drift's tint, by the metres a pixel covers. `a` is
+// how much of the grass they hide.
+fn meadowFlowers(xz: vec2<f32>, px: f32) -> vec4<f32> {
+  let drift = smoothstep(0.5, 0.72, valueNoise(xz / 7.3) + 0.35 * (valueNoise(xz / 2.1 + vec2<f32>(5.2, 1.7)) - 0.5));
+  if (drift < 0.01) { return vec4<f32>(0.0); }
+  let kind = valueNoise(xz / 12.7 + vec2<f32>(31.4, 8.6));
+  var c = vec3<f32>(0.62, 0.62, 0.52);
+  if (kind > 0.6) { c = vec3<f32>(0.34, 0.17, 0.40); } else if (kind > 0.42) { c = vec3<f32>(0.66, 0.46, 0.05); }
+  let cell = floor(xz / 0.24);
+  let jitter = vec2<f32>(hash12(cell + vec2<f32>(7.0, 3.0)), hash12(cell + vec2<f32>(2.0, 9.0))) * 0.5 + 0.25;
+  let head = (1.0 - smoothstep(0.2, 0.3, length(fract(xz / 0.24) - jitter))) * step(hash12(cell), 0.55);
+  let cluster = step(hash12(floor(xz / 0.8) + vec2<f32>(11.0, 4.0)), 0.4) * 0.45;
+  let cover = mix(mix(head, cluster, smoothstep(0.03, 0.1, px)), 0.18, smoothstep(0.2, 0.8, px));
+  return vec4<f32>(c, cover * drift);
+}
+
 @fragment
 fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // Base palette: the pre-port damp-grass/dry-grass pair stays as a tint
@@ -668,6 +686,15 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // need uniform control flow.
   let wallPx = max(fwidth(in.front.w), 0.5 * fwidth(in.worldPos.y));
   let groundPx = max(fwidth(shoreDist), 0.5 * fwidth(in.front.w));
+  if (MEADOW_FLOWERS && grass.season < 1.5) {
+    let meadow = max(0.0, 1.0 - biome.x - biome.y - biome.z - biome.w - wood - built) * groundW * (1.0 - shoreSum);
+    if (meadow > 0.01) {
+      // Seed heads first: a hay meadow is as much buff as green.
+      col = mix(col, col * vec3<f32>(1.4, 1.16, 0.8), 0.7 * meadow * valueNoise(in.worldXZ / 3.4));
+      let flowers = meadowFlowers(in.worldXZ, groundPx);
+      col = mix(col, flowers.rgb, flowers.a * meadow);
+    }
+  }
   // On the face the shore distance is 0 from its foot to its top.
   let built3 = in.front.x + in.front.y + in.front.z;
   let onFace = WATERFRONT && built3 > 0.5 && shoreDist < 0.001;

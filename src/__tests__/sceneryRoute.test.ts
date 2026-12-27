@@ -1009,7 +1009,7 @@ describe('toEngineRoute (waterfront)', () => {
   const steps = Math.ceil((0.02 * 111_320) / 25) + 1;
   const town = {
     waterWidthMeters: 40, segmentProfiles: [], elevations: [], buildings: null, crossings: null, waterBodyType: 'river',
-    waterfronts: { stepMeters: 25, left: 'p'.repeat(steps), right: 's'.repeat(steps), leftPath: '', rightPath: '' },
+    waterfronts: { stepMeters: 25, left: 'p'.repeat(steps), right: 's'.repeat(steps), leftPath: '', rightPath: '', leftLand: 't'.repeat(steps), rightLand: 'w'.repeat(steps) },
   } as unknown as Parameters<typeof toEngineRoute>[1];
   const layout = (waterfront: boolean) => toEngineRoute(long(), town, 'medium', null, { waterfront, bankGrass: true });
 
@@ -1027,5 +1027,16 @@ describe('toEngineRoute (waterfront)', () => {
       (r?.sceneryGlbs ?? []).filter((g) => g.id.startsWith('f48-')).reduce((n, g) => n + g.instances.length, 0);
     expect(margin(layout(true))).toBeGreaterThan(0);
     expect(margin(layout(true))).toBeLessThan(margin(layout(false)));
+  });
+
+  it('bank-planting: ferns under the wood on the right, rails on the promenade on the left, nothing without it', () => {
+    const plant = (bankPlanting: boolean) => toEngineRoute(long(), town, 'high', null, { waterfront: true, bankPlanting });
+    const at = (r: ReturnType<typeof plant>, id: string) => (r?.sceneryGlbs ?? []).find((g) => g.id === id)?.instances ?? [];
+    // Along the x axis eastward: the right bank is +z.
+    const [off, on] = [plant(false), plant(true)];
+    expect(at(on, 'f26-fern-clump').length).toBeGreaterThan(at(off, 'f26-fern-clump').length + 20);
+    const rails = at(on, 'a11-bank-railing').filter((i) => i.position[2] < 0);
+    expect(rails.length).toBeGreaterThan(100);
+    for (const rail of rails.slice(20, 40)) expect(rail.position[1]).toBeCloseTo(1, 3);
   });
 });

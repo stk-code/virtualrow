@@ -36,7 +36,8 @@ import { treelineVariantAt } from '../scenery/treelinePlan';
 import { townscapeVariantId } from '../scenery/townscapeVariants';
 import { bankFootingAt } from '../scenery/bankFooting';
 import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type WaterfrontForProgress } from '../scenery/waterfront';
-import { bankPathAt, waterfrontAt } from '../utils/waterfronts';
+import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
+import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
 import type { WaterRoute } from '../types/index';
@@ -525,6 +526,8 @@ export interface EngineRouteOptions {
   waterfront?: boolean;
   /** `bank-paths` — the riverside paths of the map drawn on the bank. */
   bankPaths?: boolean;
+  /** `bank-planting` — tall grass, fern, bramble and reeds by the map's land, rails and bollards on built edges (`scenery/bankPlanting.ts`). */
+  bankPlanting?: boolean;
 }
 
 /**
@@ -1109,6 +1112,28 @@ export function* engineRouteSteps(
   const waterfront = options.waterfront === true && fronts && frontMetres > 0
     ? waterfrontForProgress((along, side) => waterfrontAt(fronts, side, along), frontMetres)
     : null;
+  if (options.bankPlanting === true && fronts && frontMetres > 0 && courseLengthM > 0) {
+    const planted = new Map<string, SceneryInstance[]>();
+    for (const side of ['left', 'right'] as const) {
+      if (landSide && side !== landSide) continue;
+      const placeAt = (along: number) => {
+        const m = (along / courseLengthM) * frontMetres;
+        return { kind: waterfront?.(along / courseLengthM, side).kind ?? ('soft' as const), land: waterfrontLandAt(fronts, side, m) };
+      };
+      for (const p of planBankPlanting(courseLengthM, placeAt, Math.min(1, budgetFor(tier)), side === 'left' ? 8300 : 9700)) {
+        const at = placeBeside(reliefClearance.course, p.alongM, side, waterHalfWidthAt(p.alongM, side) + p.fromWaterM);
+        if (!at) continue;
+        const list = planted.get(p.id) ?? [];
+        list.push(kitInstanceInModelUnits({ position: [at.x, 0, at.z], rotationY: at.yaw + p.turn, scale: p.scale }));
+        planted.set(p.id, list);
+      }
+    }
+    for (const [id, instances] of planted) {
+      const [first, ...rest] = instances;
+      if (first) addKit(id, first);
+      sceneryGlbsResult.find((g) => g.id === id)?.instances.push(...rest);
+    }
+  }
   const frontNear = (x: number, z: number) => {
     const { along, side, distance } = nearestAlongCourse(reliefClearance.course, x, z);
     return waterfront === null || courseLengthM <= 0

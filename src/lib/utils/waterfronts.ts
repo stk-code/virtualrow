@@ -42,10 +42,18 @@ export interface WaterfrontStrip {
   /** One path-distance code a step per side; `-` where no path runs along. */
   leftPath: string;
   rightPath: string;
+  /** One land code a step per side: what grows on a soft bank. */
+  leftLand: string;
+  rightLand: string;
 }
 
 /** What the land behind a stretch of shore is used for. */
 export type WaterfrontLand = 'town' | 'harbour' | 'marina' | 'park' | 'meadow' | 'wood' | 'wild' | 'verge' | 'unknown';
+
+const LAND_CODE: Readonly<Record<WaterfrontLand, string>> = {
+  town: 't', harbour: 'h', marina: 'm', park: 'p', meadow: 'g', wood: 'w', wild: 'r', verge: 'v', unknown: '-',
+};
+const LANDS: readonly WaterfrontLand[] = ['town', 'harbour', 'marina', 'park', 'meadow', 'wood', 'wild', 'verge'];
 
 const HARBOUR_LANDUSE = new Set(['industrial', 'port', 'harbour', 'depot', 'railway']);
 const TOWN_LANDUSE = new Set(['residential', 'commercial', 'retail', 'religious', 'education', 'institutional', 'civic_admin', 'construction', 'brownfield', 'garages', 'military']);
@@ -269,7 +277,7 @@ export const waterfrontsAlong = (
   const step = options.stepMeters ?? WATERFRONT_STEP_METERS;
   const half = options.halfWidthMeters ?? 20;
   const first = route[0];
-  if (route.length < 2 || !first) return { stepMeters: step, left: '', right: '', leftPath: '', rightPath: '' };
+  if (route.length < 2 || !first) return { stepMeters: step, left: '', right: '', leftPath: '', rightPath: '', leftLand: '', rightLand: '' };
   const { toMetres, toCoordinate } = localProjection(first);
 
   const lands = cellGrid<LandArea>(CELL_METERS);
@@ -328,6 +336,7 @@ export const waterfrontsAlong = (
   const sorted = [...samples].sort((a, b) => a.distanceMeters - b.distanceMeters);
   const kinds: Record<'left' | 'right', WaterfrontKind[]> = { left: [], right: [] };
   const pathCodes = { left: '', right: '' };
+  const landCodes = { left: '', right: '' };
   for (let d = 0; d <= length + 1e-6; d += step) {
     const at = Math.min(length, d + step / 2);
     const { position, heading } = pointAlong(points, at);
@@ -359,12 +368,14 @@ export const waterfrontsAlong = (
       }
       let wall = false;
       for (const s of walls.near(shore)) if (runsAlong(s, heading) && segmentDistance(shore, s) <= 8) wall = true;
-      kinds[side].push(waterfrontFrom({ land: landAt(shore, inland), wall, buildingMetres, blockMetres, buildings: inReach.size, pathMetres, surface }));
+      const land = landAt(shore, inland);
+      landCodes[side] += LAND_CODE[land];
+      kinds[side].push(waterfrontFrom({ land, wall, buildingMetres, blockMetres, buildings: inReach.size, pathMetres, surface }));
       pathCodes[side] += encodePath(pathMetres);
     }
   }
   const pack = (side: 'left' | 'right') => settleRuns(kinds[side]).map((k) => KIND_CODE[k]).join('');
-  return { stepMeters: step, left: pack('left'), right: pack('right'), leftPath: pathCodes.left, rightPath: pathCodes.right };
+  return { stepMeters: step, left: pack('left'), right: pack('right'), leftPath: pathCodes.left, rightPath: pathCodes.right, leftLand: landCodes.left, rightLand: landCodes.right };
 };
 
 /** The edge a packed strip holds at `distanceMeters` along the route; soft with no strip. */
@@ -372,6 +383,14 @@ export const waterfrontAt = (strip: WaterfrontStrip | undefined, side: 'left' | 
   if (!strip) return 'soft';
   const codes = strip[side];
   return kindOfCode(codes[Math.max(0, Math.min(codes.length - 1, Math.floor(distanceMeters / strip.stepMeters)))]);
+};
+
+/** The land a packed strip holds at `distanceMeters` along the route; unknown with no strip. */
+export const waterfrontLandAt = (strip: WaterfrontStrip | undefined, side: 'left' | 'right', distanceMeters: number): WaterfrontLand => {
+  if (!strip) return 'unknown';
+  const codes = side === 'left' ? strip.leftLand : strip.rightLand;
+  const code = codes[Math.max(0, Math.min(codes.length - 1, Math.floor(distanceMeters / strip.stepMeters)))];
+  return LANDS.find((l) => LAND_CODE[l] === code) ?? 'unknown';
 };
 
 /** Neighbouring steps' paths further apart than this are two paths, not one bending. */

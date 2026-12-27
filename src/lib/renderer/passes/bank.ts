@@ -60,6 +60,7 @@ export const bankFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined): str
   `const BANK_FRINGE: bool = ${graphics?.['bank-fringe'] === true};\n` +
   `const GROUND_PHOTO: bool = ${graphics?.['ground-photo'] === true};\n` +
   `const GROUND_CLIMATE: bool = ${graphics?.['ground-climate'] === true};\n` +
+  `const MEADOW_FLOWERS: bool = ${graphics?.['meadow-flowers'] === true};\n` +
   `const GROUND_TILE_FINE_M: f32 = ${GROUND_DETAIL_TILE_M[0]};\n` +
   `const GROUND_TILE_COARSE_M: f32 = ${GROUND_DETAIL_TILE_M[1]};\n` +
   `const GROUND_TURN: f32 = ${GROUND_DETAIL_TURN};\n` +
