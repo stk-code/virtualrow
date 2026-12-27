@@ -6,6 +6,7 @@ import { EAVE_CORNICE_WGSL } from '../eaveCornice';
 import { GROUND_SHOPS_WGSL } from '../groundShops';
 import { FLAT_ROOFS_WGSL } from '../flatRoofs';
 import { WINDOW_CURTAINS_WGSL } from '../windowCurtains';
+import { STREET_DOORS_WGSL } from '../streetDoors';
 import { STOREY_BANDS_WGSL } from '../storeyBands';
 import { MASONRY_PALETTE_WGSL } from '../masonryPalette';
 import { WALL_VARIETY_WGSL } from '../wallVariety';
@@ -43,6 +44,7 @@ describe('building WGSL snippets use no reserved word as a name', () => {
     ['ground-shops', GROUND_SHOPS_WGSL],
     ['flat-roofs', FLAT_ROOFS_WGSL],
     ['window-curtains', WINDOW_CURTAINS_WGSL],
+    ['street-doors', STREET_DOORS_WGSL],
     ['storey-bands', STOREY_BANDS_WGSL],
     ['masonry-palette', MASONRY_PALETTE_WGSL],
   ])('%s', (_name, wgsl) => {

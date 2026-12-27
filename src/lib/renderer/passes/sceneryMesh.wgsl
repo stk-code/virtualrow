@@ -410,6 +410,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         icAffine = industrialCladding(uI, yI, fpI, in.treeSeed);
       } else if (yI < 3.8 + fpI) {
         icAffine = groundShops(uI, yI, fpI, bSeed);
+        // `street-doors` — a building left without shops gets its front doors.
+        if (STREET_DOORS) {
+          // Identity on a shop building: its own shop test inside.
+          let sd = streetDoors(uI, yI, fpI, bSeed);
+          icAffine = select(icAffine, sd, sd.w < 1.0 || sd.r + sd.g + sd.b > 0.0);
+        }
         // The kit's own ground-floor windows give way to the shopfront.
         shopGlass = abs(icAffine.w - 1.0) > 1e-3 || icAffine.r + icAffine.g + icAffine.b > 1e-3;
         if (SHOP_GLASS) {

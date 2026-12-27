@@ -780,6 +780,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: "Where the map has no buildings, the bank's regional buildings stand in frontages of three, side by side, a third as often: a hamlet or a street end, not a lone house in a field",
   },
+  'street-doors': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Town buildings without shops get front doors on the street: a step, a coloured leaf under a fanlight, a small canopy, one every 14 to 24 m',
+  },
   'brick-tones': {
     minTier: 'basic',
     phase: 3,

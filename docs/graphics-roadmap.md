@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### street-doors (2026-12-27)
+
+`street-doors` (**experimental**, from `low`): `ground-shops` opens shops in about half the buildings
+that may keep them; the rest showed a ground floor of the same windows as every storey, no way in.
+Under the flag those buildings get a street door in each cell of 14–24 m along the wall (per
+building, 85 % of cells): a stone step, a frame, a coloured leaf (oak, green, black, oxblood, slate
+blue, pale grey) under a glazed fanlight, a small canopy with its shadow (`scenery/streetDoors.ts`,
+WGSL twin). It shares `ground-shops`' slot, so the kit's own ground-floor window gives way where a door
+falls on it, and runs `ground-shops`' own shop test so a shop building never gets one. GPU p50 flag
+off → on: Prague 14 3.36 → 3.38, 3.20 → 3.22, 1.34 → 1.34 ms; Boston 61 3.34 → 3.36, 3.01 → 3.01,
+1.38 → 1.38 ms. reports/gfx/sd-*, sdsh-*.
+
 #### Turned buildings stood at their mirror angle (fix, 2026-12-27)
 
 A `BuildingSpec`'s long axis runs along (cos yaw, sin yaw) in x/z (`osmBuildingToSpec`,
