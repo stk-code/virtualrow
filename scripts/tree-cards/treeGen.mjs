@@ -441,7 +441,38 @@ const shift = (skeleton, offset) => ({
  * on the shape and seed, so every rung of a tree has the same branches.
  * Returns `{ segments, cards }`.
  */
+/**
+ * Lobes: a broadleaf's crown bulges over each big limb and falls in between
+ * them, where the twigs' even spread filled one smooth ball. Pulls each card
+ * in toward the crown's middle by up to `lobes` of its way, by a smooth
+ * seeded noise of its direction, and never out, so the footprint holds.
+ */
+export const lobeCards = (cards, envelope, lobes, seed) => {
+  if (!(lobes > 0)) return cards;
+  const r = rng(seed ^ 0x6d2b79f5);
+  const waves = Array.from({ length: 5 }, () => {
+    const a = r() * Math.PI * 2;
+    const y = r() * 2 - 1;
+    const k = 2.6 + r() * 2.4;
+    const h = Math.sqrt(1 - y * y);
+    return { d: [Math.cos(a) * h * k, y * k, Math.sin(a) * h * k], p: r() * Math.PI * 2 };
+  });
+  return cards.map((card) => {
+    const rel = sub(card.centre, envelope.centre);
+    const dir = norm(rel.map((v, i) => v / envelope.radii[i]));
+    const n = waves.reduce((t, w) => t + Math.sin(dir[0] * w.d[0] + dir[1] * w.d[1] + dir[2] * w.d[2] + w.p), 0) / waves.length;
+    const keep = 1 - lobes * Math.min(1, Math.max(0, 0.5 - n));
+    return { ...card, centre: add(envelope.centre, rel.map((v) => v * keep)) };
+  });
+};
+
+/** {@link growCrown} with its lobes (`lobes`, 0 for a smooth crown). */
 export const growTree = (shape, seed, budget) => {
+  const tree = growCrown(shape, seed, budget);
+  return { ...tree, cards: lobeCards(tree.cards, tree.envelope, shape.lobes ?? 0, seed) };
+};
+
+const growCrown = (shape, seed, budget) => {
   const s = { ...DEFAULT_SHAPE, ...shape };
   const stems = Math.max(1, s.stems ?? 1);
   if (stems === 1) {

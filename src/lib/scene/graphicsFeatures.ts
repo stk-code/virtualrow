@@ -382,6 +382,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A tidal flat is brown mud and a beach is dark and wet at the water, not a white strip along the bank',
   },
+  'species-tone': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'A birch is paler than an oak and a spruce darker: each species keeps its own brightness instead of one for all',
+  },
   'card-shade': {
     minTier: 'basic',
     phase: 2,

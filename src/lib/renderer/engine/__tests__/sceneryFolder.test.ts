@@ -206,6 +206,10 @@ describe('sceneryLookFor', () => {
     const { sceneryLookFor } = await import('../sceneryFolder');
     expect(sceneryLookFor('tier-e', false)).toBe('vegetation');
     expect(sceneryLookFor('tier-e', true)).toBe('vegetation-bark');
+    expect(sceneryLookFor('tier-e', true, 'e04-english-oak', false, false, false, true)).toBe('vegetation-bark-tone');
+    expect(sceneryLookFor('tier-e', false, 'e04-english-oak', false, false, false, true)).toBe('vegetation-tone');
+    // A reed clump keeps the tone of the belt it stands in.
+    expect(sceneryLookFor('tier-e', false, 'e11-reed-bed-clump', false, false, false, true)).toBe('vegetation');
   });
 
   it('leaves tier-F and the rest as before, flag or not', async () => {

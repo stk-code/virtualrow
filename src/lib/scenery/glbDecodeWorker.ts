@@ -24,9 +24,11 @@ const barkMeanFor = (kitId: string): readonly [number, number, number] | undefin
 };
 
 /** #1132 — which tone-aware pass a scenery GLB goes through on decode. */
+/** `-tone` is the `species-tone` flag's crowns, on either trunk. */
+export type VegetationLook = 'vegetation' | 'vegetation-bark' | 'vegetation-tone' | 'vegetation-bark-tone';
 /** `vegetation-bark` is `vegetation` with the `bark-natural` flag's trunks. */
 /** `turf` is the `ramp-turf` flag's bridge embankment, regrassed. */
-export type SceneryLook = 'none' | 'vegetation' | 'vegetation-bark' | TierFLook | 'turf';
+export type SceneryLook = 'none' | VegetationLook | TierFLook | 'turf';
 /** The tier-F look, with `card-ground` and `card-core-shade` as they are set. */
 export type TierFLook = 'tier-f' | 'tier-f-ground' | 'tier-f-core' | 'tier-f-ground-core';
 const TIER_F_LOOKS: readonly string[] = ['tier-f', 'tier-f-ground', 'tier-f-core', 'tier-f-ground-core'];
@@ -136,8 +138,8 @@ export const decodeSceneryGlb = async (
   // tier-e, stone/scree gets a milder TIER_F_ROCK_GAIN so the hills stop
   // reading as a blotchy, ACES-crushed halftone against the sky.
   const toned =
-    look === 'vegetation' || look === 'vegetation-bark'
-      ? vegetationLook(merged.colors, merged.uvs, EVERGREEN_KIT_IDS.includes(kitBaseId(id)), merged.leafRoles, look === 'vegetation-bark', barkMeanFor(kitBaseId(id)))
+    look === 'vegetation' || look === 'vegetation-bark' || look === 'vegetation-tone' || look === 'vegetation-bark-tone'
+      ? vegetationLook(merged.colors, merged.uvs, EVERGREEN_KIT_IDS.includes(kitBaseId(id)), merged.leafRoles, look.startsWith('vegetation-bark'), barkMeanFor(kitBaseId(id)), look.endsWith('-tone'))
       : look === 'turf'
         ? { colors: regrassColours(merged.colors), uvs: merged.uvs }
         : TIER_F_LOOKS.includes(look)

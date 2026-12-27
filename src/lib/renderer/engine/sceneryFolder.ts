@@ -168,13 +168,15 @@ export const sceneryLookFor = (
   cardGround = false,
   /** `card-core-shade` — a card strip's core darker than its cards. */
   coreShade = false,
+  /** `species-tone` — a tree's crown as dark or light as its species; the reeds keep the belt's tone. */
+  speciesTone = false,
 ): SceneryLook =>
   rampTurf && id === RAMP_EMBANKMENT_ID
     ? 'turf'
     : folder === 'tier-e'
-      ? barkNatural
-        ? 'vegetation-bark'
-        : 'vegetation'
+      ? speciesTone && !MIXED_REED_IDS.has(id)
+        ? barkNatural ? 'vegetation-bark-tone' : 'vegetation-tone'
+        : barkNatural ? 'vegetation-bark' : 'vegetation'
       : folder === 'tier-f'
         ? cardGround
           ? coreShade ? 'tier-f-ground-core' : 'tier-f-ground'

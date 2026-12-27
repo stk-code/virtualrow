@@ -20,6 +20,7 @@ export type SceneryLoaderFeatureOptions = Pick<
   | 'foliageCards'
   | 'mixedReeds'
   | 'barkNatural'
+  | 'speciesTone'
   | 'rampTurf'
   | 'cardGround'
   | 'coreShade'
@@ -51,6 +52,7 @@ export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions
   foliageCards: on(flags, 'foliage-cards'),
   mixedReeds: on(flags, 'mixed-reeds'),
   barkNatural: on(flags, 'bark-natural'),
+  speciesTone: on(flags, 'species-tone'),
   rampTurf: on(flags, 'ramp-turf'),
   cardGround: on(flags, 'card-ground'),
   coreShade: on(flags, 'card-core-shade'),

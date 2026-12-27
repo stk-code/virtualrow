@@ -538,6 +538,19 @@ describe('full crowns', () => {
     }), { numRuns: 20 });
   });
 
+  it('lobes pull cards in, never out, unevenly, and repeat for a seed', () => {
+    const smooth = growTree({ ...lime, skirt: 0.48 }, 7, 1100);
+    const lobed = growTree({ ...lime, skirt: 0.48, lobes: 0.4 }, 7, 1100);
+    expect(growTree({ ...lime, skirt: 0.48, lobes: 0.4 }, 7, 1100)).toEqual(lobed);
+    expect(lobed.cards.length).toBe(smooth.cards.length);
+    const shares = lobed.cards.map((c, i) => envelopeDepth(lobed.envelope, c.centre) / envelopeDepth(smooth.envelope, smooth.cards[i].centre));
+    for (const share of shares) {
+      expect(share).toBeLessThanOrEqual(1 + 1e-9);
+      expect(share).toBeGreaterThanOrEqual(0.6 - 1e-9);
+    }
+    expect(Math.max(...shares) - Math.min(...shares)).toBeGreaterThan(0.15);
+  });
+
   it('leaves the umbrella trees as they are', () => {
     for (const id of ['e08-scots-pine', 'e28-mediterranean-stone-pine', 'e32-rain-tree', 'e36-umbrella-thorn']) expect(FULL_CROWNS).not.toHaveProperty(id);
   });

@@ -81,6 +81,21 @@ export const SPECIES = {
   'e29-olive': { limbs: 4, spread: 0.7, tropism: 0.1, trunkShare: 0.3, trunkRadius: 0.3, depth: 3, tiles: small },
 };
 
+/** How deep a broadleaf's crown falls in between its limbs (`lobeCards`); a species missing here is smooth. */
+export const LOBES = {
+  'e01-london-plane': 0.42,
+  'e04-english-oak': 0.45,
+  'e05-red-maple': 0.32,
+  'e16-european-beech': 0.34,
+  'e17-horse-chestnut': 0.3,
+  'e18-lime-linden': 0.32,
+  'e20-field-maple': 0.32,
+  'e24-american-sycamore': 0.42,
+  'e27-live-oak': 0.4,
+  'e29-olive': 0.4,
+  'e35-japanese-zelkova': 0.35,
+};
+
 /**
  * Each species' share of leaves on its lower crown, down to its foot: without
  * it 70-90 % of a broadleaf's leaf area sat in the top two fifths, a tuft on
@@ -335,12 +350,12 @@ const STAND = { plumes: false, fullTexture: true, widthShare: 0.7, margin: 0.06,
 const MEADOW = { plumes: false, fullTexture: true, widthShare: 0.95, margin: 0.06, even: true };
 const GRASS_STRIP = { x: [-2.0, 2.0], z: [-0.5, 0.45] };
 export const MIXED_REEDS = {
-  'e11-reed-bed-clump': { blade: '#7E9058', texture: REED_STAND_URI, shape: { ...STAND, radius: 0.55, minShare: 0.6 }, rungs: { '': 6, '.lod0_hq': 10 } },
+  'e11-reed-bed-clump': { blade: '#7E9058', texture: REED_STAND_URI, heightShare: 0.72, shape: { ...STAND, radius: 0.95, minShare: 0.5, widthShare: 0.95 }, rungs: { '': 7, '.lod0_hq': 11 } },
   'f03-bank-reed-margin': {
     blade: '#7E9058', texture: REED_STAND_URI, keepBelowMm: 160,
     shape: { ...STAND, extent: { x: [-4.0, 4.0], z: [-1.8, 2.2] }, minShare: 0.38, widthShare: 0.95 }, rungs: { '': 30, '.lod0_hq': 44 },
   },
-  'f20-reed-stand': { blade: '#7E9058', texture: REED_STAND_URI, shape: { ...STAND, radius: 0.45, minShare: 0.6 }, rungs: { '': 6, '.lod0_hq': 10 } },
+  'f20-reed-stand': { blade: '#7E9058', texture: REED_STAND_URI, heightShare: 0.74, shape: { ...STAND, radius: 0.85, minShare: 0.5, widthShare: 0.95 }, rungs: { '': 7, '.lod0_hq': 11 } },
   'f48-grass-margin': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.4 }, rungs: { '': 22, '.lod0_hq': 32 } },
   'f48-grass-margin-b': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.3 }, rungs: { '': 20, '.lod0_hq': 30 } },
   'f48-grass-margin-c': { blade: '#869455', texture: MEADOW_GRASS_URI, shape: { ...MEADOW, extent: GRASS_STRIP, minShare: 0.5 }, rungs: { '': 18, '.lod0_hq': 28 } },
@@ -397,7 +412,7 @@ const srgbToLinear = (hex) =>
   });
 
 const buildReedRung = async (id, cad, reed, count) => {
-  const { blades, plumes } = reedClump({ ...reed.shape, height: cad.height, count }, seedOf(id) + count);
+  const { blades, plumes } = reedClump({ ...reed.shape, height: cad.height * (reed.heightShare ?? 1), count }, seedOf(id) + count);
   const doc = new Document();
   const buffer = doc.createBuffer();
   const mesh = doc.createMesh(id);
@@ -527,7 +542,7 @@ const main = async () => {
   await buildMixedReeds(prefixes);
   const built = [];
   for (const [base, plain] of Object.entries(SPECIES)) {
-    const habit = { ...plain, skirt: FULL_CROWNS[base] ?? 0 };
+    const habit = { ...plain, skirt: FULL_CROWNS[base] ?? 0, lobes: LOBES[base] ?? 0 };
     for (const id of [base, `${base}-autumn`]) {
       if (!fs.existsSync(path.join(TIER_E, `${id}.glb`))) continue;
       if (prefixes.length > 0 && !prefixes.some((p) => id.startsWith(p))) {
