@@ -1257,6 +1257,9 @@ colour and detail on top. reports/gfx/rep-61, rep-14, rep-124.
 | Prague 14 | 938 | 8.6 of 23, top 26% | 13.3 of 28, top 14% |
 | Hamburg 124 | 20 | 6.7 of 8, top 30% | unchanged (few blocks) |
 
+With block-ribbons and house-crossgables also on by default (2026-12-27, reports/gfx/rep3-*):
+Boston 61 28.7 effective of 42 models, top 9%; Prague 14 16.1 of 31, top 14%.
+
 #### Shaded brick, and wall-bounce (2026-12-26)
 
 A shaded brick wall read black. Unpicked with `-flag` shots on Boston 61: with `regional-buildings`
