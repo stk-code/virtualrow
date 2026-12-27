@@ -61,7 +61,7 @@ def d_osm_residential_medium():  # 14 x 10 x 13
         for xo in (-5000, -1700, 1700, 5000):
             p.append((box(900,80,1400,(xo,5020,z)), OSM_COM_GLAZE))    # window strip
     p.append((box(1800,300,2600,(0,5100,1300)), OSM_RES_TRIM))         # entrance surround
-    p.append((box(1400,200,2300,(0,5150,1150)), OSM_HOUSE_DOOR))
+    p.append((box(1400,200,2300,(0,5190,1150)), OSM_HOUSE_DOOR))
     return "d-osm","14000 x 10000 x 13000mm (OSM residential medium)",p
 
 def d_osm_residential_large():  # 18 x 14 x 25
@@ -75,7 +75,7 @@ def d_osm_residential_large():  # 18 x 14 x 25
             for xo in range(-7000, 7001, 2300):
                 p.append((box(1400,80,1600,(xo,yo,z)), OSM_COM_GLAZE))
     p.append((box(2400,300,2600,(0,7150,1300)), OSM_RES_TRIM))         # street entrance
-    p.append((box(1800,200,2300,(0,7200,1150)), OSM_HOUSE_DOOR))
+    p.append((box(1800,200,2300,(0,7240,1150)), OSM_HOUSE_DOOR))
     return "d-osm","18000 x 14000 x 25000mm (OSM residential large)",p
 
 # --- commercial: block + glazing bands + parapet, no visible pitched roof ---
@@ -271,7 +271,7 @@ def d_osm_church_medium():  # 12 x 7 x 15
     p.append((box(120,900,300,(-5500,0,21500)), OSM_CH_CROSS))
     # arched entrance
     p.append((box(1800,300,2600,(2000,3650,1300)), OSM_RES_TRIM))
-    p.append((box(1400,200,2300,(2000,3700,1150)), OSM_HOUSE_DOOR))
+    p.append((box(1400,200,2300,(2000,3740,1150)), OSM_HOUSE_DOOR))
     for xo in (-1500, 1500, 5500):
         p.append((box(700,80,2200,(xo,3580,3100)), OSM_COM_GLAZE))     # lancets along nave
     return "d-osm","12000 x 7000 x 15000mm (OSM church medium)",p
@@ -299,7 +299,7 @@ def d_osm_church_large():  # 20 x 10 x 32 (nave + aisles + west tower + spire)
         p.append((box(600,80,2400,(xo,5080,3000)), OSM_COM_GLAZE))
     # arched west entrance under tower
     p.append((box(2400,300,3400,(-7500,3700,1700)), OSM_RES_TRIM))
-    p.append((box(1800,200,3000,(-7500,3750,1500)), OSM_HOUSE_DOOR))
+    p.append((box(1800,200,3000,(-7500,3790,1500)), OSM_HOUSE_DOOR))
     return "d-osm","20000 x 10000 x 32000mm (OSM church large)",p
 
 # --- `kit-facades` (docs/graphics-roadmap.md) ---
@@ -663,7 +663,7 @@ def _residential_medium(form, cross=False):
         for xo in (-5000, -1700, 1700, 5000):
             p.append((box(900, 80, 1400, (xo, 5020, z)), OSM_COM_GLAZE))
     p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
-    p.append((box(1400, 200, 2300, (0, 5150, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(1400, 200, 2300, (0, 5190, 1150)), OSM_HOUSE_DOOR))
     if form == "gable":
         # The ridge along the block, 4 m up, with 300 mm eaves at the ends.
         p.append((_block_profile([(-d / 2 - 300, wall - 240), (0, wall + 4000), (d / 2 + 300, wall - 240)], w + 600), OSM_RES_ROOF))
@@ -775,7 +775,7 @@ def d_osm_residential_large_balconies():  # 18 x 14 x 25
                     p.append((box(2800, 1300, 200, (xo, y, floor)), OSM_RES_TRIM))              # slab
                     p.append((box(2800, 100, 1000, (xo, ys * (d / 2 + 1250), floor + 600)), OSM_RES_TRIM))  # front
     p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
-    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(1800, 200, 2300, (0, 7240, 1150)), OSM_HOUSE_DOOR))
     p.append((box(w + 400, d + 400, 600, (0, 0, wall + 300)), OSM_RES_TRIM))      # parapet cornice
     return "d-osm","18400 x 16600 x 24600mm (OSM residential large, balconies)",p
 
@@ -826,7 +826,7 @@ def d_osm_residential_large_setback():  # 18 x 14 x 25
             for xo in range(-7000, 7001, 2300):
                 p.append((pane(xo, yo - 50 if yo > 0 else yo + 50, z, 1400, 1600), OSM_COM_GLAZE))
     p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
-    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(1800, 200, 2300, (0, 7240, 1150)), OSM_HOUSE_DOOR))
     p.append((box(w + 300, d + 300, 300, (0, 0, wall + 150)), OSM_RES_TRIM))      # terrace slab edge
     for sy in (-1, 1):                                                           # terrace rail
         p.append((box(w, 80, 1000, (0, sy * (d / 2 - 40), wall + 800)), OSM_RES_TRIM))
@@ -892,7 +892,7 @@ def _residential_large(form):
             for xo in range(-7000, 7001, 2300):
                 p.append((box(1400, 80, 1600, (xo, yo, z)), OSM_COM_GLAZE))
     p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
-    p.append((box(1800, 200, 2300, (0, 7200, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(1800, 200, 2300, (0, 7240, 1150)), OSM_HOUSE_DOOR))
     if form == "flat":
         p.append((box(w + 400, d + 400, 600, (0, 0, wall + 300)), OSM_RES_TRIM))  # parapet cornice
     elif form == "hip":
