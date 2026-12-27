@@ -522,6 +522,8 @@ export interface EngineRouteOptions {
   houseBalconies?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
+  /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */
+  houseDormers?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant (`scenery/buildingKit.ts`). */
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on flat roofs (`scenery/roofClutter.ts`). */

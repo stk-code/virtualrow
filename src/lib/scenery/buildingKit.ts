@@ -48,6 +48,7 @@ import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
 import { blockOrielId } from './blockOriels';
+import { houseDormerId } from './houseDormers';
 import { roofClutterFor } from './roofClutter';
 import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
@@ -222,6 +223,8 @@ export interface BuildingKitOptions {
   houseBalconies?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
+  /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
+  houseDormers?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant. */
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on the flat blocks' roofs. */
@@ -261,6 +264,7 @@ export const buildingSpecToKitInstance = (
     ribbons: options.ribbons === true,
     houseBalconies: options.houseBalconies === true,
     blockOriels: options.blockOriels === true,
+    houseDormers: options.houseDormers === true,
     rowVariety: options.rowVariety === true,
     repeat: false,
   });
@@ -304,7 +308,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-balconies` — some of those still plain take balconies.
   const balconied = options.houseBalconies === true ? houseBalconyId(crossed, id) : crossed;
   // `block-oriels` — some pitched seven-storey blocks take bay windows.
-  const oriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
+  const blockOriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
+  // `house-dormers` — some hip or gable houses still plain take dormers.
+  const oriel = options.houseDormers === true ? houseDormerId(blockOriel, id) : blockOriel;
   // `masonry-commercial` — half the commercial blocks in masonry.
   const masonry = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
   // `block-setbacks` — a third of the flat large blocks step their top storey back.

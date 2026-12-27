@@ -1185,3 +1185,28 @@ def d_osm_residential_large_hip_oriel_lod1():
 
 def d_osm_residential_large_mansard_oriel_lod1():
     return "d-osm","18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels, LOD1)",_residential_large_lod1("mansard") + _block_oriels_lod1(14000, 24000)
+
+
+def _house_dormers(w, d, wall):
+    """`house-dormers` — two dormers on the street side of the three-storey
+    house's hip or gable roof, over its middle bays: a cheek-walled box with
+    a small hipped cap and a window in its face (the roofs of Boston, Hamburg
+    and the north-German town)."""
+    p = []
+    y = d / 2 - 1400
+    for xo in (-1700, 1700):
+        p.append((box(1400, 1600, 1600, (xo, y, wall + 900)), OSM_RES_TRIM))
+        p.append((_hip(1700, 1900, wall + 1650, 600, xo, y), OSM_RES_ROOF))
+        p.append((box(800, 80, 900, (xo, y + 820, wall + 950)), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_medium_dormers():
+    return "d-osm","14800 x 10800 x 13150mm (OSM residential medium, dormers)",d_osm_residential_medium()[2] + _house_dormers(14000, 10000, 10000)
+
+def d_osm_residential_medium_gable_dormers():
+    return "d-osm","14600 x 10600 x 14900mm (OSM residential medium, gable roof, dormers)",_residential_medium("gable") + _house_dormers(14000, 10000, 10000)
+
+d_osm_residential_medium_dormers = _with_facades(d_osm_residential_medium_dormers,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_gable_dormers = _with_facades(d_osm_residential_medium_gable_dormers,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10340804,
+  "totalBytes": 10377420,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1890,6 +1890,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-dormers": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.glb",
+      "bytes": 16972,
+      "triangles": 284,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.4,
+        "maxX": 7.4,
+        "minZ": -5.3998,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 10.7995,
+        "radius": 7.4,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.lod0_hq.glb",
+        "bytes": 58580,
+        "triangles": 4328
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.far.glb",
+        "bytes": 2884,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-flat": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-flat.glb",
       "bytes": 24332,
@@ -1969,6 +1996,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-cross.far.glb",
         "bytes": 4996,
         "triangles": 32
+      }
+    },
+    "d-osm-residential-medium-gable-dormers": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.glb",
+      "bytes": 19644,
+      "triangles": 300,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.3,
+        "maxX": 7.3,
+        "minZ": -5.3001,
+        "maxZ": 5.3001,
+        "extentX": 14.6,
+        "extentZ": 10.6001,
+        "radius": 7.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.lod0_hq.glb",
+        "bytes": 59908,
+        "triangles": 4248
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.far.glb",
+        "bytes": 2756,
+        "triangles": 18
       }
     },
     "d-osm-residential-medium-gable-oriel": {

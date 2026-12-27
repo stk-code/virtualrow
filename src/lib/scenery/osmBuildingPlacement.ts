@@ -37,6 +37,7 @@ export interface OsmBuildingOptions {
   readonly blockRibbons?: boolean | undefined;
   readonly houseBalconies?: boolean | undefined;
   readonly blockOriels?: boolean | undefined;
+  readonly houseDormers?: boolean | undefined;
   readonly rowVariety?: boolean | undefined;
   readonly roofClutter?: boolean | undefined;
   readonly townAprons?: boolean | undefined;
@@ -91,6 +92,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     ribbons: options.blockRibbons === true,
     houseBalconies: options.houseBalconies === true,
     blockOriels: options.blockOriels === true,
+    houseDormers: options.houseDormers === true,
     rowVariety: options.rowVariety === true,
     roofClutter: options.roofClutter === true,
     aprons: options.townAprons === true,

@@ -370,6 +370,7 @@
     blockRibbons: graphicsFlags()['block-ribbons'],
     houseBalconies: graphicsFlags()['house-balconies'],
     blockOriels: graphicsFlags()['block-oriels'],
+    houseDormers: graphicsFlags()['house-dormers'],
     rowVariety: graphicsFlags()['row-variety'],
     roofClutter: graphicsFlags()['roof-clutter'],
     townAprons: graphicsFlags()['town-aprons'],

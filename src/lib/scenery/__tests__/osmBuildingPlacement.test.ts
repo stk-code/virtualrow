@@ -37,6 +37,13 @@ describe('placeOsmBuildings', () => {
     expect([...all].filter((id) => id.includes('-oriel-') || id.includes('-cross-'))).toEqual([]);
   });
 
+  it('gives some plain gabled houses dormers with `house-dormers`, never a balconied one', () => {
+    expect(ids({ regionalRoofs: true, houseDormers: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-dormers']));
+    const all = ids({ regionalRoofs: true, houseBalconies: true, houseDormers: true });
+    expect(all.has('d-osm-residential-medium-gable-balconies') && all.has('d-osm-residential-medium-gable-dormers')).toBe(true);
+    expect([...all].some((id) => id.includes('balconies-dormers'))).toBe(false);
+  });
+
   it('gives some pitched large blocks bay windows with `block-oriels`, none without', () => {
     const tall: BuildingSpec[] = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 26 }));
     const tallIds = (options: OsmBuildingOptions): Set<string> =>

@@ -599,6 +599,16 @@ LOD1_MODELS.update({
     "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel_lod1,
 })
 
+# `house-dormers` — the three-storey hip or gable house with dormers on its street roof.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_dormers,
+    d_osm_residential_medium_gable_dormers,
+)
+MODELS.update({
+    "d-osm-residential-medium-dormers": d_osm_residential_medium_dormers,
+    "d-osm-residential-medium-gable-dormers": d_osm_residential_medium_gable_dormers,
+})
+
 # `house-balconies` — the three-storey block with balconies on its front.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_balconies,
