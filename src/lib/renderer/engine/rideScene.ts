@@ -110,6 +110,7 @@ import { createSceneryPass } from './sceneryPass';
 import { recordClearance } from './clearance';
 import { createPixelProbe } from './pixelProbe';
 import { createFrameGrab } from './frameGrab';
+import { claimCanvas } from './canvasOwner';
 import { clearRenderStats } from '../renderStats';
 
 import { warmMipPipelines } from './textures';
@@ -122,7 +123,7 @@ import type { SceneryProfile } from '../../adapters/routeEnrichmentService';
 import { createShadowStage, type ShadowTelemetry } from './shadowStage';
 import { antialiasWithTaa, postFxaaFor, taaOn } from './msaa';
 import { measureAttachAsync } from './attachMeasure';
-import { chromaticAberrationEnabled, cloudsDrawn, resolvedTier, tierCapsFor, withWaterSsr } from './tierCaps';
+import { chromaticAberrationEnabled, resolvedTier, tierCapsFor } from './tierCaps';
 import { publishSpeedMps, type TelemetryHandles } from './telemetry';
 import { localPresenceUpdate, publishCameraTelemetry, publishRowerTelemetry } from './rowerTelemetry';
 import { measureBoatSpeed, type SpeedClock } from './boatSpeed';
@@ -196,6 +197,8 @@ export const createRideScene = async (
     alphaMode: 'opaque',
     usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
   });
+  // #1658 — draw only while no newer scene has configured this canvas.
+  const canvasClaim = claimCanvas(canvas);
   const pixelProbe = opts.testMode ? createPixelProbe(device) : null;
   const frameGrab = createFrameGrab(device);
   // #573 P8 — the lit passes render into an HDR offscreen target; PostFxPass
@@ -253,7 +256,7 @@ export const createRideScene = async (
     isLand: islandLand(isSceneryRoute(opts.route) ? opts.route.lakePolygons : undefined),
   });
   const stripEdgesForProgress = parallelLegs.edgesForProgress;
-  const tierCaps = withWaterSsr(tierCapsFor(opts.tier), opts.graphicsFeatures);
+  const tierCaps = tierCapsFor(opts.tier);
   const polygonLakesRaw =
     isSceneryRoute(opts.route) && opts.route.lakePolygons ? opts.route.lakePolygons : [];
   // #493 Phase 5 / FR9 / AC7 — decimate each outer ring to the tier's
@@ -625,7 +628,7 @@ export const createRideScene = async (
       }),
   );
   // #890 FR3 — buildings draw as kit meshes in `sceneryMeshPass`.
-  const cloudsPassPending = cloudsDrawn(opts.tier, opts.graphicsFeatures)
+  const cloudsPassPending = tierCaps.drawClouds
     ? createCloudsPass({ device, format, frameUniforms, lightingUniforms, graphics: opts.graphicsFeatures })
     : Promise.resolve(null);
   // #574 rain overlay: on only when the tier allows it AND the dev has
@@ -902,7 +905,7 @@ export const createRideScene = async (
   let resumePending = false;
 
   const drawFrame = (xrFrame: XRFrame | null = null): void => {
-    if (disposed) return;
+    if (disposed || !canvasClaim.owns()) return;
     const drawStartMs = now();
     const realDtMs = lastDrawMs < 0 ? 0 : drawStartMs - lastDrawMs;
     lastDrawMs = drawStartMs;
@@ -1381,6 +1384,7 @@ export const createRideScene = async (
     dispose() {
       if (disposed) return;
       disposed = true;
+      canvasClaim.release();
       streaming.dispose();
       graph.dispose();
       waterMotion.dispose();

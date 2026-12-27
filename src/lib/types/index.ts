@@ -716,6 +716,7 @@ declare global {
       | 'medium'
       | 'high'
       | 'extra-high'
+      | 'ultra'
       | 'auto';
     /**
      * The live WorkoutService, exposed only under __PLAYWRIGHT_TESTING so an

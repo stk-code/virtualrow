@@ -43,6 +43,13 @@ describe('autoTierDowngrade (#1149 FR5)', () => {
     expect(demote.state.breachedSinceMs).toBeNull();
   });
 
+  it('steps down through every tier once and stops at the lowest', () => {
+    const seen = [TIER_ORDER.at(-1)!];
+    for (let i = 0; i < TIER_ORDER.length; i += 1) seen.push(oneStepDown(seen.at(-1)!));
+    expect(seen.slice(0, TIER_ORDER.length)).toEqual([...TIER_ORDER].reverse());
+    expect(seen.at(-1)).toBe(TIER_ORDER[0]);
+  });
+
   it('a recovery sample clears the breach clock', () => {
     let state = initialAutoDowngradeState('medium');
     state = applyCpuSample(state, { p95CpuMs: 50, nowMs: 0 }).state;

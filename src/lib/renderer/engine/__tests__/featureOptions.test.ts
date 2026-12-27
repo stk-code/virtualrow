@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { DEFAULT_GRAPHICS_FEATURES, GRAPHICS_FEATURE_IDS, type GraphicsFeature } from '../../../scene/graphicsFeatures';
-import { coursePlacementFeatures, postFxFeatures, sceneryLoaderFeatures } from '../featureOptions';
+import { coursePlacementFeatures, hullSitFor, postFxFeatures, sceneryLoaderFeatures } from '../featureOptions';
 
 const only = (...ids: GraphicsFeature[]) => ({ ...DEFAULT_GRAPHICS_FEATURES, ...Object.fromEntries(ids.map((id) => [id, true])) });
 
@@ -42,6 +42,16 @@ describe('sceneryLoaderFeatures', () => {
     expect(sceneryLoaderFeatures(only('treeline-cards')).treeline).toBe('cards');
     expect(sceneryLoaderFeatures(only()).woodhill).toBe(false);
     expect(sceneryLoaderFeatures(only('woodhill-cards')).woodhill).toBe('cards');
+  });
+});
+
+describe('hullSitFor', () => {
+  it('sinks only the puppet\'s hull, whichever figure rows it', () => {
+    expect(hullSitFor(undefined)).toBeUndefined();
+    expect(hullSitFor(only())).toBeUndefined();
+    const sit = hullSitFor(only('puppet-rower'));
+    expect(sit).toBeGreaterThan(0);
+    expect(hullSitFor(only('puppet-felt'))).toBe(sit);
   });
 });
 

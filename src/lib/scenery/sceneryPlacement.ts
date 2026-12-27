@@ -14,6 +14,7 @@
  * rotation for a fixed route + seed.
  */
 
+import type { PerformanceMode } from '../domain/performanceTier';
 import { bankReliefRamp } from '../renderer/plan/bankRelief';
 import type { RouteCurve } from '../renderer/math/curve';
 import { vec3 } from '../renderer/math/vec3';
@@ -131,9 +132,9 @@ export const pick = (ids: SceneryModelId[], seed: number): SceneryModelId | null
   ids.length === 0 ? null : ids[Math.floor(seededRandom(seed) * ids.length)]!;
 
 /** Mirror of `src/lib/scene/sceneryPlacement.ts`'s `SCENERY_BUDGET`. */
-export type PerformanceMode = 'basic' | 'low' | 'medium' | 'high' | 'extra-high';
+export type { PerformanceMode };
 const SCENERY_BUDGET: Record<PerformanceMode, number> = {
-  basic: 0.4, low: 0.5, medium: 0.7, high: 0.85, 'extra-high': 1,
+  basic: 0.4, low: 0.5, medium: 0.7, high: 0.85, 'extra-high': 1, ultra: 1,
 };
 export const budgetFor = (mode: PerformanceMode): number => SCENERY_BUDGET[mode] ?? SCENERY_BUDGET.medium;
 
@@ -143,7 +144,7 @@ export const budgetFor = (mode: PerformanceMode): number => SCENERY_BUDGET[mode]
  * length (one every ~450 m on the demo, every 1.3 km on a 20 km course).
  */
 export const STATION_SPACING_METRES: Record<PerformanceMode, number> = {
-  basic: 60, low: 45, medium: 35, high: 28, 'extra-high': 22,
+  basic: 60, low: 45, medium: 35, high: 28, 'extra-high': 22, ultra: 18,
 };
 /** Fewest stations on any route at medium; scaled by spacing on other tiers. */
 export const MIN_STATIONS_AT_MEDIUM = 6;
