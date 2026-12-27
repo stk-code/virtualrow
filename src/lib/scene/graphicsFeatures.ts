@@ -777,7 +777,7 @@ const FEATURE_INFO = {
   'glass-occlusion': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Windows looking out level reflect the street and facades opposite, not open sky, and the rooms behind are dimmer, so glass reads darker than the wall as it does by day',
   },
   'shop-glass': {

@@ -1169,6 +1169,11 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### glass-occlusion graduated (2026-12-27)
+
+Owner's decision: `glass-occlusion` is **ready** from `medium`. A real-GPU frame-pacing run
+(Radeon VII, Vulkan) passed every tier's 90 s row, 7.8 minutes in all.
+
 #### glass-occlusion (2026-12-27)
 
 `glass-occlusion` (added to the plan, **experimental**, from `medium`): a before/after sheet of the
