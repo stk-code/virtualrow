@@ -46,6 +46,8 @@ import type { TelemetryHandles } from './telemetry';
 import { isSceneryRoute, turnBuoysOf } from './rideSceneTypes';
 import type { CourseRamps } from './courseRamps';
 import { authoredSpansOf, coveredBySpan, isGenericSpan } from '../../scenery/spanCover';
+import { BUILT_IN_FOOTPRINT_LOOKUP } from '../../scenery/sceneryFootprints';
+import { clearTreesInBuildings } from '../../scenery/treeClear';
 import { clearBuildingsUnderLandmarks, type LandmarkFootprint } from '../../scenery/landmarkClear';
 
 /** The kit's course models: every scene registers them, whether a route places one or not. */
@@ -121,6 +123,8 @@ export interface CoursePlacementInput {
   kitTextured?: boolean;
   /** `landmark-clear` — no OSM kit building is drawn on a venue model's footprint (`landmarkClear.ts`). */
   landmarkClear?: boolean;
+  /** `tree-clear` — no tree is drawn in or against a building (`treeClear.ts`). */
+  treeClear?: boolean;
   /** `venue-facing` — the venue models (tier R) on the bank turned to face the river (`composeCourseExtras`). */
   venueFacing?: boolean;
   /**
@@ -577,9 +581,10 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
     }
     return mats;
   };
-  const sceneryInstanceMats = mergeSceneryInstances([
+  const placedMats = mergeSceneryInstances([
     courseFurnitureInstanceMats,
     input.landmarkClear === true ? clearBuildingsUnderLandmarks(routeGlbInstanceMats, landmarks).kept : routeGlbInstanceMats,
   ]);
+  const sceneryInstanceMats = input.treeClear === true ? clearTreesInBuildings(placedMats, BUILT_IN_FOOTPRINT_LOOKUP).kept : placedMats;
   return { sceneryInstanceMats, sceneryInstancesFor, ceilingAt, rejectedOnWater };
 };

@@ -382,6 +382,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A tidal flat is brown mud and a beach is dark and wet at the water, not a white strip along the bank',
   },
+  'card-edge': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'A leaf card seen nearly edge-on fades out instead of smearing its leaves into one long blade',
+  },
   'species-tone': {
     minTier: 'basic',
     phase: 2,
@@ -779,6 +785,12 @@ const FEATURE_INFO = {
     phase: 3,
     status: 'ready',
     summary: 'The venue landmarks on the bank face the river: seawalls show their stone, boathouses their bays and docks, instead of their backs',
+  },
+  'tree-clear': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'No tree grows through a house: one standing in a building or right against its wall is not drawn',
   },
   'landmark-clear': {
     minTier: 'basic',

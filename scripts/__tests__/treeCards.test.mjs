@@ -30,6 +30,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EVERGREEN_KIT_IDS } from '../../src/lib/scenery/vegetationPalette';
 
+const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const oak = { height: 18, crownRadius: 8, trunkShare: 0.25, limbs: 6, spread: 0.8 };
 
 describe('treeGen', () => {
@@ -538,6 +539,20 @@ describe('full crowns', () => {
     }), { numRuns: 20 });
   });
 
+  it('every branch starts on another, down to the ground', () => {
+    for (const lobes of [0, 0.4]) {
+      for (let seed = 1; seed <= 12; seed += 1) {
+        const { segments } = growTree({ ...lime, skirt: 0.48, lobes }, seed, 1100);
+        for (const g of segments) {
+          if (g.a.every((v) => v === 0)) continue;
+          expect(segments.some((o) => o !== g && (len3(o.b, g.a) < 1e-6 || len3(o.a, g.a) < 1e-6) && (o.b !== g.b))).toBe(true);
+        }
+        const limbs = segments.filter((g) => g.generation === 1);
+        for (const l of limbs) expect(segments.some((o) => o.generation === 0 && len3(o.b, l.a) < 1e-6)).toBe(true);
+      }
+    }
+  });
+
   it('lobes pull cards in, never out, unevenly, and repeat for a seed', () => {
     const smooth = growTree({ ...lime, skirt: 0.48 }, 7, 1100);
     const lobed = growTree({ ...lime, skirt: 0.48, lobes: 0.4 }, 7, 1100);
@@ -549,6 +564,9 @@ describe('full crowns', () => {
       expect(share).toBeGreaterThanOrEqual(0.6 - 1e-9);
     }
     expect(Math.max(...shares) - Math.min(...shares)).toBeGreaterThan(0.15);
+    // The wood goes with the leaves; the trunk's foot stays where it stands.
+    expect(lobed.segments).not.toEqual(smooth.segments);
+    expect(lobed.segments[0]).toEqual(smooth.segments[0]);
   });
 
   it('leaves the umbrella trees as they are', () => {

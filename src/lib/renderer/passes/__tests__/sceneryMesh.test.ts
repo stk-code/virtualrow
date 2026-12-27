@@ -768,11 +768,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst CARD_EDGE: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst CARD_EDGE: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -1603,5 +1603,22 @@ describe('card-shade', () => {
     expect(from).toBeGreaterThan(0);
     expect(clamp).toBeGreaterThan(from);
     expect(card).toBeGreaterThan(clamp);
+  });
+});
+
+describe('card-edge', () => {
+  it('cuts an edge-on card alike in the depth pre-pass and the lit pass, and only under the flag', () => {
+    const calls = sceneryMeshWgsl.match(/cardEdgeOn\(/g) ?? [];
+    expect(calls).toHaveLength(3); // the function, the shared cut, the lit pass
+    expect(sceneryMeshWgsl).toContain('if (!CARD_EDGE) { return false; }');
+  });
+
+  it('starts well past a card facing the eye', () => {
+    // A card turned by an angle: its texels stretch by 1 / cos, so the ratio is cos + 1 / cos.
+    const stretch = (degrees: number) => Math.cos((degrees * Math.PI) / 180) + 1 / Math.cos((degrees * Math.PI) / 180);
+    const from = Number(/CARD_EDGE_FROM: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
+    const to = Number(/CARD_EDGE_TO: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
+    expect(stretch(70)).toBeLessThan(from);
+    expect(stretch(84)).toBeGreaterThan(to);
   });
 });

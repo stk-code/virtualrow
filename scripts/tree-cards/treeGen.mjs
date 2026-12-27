@@ -160,7 +160,9 @@ export const growSkeleton = (shape, seed) => {
   let prevR = s.trunkRadius;
   for (let i = 1; i <= 3; i += 1) {
     const t = i / 3;
-    const p = add(scale(trunkTop, t), [(r() - 0.5) * 0.15, 0, (r() - 0.5) * 0.15]);
+    const kink = [(r() - 0.5) * 0.15, 0, (r() - 0.5) * 0.15];
+    // The last piece ends where the limbs start.
+    const p = i === 3 ? trunkTop : add(scale(trunkTop, t), kink);
     const rad = s.trunkRadius + (trunkTopRadius - s.trunkRadius) * t;
     segments.push({ a: prev, b: p, ra: prevR, rb: rad, generation: 0 });
     prev = p;
@@ -208,6 +210,8 @@ export const growSkeleton = (shape, seed) => {
     const startY = trunkTop[1] + (s.excurrent ? (i / s.limbs) * crownHeight * 0.55 : r() * crownHeight * 0.08);
     // Up the leader (excurrent), or round the trunk top: never off the stem.
     const start = [trunkTop[0], startY, trunkTop[2]];
+    // A limb above the trunk's top stands on a piece of stem, not on air.
+    if (!s.excurrent && startY > trunkTop[1]) segments.push({ a: trunkTop, b: start, ra: trunkTopRadius, rb: trunkTopRadius * 0.8, generation: 0 });
     const taper = s.excurrent ? 1 - 0.6 * ((startY - trunkTop[1]) / Math.max(crownHeight, 1e-3)) : 1;
     grow(start, dir, limbLength * taper * (0.8 + r() * 0.4), trunkTopRadius * (s.excurrent ? 0.4 : 0.62), 1);
   }
@@ -443,33 +447,45 @@ const shift = (skeleton, offset) => ({
  */
 /**
  * Lobes: a broadleaf's crown bulges over each big limb and falls in between
- * them, where the twigs' even spread filled one smooth ball. Pulls each card
- * in toward the crown's middle by up to `lobes` of its way, by a smooth
- * seeded noise of its direction, and never out, so the footprint holds.
+ * them, where the twigs' even spread filled one smooth ball. A point in a
+ * hollow is pulled toward the crown's middle by up to `lobes` of its way, by a
+ * smooth seeded noise of its direction, never out, so the footprint holds;
+ * about half the crown keeps its full reach. Branches and leaves take the same
+ * pull, so no twig is left standing bare. It fades to nothing at the crown's
+ * foot, which leaves the trunk alone.
  */
-export const lobeCards = (cards, envelope, lobes, seed) => {
-  if (!(lobes > 0)) return cards;
+export const lobePull = (envelope, lobes, seed) => {
+  if (!(lobes > 0)) return (p) => p;
   const r = rng(seed ^ 0x6d2b79f5);
   const waves = Array.from({ length: 5 }, () => {
     const a = r() * Math.PI * 2;
     const y = r() * 2 - 1;
-    const k = 2.6 + r() * 2.4;
+    const k = 3 + r() * 3;
     const h = Math.sqrt(1 - y * y);
     return { d: [Math.cos(a) * h * k, y * k, Math.sin(a) * h * k], p: r() * Math.PI * 2 };
   });
-  return cards.map((card) => {
-    const rel = sub(card.centre, envelope.centre);
-    const dir = norm(rel.map((v, i) => v / envelope.radii[i]));
+  const foot = envelope.centre[1] - envelope.radii[1];
+  return (p) => {
+    const rel = sub(p, envelope.centre);
+    const scaled = rel.map((v, i) => v / envelope.radii[i]);
+    if (len(scaled) < 1e-6) return p;
+    const dir = norm(scaled);
     const n = waves.reduce((t, w) => t + Math.sin(dir[0] * w.d[0] + dir[1] * w.d[1] + dir[2] * w.d[2] + w.p), 0) / waves.length;
-    const keep = 1 - lobes * Math.min(1, Math.max(0, 0.5 - n));
-    return { ...card, centre: add(envelope.centre, rel.map((v) => v * keep)) };
-  });
+    const rise = Math.min(1, Math.max(0, (p[1] - foot) / (envelope.radii[1] * 0.6)));
+    const hollow = Math.min(1, Math.max(0, -n * 2)) * rise * rise * (3 - 2 * rise);
+    return hollow === 0 ? p : add(envelope.centre, rel.map((v) => v * (1 - lobes * hollow)));
+  };
 };
 
 /** {@link growCrown} with its lobes (`lobes`, 0 for a smooth crown). */
 export const growTree = (shape, seed, budget) => {
   const tree = growCrown(shape, seed, budget);
-  return { ...tree, cards: lobeCards(tree.cards, tree.envelope, shape.lobes ?? 0, seed) };
+  const pull = lobePull(tree.envelope, shape.lobes ?? 0, seed);
+  return {
+    ...tree,
+    segments: tree.segments.map((g) => ({ ...g, a: pull(g.a), b: pull(g.b) })),
+    cards: tree.cards.map((c) => ({ ...c, centre: pull(c.centre) })),
+  };
 };
 
 const growCrown = (shape, seed, budget) => {

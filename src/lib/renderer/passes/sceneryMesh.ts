@@ -621,6 +621,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `card-shade` — a leaf card keeps the light and dark painted in it.
   `const CARD_SHADE: bool = ${graphics?.['card-shade'] === true};\n` +
   `const CARD_SHADE_GAIN: f32 = ${CARD_SHADE_GAIN.toFixed(2)};\n` +
+  // `card-edge` — a leaf card seen edge-on fades instead of smearing.
+  `const CARD_EDGE: bool = ${graphics?.['card-edge'] === true};\n` +
   // `kit-ground-season` — the kit grass takes the bank's seasonal ground tint.
   `const KIT_GROUND_SEASON: bool = ${graphics?.['kit-ground-season'] === true};\n` +
   // `winter-bare` — fewer winter leaf cells near the camera, darkened to twigs.
