@@ -16,6 +16,8 @@ import {
   envelopeDepth,
   growSkeleton,
   growSkirt,
+  lobePull,
+  gatherLooseCards,
   shapeWood,
   growTree,
   placeCards,
@@ -570,7 +572,8 @@ describe('full crowns', () => {
     const lobed = growTree({ ...lime, skirt: 0.48, lobes: 0.4 }, 7, 1100);
     expect(growTree({ ...lime, skirt: 0.48, lobes: 0.4 }, 7, 1100)).toEqual(lobed);
     expect(lobed.cards.length).toBe(smooth.cards.length);
-    const shares = lobed.cards.map((c, i) => envelopeDepth(lobed.envelope, c.centre) / envelopeDepth(smooth.envelope, smooth.cards[i].centre));
+    const pull = lobePull(smooth.envelope, 0.4, 7);
+    const shares = smooth.cards.map((c) => envelopeDepth(smooth.envelope, pull(c.centre)) / envelopeDepth(smooth.envelope, c.centre));
     for (const share of shares) {
       expect(share).toBeLessThanOrEqual(1 + 1e-9);
       expect(share).toBeGreaterThanOrEqual(0.6 - 1e-9);
@@ -646,7 +649,7 @@ describe('a mounded reed stand', () => {
   it('is dark at the foot and light at the tips; a flat stand carries no shade', () => {
     const { ao, positions } = quadMesh(stand(0.45), { u0: 0, tw: 1 });
     for (let v = 0; v < ao.length; v += 1) {
-      if (positions[v * 3 + 1] < 1e-6) expect(ao[v]).toBeLessThan(110);
+      if (positions[v * 3 + 1] < 1e-6) expect(ao[v]).toBeLessThan(140);
       else expect(ao[v]).toBeGreaterThan(200);
     }
     expect(quadMesh(stand(0), { u0: 0, tw: 1 }).ao).toBeUndefined();
@@ -673,5 +676,28 @@ describe('shaped wood', () => {
     const above = wood.filter((g) => g.generation === 0 && g.a[1] > 2);
     for (const g of above) expect(g.ra).toBeLessThanOrEqual(tree.segments[0].ra);
     for (const g of wood) expect(g.b[1]).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('loose leaf clusters', () => {
+  const envelope = { centre: [0, 10, 0], radii: [6, 6, 6] };
+  const card = (x, y) => ({ centre: [x, y, 0], size: 2 });
+
+  it('brings a cluster hanging alone back to the crown and leaves the rest where they are', () => {
+    const crown = [card(0, 12), card(0.8, 12.4), card(-0.8, 12.4), card(0, 13)];
+    const out = gatherLooseCards([...crown, card(0, 19)], envelope);
+    expect(out.slice(0, 4)).toEqual(crown);
+    expect(out[4].centre[1]).toBeLessThan(14.5);
+    expect(out[4].centre[1]).toBeGreaterThan(13);
+  });
+
+  it('a light rung of a real habit has none left hanging', () => {
+    for (let seed = 1; seed <= 8; seed += 1) {
+      const { cards } = growTree({ height: 14, crownRadius: 6, limbs: 5, spread: 0.7, trunkShare: 0.2, lobes: 0.3 }, seed, 110);
+      for (const c of cards) {
+        const near = Math.min(...cards.filter((o) => o !== c).map((o) => len3(o.centre, c.centre)));
+        expect(near).toBeLessThan(c.size);
+      }
+    }
   });
 });

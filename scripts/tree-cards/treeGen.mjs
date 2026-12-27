@@ -527,6 +527,30 @@ export const lobePull = (envelope, lobes, seed) => {
   };
 };
 
+/** How near its next cluster a leaf cluster must be, in its own sizes. */
+const LOOSE_CARD = 0.62;
+
+/**
+ * No leaf cluster on its own in the sky: a light rung has few, large cards,
+ * and one on a lone twig hung over the crown with daylight all round it. A
+ * card with no neighbour within {@link LOOSE_CARD} of its size moves toward
+ * the crown's middle until it touches one. Deterministic.
+ */
+export const gatherLooseCards = (cards, envelope) => {
+  const out = cards.map((c) => ({ ...c }));
+  const nearest = (i) => {
+    let best = Infinity;
+    for (let k = 0; k < out.length; k += 1) if (k !== i) best = Math.min(best, len(sub(out[k].centre, out[i].centre)));
+    return best;
+  };
+  for (let i = 0; i < out.length; i += 1) {
+    for (let step = 0; step < 12 && nearest(i) > out[i].size * LOOSE_CARD; step += 1) {
+      out[i].centre = add(out[i].centre, scale(sub(envelope.centre, out[i].centre), 0.08));
+    }
+  }
+  return out;
+};
+
 /** {@link growCrown} with its lobes (`lobes`, 0 for a smooth crown). */
 export const growTree = (shape, seed, budget) => {
   const tree = growCrown(shape, seed, budget);
@@ -534,7 +558,7 @@ export const growTree = (shape, seed, budget) => {
   return {
     ...tree,
     segments: tree.segments.map((g) => ({ ...g, a: pull(g.a), b: pull(g.b) })),
-    cards: tree.cards.map((c) => ({ ...c, centre: pull(c.centre) })),
+    cards: gatherLooseCards(tree.cards.map((c) => ({ ...c, centre: pull(c.centre) })), tree.envelope),
   };
 };
 

@@ -77,7 +77,7 @@ export const quadMesh = (quads, rect = tileUv()) => {
  * Returns `{ blades, plumes }` quads; a mounded blade carries its `ao`.
  */
 /** The light left at a reed's foot, deep in the stand. */
-export const REED_AO_FOOT = 0.38;
+export const REED_AO_FOOT = 0.5;
 export const reedClump = ({ height, radius = 0.5, extent, count, minShare = 0.72, tanEvery = 0, plumes: withPlumes = true, fullTexture = false, widthShare, margin = 0, even = false, mound = 0 }, seed) => {
   const r = rng(seed);
   const { v0, th } = fullTexture ? { v0: margin, th: 1 - 2 * margin } : tileUv();
