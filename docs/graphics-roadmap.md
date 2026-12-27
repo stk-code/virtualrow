@@ -1169,6 +1169,12 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### storey-fit on row copies (2026-12-27)
+
+A long low footprint repeats the three-storey house, each copy its own model, and those copies now
+take the two-storey house too (a built terrace, one model for its row, keeps its own). On Boston 61
+that is 191 two-storey homes where it was 19: GPU p50 2.368 → 2.351 ms, triangles −1.1 %.
+
 #### storey-fit (2026-12-27, graduated)
 
 `storey-fit` is **ready** from `low` (owner's standing go-ahead). The medium band runs from 7 to 18 m
