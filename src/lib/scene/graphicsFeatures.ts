@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'bank-mix': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: "The bank's regional buildings as a town holds them: a church, dome or castle at most once per 6 km of a bank, and no model beside its twin",
+  },
   'surround-fit': {
     minTier: 'low',
     phase: 3,

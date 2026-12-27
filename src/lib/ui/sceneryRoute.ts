@@ -516,6 +516,8 @@ export interface EngineRouteOptions {
   marginVariants?: boolean;
   /** `woodland-stands` — woods in stands of a species, park trees in groups (`scenery/woodlandTreePlan.ts`). */
   woodlandStands?: boolean;
+  /** `bank-mix` — the bank's regional buildings with landmarks spaced apart (`scenery/bankBuildingMix.ts`). */
+  bankMix?: boolean;
   /** `treeline-variants` — the treeline strips one of three by position (`scenery/treelinePlan.ts`); needs `treeline-cards`, which serves them. */
   treelineVariants?: boolean;
   /** `townscape-variants` — the low town across the water in three streets (`scenery/townscapeVariants.ts`). */
@@ -751,8 +753,8 @@ export function* engineRouteSteps(
       return { trees, bankObjects };
     };
     const shoreStrip = layoutEnrichment?.shoreBiomes;
-    const left = seaSide === 'left' ? [] : computePlacements({ curve, enrichment: layoutEnrichment, resolvedByProfile, budget, side: 'left', kitTrees, stationSpacingMetres: stationSpacingFor(mode), grassMargin: options.bankGrass === true, bankBerm: options.bankBerm === true, townFurniture: options.townFurniture === true, townscapeRing: options.townscapeRing === true, woodlandStands: options.woodlandStands === true });
-    const right = seaSide === 'right' ? [] : computePlacements({ curve, enrichment: layoutEnrichment, resolvedByProfile, budget, side: 'right', kitTrees, stationSpacingMetres: stationSpacingFor(mode), grassMargin: options.bankGrass === true, bankBerm: options.bankBerm === true, townFurniture: options.townFurniture === true, townscapeRing: options.townscapeRing === true, woodlandStands: options.woodlandStands === true });
+    const left = seaSide === 'left' ? [] : computePlacements({ curve, enrichment: layoutEnrichment, resolvedByProfile, budget, side: 'left', kitTrees, stationSpacingMetres: stationSpacingFor(mode), grassMargin: options.bankGrass === true, bankBerm: options.bankBerm === true, townFurniture: options.townFurniture === true, townscapeRing: options.townscapeRing === true, woodlandStands: options.woodlandStands === true, bankMix: options.bankMix === true });
+    const right = seaSide === 'right' ? [] : computePlacements({ curve, enrichment: layoutEnrichment, resolvedByProfile, budget, side: 'right', kitTrees, stationSpacingMetres: stationSpacingFor(mode), grassMargin: options.bankGrass === true, bankBerm: options.bankBerm === true, townFurniture: options.townFurniture === true, townscapeRing: options.townscapeRing === true, woodlandStands: options.woodlandStands === true, bankMix: options.bankMix === true });
     const requests = routeStructures({
       side: 'left',
       hasCurve: true,

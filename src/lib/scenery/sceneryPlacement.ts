@@ -14,6 +14,7 @@
  * rotation for a fixed route + seed.
  */
 
+import { bankMixState, pickBankBuilding } from './bankBuildingMix';
 import { bankReliefRamp } from '../renderer/plan/bankRelief';
 import type { RouteCurve } from '../renderer/math/curve';
 import { vec3 } from '../renderer/math/vec3';
@@ -235,6 +236,8 @@ export interface PlacementInput {
   townFurniture?: boolean;
   /** `woodland-stands` — the bank's trees in stands of a species ({@link standSpecies}), not one of each in turn. */
   woodlandStands?: boolean;
+  /** `bank-mix` — landmarks spaced apart, no bank building beside its twin (`bankBuildingMix.ts`). */
+  bankMix?: boolean;
   /** `ring-townscape` — the ring's low town behind residential and village shores ({@link ringSkylineIdFor}). */
   townscapeRing?: boolean;
   kitTrees?: boolean;
@@ -311,6 +314,8 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
   const fallback = resolvedByProfile.get('fallback') ?? firstResolved;
 
   const noPlace = (..._args: Parameters<typeof place>) => {};
+  const mix = bankMixState();
+  const routeM = curve?.lengthMeters ?? 0;
 
   const place = (
     cat: Category, sign: number, t: number,
@@ -319,7 +324,9 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
   ) => {
     const id = cat === 'trees' && input.woodlandStands === true
       ? (standSpecies(resolved.trees, px, pz, seededRandom(seed + 7), seededRandom(seed), BANK_STAND_M) ?? null)
-      : pick(resolved[cat] as SceneryModelId[], seed);
+      : cat === 'buildings' && input.bankMix === true
+        ? pickBankBuilding(resolved.buildings, seed, t * routeM, mix)
+        : pick(resolved[cat] as SceneryModelId[], seed);
     if (!id) return;
     const halfWidth = waterHalfWidthAt(enrichment, t, sideOfOffset(sign));
     const radius = footprintRadiusFor(id, footprintLookup);

@@ -374,6 +374,7 @@
     bankFooting: graphicsFlags()['bank-footing'],
     marginVariants: graphicsFlags()['margin-variants'],
     woodlandStands: graphicsFlags()['woodland-stands'],
+    bankMix: graphicsFlags()['bank-mix'],
     // Served only from the card treeline's folder.
     treelineVariants: graphicsFlags()['treeline-variants'] && graphicsFlags()['treeline-cards'],
     townscapeVariants: graphicsFlags()['townscape-variants'],

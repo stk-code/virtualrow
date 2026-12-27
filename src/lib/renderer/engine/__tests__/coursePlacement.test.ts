@@ -352,6 +352,25 @@ describe('placeCourse', () => {
     releaseTelemetry();
   });
 
+  it('tints each regional town building its own way with bank-mix, never a church', () => {
+    const at = (x: number) => ({ position: [x, 0, -50] as [number, number, number], rotationY: 0, scale: 1 });
+    const glbs = [
+      { id: 'd-gb-07-small-shop', instances: [at(10), at(60), at(110), at(160)] },
+      { id: 'd-gb-02-church-square-tower', instances: [at(210)] },
+    ];
+    const tints = (bankMix: boolean, id: string) => {
+      const course = placeCourse(input({ opts: { route: sceneryRoute({ sceneryGlbs: glbs }), routeId: 'test-route' }, kitTextured: true, bankMix }));
+      const list = (course.sceneryInstancesFor(id) as unknown as { tint?: readonly number[] }[]).map((i) => i.tint);
+      releaseTelemetry();
+      return list;
+    };
+    expect(tints(false, 'd-gb-07-small-shop').every((t) => t === undefined)).toBe(true);
+    const shops = tints(true, 'd-gb-07-small-shop');
+    expect(shops.every((t) => t !== undefined && t[3]! < 0)).toBe(true);
+    expect(new Set(shops.map((t) => t!.slice(0, 3).join())).size).toBeGreaterThan(1);
+    expect(tints(true, 'd-gb-02-church-square-tower').every((t) => t === undefined)).toBe(true);
+  });
+
   it('leans a waterline tree toward the side its +Z faces (#1184 FR3)', () => {
     const lean = 0.25;
     const course = placeCourse(

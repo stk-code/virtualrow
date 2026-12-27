@@ -10,6 +10,7 @@
  * `telemetry.route.spans`), which it writes exactly as the scene did.
  */
 
+import { bankTintable } from '../../scenery/bankBuildingMix';
 import { kitModelMaterial, packKitMaterial } from '../../scenery/buildingMaterials';
 import { vec3 } from '../math/vec3';
 import { mat4, mat4FromRotationX, mat4FromRotationY, mat4Identity, mat4Multiply, type Mat4 } from '../math/mat4';
@@ -119,6 +120,8 @@ export interface CoursePlacementInput {
   treesOffWater?: boolean;
   /** `kit-textured` — the authored kit buildings wear the material atlas (`KIT_MODEL_MATERIAL`). */
   kitTextured?: boolean;
+  /** `bank-mix` — the regional bank buildings take a per-building wall tint (`bankBuildingMix.ts`). */
+  bankMix?: boolean;
   /** `landmark-clear` — no OSM kit building is drawn on a venue model's footprint (`landmarkClear.ts`). */
   landmarkClear?: boolean;
   /** `venue-facing` — the venue models (tier R) on the bank turned to face the river (`composeCourseExtras`). */
@@ -544,13 +547,21 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
     // `kit-textured` clads the authored buildings the same way.
     const look = kitModelMaterial(id, input.kitTextured === true);
     const clad = look ? { paint: [0, 0, 0, packKitMaterial(look)] as const } : {};
+    // `bank-mix` — a regional town building wears a wall tint of its own,
+    // keyed off where it stands, as the OSM kit's houses do (#942).
+    const bankTint = input.bankMix === true && bankTintable(id);
+    const tintOf = (model: Float32Array) => {
+      const t = osmBuildingTintFor(buildingIdFor({ x: model[12]!, z: model[14]! }));
+      return { tint: [t.rgb[0], t.rgb[1], t.rgb[2], -t.strength] as const };
+    };
     if (furnitureTints.size > 0 && mats.some((m) => furnitureTints.has(m))) {
       return mats.map((model) => {
         const tint = furnitureTints.get(model);
         return tint ? { model, tint: [tint[0], tint[1], tint[2], 1] as const, ...clad } : look ? { model, ...clad } : model;
       });
     }
-    if (look) return mats.map((model) => ({ model, ...clad }));
+    if (look) return mats.map((model) => ({ model, ...clad, ...(bankTint ? tintOf(model) : {}) }));
+    if (bankTint) return mats.map((model) => ({ model, ...tintOf(model) }));
     const row = silhouetteRowOf(id);
     if (row) return mats.map((model) => ({ model, haze: -SILHOUETTE_STRENGTH[row] }));
     // #942 — d-osm kit buildings carry a per-instance multiplicative tint so

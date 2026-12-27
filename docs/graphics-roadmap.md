@@ -1169,6 +1169,24 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### bank-mix (2026-12-27)
+
+`bank-mix` (**experimental**, from `basic`): where OSM has no buildings, `computePlacements` dresses a
+town or farm stretch from the region's short list of authored models (`REGIONAL_MODELS`), each
+building a uniform pick. A gb town stretch was a church one building in four: rural 179 stood 11
+square-tower churches and 18 copies of one pub along its banks, Hamburg 124 six onion-domed churches.
+Under the flag (`bankBuildingMix.ts`) a landmark (church, dome, castle, tower) stands at most once
+per 6 km of a bank, no model follows itself on a bank, and a regional town building (not a
+landmark, mill, lock or tent) wears a per-building wall tint as the OSM kit's houses do (#942).
+
+| Route | Off | On |
+|---|---|---|
+| Rural 179 | pub 18, church 11, shop 11, terrace 10 | shop 19, terrace 13, pub 12, church 6 |
+| Hamburg 124 | onion church 6, villa 4, panelák 2 | villa 6, panelák 4, onion church 2 |
+
+Rural 179 GPU p50 flag off → on: 2.18 → 2.18 (bow-crew-midday), 2.79 → 2.80
+(chase-bank-golden), 1.38 → 1.38 ms (phone-chase-low). reports/gfx/bm-*, bm2-*, bmsh.
+
 #### surround-fit (2026-12-27)
 
 `surround-fit` (**experimental**, from `low`): `window-surrounds` draws its stone inside the pane,
