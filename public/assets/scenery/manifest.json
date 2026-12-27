@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10341124,
+  "totalBytes": 10340804,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1865,24 +1865,24 @@
     },
     "d-osm-residential-medium-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.glb",
-      "bytes": 16708,
-      "triangles": 536,
+      "bytes": 16748,
+      "triangles": 532,
       "compressed": true,
       "footprint": {
-        "minX": -7,
-        "maxX": 7,
+        "minX": -7.4,
+        "maxX": 7.4,
         "minZ": -5.9,
-        "maxZ": 5.0002,
-        "extentX": 14,
-        "extentZ": 10.9002,
-        "radius": 7,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 11.2998,
+        "radius": 7.4,
         "centreX": 0,
-        "centreZ": -0.4499
+        "centreZ": -0.2501
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.lod0_hq.glb",
-        "bytes": 61968,
-        "triangles": 4388
+        "bytes": 61916,
+        "triangles": 4360
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.far.glb",
@@ -2135,24 +2135,24 @@
     },
     "d-osm-residential-medium": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium.glb",
-      "bytes": 12992,
-      "triangles": 200,
+      "bytes": 12632,
+      "triangles": 196,
       "compressed": true,
       "footprint": {
-        "minX": -7,
-        "maxX": 7,
-        "minZ": -5.29,
-        "maxZ": 5.0002,
-        "extentX": 14,
-        "extentZ": 10.2902,
-        "radius": 7,
+        "minX": -7.4,
+        "maxX": 7.4,
+        "minZ": -5.3998,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 10.7995,
+        "radius": 7.4,
         "centreX": 0,
-        "centreZ": -0.1449
+        "centreZ": 0
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium.lod0_hq.glb",
-        "bytes": 55444,
-        "triangles": 3980
+        "bytes": 55336,
+        "triangles": 3952
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium.far.glb",

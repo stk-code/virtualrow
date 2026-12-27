@@ -56,7 +56,7 @@ def d_osm_residential_small():  # 8 x 7 x 6
 def d_osm_residential_medium():  # 14 x 10 x 13
     p=[]
     p.append((box(14000,10000,10000,(0,0,5000)), OSM_RES_WALL))
-    p.append((pyramid(14000,10000,10000,3000,0,0), OSM_RES_ROOF))      # hipped roof
+    p.append((_hip(14800,10800,9850,3300), OSM_RES_ROOF))               # hipped roof, 400 mm eaves
     for z in (2200, 5400, 8600):
         for xo in (-5000, -1700, 1700, 5000):
             p.append((box(900,80,1400,(xo,5020,z)), OSM_COM_GLAZE))    # window strip
