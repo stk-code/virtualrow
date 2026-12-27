@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-oriels and house-dormers re-paced (2026-12-27)
+
+Both had graduated on pacing runs taken under other load. A joint re-run (both built in, low and
+high) was again flagged noisy (31 % CPU) but its side with the flags held a quiet-run profile:
+p50 16.7 ms, p99 16.8–17.4 ms, longest stall about 21 ms; the noise fell on the base side.
+
+Note on `storey-fit` reach: an untagged `residential` building takes 9 m (`builtFormPlan`'s
+`DEFAULT_HEIGHT_M`), under the 11.4 m threshold, so it already draws two storeys; an untagged
+`building=yes` takes 6 m and is a small house. Only tagged or `apartments`/`commercial` heights
+keep the three-storey house.
+
 #### house-balconies on the two-storey houses (2026-12-27)
 
 The two-storey mansard houses (Boston's commonest of them) still took no variant. All three
