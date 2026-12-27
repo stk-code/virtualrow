@@ -780,6 +780,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: "Where the map has no buildings, the bank's regional buildings stand in frontages of three, side by side, a third as often: a hamlet or a street end, not a lone house in a field",
   },
+  'curtain-wall': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "A glass tower's face is cut into its curtain-wall grid (a mullion every 1.6 m, a spandrel at each floor), each light with its own room, blind or reflection, instead of one slab of dark glass",
+  },
   'street-doors': {
     minTier: 'low',
     phase: 3,

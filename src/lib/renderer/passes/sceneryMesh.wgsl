@@ -318,19 +318,32 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     if (abs(det) > 1e-12) {
       let tu = (dWx * dv.y - dWy * dv.x) / det;
       let tv = (dWy * du.x - dWx * du.y) / det;
-      let W = length(tu);
-      let H = length(tv);
-      if (W > 0.25 && H > 0.25 && W < 60.0 && H < 30.0) {
-        let x = clamp(in.uv.x, 0.0, 1.0) * W;
-        let y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
+      var W = length(tu);
+      var H = length(tv);
+      let curtain = CURTAIN_WALL && H > CURTAIN_MIN_H && H < 600.0 && W < 600.0;
+      if (W > 0.25 && H > 0.25 && ((W < 60.0 && H < 30.0) || curtain)) {
+        var x = clamp(in.uv.x, 0.0, 1.0) * W;
+        var y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
         let fp = max(length(dWx), length(dWy));
+        // `curtain-wall` — a tower's glass cut into its grid, each cell a pane.
+        var cellKey = 0.0;
+        var spandrel = 0.0;
+        if (curtain) {
+          let cc = curtainCell(x, y, W, H);
+          x = cc[0].x;
+          y = cc[0].y;
+          W = cc[0].z;
+          H = cc[1].x;
+          cellKey = cc[1].y * 0.0371 + cc[1].z * 0.1173;
+          spandrel = clamp((CURTAIN_SPANDREL_M - y) / max(fp, 1e-4) + 0.5, 0.0, 1.0);
+        }
         // `window-surrounds` — a historic window's stone on the pane's outer
         // band (not a works', nor a ribbon pane), the frame inside it.
         var fx = x;
         var fy = y;
         var fW = W;
         var fH = H;
-        if (WINDOW_SURROUNDS && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
+        if (WINDOW_SURROUNDS && !curtain && (u32(instances[in.instance].paint.w + 0.5) / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
           let sStyle = surroundStyleOf(bSeed);
           let ins = surroundInsets(W, H, sStyle);
           surroundK = windowSurround(x, y, W, H, fp, ins, sStyle);
@@ -345,7 +358,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         let nP = normalize(in.worldNormal);
         let ray = -normalize(in.toCamera);
         let dRoom = vec3<f32>(dot(ray, tu / W), dot(ray, tv / H), -dot(ray, nP));
-        let wdPane = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;
+        let wdPane = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS + cellKey;
         let roomH = fract(sin(wdPane * 61.3 + bSeed * 23.9) * 31718.927);
         let room = windowRoom(x, y, dRoom, W, H, roomH);
         var col = room.rgb * (WD_ROOM_BACK + (1.0 - WD_ROOM_BACK) * exp(-room.w / WD_ROOM_FALL_M));
@@ -377,6 +390,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         }
         // The glass sits back in the wall: the head and the jambs shade it.
         let reveal = mix(0.5, 1.0, smoothstep(0.0, 0.3, H - y)) * mix(0.75, 1.0, smoothstep(0.0, 0.12, min(x, W - x)));
+        // A curtain wall's spandrel: glass over a dark panel at each floor.
+        col = mix(col, CURTAIN_SPANDREL, spandrel);
+        keep = mix(keep, WD_REFLECT * CURTAIN_SPANDREL_REFLECT, spandrel);
         wdRoom = vec4<f32>(col * reveal, keep * mix(0.7, 1.0, reveal));
       }
     }
