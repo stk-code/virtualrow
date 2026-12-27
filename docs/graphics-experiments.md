@@ -4265,7 +4265,14 @@ Measured so far, flag set off → on:
 | Mersey | all nine and `bank-detail` | 1.501 → 1.535 ms | 856k → 882k | 524 → 508 |
 | Charles | all nine and `bank-detail` | 1.922 → 1.966 ms | 1.34M → 1.42M | |
 
-- The Hamburg promenade is the clearest gain. `grass-hue` ends the neon
+- A `waterfront` wall is mostly an **inference**: OSM rarely tags the wall
+  (`man_made=quay`, `barrier=retaining_wall`), so a paved path close to the
+  water in built-up land stands for one. The first rule also took street
+  pavements (`footway=sidewalk`, `crossing`) for such a path, and with them
+  about 1.4 km of Hamburg's left bank for a promenade the map does not show.
+  They no longer count; Prague, the Mersey and both Boston courses keep
+  every edge they had. The Hamburg rows above were measured before that.
+- `grass-hue` ends the neon
   ground on every course for no cost.
 - `bank-planting` changes little on Hamburg's parkland and nothing visible
   on a course that is mostly open water.

@@ -117,6 +117,17 @@ describe('waterfrontsAlong', () => {
     expect(bankPathAt(strip, 'right', 500)).toBeNull();
   });
 
+  it('takes no street pavement or crossing for a riverside path', () => {
+    for (const footway of ['sidewalk', 'crossing', 'traffic_island']) {
+      const street = waterfrontsAlong(route, [
+        box(1, { landuse: 'residential' }, -200, 0, -20, 1000),
+        way(2, { highway: 'footway', footway, surface: 'paving_stones' }, [[-26, 0], [-26, 1000]]),
+      ], [], { halfWidthMeters: 20 });
+      expect(waterfrontAt(street, 'left', 500), footway).toBe('soft');
+      expect(bankPathAt(street, 'left', 500), footway).toBeNull();
+    }
+  });
+
   it('never swings from one path to another: it ends and the next begins', () => {
     const two = waterfrontsAlong(route, [
       way(1, { highway: 'footway' }, [[25, 0], [25, 500]]),

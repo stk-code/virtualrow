@@ -181,6 +181,10 @@ const STONE_SURFACES = new Set(['paving_stones', 'sett', 'cobblestone', 'unhewn_
 const surfaceOf = (surface: string | undefined): PathSurface =>
   surface === undefined ? 'none' : STONE_SURFACES.has(surface) ? 'stone' : HARD_SURFACES.has(surface) ? 'hard' : 'none';
 const PATH_HIGHWAYS = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'living_street']);
+/** A street's pavement and its crossings: they say a street is there, not that people walk by the water. */
+const STREET_FOOTWAYS = new Set(['sidewalk', 'crossing', 'traffic_island']);
+const isRiversidePath = (tags: Readonly<Record<string, string>>): boolean =>
+  PATH_HIGHWAYS.has(tags['highway'] ?? '') && !STREET_FOOTWAYS.has(tags['footway'] ?? '') && tags['bridge'] === undefined && tags['tunnel'] === undefined;
 const WALL_BARRIERS = new Set(['retaining_wall', 'city_wall']);
 const isWallWay = (tags: Readonly<Record<string, string>>): boolean =>
   tags['man_made'] === 'quay' || WALL_BARRIERS.has(tags['barrier'] ?? '') || tags['waterway'] === 'dock';
@@ -304,7 +308,7 @@ export const waterfrontsAlong = (
     };
     if (isWallWay(tags)) file(walls);
     if (tags['building'] !== undefined) file(buildings);
-    else if (PATH_HIGHWAYS.has(tags['highway'] ?? '') && tags['bridge'] === undefined && tags['tunnel'] === undefined) file(paths);
+    else if (isRiversidePath(tags)) file(paths);
     else {
       const land = waterfrontLandFor(tags);
       if (land === null) return;
