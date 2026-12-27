@@ -4236,7 +4236,9 @@ the detail alone holds settles at full scale with the detail shed.
 Nine flags, all **experimental**: what stands at the water's edge, from the
 map, and plants that read as plants. Judged by eye on side and chase surveys
 of recorded courses; GPU times are medians on the Radeon VII laptop.
-Pacing runs are still to do, so none has graduated.
+A first pacing run (low and medium) held 60 fps with the whole set on, but
+other programs used the machine, so it is being repeated and none has
+graduated.
 
 | Flag | From | What |
 |---|---|---|
@@ -4259,6 +4261,9 @@ Measured so far, flag set off → on:
 | Hamburg | + `bank-planting`, `meadow-flowers` | 1.414 → 1.430 ms | 507k → 543k | 424 → 426 |
 | Charles | `grass-hue` | 1.915 → 1.916 ms | unchanged | unchanged |
 | Charles | + `bank-detail` | 1.916 → 1.928 ms | unchanged | unchanged |
+| Hamburg | all nine and `bank-detail` | 1.455 → 1.472 ms | 644k → 655k | 455 → 454 |
+| Mersey | all nine and `bank-detail` | 1.501 → 1.535 ms | 856k → 882k | 524 → 508 |
+| Charles | all nine and `bank-detail` | 1.922 → 1.966 ms | 1.34M → 1.42M | |
 
 - The Hamburg promenade is the clearest gain. `grass-hue` ends the neon
   ground on every course for no cost.
@@ -4268,7 +4273,15 @@ Measured so far, flag set off → on:
   on the Charles it turns the steep embankments from one flat green into
   grass. It now also flattens the bank tile, whose tufts (0.68 in sRGB,
   under half in linear light, every 12.5 m) read as camouflage.
-- `card-shade`, `mixed-reeds` and the damp soil of `shore-wet` have not been
-  judged on a rendered frame yet.
+- `card-shade` first left the Charles's woods and hedges 40-45 % darker. The
+  cause was older: the loader decoded the leaf atlas premultiplied, so its
+  clear texels turned black and every mip mixed them in, which the luminance
+  clamp had hidden. Decoded unpremultiplied (for every tier, no flag), the
+  hedges are as bright as without the flag and the woods brighter.
+- `mixed-reeds` first drew dark dashes over the tips: the card sampler
+  repeats, so the solid foot bled in at the top. The cards keep off the edge.
+- `shore-wet` also closes a hole. Where the drawn water is narrower than the
+  sea the map shows (Mersey), the ground was discarded and the sky showed
+  through; it is tidal mud now.
 - If `full-crowns` graduates, its models replace the matching files in
   `tree-cards/`, so the app does not ship 6.1 MB twice.
