@@ -1203,6 +1203,10 @@ Prague 14 flag off → on: GPU p50 3.18 → 3.20 (bow-crew-midday), 3.17 → 3.2
 `row-variety` (**experimental**, from `low`): a long footprint drawn as a row of kit copies
 (`osm-terraces`) gave every copy the same height, colours and variant. Under the flag each copy
 past the first has its own id: its own height within ±8 %, its regional colours and its variant.
+Boston 61's riverside row (chase-bank-golden) turns from one slab of equal copies into a ribbon
+slab, balcony blocks and plain ones at their own heights. Flag off → on, GPU p50: Boston 61
+3.15 → 3.11 (bow-crew-midday), 3.04 → 3.07 (chase-bank-golden); Prague 14 3.18 → 3.17,
+3.17 → 3.15 ms. reports/gfx/rv-*.
 
 #### glass-occlusion graduated (2026-12-27)
 
