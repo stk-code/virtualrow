@@ -1,6 +1,7 @@
 import { HOUSE_BALCONY_BASES } from '../houseBalconies';
 import { BLOCK_ORIEL_BASES } from '../blockOriels';
 import { HOUSE_DORMER_BASES } from '../houseDormers';
+import { STOREY_LOW_BASES } from '../storeyFit';
 import { describe, expect, it } from 'vitest';
 import { APRON_ID } from '../townAprons';
 import { ROOF_PLANTS } from '../roofClutter';
@@ -50,8 +51,9 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const houseBalconies = [...HOUSE_BALCONY_BASES].map((base) => `${base}-balconies`);
     const blockOriels = [...BLOCK_ORIEL_BASES].map((base) => `${base}-oriel`);
     const houseDormers = [...HOUSE_DORMER_BASES].map((base) => `${base}-dormers`);
+    const storeyLows = [...STOREY_LOW_BASES].map((base) => `${base}-low`);
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...ROOF_PLANTS, APRON_ID].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...ROOF_PLANTS, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

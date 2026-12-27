@@ -524,6 +524,8 @@ export interface EngineRouteOptions {
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */
   houseDormers?: boolean;
+  /** `storey-fit` — a low single home draws the two-storey house (`scenery/storeyFit.ts`). */
+  storeyFit?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant (`scenery/buildingKit.ts`). */
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on flat roofs (`scenery/roofClutter.ts`). */

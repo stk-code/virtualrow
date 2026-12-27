@@ -371,6 +371,7 @@
     houseBalconies: graphicsFlags()['house-balconies'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
+    storeyFit: graphicsFlags()['storey-fit'],
     rowVariety: graphicsFlags()['row-variety'],
     roofClutter: graphicsFlags()['roof-clutter'],
     townAprons: graphicsFlags()['town-aprons'],

@@ -870,6 +870,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A third of the three-storey gable and mansard houses without bay windows carry a street-facing cross-gable over their middle bays, with a first-floor balcony',
   },
+  'storey-fit': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A two-storey town house lower than about 11 m draws as two storeys, not as the three-storey house squashed to 2 m floors',
+  },
   'house-dormers': {
     minTier: 'low',
     phase: 3,

@@ -599,6 +599,18 @@ LOD1_MODELS.update({
     "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel_lod1,
 })
 
+# `storey-fit` — the plain three-storey homes two storeys high.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low,
+    d_osm_residential_medium_gable_low,
+    d_osm_residential_medium_mansard_low,
+)
+MODELS.update({
+    "d-osm-residential-medium-low": d_osm_residential_medium_low,
+    "d-osm-residential-medium-gable-low": d_osm_residential_medium_gable_low,
+    "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
+})
+
 # `house-dormers` — the three-storey hip or gable house with dormers on its street roof.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_dormers,

@@ -656,10 +656,10 @@ def _block_profile(points, length, cy=0):
     return (cq.Workplane("YZ").polyline(points).close().extrude(length)
             .val().translate((-length / 2, cy, 0)))
 
-def _residential_medium(form, cross=False):
-    w, d, wall = 14000, 10000, 10000
+def _residential_medium(form, cross=False, wall=10000, zs=(2200, 5400, 8600)):
+    w, d = 14000, 10000
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
-    for z in (2200, 5400, 8600):
+    for z in zs:
         for xo in (-5000, -1700, 1700, 5000):
             p.append((box(900, 80, 1400, (xo, 5020, z)), OSM_COM_GLAZE))
     p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
@@ -1210,3 +1210,32 @@ d_osm_residential_medium_dormers = _with_facades(d_osm_residential_medium_dormer
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_gable_dormers = _with_facades(d_osm_residential_medium_gable_dormers,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+
+
+def _house_low_hip():
+    """`storey-fit` — the plain hip house two storeys high."""
+    w, d, wall = 14000, 10000, 6800
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    p.append((_hip(14800, 10800, wall - 150, 3300), OSM_RES_ROOF))
+    for z in (2200, 5400):
+        for xo in (-5000, -1700, 1700, 5000):
+            p.append((box(900, 80, 1400, (xo, 5020, z)), OSM_COM_GLAZE))
+    p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
+    p.append((box(1400, 200, 2300, (0, 5190, 1150)), OSM_HOUSE_DOOR))
+    return p
+
+def d_osm_residential_medium_low():
+    return "d-osm","14800 x 10800 x 9950mm (OSM residential medium, two storeys)",_house_low_hip()
+
+def d_osm_residential_medium_gable_low():
+    return "d-osm","14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys)",_residential_medium("gable", wall=6800, zs=(2200, 5400))
+
+def d_osm_residential_medium_mansard_low():
+    return "d-osm","14200 x 10450 x 11100mm (OSM residential medium, mansard roof, two storeys)",_residential_medium("mansard", wall=6800, zs=(2200, 5400))
+
+d_osm_residential_medium_low = _with_facades(d_osm_residential_medium_low,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+d_osm_residential_medium_gable_low = _with_facades(d_osm_residential_medium_gable_low,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+d_osm_residential_medium_mansard_low = _with_facades(d_osm_residential_medium_mansard_low,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))

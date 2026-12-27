@@ -44,6 +44,23 @@ describe('placeOsmBuildings', () => {
     expect([...all].some((id) => id.includes('balconies-dormers'))).toBe(false);
   });
 
+  it('draws low single homes two storeys high with `storey-fit`, none without', () => {
+    const low = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: blocks.map((b) => ({ ...b, height: 9 })),
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(low({ regionalRoofs: true, storeyFit: true })).toEqual(new Set(['d-osm-residential-medium-gable-low']));
+    expect(low({ regionalRoofs: true })).toEqual(new Set(['d-osm-residential-medium-gable']));
+  });
+
   it('gives some pitched large blocks bay windows with `block-oriels`, none without', () => {
     const tall: BuildingSpec[] = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 26 }));
     const tallIds = (options: OsmBuildingOptions): Set<string> =>

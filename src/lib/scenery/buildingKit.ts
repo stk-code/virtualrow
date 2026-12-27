@@ -49,6 +49,7 @@ import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
+import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
@@ -225,6 +226,8 @@ export interface BuildingKitOptions {
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
   houseDormers?: boolean;
+  /** `storey-fit` — a low single home draws the two-storey house, not the three-storey one squashed. */
+  storeyFit?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant. */
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on the flat blocks' roofs. */
@@ -265,6 +268,7 @@ export const buildingSpecToKitInstance = (
     houseBalconies: options.houseBalconies === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
+    storeyFit: options.storeyFit === true,
     rowVariety: options.rowVariety === true,
     repeat: false,
   });
@@ -373,7 +377,13 @@ export const buildingSpecToKitInstances = (
       : form
         ? roofVariantId(key.assetId, form)
         : key.assetId;
-  const assetId = variantFor(roofedId, buildingIdFor(spec), options);
+  // `storey-fit` — a low single home draws the two-storey house, scaled from its own height.
+  const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single) : null;
+  const assetId = lowId ?? variantFor(roofedId, buildingIdFor(spec), options);
+  const fitY =
+    lowId === null
+      ? scaleY
+      : clamp(Math.max(0.1, spec.height) / STOREY_LOW_H, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
@@ -437,14 +447,14 @@ export const buildingSpecToKitInstances = (
         // Copies overlap a little: the footprint's extent counts the parapet's
         // overhang, so walls spaced by it left a crack of sky between them.
         scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
-        scaleY: own === null ? scaleY : scaleY * rowCopyHeight(own),
+        scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         materialCode,
         ...(ownPaint ? { regionPaint: ownPaint } : {}),
         ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });
       // `roof-clutter` — something on a flat block's roof, at real size.
-      const copyY = own === null ? scaleY : scaleY * rowCopyHeight(own);
+      const copyY = own === null ? fitY : fitY * rowCopyHeight(own);
       const roof = options.roofClutter === true ? roofClutterFor(ownVariant, own ?? id, halfAlong / along, halfAcross / deep, copyY) : null;
       if (roof) {
         const cx = spec.x + a * c + b * s;
