@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11824212,
+  "totalBytes": 11832900,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -9685,8 +9685,8 @@
     },
     "scull-puppet-neutral": {
       "path": "assets/boat/scull-puppet-neutral.glb",
-      "bytes": 348412,
-      "triangles": 47304,
+      "bytes": 357100,
+      "triangles": 48718,
       "compressed": true,
       "footprint": {
         "minX": -0.0028,

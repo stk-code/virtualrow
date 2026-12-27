@@ -67,8 +67,8 @@ STYLES = {
     "felt": dict(body="#C9C3B4", joint="#C9C3B4", eyes="#1A1A1A", arm=1.22, leg=1.16, joint_k=0.98, head=(1.16, 1.02, 1.16)),
     "vinyl": dict(body="#F2F2F0", joint="#E07A3F", eyes="#1E2A33", arm=0.94, leg=0.96, joint_k=1.06, head=(1.04, 1.0, 1.12)),
     # The carved people. `shoulder`, `waist`, `hip`, `chest` scale the trunk; `cap` the shoulder of the shirt.
-    "neutral": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=1.02, leg=1.02, joint_k=.90, head=(1, 1, 1),
-                    jaw=1.0, brow=.0036, lips=1.0, neck=1.0, hip=1.0, waist=.95, chest=1.0, cap=.97, bust=0),
+    "neutral": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=.98, leg=1.0, joint_k=.90, head=(.99, 1, .99),
+                    jaw=.93, brow=.0031, lips=1.06, neck=.93, hip=1.0, waist=.91, chest=.96, cap=.91, bust=0),
     "male": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=1.16, leg=1.08, joint_k=.90, head=(1.02, 1, 1.01),
                  jaw=1.16, brow=.0048, lips=.92, neck=1.14, hip=.95, waist=.97, chest=1.09, cap=1.08, bust=0),
     "female": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=.90, leg=1.0, joint_k=.90, head=(.97, 1, .98),
