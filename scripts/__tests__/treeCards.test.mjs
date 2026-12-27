@@ -16,6 +16,7 @@ import {
   envelopeDepth,
   growSkeleton,
   growSkirt,
+  shapeWood,
   growTree,
   placeCards,
   rng,
@@ -649,5 +650,28 @@ describe('a mounded reed stand', () => {
       else expect(ao[v]).toBeGreaterThan(200);
     }
     expect(quadMesh(stand(0), { u0: 0, tw: 1 }).ao).toBeUndefined();
+  });
+});
+
+describe('shaped wood', () => {
+  const tree = growTree({ height: 18, crownRadius: 7, trunkShare: 0.25, limbs: 6, spread: 0.7 }, 5, 400);
+  const wood = shapeWood(tree.segments);
+
+  it('bends limbs without breaking the tree: every joint is still a joint', () => {
+    expect(wood.length).toBeGreaterThan(tree.segments.length);
+    const joints = new Set(wood.map((g) => g.b.join()));
+    for (const g of tree.segments) expect(joints.has(g.b.join())).toBe(true);
+    for (const g of wood) {
+      if (g.a.every((v) => v === 0)) continue;
+      expect(wood.some((o) => o !== g && (len3(o.b, g.a) < 1e-6 || len3(o.a, g.a) < 1e-6))).toBe(true);
+    }
+  });
+
+  it('widens the trunk only at the ground', () => {
+    const foot = wood.find((g) => g.a.every((v) => v === 0));
+    expect(foot.ra).toBeGreaterThan(tree.segments[0].ra * 1.4);
+    const above = wood.filter((g) => g.generation === 0 && g.a[1] > 2);
+    for (const g of above) expect(g.ra).toBeLessThanOrEqual(tree.segments[0].ra);
+    for (const g of wood) expect(g.b[1]).toBeGreaterThanOrEqual(0);
   });
 });

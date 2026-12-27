@@ -26,7 +26,7 @@ import { Document, NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt, quantize, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
-import { barkMesh, cardMesh, growTree } from './tree-cards/treeGen.mjs';
+import { shapeWood, barkMesh, cardMesh, growTree } from './tree-cards/treeGen.mjs';
 import { GRASS_TUFT_URI, paintGrassTuft } from './tree-cards/grassTuft.mjs';
 import { PAPYRUS_URI, paintPapyrus } from './tree-cards/papyrus.mjs';
 import { MEADOW_GRASS_URI, REED_STAND_URI, paintMeadowGrass, paintReedStand } from './tree-cards/standCards.mjs';
@@ -128,9 +128,9 @@ const barkFamily = (id) =>
 
 /** Card budget and bark detail per rung. */
 export const RUNGS = {
-  '': { cards: 1100, minRadius: 0.03 },
+  '': { cards: 1100, minRadius: 0.03, shapedWood: true },
   '.lod1': { cards: 340, minRadius: 0.09 },
-  '.lod0_hq': { cards: 2600, minRadius: 0.015 },
+  '.lod0_hq': { cards: 2600, minRadius: 0.015, shapedWood: true },
 };
 
 /**
@@ -222,7 +222,7 @@ export const buildRung = async (id, cad, habit, rung) => {
     mesh.addPrimitive(prim);
   };
   if (cad.bark) {
-    const bark = barkMesh(tree, { minRadius: rung.minRadius, trunkMinRadius: rung.trunkMinRadius ?? 0, maxSides: rung.maxSides ?? Infinity, tile: BARK_TILES[barkFamily(id)], envelope: tree.envelope });
+    const bark = barkMesh(rung.shapedWood ? { ...tree, segments: shapeWood(tree.segments) } : tree, { minRadius: rung.minRadius, trunkMinRadius: rung.trunkMinRadius ?? 0, maxSides: rung.maxSides ?? Infinity, tile: BARK_TILES[barkFamily(id)], envelope: tree.envelope });
     const mat = doc.createMaterial(cad.bark.name).setBaseColorFactor(cad.bark.colour).setMetallicFactor(0).setRoughnessFactor(0.9);
     mat.setExtras({ leaf: false, atlas: true });
     addPrimitive(bark, mat);

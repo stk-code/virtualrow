@@ -322,6 +322,49 @@ const spreadTips = (tips, n) =>
 /** A unit circle's `sides` points, for tube rings. */
 const ring = (sides) => Array.from({ length: sides }, (_, i) => (i / sides) * Math.PI * 2);
 
+/** How far a limb bows off its straight line, as a share of its length. */
+const LIMB_BOW = 0.09;
+/** A trunk's foot is this much wider than the trunk, over the flare's height in trunk radii. */
+const ROOT_FLARE = 1.55;
+const FLARE_RADII = 2.6;
+
+/**
+ * The skeleton's wood as it is seen up close: a limb leaves the trunk low and
+ * turns up toward the light in four pieces, where a straight pole stood; the
+ * trunk widens into the ground over a short flare. Every piece starts where
+ * the last one ended, and a limb still ends where its children start.
+ */
+export const shapeWood = (segments) =>
+  segments.flatMap((g) => {
+    const d = sub(g.b, g.a);
+    const length = len(d);
+    if (g.generation === 0 && g.a[1] === 0) {
+      const up = Math.min(0.5, (g.ra * FLARE_RADII) / Math.max(length, 1e-6));
+      const at = (t) => add(g.a, scale(d, t));
+      const radius = (t) => g.ra + (g.rb - g.ra) * t;
+      return [
+        { ...g, b: at(up * 0.35), ra: g.ra * ROOT_FLARE, rb: radius(up * 0.35) * 1.16 },
+        { ...g, a: at(up * 0.35), b: at(up), ra: radius(up * 0.35) * 1.16, rb: radius(up) },
+        { ...g, a: at(up), ra: radius(up) },
+      ];
+    }
+    const level = length > 0 ? Math.hypot(d[0], d[2]) / length : 0;
+    if (g.generation < 1 || g.generation > 2 || length < 1.2 || level < 0.15) return [g];
+    // Below the straight line: out first, then up. A steep limb bows less.
+    const pieces = 4;
+    const point = (t) => {
+      const p = add(g.a, scale(d, t));
+      return [p[0], p[1] - Math.sin(Math.PI * t) * LIMB_BOW * length * level, p[2]];
+    };
+    return Array.from({ length: pieces }, (_, i) => ({
+      ...g,
+      a: i === 0 ? g.a : point(i / pieces),
+      b: i === pieces - 1 ? g.b : point((i + 1) / pieces),
+      ra: g.ra + (g.rb - g.ra) * (i / pieces),
+      rb: g.ra + (g.rb - g.ra) * ((i + 1) / pieces),
+    }));
+  });
+
 /**
  * Bark tubes for the skeleton's segments, thinnest skipped (`minRadius`), the
  * side count by radius. Returns `{ positions, normals, indices }`, with
