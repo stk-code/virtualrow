@@ -4233,12 +4233,16 @@ the detail alone holds settles at full scale with the detail shed.
 
 ## Flora and banks (2026-12-27)
 
-Nine flags, all **experimental**: what stands at the water's edge, from the
+Nine flags: what stands at the water's edge, from the
 map, and plants that read as plants. Judged by eye on side and chase surveys
 of recorded courses; GPU times are medians on the Radeon VII laptop.
-A first pacing run (low and medium) held 60 fps with the whole set on, but
-other programs used the machine, so it is being repeated and none has
-graduated.
+Eight are `ready` from their tier on this branch, for the owner's review;
+`full-crowns` became the tree build itself (below) and has no flag.
+
+Pacing, 90 s rows on low and medium, twice: p95 16.8 ms with the set on both
+times, against a budget of 22 ms on low, and no stall over 24 ms. Both runs
+had other load on the machine (17 % and 8 % CPU), so they show the budget
+holds, not a difference between on and off.
 
 | Flag | From | What |
 |---|---|---|
@@ -4264,6 +4268,9 @@ Measured so far, flag set off → on:
 | Hamburg | all nine and `bank-detail` | 1.455 → 1.472 ms | 644k → 655k | 455 → 454 |
 | Mersey | all nine and `bank-detail` | 1.501 → 1.535 ms | 856k → 882k | 524 → 508 |
 | Charles | all nine and `bank-detail` | 1.922 → 1.966 ms | 1.34M → 1.42M | |
+| Prague | all nine and `bank-detail` | 1.864 → 1.878 ms | 1.26M → 1.27M | |
+| Demo river, full size | all nine and `bank-detail` | 2.495 → 2.525 ms | 938k → 969k | |
+| Hamburg, pavements fixed | all nine and `bank-detail` | 1.434 → 1.450 ms | 605k → 622k | |
 
 - A `waterfront` wall is mostly an **inference**: OSM rarely tags the wall
   (`man_made=quay`, `barrier=retaining_wall`), so a paved path close to the
@@ -4290,5 +4297,7 @@ Measured so far, flag set off → on:
 - `shore-wet` also closes a hole. Where the drawn water is narrower than the
   sea the map shows (Mersey), the ground was discarded and the sky showed
   through; it is tidal mud now.
-- If `full-crowns` graduates, its models replace the matching files in
-  `tree-cards/`, so the app does not ship 6.1 MB twice.
+- `full-crowns` replaced the matching files in `tree-cards/` (8.4 → 8.9 MB)
+  instead of shipping a second 6.1 MB folder. The way back is git, not a flag.
+- `bank-detail` stays experimental: the roadmap leaves it to the owner.
+  Every "all" row above was measured with it on.

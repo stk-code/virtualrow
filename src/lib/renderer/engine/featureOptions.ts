@@ -18,7 +18,6 @@ const on = (flags: Flags, id: GraphicsFeature): boolean => flags?.[id] === true;
 export type SceneryLoaderFeatureOptions = Pick<
   SceneryLoaderDeps,
   | 'foliageCards'
-  | 'fullCrowns'
   | 'mixedReeds'
   | 'barkNatural'
   | 'rampTurf'
@@ -50,7 +49,6 @@ export type SceneryLoaderFeatureOptions = Pick<
 /** What the scenery GLB loader (`assetStreaming.ts`) takes from the flags. */
 export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions => ({
   foliageCards: on(flags, 'foliage-cards'),
-  fullCrowns: on(flags, 'full-crowns'),
   mixedReeds: on(flags, 'mixed-reeds'),
   barkNatural: on(flags, 'bark-natural'),
   rampTurf: on(flags, 'ramp-turf'),

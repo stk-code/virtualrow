@@ -78,7 +78,7 @@ export const DEFAULT_SHAPE = {
   /** Leading shoot continues the trunk through the crown (birch, poplar). */
   excurrent: false,
   /**
-   * `full-crowns` — the share of the leaf cards hung round the crown's lower
+   * The share of the leaf cards hung round the crown's lower
    * three fifths ({@link growSkirt}). 0 leaves the crown the limbs' own, all
    * near the top: right for a stone pine, a lollipop for an oak.
    */
@@ -223,7 +223,7 @@ const SKIRT_TWIGS = 64;
 const SKIRT_TOP = 0.62;
 
 /**
- * `full-crowns` — the low branches the limbs' upward growth never makes:
+ * The low branches the limbs' upward growth never makes:
  * twigs out to the lower part of the envelope's skin, spread evenly over its
  * area, each off the nearest limb no higher than a metre above it, so none
  * hangs in the air. `{ segments, tips }`; deterministic by `seed`.

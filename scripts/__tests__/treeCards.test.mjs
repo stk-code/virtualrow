@@ -24,7 +24,6 @@ import { ATLAS_COLUMNS, ATLAS_ROWS, BARK_TILES, LEAF_TILES, REED_PLUME_SHARE, RE
 import { quadMesh, reedClump } from '../tree-cards/reedGen.mjs';
 import { MIXED_REED_IDS } from '../../src/lib/scenery/mixedReedIds';
 import { paintMeadowGrass, paintReedStand } from '../tree-cards/standCards.mjs';
-import { FULL_CROWN_IDS } from '../../src/lib/scenery/fullCrownIds';
 import { FAR_CARDS_RUNG, FULL_CROWNS, MIXED_REEDS, REEDS, RUNGS, SPECIES, isColumnar } from '../build-tree-cards.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -539,14 +538,8 @@ describe('full crowns', () => {
     }), { numRuns: 20 });
   });
 
-  it('leaves the umbrella trees as they are, and has every rung of the rest', () => {
+  it('leaves the umbrella trees as they are', () => {
     for (const id of ['e08-scots-pine', 'e28-mediterranean-stone-pine', 'e32-rain-tree', 'e36-umbrella-thorn']) expect(FULL_CROWNS).not.toHaveProperty(id);
-    const dir = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/flora');
-    for (const id of FULL_CROWN_IDS) {
-      for (const rung of ['', '.lod1', '.lod0_hq', '.far', '.far-cards']) {
-        expect(existsSync(join(dir, 'tree-cards-full', `${id}${rung}.glb`))).toBe(existsSync(join(dir, 'tree-cards', `${id}${rung}.glb`)));
-      }
-    }
   });
 });
 

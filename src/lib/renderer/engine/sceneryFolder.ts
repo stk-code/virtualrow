@@ -3,7 +3,6 @@
  * by its id: the kit tiers by their letter, and a model the monthly llm-cad
  * run generated (`r-<course>-<name>`, #449 FR5) under its course id.
  */
-import { FULL_CROWN_IDS } from '../../scenery/fullCrownIds';
 import { MIXED_REED_IDS } from '../../scenery/mixedReedIds';
 import type { SceneryLook } from '../../scenery/glbDecodeWorker';
 import { terraceOf } from '../../scenery/osmTerraces';
@@ -109,7 +108,7 @@ export const ownFarSuffix = (id: string, dir: string, ridge: boolean): '.far' | 
   ridge && (TREELINE_IDS.has(id) || TREELINE_CARD_VARIANT_IDS.has(id)) && dir.startsWith('backdrop/') ? '.far-ridge' : '.far';
 
 /** The folders of leaf-card trees, whose rungs step by crown size. */
-export const isTreeCardDir = (dir: string): boolean => dir === 'flora/tree-cards' || dir === 'flora/tree-cards-full' || dir === 'flora/mixed-reeds';
+export const isTreeCardDir = (dir: string): boolean => dir === 'flora/tree-cards' || dir === 'flora/mixed-reeds';
 
 export const farRungSuffix = (dir: string, farCards: boolean): '.far' | '.far-cards' =>
   farCards && isTreeCardDir(dir) ? '.far-cards' : '.far';
@@ -127,13 +126,10 @@ export const sceneryAssetDirFor = (
   pylon = false,
   mooredHulls = false,
   bankPlants = false,
-  fullCrowns = false,
   mixedReeds = false,
 ): string => {
   // `mixed-reeds`: reeds and grass on whole-plant cards.
   if (foliageCards && mixedReeds && MIXED_REED_IDS.has(id)) return 'flora/mixed-reeds';
-  // `full-crowns`: the same card tree with leaves down its lower crown too.
-  if (foliageCards && fullCrowns && FULL_CROWN_IDS.has(id)) return 'flora/tree-cards-full';
   if (foliageCards && cardIds.has(id)) return 'flora/tree-cards';
   // `osm-terraces`: a row of a kit building; its id is only asked for with the flag on.
   if (terraceOf(id)) return 'buildings/terraces';

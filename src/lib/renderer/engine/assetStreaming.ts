@@ -172,8 +172,6 @@ export interface SceneryLoaderDeps {
   distanceTier?: string | undefined;
   /** `foliage-cards` — load the trees that have one from their leaf-card build. */
   foliageCards?: boolean | undefined;
-  /** `full-crowns` — card trees with leaves down their lower crown. */
-  fullCrowns?: boolean | undefined;
   /** `mixed-reeds` — reeds and grass on whole-plant cards. */
   mixedReeds?: boolean | undefined;
   /** `kit-facades` — load the OSM buildings from their facade build. */
@@ -290,7 +288,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
         ? treelineFarDistances(deps.treelineFarNear === true)
         : // A terrace row switches where one of its houses would.
           buildingFarDistances(SCENERY_FOOTPRINTS[terraceOf(id)?.kit ?? id]?.radius ?? 7, deps.distanceTier);
-  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true, deps.fullCrowns === true, deps.mixedReeds === true);
+  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true, deps.mixedReeds === true);
   const SCULL_INSTANCES = scullInstanceCount(tierCaps.fleetCount);
   const boatScullMeshIds: string[] = [];
   const boatScullPrimitives: BoatScullPrimitive[] = [];

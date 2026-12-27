@@ -25,6 +25,10 @@ palette, metalness and no-texture rules in any folder
 
 What is left, in order:
 
+The flora and bank group (2026-12-27: `waterfront`, `bank-paths`,
+`bank-planting`, `meadow-flowers`, `shore-wet`, `grass-hue`, `card-shade`,
+`mixed-reeds`) is `ready` on its branch, for the owner's review: 114 in all.
+
 1. **Before promotion to `main`.** Re-record the visual baselines (they date
    from 2026-12-18, and the shipped defaults change every frame): the
    `visual-baseline` label on the PR. Decide the art direction for
@@ -45,8 +49,10 @@ What is left, in order:
    `parkland`, which is ready from low: park trees float without it) and
    `building-far` (-18 % GPU on the low phone, no rejection recorded).
    Candidates for deletion, each needing the owner's word: `ground-photo`
-   (next to no visible change), `bank-detail` (a stopgap until `bank-grass`,
-   now ready; it also carries `KIT_GRASS`), `far-cards` (at the noise floor).
+   (next to no visible change), `far-cards` (at the noise floor). `bank-detail`
+   was on this list; the flora and bank work (2026-12-27) speaks for keeping
+   it: it textures the steep embankments and removes the tile's camouflage
+   blotches for about 0.01 ms.
 5. **Water.** Spectrum and glint tuning sits with #1600-#1602 on `dev`;
    agree it with their owner before touching the water passes.
 6. **Retire graduated flags** (below, "How every change ships", step 4):

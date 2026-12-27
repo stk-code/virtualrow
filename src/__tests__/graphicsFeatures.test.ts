@@ -203,7 +203,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // ground-late (owner's decision, 2026-12-25).
     // embankment-scrub from medium (owner's decision, 2026-12-25).
     // governor-detail (owner's decision, 2026-12-25).
-    expect(ready.length).toBe(106);
+    // flora and bank group (2026-12-27, measured and paced; for the owner's review): waterfront, bank-paths, bank-planting, meadow-flowers, shore-wet, grass-hue, card-shade, mixed-reeds.
+    expect(ready.length).toBe(114);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
