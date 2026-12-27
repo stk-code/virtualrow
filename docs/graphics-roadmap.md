@@ -1169,6 +1169,13 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Building fixes graduated (2026-12-27)
+
+`shop-fit`, `surround-fit` and `row-variety` are **ready** from `low`, `bank-mix` from `basic`
+(owner's decision). A real-GPU frame-pacing run (Radeon VII, Vulkan) passed basic to high; the
+extra-high row first showed three frames over 50 ms while a kit build and a unit-test run shared
+the machine, and passed on its own re-run.
+
 #### bank-mix (2026-12-27)
 
 `bank-mix` (**experimental**, from `basic`): where OSM has no buildings, `computePlacements` dresses a

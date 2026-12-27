@@ -777,25 +777,25 @@ const FEATURE_INFO = {
   'bank-mix': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "The bank's regional buildings as a town holds them: a church, dome or castle at most once per 6 km of a bank, and no model beside its twin",
   },
   'surround-fit': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Window stone takes at most a fifth of a pane, with a small keystone and none on narrow panes, and the white stone toned to sit with plaster: small windows read as windows, not faces',
   },
   'shop-fit': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "The shop storey sized by the building's own storeys, so a squat house keeps its first-floor windows clear; fascia lettering drawn as letters, not blocks; goods on shelves behind the glass",
   },
   'row-variety': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A long footprint drawn as a row of kit buildings gives each its own height, colours and variant, a street of separate houses rather than one repeated',
   },
   'glass-occlusion': {

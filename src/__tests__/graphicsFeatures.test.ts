@@ -211,7 +211,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // building variants II (owner's decision, 2026-12-27): block-ribbons, house-crossgables from low;
     // shop-glass from medium.
     // glass-occlusion from medium (owner's decision, 2026-12-27).
-    expect(ready.length).toBe(126);
+    // shop-fit, surround-fit, row-variety from low; bank-mix from basic (owner's decision, 2026-12-27).
+    expect(ready.length).toBe(130);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
