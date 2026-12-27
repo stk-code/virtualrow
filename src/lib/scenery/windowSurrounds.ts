@@ -27,6 +27,13 @@ export const SURROUND = {
   keyDropM: 0.12,
   /** At most this share of a pane's width or height is stone. */
   maxShare: 0.4,
+  /** `surround-fit` — the share of a pane the stone may take, the keystone's size, and the narrowest pane that keeps one. */
+  fitShare: 0.22,
+  fitKeyHalfM: 0.07,
+  fitKeyDropM: 0.07,
+  fitKeyMinW: 1.2,
+  /** `surround-fit` — the white stone, toned to sit with plaster rather than shine. */
+  fitWhite: [0.72, 0.71, 0.67],
   /** Stone colours: sandstone, white, grey, red sandstone. */
   stones: [
     [0.78, 0.73, 0.63],
@@ -53,24 +60,28 @@ export const surroundStyleOf = (seed: number): number => {
 };
 
 /** The stone's widths on the pane's left, right, bottom and top (m). */
-export const surroundInsets = (W: number, H: number, style: number): Insets => {
+export const surroundInsets = (W: number, H: number, style: number, fit = false): Insets => {
   if (style === 0 || W > SURROUND.maxPaneM) return [0, 0, 0, 0];
   const side = style === 2 ? SURROUND.archM : 0;
   const top = style === 2 ? SURROUND.archM : SURROUND.lintelM;
-  const sx = Math.min(1, (SURROUND.maxShare * W) / Math.max(2 * side, 1e-6));
-  const sy = Math.min(1, (SURROUND.maxShare * H) / (SURROUND.sillM + top));
+  const share = fit ? SURROUND.fitShare : SURROUND.maxShare;
+  const sx = Math.min(1, (share * W) / Math.max(2 * side, 1e-6));
+  const sy = Math.min(1, (share * H) / (SURROUND.sillM + top));
   return [side * sx, side * sx, SURROUND.sillM * sy, top * sy];
 };
 
 /** Stone coverage at (x, y) on a W × H pane, a pixel `fp` wide there. */
-export const windowSurround = (x: number, y: number, W: number, H: number, fp: number, ins: Insets, style: number): number => {
+export const windowSurround = (x: number, y: number, W: number, H: number, fp: number, ins: Insets, style: number, fit = false): number => {
   const [l, r, b, t] = ins;
   if (l + r + b + t <= 0) return 0;
   const glass = inside(x, l, W - r, fp) * inside(y, b, H - t, fp);
-  const keyOn = style === 3 ? 1 : 0;
-  const key = keyOn * inside(x, W / 2 - SURROUND.keyHalfM, W / 2 + SURROUND.keyHalfM, fp) * inside(y, H - t - SURROUND.keyDropM, H, fp);
+  // `surround-fit` — a small keystone, and none on a narrow pane.
+  const keyOn = style === 3 && (!fit || W >= SURROUND.fitKeyMinW) ? 1 : 0;
+  const kh = fit ? SURROUND.fitKeyHalfM : SURROUND.keyHalfM;
+  const kd = fit ? SURROUND.fitKeyDropM : SURROUND.keyDropM;
+  const key = keyOn * inside(x, W / 2 - kh, W / 2 + kh, fp) * inside(y, H - t - kd, H, fp);
   const sharp = Math.max(1 - glass, key);
-  const average = 1 - ((W - l - r) * (H - b - t) - keyOn * 2 * SURROUND.keyHalfM * SURROUND.keyDropM) / (W * H);
+  const average = 1 - ((W - l - r) * (H - b - t) - keyOn * 2 * kh * kd) / (W * H);
   return clamp(sharp + (average - sharp) * smoothstep(0.04, 0.2, fp), 0, 1);
 };
 
@@ -90,8 +101,9 @@ fn surroundInsets(W: f32, H: f32, style: u32) -> vec4<f32> {
   }
   let side = select(0.0, ${f(S.archM)}, style == 2u);
   let top = select(${f(S.lintelM)}, ${f(S.archM)}, style == 2u);
-  let sx = min(1.0, ${f(S.maxShare)} * W / max(2.0 * side, 1e-6));
-  let sy = min(1.0, ${f(S.maxShare)} * H / (${f(S.sillM)} + top));
+  let share = select(${f(S.maxShare)}, ${f(S.fitShare)}, SURROUND_FIT);
+  let sx = min(1.0, share * W / max(2.0 * side, 1e-6));
+  let sy = min(1.0, share * H / (${f(S.sillM)} + top));
   return vec4<f32>(side * sx, side * sx, ${f(S.sillM)} * sy, top * sy);
 }
 fn wsInside(x: f32, lo: f32, hi: f32, fp: f32) -> f32 {
@@ -103,14 +115,17 @@ fn windowSurround(x: f32, y: f32, W: f32, H: f32, fp: f32, ins: vec4<f32>, style
     return 0.0;
   }
   let glass = wsInside(x, ins.x, W - ins.y, fp) * wsInside(y, ins.z, H - ins.w, fp);
-  let keyOn = select(0.0, 1.0, style == 3u);
-  let key = keyOn * wsInside(x, W * 0.5 - ${f(S.keyHalfM)}, W * 0.5 + ${f(S.keyHalfM)}, fp) * wsInside(y, H - ins.w - ${f(S.keyDropM)}, H, fp);
+  let keyOn = select(0.0, 1.0, style == 3u && (!SURROUND_FIT || W >= ${f(S.fitKeyMinW)}));
+  let kh = select(${f(S.keyHalfM)}, ${f(S.fitKeyHalfM)}, SURROUND_FIT);
+  let kd = select(${f(S.keyDropM)}, ${f(S.fitKeyDropM)}, SURROUND_FIT);
+  let key = keyOn * wsInside(x, W * 0.5 - kh, W * 0.5 + kh, fp) * wsInside(y, H - ins.w - kd, H, fp);
   let sharp = max(1.0 - glass, key);
-  let average = 1.0 - ((W - ins.x - ins.y) * (H - ins.z - ins.w) - keyOn * ${f(2 * S.keyHalfM * S.keyDropM)}) / (W * H);
+  let average = 1.0 - ((W - ins.x - ins.y) * (H - ins.z - ins.w) - keyOn * 2.0 * kh * kd) / (W * H);
   return clamp(mix(sharp, average, smoothstep(0.04, 0.2, fp)), 0.0, 1.0);
 }
 fn surroundStone(seed: f32) -> vec3<f32> {
   let h = fract(sin(seed * 53.9 + 8.1) * 24634.6345);
-  return select(select(select(${v3(S.stones[3])}, ${v3(S.stones[2])}, h < 0.85), ${v3(S.stones[1])}, h < 0.7), ${v3(S.stones[0])}, h < 0.4);
+  let white = select(${v3(S.stones[1])}, ${v3(S.fitWhite)}, SURROUND_FIT);
+  return select(select(select(${v3(S.stones[3])}, ${v3(S.stones[2])}, h < 0.85), white, h < 0.7), ${v3(S.stones[0])}, h < 0.4);
 }
 `;

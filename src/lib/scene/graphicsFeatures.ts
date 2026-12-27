@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'surround-fit': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Window stone takes at most a fifth of a pane, with a small keystone and none on narrow panes, and the white stone toned to sit with plaster: small windows read as windows, not faces',
+  },
   'shop-fit': {
     minTier: 'low',
     phase: 3,

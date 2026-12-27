@@ -80,3 +80,26 @@ describe('windowSurrounds', () => {
     expect(WINDOW_SURROUNDS_WGSL).toContain('fn surroundStone(');
   });
 });
+
+// `surround-fit` — stone a smaller share of a small pane, a small keystone.
+describe('surround-fit', () => {
+  it('takes at most fitShare of a pane, where the old cap was maxShare', () => {
+    const [, , b, t] = surroundInsets(0.7, 1.0, 1, true);
+    expect(b + t).toBeCloseTo(SURROUND.fitShare * 1.0, 6);
+    const [, , b0, t0] = surroundInsets(0.7, 1.0, 1);
+    expect(b0 + t0).toBeGreaterThan(b + t);
+  });
+
+  it('drops the keystone on a narrow pane and keeps a small one on a wide pane', () => {
+    const ins = surroundInsets(0.9, 1.4, 3, true);
+    const keyAt = (W: number) => windowSurround(W / 2, 1.4 - ins[3] - 0.03, W, 1.4, 0.001, surroundInsets(W, 1.4, 3, true), 3, true);
+    expect(keyAt(0.9)).toBe(0);
+    expect(keyAt(1.6)).toBe(1);
+    expect(windowSurround(1.6 / 2 + SURROUND.fitKeyHalfM + 0.02, 1.4 - ins[3] - 0.03, 1.6, 1.4, 0.001, surroundInsets(1.6, 1.4, 3, true), 3, true)).toBe(0);
+  });
+
+  it('is what the shader draws under the flag', () => {
+    expect(WINDOW_SURROUNDS_WGSL).toContain('SURROUND_FIT);');
+    expect(WINDOW_SURROUNDS_WGSL).toContain('W >= ' + SURROUND.fitKeyMinW.toFixed(4));
+  });
+});

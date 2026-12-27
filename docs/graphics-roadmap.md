@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### surround-fit (2026-12-27)
+
+`surround-fit` (**experimental**, from `low`): `window-surrounds` draws its stone inside the pane,
+up to 40 % of it, with a 0.22 × 0.12 m keystone. On a house drawn squat, a 0.9 m pane under a
+white lintel and keystone and over a white sill read as a face (Prague 14's shop row). Under the
+flag the stone takes at most 22 % of a pane, the keystone is 0.14 × 0.07 m and only on panes
+1.2 m wide or more, and the white stone is toned to 0.72, 0.71, 0.67 to sit with plaster.
+Prague 14 GPU p50 3.18 → 3.18 (bow-crew-midday), 3.16 → 3.17 ms (chase-bank-golden).
+reports/gfx/su-*, sush.
+
 #### shop-fit (2026-12-27)
 
 `shop-fit` (added to the plan, **experimental**, from `low`), after the owner pointed at Prague's
