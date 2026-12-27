@@ -1670,6 +1670,11 @@
         "centreX": 0,
         "centreZ": -0.275
       },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod1.glb",
+        "bytes": 18764,
+        "triangles": 88
+      },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod0_hq.glb",
         "bytes": 144036,
@@ -1728,6 +1733,11 @@
         "radius": 9.0995,
         "centreX": 0,
         "centreZ": -0.3751
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod1.glb",
+        "bytes": 27740,
+        "triangles": 124
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod0_hq.glb",

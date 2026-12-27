@@ -1170,3 +1170,18 @@ d_osm_residential_large_hip_oriel = _with_facades(d_osm_residential_large_hip_or
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
 d_osm_residential_large_mansard_oriel = _with_facades(d_osm_residential_large_mansard_oriel,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+
+
+def _block_oriels_lod1(d, wall):
+    """The bays from afar: their prisms only, no panes, cap or corbel."""
+    base, front, depth = 2400, 1400, 800
+    z0, top = 3300, wall - 600
+    y0 = d / 2
+    return [(cq.Workplane("XY").polyline([(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)])
+             .close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_WALL) for cx in (-4600, 4600)]
+
+def d_osm_residential_large_hip_oriel_lod1():
+    return "d-osm","18800 x 15950 x 28600mm (OSM residential large, hipped roof, oriels, LOD1)",_residential_large_lod1("hip") + _block_oriels_lod1(14000, 24000)
+
+def d_osm_residential_large_mansard_oriel_lod1():
+    return "d-osm","18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels, LOD1)",_residential_large_lod1("mansard") + _block_oriels_lod1(14000, 24000)

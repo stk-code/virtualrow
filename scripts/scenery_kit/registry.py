@@ -590,6 +590,14 @@ MODELS.update({
     "d-osm-residential-large-hip-oriel": d_osm_residential_large_hip_oriel,
     "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel,
 })
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_oriel_lod1,
+    d_osm_residential_large_mansard_oriel_lod1,
+)
+LOD1_MODELS.update({
+    "d-osm-residential-large-hip-oriel": d_osm_residential_large_hip_oriel_lod1,
+    "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel_lod1,
+})
 
 # `house-balconies` — the three-storey block with balconies on its front.
 from .tier_d_osm import (  # noqa: E402
