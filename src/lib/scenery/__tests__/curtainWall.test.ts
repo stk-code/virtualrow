@@ -39,6 +39,8 @@ describe('curtainWall (curtain-wall)', () => {
     expect(CURTAIN_WALL_WGSL).toContain('fn curtainCell(');
     expect(CURTAIN_WALL_WGSL).toContain(CURTAIN.cellW.toFixed(4));
     expect(CURTAIN_WALL_WGSL).toContain(CURTAIN.storeyM.toFixed(4));
+    // The parapet band keeps its wall.
+    expect(CURTAIN_WALL_WGSL).toContain(`const CURTAIN_PARAPET_M: f32 = ${CURTAIN.parapetM.toFixed(4)};`);
   });
 
   it('clads the landmark skyscraper as a glass-office curtain wall', async () => {

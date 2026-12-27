@@ -20,6 +20,8 @@ export const CURTAIN = {
   storeyM: 3.6,
   spandrelM: 0.85,
   spandrel: [0.16, 0.18, 0.2] as const,
+  /** The parapet under the eave (m) keeps its own wall, not the grid. */
+  parapetM: 1.2,
   /** The spandrel's reflection kept (it is glass over a dark panel). */
   spandrelReflect: 0.55,
 } as const;
@@ -118,6 +120,7 @@ fn curtainFacade(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
   return vec4<f32>(c * ${f(1 - LIGHTS.keepWall)}, ${f(LIGHTS.keepWall)});
 }
 const CURTAIN_GLASS_OFFICE: u32 = ${GLASS_OFFICE_CODE}u;
+const CURTAIN_PARAPET_M: f32 = ${f(CURTAIN.parapetM)};
 const CURTAIN_MIN_H: f32 = ${f(CURTAIN.minH)};
 const CURTAIN_SPANDREL_M: f32 = ${f(CURTAIN.spandrelM)};
 const CURTAIN_SPANDREL = ${v3(CURTAIN.spandrel)};

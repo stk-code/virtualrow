@@ -413,7 +413,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   if (curtainI && in.uv.z < 0.5) {
     let nC = normalize(in.worldNormal);
     let glazingC = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
-    if (nC.y <= 0.6 && !glazingC) {
+    // Not the parapet: the top band under a marked eave keeps its own wall.
+    let eaveC = select(1e3, in.uv.y * length(instances[in.instance].model[1].xyz), abs(in.uv.x - WALL_EAVE_MARK) < 0.5);
+    if (nC.y <= 0.6 && !glazingC && eaveC > CURTAIN_PARAPET_M) {
       let uC = select(in.worldPos.x * sign(nC.z), -in.worldPos.z * sign(nC.x), abs(nC.x) > abs(nC.z));
       icAffine = curtainFacade(uC, in.worldPos.y - instances[in.instance].model[3].y, max(length(dWx), length(dWy)), bSeed);
     }
