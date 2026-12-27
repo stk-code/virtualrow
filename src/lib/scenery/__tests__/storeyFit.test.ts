@@ -48,6 +48,10 @@ describe('storeyLowId', () => {
     expect(row.instances.length).toBeGreaterThan(1);
     expect(row.assetId).toBe('d-osm-residential-medium-low');
     for (const inst of row.instances) expect(inst.variantId ?? row.assetId).toBe('d-osm-residential-medium-low');
+    // With house-dormers, some two-storey houses take dormers, never a three-storey variant.
+    const seen = new Set<string>();
+    for (let i = 0; i < 200; i += 1) seen.add(buildingSpecToKitInstances({ ...spec, id: i }, lookup, { storeyFit: true, houseDormers: true, oriels: true, houseBalconies: true }).assetId);
+    expect(seen).toEqual(new Set(['d-osm-residential-medium-low', 'd-osm-residential-medium-low-dormers']));
     // A taller home keeps the three-storey house.
     expect(buildingSpecToKitInstances({ ...spec, height: 13 }, lookup, { storeyFit: true }).assetId).toBe('d-osm-residential-medium');
   });

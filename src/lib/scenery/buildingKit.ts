@@ -380,7 +380,9 @@ export const buildingSpecToKitInstances = (
   // `storey-fit` — a low home draws the two-storey house, scaled from its own height:
   // alone, or each copy of a repeated row (a built terrace is one model of its own).
   const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
-  const assetId = lowId ?? variantFor(roofedId, buildingIdFor(spec), options);
+  // A two-storey house skips the three-storey variants but may take dormers.
+  const lowVariant = (low: string, vid: number): string => (options.houseDormers === true ? houseDormerId(low, vid) : low);
+  const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
   const fitY =
     lowId === null
       ? scaleY
@@ -440,7 +442,7 @@ export const buildingSpecToKitInstances = (
       // its own height, colours and variant, as a street of separate houses.
       const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
-      const ownVariant = own === null || lowId !== null ? assetId : variantFor(roofedId, own, options);
+      const ownVariant = own === null ? assetId : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,

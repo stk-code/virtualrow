@@ -1239,3 +1239,15 @@ d_osm_residential_medium_gable_low = _with_facades(d_osm_residential_medium_gabl
     facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
 d_osm_residential_medium_mansard_low = _with_facades(d_osm_residential_medium_mansard_low,
     facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+
+
+def d_osm_residential_medium_low_dormers():
+    return "d-osm","14800 x 10800 x 10100mm (OSM residential medium, two storeys, dormers)",_house_low_hip() + _house_dormers(14000, 10000, 6800)
+
+def d_osm_residential_medium_gable_low_dormers():
+    return "d-osm","14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys, dormers)",_residential_medium("gable", wall=6800, zs=(2200, 5400)) + _house_dormers(14000, 10000, 6800)
+
+d_osm_residential_medium_low_dormers = _with_facades(d_osm_residential_medium_low_dormers,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+d_osm_residential_medium_gable_low_dormers = _with_facades(d_osm_residential_medium_gable_low_dormers,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))

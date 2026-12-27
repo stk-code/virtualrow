@@ -9,7 +9,13 @@
 import { hashBuildingId } from './buildingPalette';
 
 /** The kit models with a `-dormers` sibling. */
-export const HOUSE_DORMER_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium', 'd-osm-residential-medium-gable']);
+export const HOUSE_DORMER_BASES: ReadonlySet<string> = new Set([
+  'd-osm-residential-medium',
+  'd-osm-residential-medium-gable',
+  // `storey-fit`'s two-storey houses.
+  'd-osm-residential-medium-low',
+  'd-osm-residential-medium-gable-low',
+]);
 
 /** The share of those that take it. */
 export const HOUSE_DORMER_SHARE = 0.4;

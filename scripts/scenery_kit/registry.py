@@ -611,6 +611,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `house-dormers` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_dormers,
+    d_osm_residential_medium_gable_low_dormers,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-dormers": d_osm_residential_medium_low_dormers,
+    "d-osm-residential-medium-gable-low-dormers": d_osm_residential_medium_gable_low_dormers,
+})
+
 # `house-dormers` — the three-storey hip or gable house with dormers on its street roof.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_dormers,
