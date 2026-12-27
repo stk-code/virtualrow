@@ -364,6 +364,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The bank\'s edge follows the map: a stone promenade or quay in town, sheet piling and concrete at a harbour, boards along gardens, grass and reeds elsewhere',
   },
+  'full-crowns': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'experimental',
+    summary: 'Broadleaf and fir crowns leafed down to their foot with the same number of cards, not a tuft on top of bare limbs',
+  },
   'grass-hue': {
     minTier: 'basic',
     phase: 3,

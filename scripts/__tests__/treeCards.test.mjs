@@ -15,13 +15,15 @@ import {
   crownEnvelope,
   envelopeDepth,
   growSkeleton,
+  growSkirt,
   growTree,
   placeCards,
   rng,
 } from '../tree-cards/treeGen.mjs';
 import { ATLAS_COLUMNS, ATLAS_ROWS, BARK_TILES, LEAF_TILES, REED_PLUME_SHARE, REED_TILE, paintLeafAtlas, tileCoverage } from '../tree-cards/leafAtlas.mjs';
 import { quadMesh, reedClump } from '../tree-cards/reedGen.mjs';
-import { FAR_CARDS_RUNG, REEDS, RUNGS, SPECIES, isColumnar } from '../build-tree-cards.mjs';
+import { FULL_CROWN_IDS } from '../../src/lib/scenery/fullCrownIds';
+import { FAR_CARDS_RUNG, FULL_CROWNS, REEDS, RUNGS, SPECIES, isColumnar } from '../build-tree-cards.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -502,5 +504,46 @@ describe('crown AO', () => {
       }
       expect(barkMesh(skeleton).ao).toBeUndefined();
     });
+  });
+});
+
+describe('full crowns', () => {
+  const lime = { height: 18, crownRadius: 7, trunkShare: 0.2, limbs: 6, spread: 0.6, tropism: 0.18 };
+  const lowShare = (tree) => {
+    const foot = tree.envelope.centre[1] - tree.envelope.radii[1];
+    const cut = foot + 2 * tree.envelope.radii[1] * 0.4;
+    const area = (cards) => cards.reduce((n, c) => n + c.size ** 2, 0);
+    return area(tree.cards.filter((c) => c.centre[1] < cut)) / area(tree.cards);
+  };
+
+  it('leafs the lower two fifths of the crown on every rung, for about the same cards', () => {
+    for (const budget of [56, 340, 1100, 2600]) {
+      const plain = growTree(lime, 7, budget);
+      const full = growTree({ ...lime, skirt: 0.48 }, 7, budget);
+      expect(lowShare(plain)).toBeLessThan(0.1);
+      expect(lowShare(full)).toBeGreaterThan(0.18);
+      expect(full.cards.length).toBeLessThanOrEqual(budget * 1.1 + 1);
+    }
+  });
+
+  it('hangs every skirt twig on a branch and keeps it in the crown', () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 1e6 }), (seed) => {
+      const skeleton = growSkeleton(lime, seed);
+      const ends = skeleton.segments.flatMap((s) => [s.a, s.b]);
+      for (const twig of growSkirt(skeleton, seed).segments) {
+        expect(ends).toContain(twig.a);
+        expect(envelopeDepth(skeleton.envelope, twig.b)).toBeLessThanOrEqual(1);
+      }
+    }), { numRuns: 20 });
+  });
+
+  it('leaves the umbrella trees as they are, and has every rung of the rest', () => {
+    for (const id of ['e08-scots-pine', 'e28-mediterranean-stone-pine', 'e32-rain-tree', 'e36-umbrella-thorn']) expect(FULL_CROWNS).not.toHaveProperty(id);
+    const dir = join(dirname(fileURLToPath(import.meta.url)), '../../public/assets/flora');
+    for (const id of FULL_CROWN_IDS) {
+      for (const rung of ['', '.lod1', '.lod0_hq', '.far', '.far-cards']) {
+        expect(existsSync(join(dir, 'tree-cards-full', `${id}${rung}.glb`))).toBe(existsSync(join(dir, 'tree-cards', `${id}${rung}.glb`)));
+      }
+    }
   });
 });

@@ -77,6 +77,12 @@ export const DEFAULT_SHAPE = {
   cards: 1100,
   /** Leading shoot continues the trunk through the crown (birch, poplar). */
   excurrent: false,
+  /**
+   * `full-crowns` — the share of the leaf cards hung round the crown's lower
+   * three fifths ({@link growSkirt}). 0 leaves the crown the limbs' own, all
+   * near the top: right for a stone pine, a lollipop for an oak.
+   */
+  skirt: 0,
   /** The leaf-atlas tiles this species' cards use (`LEAF_TILES`). */
   tiles: [0, 1, 2, 3],
 };
@@ -212,11 +218,51 @@ export const growSkeleton = (shape, seed) => {
   return { segments, tips, envelope: env };
 };
 
+/** The skirt's twigs, and how much of the crown's height they dress. */
+const SKIRT_TWIGS = 64;
+const SKIRT_TOP = 0.62;
+
+/**
+ * `full-crowns` — the low branches the limbs' upward growth never makes:
+ * twigs out to the lower part of the envelope's skin, spread evenly over its
+ * area, each off the nearest limb no higher than a metre above it, so none
+ * hangs in the air. `{ segments, tips }`; deterministic by `seed`.
+ */
+export const growSkirt = (skeleton, seed) => {
+  const r = rng(seed ^ 0x5bd1e995);
+  const { centre, radii } = skeleton.envelope;
+  const bottom = centre[1] - radii[1];
+  const nodes = skeleton.segments.filter((s) => s.generation <= 3).flatMap((s) => [s.a, s.b].map((p) => ({ p, radius: s.rb })))
+    .filter((n) => n.p[1] >= bottom - 0.5);
+  if (nodes.length === 0) return { segments: [], tips: [] };
+  const segments = [];
+  const tips = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < SKIRT_TWIGS; i += 1) {
+    // Even in height is even in area on a sphere; the lowest twelfth stays open.
+    const f = 0.08 + ((i + r() * 0.8) / SKIRT_TWIGS) * (SKIRT_TOP - 0.08);
+    const up = f * 2 - 1;
+    const round = Math.sqrt(1 - up * up) * (0.72 + r() * 0.22);
+    const at = i * golden + r() * 0.5;
+    const end = [centre[0] + Math.cos(at) * round * radii[0], centre[1] + up * radii[1], centre[2] + Math.sin(at) * round * radii[2]];
+    let from = nodes[0];
+    let best = Infinity;
+    for (const n of nodes) {
+      const d = len(sub(n.p, end)) + Math.max(0, n.p[1] - end[1] - 1) * 0.5;
+      if (d < best) { best = d; from = n; }
+    }
+    const dir = norm(sub(end, from.p));
+    segments.push({ a: from.p, b: end, ra: Math.min(from.radius, 0.05), rb: 0.012, generation: 3 });
+    tips.push({ p: end, dir, generation: 4 }, { p: add(from.p, scale(sub(end, from.p), 0.6)), dir, generation: 4 });
+  }
+  return { segments, tips };
+};
+
 /**
  * Leaf-cluster cards around the tips: `{ centre, size, normal, right, up, tile, flip }`.
  * `normal` is the crown normal at the card (out of the envelope centre).
  */
-export const placeCards = (skeleton, shape, seed, budget = (shape.cards ?? DEFAULT_SHAPE.cards)) => {
+export const placeCards = (skeleton, shape, seed, budget = (shape.cards ?? DEFAULT_SHAPE.cards), sizeBudget = budget) => {
   const s = { ...DEFAULT_SHAPE, ...shape };
   const r = rng(seed ^ 0x9e3779b9);
   const env = skeleton.envelope;
@@ -224,7 +270,7 @@ export const placeCards = (skeleton, shape, seed, budget = (shape.cards ?? DEFAU
   if (tips.length === 0 || budget <= 0) return [];
   // Card size grows as the budget falls, so a light rung keeps its volume.
   const crownVolume = (4 / 3) * Math.PI * env.radii[0] * env.radii[1] * env.radii[2];
-  const natural = Math.cbrt(crownVolume / budget) * s.cardEdge;
+  const natural = Math.cbrt(crownVolume / sizeBudget) * s.cardEdge;
   // `far-cards` — a light rung's cards may not outgrow a narrow crown: a
   // poplar's column read as a round tree (`maxCardOfRadius`, optional). Where
   // the cap bites, more cards (up to 4× the budget) keep the crown filled.
@@ -257,6 +303,10 @@ export const placeCards = (skeleton, shape, seed, budget = (shape.cards ?? DEFAU
   }
   return cards;
 };
+
+/** At most `n` of the tips, taken evenly along the list, so a light rung dresses the whole crown and not its first limbs. */
+const spreadTips = (tips, n) =>
+  tips.length <= n || n <= 0 ? tips : Array.from({ length: n }, (_, i) => tips[Math.floor(((i + 0.5) * tips.length) / n)]);
 
 /** A unit circle's `sides` points, for tube rings. */
 const ring = (sides) => Array.from({ length: sides }, (_, i) => (i / sides) * Math.PI * 2);
@@ -396,6 +446,18 @@ export const growTree = (shape, seed, budget) => {
   const stems = Math.max(1, s.stems ?? 1);
   if (stems === 1) {
     const skeleton = growSkeleton(s, seed);
+    if (s.skirt > 0) {
+      const skirt = growSkirt(skeleton, seed);
+      const total = budget ?? s.cards;
+      // Cards keep the size the whole budget gives them, so the skirt matches the top.
+      const share = (tips, n, salt) => placeCards({ ...skeleton, tips: spreadTips(tips, n) }, s, seed ^ salt, n, total);
+      const low = Math.round(total * s.skirt);
+      return {
+        segments: [...skeleton.segments, ...skirt.segments],
+        cards: [...share(skeleton.tips, total - low, 0), ...share(skirt.tips, low, 0x2545f491)],
+        envelope: skeleton.envelope,
+      };
+    }
     return { segments: skeleton.segments, cards: placeCards(skeleton, s, seed, budget), envelope: skeleton.envelope };
   }
   const r = rng(seed ^ 0x51ed27);

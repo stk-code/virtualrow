@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { BANK_PLANT_IDS, BRIDGE_DETAIL_IDS, LAUNCH_HULL_IDS, MOORED_HULL_IDS, PYLON_IDS, RIDGE_IDS, TREELINE_IDS, farRungSuffix, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor } from '../sceneryFolder';
+import { BANK_PLANT_IDS, BRIDGE_DETAIL_IDS, LAUNCH_HULL_IDS, MOORED_HULL_IDS, PYLON_IDS, RIDGE_IDS, TREELINE_IDS, farRungSuffix, isTreeCardDir, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor } from '../sceneryFolder';
 import { existsSync } from 'node:fs';
 
 describe('sceneryFolderFor', () => {
@@ -454,5 +454,20 @@ describe('ownFarSuffix (treeline-ridge)', () => {
     for (const dir of ['backdrop/treeline-cards']) {
       expect(existsSync(`public/assets/${dir}/f45-treeline-strip.far-ridge.glb`), dir).toBe(true);
     }
+  });
+});
+
+describe('full-crowns', () => {
+  const dirOf = (id: string, foliage: boolean, full: boolean) =>
+    sceneryAssetDirFor(id, foliage, new Set([id]), false, false, false, false, false, false, false, false, false, full);
+  it('serves the full crown only where one is built and the card trees are on', () => {
+    expect(dirOf('e04-english-oak', true, true)).toBe('flora/tree-cards-full');
+    expect(dirOf('e04-english-oak', true, false)).toBe('flora/tree-cards');
+    expect(dirOf('e04-english-oak', false, true)).toBe('scenery/tier-e');
+    expect(dirOf('e28-mediterranean-stone-pine', true, true)).toBe('flora/tree-cards');
+  });
+  it('keeps the card far rung in either folder', () => {
+    expect(farRungSuffix('flora/tree-cards-full', true)).toBe('.far-cards');
+    expect(isTreeCardDir('tier-e')).toBe(false);
   });
 });

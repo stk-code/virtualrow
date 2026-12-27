@@ -74,7 +74,7 @@ import { createDecodeReuse } from './decodeReuse';
 import { createKitAlbedoCache, loadKitAlbedo, withLeafPhotoAtlas } from './kitTextureLoader';
 import { START_FETCH_CONCURRENCY, mapWithLimit } from './mapWithLimit';
 import { addSceneryClearance, emptySceneryClearance, measureSceneryClearance } from './sceneryClearance';
-import { farRungSuffix, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor, sceneryLookFor } from './sceneryFolder';
+import { farRungSuffix, isTreeCardDir, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor, sceneryLookFor } from './sceneryFolder';
 import { TREE_CARD_IDS } from '../../scenery/treeCardIds';
 import {
   createRegistrationQueue,
@@ -172,6 +172,8 @@ export interface SceneryLoaderDeps {
   distanceTier?: string | undefined;
   /** `foliage-cards` — load the trees that have one from their leaf-card build. */
   foliageCards?: boolean | undefined;
+  /** `full-crowns` — card trees with leaves down their lower crown. */
+  fullCrowns?: boolean | undefined;
   /** `kit-facades` — load the OSM buildings from their facade build. */
   facades?: boolean | undefined;
   /** `kit-ridges` — load the backdrop hills from their ridge build. */
@@ -286,7 +288,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
         ? treelineFarDistances(deps.treelineFarNear === true)
         : // A terrace row switches where one of its houses would.
           buildingFarDistances(SCENERY_FOOTPRINTS[terraceOf(id)?.kit ?? id]?.radius ?? 7, deps.distanceTier);
-  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true);
+  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true, deps.fullCrowns === true);
   const SCULL_INSTANCES = scullInstanceCount(tierCaps.fleetCount);
   const boatScullMeshIds: string[] = [];
   const boatScullPrimitives: BoatScullPrimitive[] = [];
@@ -561,7 +563,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
       // `lod-by-size` — a card shrub takes its LOD1 where an oak at 120 m would.
       // The split is decided per cull cell, so the cells shrink with it (a
       // 120 m cell reaches nearly to the eye from 60 m away).
-      ...(deps.lodBySize === true && assetDirFor(silhouetteBaseId(id)) === 'flora/tree-cards'
+      ...(deps.lodBySize === true && isTreeCardDir(assetDirFor(silhouetteBaseId(id)))
         ? lodBySizeInput(SCENERY_FOOTPRINTS[silhouetteBaseId(id)]?.radius ?? LOD1_REFERENCE_RADIUS_M)
         : {}),
       // #727 FR4 — drawn for the cells beyond 120 m.
