@@ -364,6 +364,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The bank\'s edge follows the map: a stone promenade or quay in town, sheet piling and concrete at a harbour, boards along gardens, grass and reeds elsewhere',
   },
+  'grass-hue': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Grass and leaves no greener than a plant is: the red and blue a real one reflects, at the same brightness, instead of neon',
+  },
   'bank-paths': {
     minTier: 'basic',
     phase: 3,

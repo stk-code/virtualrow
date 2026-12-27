@@ -350,6 +350,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       discard;
     }
   }
+  // `grass-hue` — leaves and kit grass no greener than a plant is.
+  if (GRASS_HUE && paint.x < 0.5 && paint.w < 0.5 && in.uv.z < 1.5 && (leaf || isKitGrass(albedo))) { albedo = naturalGreen(albedo); }
   // `foliage-cards` — cut the leaf cluster out of its card. Box mips average
   // the alpha away, thinning a far crown to nothing; sharpening it by the mip
   // level keeps the crown's coverage at every distance.

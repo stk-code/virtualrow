@@ -661,6 +661,9 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     col = col * groundGrain(mix(fine.y, fine.x, shoreMix), mix(coarse.y, coarse.x, shoreMix));
   }
 
+  // `grass-hue` — no greener than a plant is (scenery/grassHue.ts).
+  if (GRASS_HUE) { col = naturalGreen(col); }
+
   // Metres a pixel covers along the shore, taken here because derivatives
   // need uniform control flow.
   let wallPx = max(fwidth(in.front.w), 0.5 * fwidth(in.worldPos.y));
