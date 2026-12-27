@@ -1,11 +1,18 @@
 """
-The puppet crew: a genderless jointed figure in a properly shaped single scull.
+The puppet crew: a jointed figure in a properly shaped single scull.
 
-One rig, three ways to make the figure (`--style`):
+One rig, three ways to make a genderless figure (`--style`):
 
     wood    an artist's lay figure: turned limbs, darker ball joints, cloth kit
     felt    a stuffed felt doll: soft limbs with no visible joints, stitched seams
     vinyl   a smooth moulded figure: slim limbs, coloured joints, a visor band
+
+and three carved and painted ones that look more like a person:
+
+    neutral, male, female
+            a face with ears, brows and a mouth, hands with fingers, hair to
+            choose (`Hair_*`, picker: hair and hairstyle), limbs without balls. They
+            differ in build, jaw and brows only; the kit is the same.
 
 Every style has the same skeleton, the same clothes and the same node names, so
 the engine poses and paints them alike (`puppetRig.ts`, `crewPalette.ts`):
@@ -21,7 +28,7 @@ scull half a turn about Y so the shipped bow is +Z, as `build_crew.py` does.
 It is authored upright with its hands at mid-drive; `puppetRig.ts` mirrors the
 joints of `skeleton()` below and `puppetRig.test.ts` holds the two together.
 
-    python3 scripts/build_puppet.py <out-dir> [--style wood|felt|vinyl|all]
+    python3 scripts/build_puppet.py <out-dir> [--style wood|felt|vinyl|neutral|male|female|all]
     node scripts/compress-scenery.mjs      # then as for every kit GLB
 """
 import argparse
@@ -59,6 +66,13 @@ STYLES = {
     "wood": dict(body="#D9B07C", joint="#7A4E2D", eyes="#1A1A1A", arm=1.0, leg=1.0, joint_k=1.0, head=(1.08, 1.04, 1.15)),
     "felt": dict(body="#C9C3B4", joint="#C9C3B4", eyes="#1A1A1A", arm=1.22, leg=1.16, joint_k=0.98, head=(1.16, 1.02, 1.16)),
     "vinyl": dict(body="#F2F2F0", joint="#E07A3F", eyes="#1E2A33", arm=0.94, leg=0.96, joint_k=1.06, head=(1.04, 1.0, 1.12)),
+    # The carved people. `shoulder`, `waist`, `hip`, `chest` scale the trunk; `cap` the shoulder of the shirt.
+    "neutral": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=1.02, leg=1.02, joint_k=.90, head=(1, 1, 1),
+                    jaw=1.0, brow=.0036, lips=1.0, neck=1.0, hip=1.0, waist=.95, chest=1.0, cap=.97, bust=0),
+    "male": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=1.16, leg=1.08, joint_k=.90, head=(1.02, 1, 1.01),
+                 jaw=1.16, brow=.0048, lips=.92, neck=1.14, hip=.95, waist=.97, chest=1.09, cap=1.08, bust=0),
+    "female": dict(human=True, body="#D9B07C", joint="#D9B07C", eyes="#1A1A1A", arm=.90, leg=1.0, joint_k=.90, head=(.97, 1, .98),
+                   jaw=.88, brow=.0028, lips=1.12, neck=.86, hip=1.06, waist=.84, chest=.92, cap=.88, bust=1),
 }
 TOP, SHORTS, TRIM, SHOE, SOLE = "#1E3A5F", "#1E3A5F", "#F2F2F0", "#2A2A28", "#D8D8D4"
 HULL, UNDER, DECK = "#E8E4D8", "#1E2A33", "#A97B4E"
@@ -117,10 +131,22 @@ def stretched(shape, kx, ky, kz):
     return cq.Shape.cast(BRepBuilderAPI_GTransform(shape.wrapped, gt, True).Shape())
 
 
-def torso_band(y0, y1, k):
+def torso_of(st):
+    """The shirt's profile: the shared one, or a person's with their own shoulders, ribs and waist."""
+    if not st.get("human"):
+        return TORSO
+    w, c = st["waist"], st["chest"]
+    if st["bust"]:
+        return [(0.335, .144 * (w + st["hip"]) / 2, .103), (0.40, .130 * w, .092), (0.50, .143 * (w + c) / 2, .094, .004), (0.56, .152 * c, .104, .012),
+                (0.62, .160 * c, .118, .024), (0.675, .162 * c, .104, .012), (0.722, .130 * c, .074, -.004), (0.752, .060 * st["neck"], .055, -.004)]
+    return [(0.335, .144 * (w + st["hip"]) / 2, .103), (0.40, .130 * w, .094 * w), (0.50, .143 * (w + c) / 2, .101, .006), (0.60, .160 * c, .110, .010),
+            (0.67, .166 * c, .102, .005), (0.722, .130 * c, .074, -.004), (0.752, .060 * st["neck"], .055, -.004)]
+
+
+def torso_band(profile, y0, y1, k):
     """A slice of the shirt itself, a little larger, so it cannot dip under it."""
     slab = cq.Workplane("XY").box(1, y1 - y0, 1).val().translate((0, (y0 + y1) / 2, 0))
-    return stretched(upright(TORSO).intersect(slab), k, 1, k)
+    return stretched(upright(profile).intersect(slab), k, 1, k)
 
 
 EGG = [(-.112, .012), (-.100, .040), (-.066, .063), (-.012, .078), (.035, .081), (.078, .067), (.102, .040), (.112, .010)]
@@ -168,10 +194,78 @@ def build_head(st, name):
     return parts
 
 
+# The carved head, chin to crown: (y, half width, half depth, z of its middle), from its centre.
+SKULL = [(-.112, .017, .016, .050), (-.101, .034, .034, .040), (-.077, .050, .055, .026), (-.045, .061, .071, .014), (-.010, .0695, .085, .006),
+         (.025, .0735, .091, .002), (.055, .068, .084, 0), (.080, .047, .058, 0), (.093, .017, .021, 0)]
+FACE_C = v(0, HEAD_Y - .002, .006)
+HAIRSTYLES = ("Short", "Long", "Buzz", "Bun")
+
+
+def build_face(st):
+    """A carved head: jaw, nose, ears, painted eyes, brows and mouth, and every hairstyle."""
+    kx, _, kz = st["head"]
+    # The jaw's width is the figure's; it fades out by the cheekbones.
+    jaw = lambda y: 1 + (st["jaw"] - 1) * float(np.interp(y, [-.101, -.030], [1, 0]))
+    skull = [(y, w * kx * jaw(y), d * kz, z) for y, w, d, z in SKULL]
+    c = FACE_C
+
+    def face(x, y, proud=0.0):
+        w, d, z = (float(np.interp(y, [q[0] for q in skull], [q[i] for q in skull])) for i in (1, 2, 3))
+        return c + v(x, y, z + d * math.sqrt(max(1 - (x / w) ** 2, 0)) + proud)
+
+    head = [upright([(c[1] + y, w, d, c[2] + z) for y, w, d, z in skull])]
+    bridge, tip = face(0, .006, -.006), face(0, -.030, .010)
+    head.append(section_loft(bridge, tip, [(0, .0065, .007), (.6, .0085, .010), (1, .0105, .009)], X))
+    head.append(ellipsoid(.0125, .0085, .0095, tip - v(0, .001, .003)))
+    head += [ellipsoid(.0085, .0215, .0140, c + v(sx * .0715 * kx, -.012, -.004)) for sx in (-1, 1)]
+    parts = [("Head_Wood", cb.compound(head), st["body"])]
+    parts.append(("Head_Eyes", cb.compound([ellipsoid(.0088, .0072, .0045, face(sx * .0285, -.002)) for sx in (-1, 1)]), st["eyes"]))
+    brows = []
+    for sx in (-1, 1):
+        line = [face(sx * (.0165 + .026 * t), .0185 + .0048 * math.sin(math.pi * (.25 + .6 * t)), .0005) for t in np.linspace(0, 1, 6)]
+        brows.append(path_loft(line, [(st["brow"] * k, .0028) for k in (.9, 1.1, 1.1, 1, .8, .45)], (0, 1, 0)))
+    parts.append(("Hair_Brows", cb.compound(brows), "#2A2320"))
+    smile = [face(x, -.0615 + 7 * x * x, -.0005) for x in np.linspace(-.019, .019, 7)]
+    parts.append(("Head_Mouth", path_loft(smile, [(.0030 * st["lips"] * k, .0030) for k in (.35, .8, 1, 1.1, 1, .8, .35)], (0, 1, 0)), "#8E4A3C"))
+    for style in HAIRSTYLES:
+        parts.append((f"Hair_{style}_Carved", build_hair(style, skull), "#2A2320"))
+    return parts
+
+
+# The hairline seen from the side, (z, y) from the head's centre: forehead, temple, sideburn, over the ear, nape.
+HAIRLINE = [(.2, .050), (.066, .053), (.034, .036), (.027, -.010), (.017, -.012), (.014, .009), (-.004, .015), (-.022, .007), (-.030, -.030), (-.048, -.078), (-.2, -.084)]
+
+
+def build_hair(style, skull):
+    """Hair carved in one piece over the skull, cut back to the hairline."""
+    c = FACE_C
+    lift, top = {"Short": (.0085, .016), "Long": (.0095, .013), "Buzz": (.0035, .0035), "Bun": (.0065, .009)}[style]
+    # Fuller toward the crown; a flat cap end instead of the skull's point.
+    over = [(c[1] + y + (top if y > .05 else 0) * min(1, (y - .05) / .03 if y > .05 else 0), w + lift, d + lift, c[2] + z) for y, w, d, z in skull if y > -.09]
+    crown = over[-1]
+    over.append((crown[0] + .004, crown[1] * .45, crown[2] * .45, crown[3]))
+    rows = [(cq.Vector(0, c[1] + y, c[2] + z)) for z, y in HAIRLINE + [(-.2, .3), (.2, .3)]]
+    keep = cq.Solid.extrudeLinear(cq.Wire.makePolygon(rows + [rows[0]]), [], cq.Vector(.4, 0, 0)).translate(cq.Vector(-.2, 0, 0))
+    out = [upright(over).intersect(keep)]
+    if style == "Short":
+        # Swept to one side over a parting.
+        out.append(section_loft(c + v(.044, .078, .038), c + v(-.056, .050, .046), [(0, .012, .008), (.3, .036, .026), (.7, .034, .026), (1, .012, .010)], (0, 0, 1)))
+    elif style == "Long":
+        knot = c + v(0, .012, -.098)
+        out += [ellipsoid(.021, .019, .015, knot),
+                path_loft([knot, knot + v(0, -.020, -.034), knot + v(0, -.080, -.044), knot + v(0, -.150, -.030)], [(.015, .013), (.027, .022), (.025, .019), (.006, .005)], X)]
+    elif style == "Bun":
+        out.append(ellipsoid(.034, .032, .031, c + v(0, .064, -.088)))
+    return cb.compound(out)
+
+
 def build_hats(st):
     kx, ky, kz = st["head"]
     j = dict(head=v(0, HEAD_Y + .012, 0.012), head_up=v(0, 1, 0))
     d = dict(head_k=0.95 * max(kx, 0.97))
+    if st.get("human"):
+        # Over the hair.
+        j, d = dict(head=FACE_C + v(0, .004, 0), head_up=v(0, 1, 0)), dict(head_k=.99 * max(kx, kz))
     out = []
     for hat, names in (("Cap", ("Crown", "Brim", "Button")), ("Visor", ("Band", "Brim")), ("Beanie", ("Dome", "Cuff"))):
         sub = cq.Assembly(name=f"Hat_{hat}")
@@ -202,18 +296,24 @@ def figure(name):
     st = STYLES[name]
     j = skeleton()
     ak, lk, jk = st["arm"], st["leg"], st["joint_k"]
+    human = bool(st.get("human"))
+    hk, ck, nk = st.get("hip", 1), st.get("cap", 1), st.get("neck", 1)
+    profile = torso_of(st)
     rower = cq.Assembly(name="Rower")
 
     torso = cq.Assembly(name="Rower_Torso")
-    add(torso, upright([(.198, .100, .072), (.235, .142, .102), (.30, .150, .108), (.365, .138, .100), (.41, .118, .086)]), "Pelvis", SHORTS)
-    add(torso, upright(TORSO), "Torso_Spine", TOP)
+    add(torso, upright([(.198, .100 * hk, .072), (.235, .142 * hk, .102), (.30, .150 * hk, .108), (.365, .138 * (hk + st.get("waist", 1)) / 2, .100), (.41, .118 * st.get("waist", 1), .086)]), "Pelvis", SHORTS)
+    add(torso, upright(profile), "Torso_Spine", TOP)
     yoke = section_loft(v(-SHOULDER[0], SHOULDER[1], 0), v(SHOULDER[0], SHOULDER[1], 0),
-                        [(0, .054, .056), (.22, .050, .066), (.5, .046, .068), (.78, .050, .066), (1, .054, .056)], (0, 1, 0))
+                        [(0, .054 * ck, .056 * ck), (.22, .050 * ck, .066 * ck), (.5, .046, .068), (.78, .050 * ck, .066 * ck), (1, .054 * ck, .056 * ck)], (0, 1, 0))
     add(torso, yoke, "Torso_Shoulders", TOP)
-    add(torso, torso_band(.555, .605, 1.025), "Torso_Band_Trim", TRIM, coarse=True)
-    add(torso, torso_band(.736, .7515, 1.05), "Torso_Collar_Trim", TRIM, coarse=True)
-    add(torso, cb.compound([sphere(.036 * jk, v(0, NECK_Y, 0)), upright([(.74, .030, .030), (.80, .028, .028, .006)])]), "Neck_Joint", st["joint"])
-    for nm, shape, colour in build_head(st, name):
+    add(torso, torso_band(profile, *((.505, .550) if human else (.555, .605)), 1.025), "Torso_Band_Trim", TRIM, coarse=True)
+    add(torso, torso_band(profile, *(.728, .7518, 1.10) if human else (.736, .7515, 1.05)), "Torso_Collar_Trim", TRIM, coarse=True)
+    if human:
+        add(torso, upright([(.735, .056 * nk, .052, -.004), (.775, .043 * nk, .042, -.002), (.835, .041 * nk, .044, .002)]), "Neck_Wood", st["body"])
+    else:
+        add(torso, cb.compound([sphere(.036 * jk, v(0, NECK_Y, 0)), upright([(.74, .030, .030), (.80, .028, .028, .006)])]), "Neck_Joint", st["joint"])
+    for nm, shape, colour in build_face(st) if human else build_head(st, name):
         add(torso, shape, nm, colour)
     hats = cq.Assembly(name="Hat")
     for sub in build_hats(st):
@@ -226,20 +326,30 @@ def figure(name):
         arm = cq.Assembly(name=f"Rower_{side}Arm")
         sh, el, wr, gr = q["shoulder"], q["elbow"], q["wrist"], q["grip"]
         axis = (el - sh) / np.linalg.norm(el - sh)
-        cap = sphere(.060, sh)
-        sleeve = section_loft(sh - axis * .012, sh + (el - sh) * .50, [(0, .058, .060), (.35, .058, .059), (.8, .054, .055), (1, .057, .058)], (s, 0, 0))
+        cap = sphere(.060 * ck, sh)
+        sleeve = section_loft(sh - axis * .012, sh + (el - sh) * .50, [(0, .058 * ck, .060 * ck), (.35, .058 * ck, .059 * ck), (.8, .054 * ck, .055 * ck), (1, .057 * ck, .058 * ck)], (s, 0, 0))
         add(arm, cb.compound([cap, sleeve]), f"{side}Arm_Upper_Sleeve", TOP)
-        cuff = section_loft(sh + (el - sh) * .465, sh + (el - sh) * .515, [(0, .0585, .0595), (1, .0595, .0605)], (s, 0, 0))
+        cuff = section_loft(sh + (el - sh) * .465, sh + (el - sh) * .515, [(0, .0585 * ck, .0595 * ck), (1, .0595 * ck, .0605 * ck)], (s, 0, 0))
         add(arm, cuff, f"{side}Arm_Upper_Trim", TRIM, coarse=True)
-        add(arm, bone(sh, el, .30, .96, [(.30, .037 * ak), (.55, .036 * ak), (.8, .031 * ak), (.96, .026 * ak)], s), f"{side}Arm_Upper_Wood", st["body"])
-        add(arm, sphere(.0345 * ak * jk, el), f"{side}Arm_Fore_Joint", st["joint"])
-        add(arm, bone(el, wr, .06, .95, [(.06, .026 * ak), (.30, .034 * ak), (.65, .028 * ak), (.95, .020 * ak)], s), f"{side}Arm_Fore_Wood", st["body"])
-        add(arm, sphere(.0245 * ak * jk, wr), f"{side}Hand_Joint", st["joint"])
+        add(arm, bone(sh, el, .30, .985 if human else .96, [(.30, .037 * ak), (.55, .038 * ak), (.8, .034 * ak), (.985, .031 * ak)] if human else [(.30, .037 * ak), (.55, .036 * ak), (.8, .031 * ak), (.96, .026 * ak)], s), f"{side}Arm_Upper_Wood", st["body"])
+        if not human:
+            add(arm, sphere(.0345 * ak * jk, el), f"{side}Arm_Fore_Joint", st["joint"])
+            add(arm, sphere(.0245 * ak * jk, wr), f"{side}Hand_Joint", st["joint"])
+        # A person's elbow, wrist and knee are carved in one with the limb below.
+        fused = lambda shape, *balls: cb.compound([shape, *(sphere(q, at) for q, at in balls)]) if human else shape
+        add(arm, fused(bone(el, wr, *(.02, .99) if human else (.06, .95), [(.02, .031 * ak), (.25, .0365 * ak), (.65, .0285 * ak), (.99, .0215 * ak)] if human else [(.06, .026 * ak), (.30, .034 * ak), (.65, .028 * ak), (.95, .020 * ak)], s), (.0312 * ak, el), (.0216 * ak, wr)), f"{side}Arm_Fore_Wood", st["body"])
         # A mitten folded over the handle, and a thumb under it.
         def around(deg, r):
             t = math.radians(deg)
             return gr + v(0, math.sin(t), -math.cos(t)) * r
-        mitt = path_loft([wr + v(0, 0, .010), around(48, .036), around(92, .034), around(140, .033), around(190, .032), around(238, .031), around(262, .030)],
+        if human:
+            # A palm, and four fingers closed round the handle.
+            palm = path_loft([wr + v(0, 0, -.004), wr + v(0, .004, .014), around(52, .034), around(84, .031)],
+                             [(.021 * ck, .017), (.031 * ck, .016), (.037 * ck, .0135), (.036 * ck, .010)], X)
+            fingers = [path_loft([around(66, .030) + v(x, 0, 0), around(100, .0325) + v(x, 0, 0), around(150, .031) + v(x, 0, 0), around(205, .030) + v(x, 0, 0), around(262 - 10 * abs(i - 1.4), .029) + v(x, 0, 0)],
+                                 [(.0090 * ck, .008), (.0094 * ck, .0088), (.0092 * ck, .0085), (.0088 * ck, .008), (.0066 * ck, .005)], X)
+                       for i, x in enumerate(np.array([-.0285, -.0095, .0095, .0285]) * ck)]
+        mitt = cb.compound([palm, *fingers]) if human else path_loft([wr + v(0, 0, .010), around(48, .036), around(92, .034), around(140, .033), around(190, .032), around(238, .031), around(262, .030)],
                          [(.022, .018), (.036, .017), (.040, .015), (.040, .014), (.038, .013), (.034, .011), (.026, .006)], X)
         thumb = path_loft([wr + v(-s * .018, -.004, .012), around(-14, .034) + v(-s * .030, 0, 0), around(-55, .031) + v(-s * .028, 0, 0), around(-86, .030) + v(-s * .024, 0, 0)],
                           [(.013, .012), (.013, .011), (.012, .010), (.007, .005)], X)
@@ -249,11 +359,12 @@ def figure(name):
         leg = cq.Assembly(name=f"Rower_{side}Leg")
         hip, kn, an = q["hip"], q["knee"], q["ankle"]
         thigh_axis = (kn - hip) / np.linalg.norm(kn - hip)
-        short = section_loft(hip - thigh_axis * .03, hip + (kn - hip) * .58, [(0, .066, .074), (.2, .078, .084), (.6, .074, .078), (.92, .070, .073), (1, .073, .076)], (s, 0, 0))
+        short = section_loft(hip - thigh_axis * .03, hip + (kn - hip) * .58, [(0, .066 * hk, .074), (.2, .078 * hk, .084), (.6, .074 * lk, .078 * lk), (.92, .064 * lk, .067 * lk), (1, .0635 * lk, .0665 * lk)] if human else [(0, .066, .074), (.2, .078, .084), (.6, .074, .078), (.92, .070, .073), (1, .073, .076)], (s, 0, 0))
         add(leg, short, f"{side}Thigh", SHORTS)
-        add(leg, bone(hip, kn, .35, .95, [(.35, .056 * lk), (.6, .053 * lk), (.8, .045 * lk), (.95, .036 * lk)], s), f"{side}Thigh_Wood", st["body"])
-        add(leg, sphere(.0475 * lk * jk, kn), f"{side}Knee_Joint", st["joint"])
-        add(leg, bone(kn, an, .07, .97, [(.07, .035 * lk), (.30, .047 * lk), (.55, .041 * lk), (.8, .031 * lk), (.97, .026 * lk)], s), f"{side}Shin_Wood", st["body"])
+        add(leg, bone(hip, kn, *(.35, .985) if human else (.35, .95), [(.35, .060 * lk), (.6, .057 * lk), (.8, .050 * lk), (.985, .044 * lk)] if human else [(.35, .056 * lk), (.6, .053 * lk), (.8, .045 * lk), (.95, .036 * lk)], s), f"{side}Thigh_Wood", st["body"])
+        if not human:
+            add(leg, sphere(.0475 * lk * jk, kn), f"{side}Knee_Joint", st["joint"])
+        add(leg, fused(bone(kn, an, *(.015, .97) if human else (.07, .97), [(.015, .043 * lk), (.28, .049 * lk), (.55, .041 * lk), (.8, .031 * lk), (.97, .027 * lk)] if human else [(.07, .035 * lk), (.30, .047 * lk), (.55, .041 * lk), (.8, .031 * lk), (.97, .026 * lk)], s), (.0445 * lk, kn)), f"{side}Shin_Wood", st["body"])
         add(leg, bone(kn, an, .74, .97, [(.74, .0375 * lk), (.80, .0350 * lk), (.97, .0315 * lk)], s), f"{side}Shin_Trim", TRIM, coarse=True)
         shoe, sole, strap = build_shoe(an, s)
         add(leg, shoe, f"{side}Foot", SHOE)

@@ -150,3 +150,14 @@ describe('the puppet scull\u2019s surfaces', () => {
     expect(code('Deck', null)).toBeUndefined();
   });
 });
+
+describe('the carved people', () => {
+  it('are of the same timber as the wooden figure, hair and all, in the same cloth', () => {
+    for (const person of ['neutral', 'female', 'male'] as const) {
+      const timber = puppetSurfaceCode('Head_Wood', 'wood');
+      for (const node of ['Head_Wood', 'LeftHand_Wood', 'Neck_Wood', 'Hair_Long_Carved', 'Hair_Brows']) expect(puppetSurfaceCode(node, person), node).toBe(timber);
+      expect(puppetSurfaceCode('Torso_Spine', person)).toBe(puppetSurfaceCode('Torso_Spine', 'wood'));
+      expect(puppetSurfaceCode('Head_Eyes', person)).toBeNull();
+    }
+  });
+});

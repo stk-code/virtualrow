@@ -132,14 +132,29 @@ describe('RowerAppearancePicker.svelte', () => {
     expect(onCrewChange).toHaveBeenCalledWith('male');
   });
 
-  it('with the puppet crew: a figure and a trim to choose, no sex and no hair', () => {
+  it('with the puppet crew: a timber and a trim to choose, and no hair on the wooden figure', () => {
     const { container, queryByRole } = render(RowerAppearancePicker, {
       appearance: DEFAULT_ROWER_APPEARANCE, onChange: vi.fn(), crew: 'female', onCrewChange: vi.fn(), puppet: true, onKit: vi.fn(),
     });
     const rower = container.querySelector('details[data-testid="rower-appearance"]')!;
     const labels = Array.from(rower.querySelectorAll('.rower-appearance-label')).map((n) => n.textContent);
-    expect(labels).toEqual(['Figure', 'Top', 'Shorts', 'Shoes', 'Trim', 'Hat']);
-    expect(queryByRole('radio', { name: 'Female' })).toBeNull();
+    expect(labels).toEqual(['Timber', 'Top', 'Shorts', 'Shoes', 'Trim', 'Hat']);
+    // The figure decides, not the first crews' Auto / Female / Male.
+    expect(queryByRole('radio', { name: 'Auto' })).toBeNull();
+  });
+
+  it('with the puppet crew: a wooden, neutral, female or male rower, and hair for the last three', async () => {
+    const onChange = vi.fn();
+    const { container, getByRole } = render(RowerAppearancePicker, {
+      appearance: { ...DEFAULT_ROWER_APPEARANCE, figure: 'neutral' }, onChange, puppet: true,
+    });
+    const rowers = getByRole('radiogroup', { name: 'Rower' });
+    expect(Array.from(rowers.querySelectorAll('[role=radio]')).map((n) => n.textContent?.trim())).toEqual(['Wooden figure', 'Neutral', 'Female', 'Male']);
+    expect(getByRole('radio', { name: 'Neutral' }).getAttribute('aria-checked')).toBe('true');
+    const labels = Array.from(container.querySelectorAll('details[data-testid="rower-appearance"] .rower-appearance-label')).map((n) => n.textContent);
+    expect(labels).toEqual(expect.arrayContaining(['Hair', 'Hairstyle']));
+    await fireEvent.click(getByRole('radio', { name: 'Female' }));
+    expect(onChange).toHaveBeenCalledWith('figure', 'female');
   });
 
   it('a matching kit sets every colour in one change, and shows which is worn', async () => {

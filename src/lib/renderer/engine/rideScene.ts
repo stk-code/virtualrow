@@ -136,7 +136,7 @@ import {
 } from '../plan/conditionsLighting';
 import { createScullPosing } from './scullPosing';
 import { createSceneryLoader, createSceneryStreaming, BOAT_SCULL_ALT_PREFIX, BOAT_SCULL_PREFIX } from './assetStreaming';
-import { puppetStyleFor } from '../../scene/graphicsFeatures';
+import { otherPuppetStyle, puppetStyleFor } from '../../scene/graphicsFeatures';
 import { coursePlacementFeatures, hullSitFor, postFxFeatures, sceneryLoaderFeatures } from './featureOptions';
 import { framePasses, kitReflects } from './framePasses';
 import { placeCourse, raceFinishProgress } from './coursePlacement';
@@ -457,17 +457,18 @@ export const createRideScene = async (
     tierCaps,
     distanceTier: opts.distanceTier,
     instanceCountFor: (id: string) => course.sceneryInstanceMats.get(id)?.length ?? 0,
-    ...sceneryLoaderFeatures(opts.graphicsFeatures),
+    ...sceneryLoaderFeatures(opts.graphicsFeatures, currentAppearance.figure),
     glbDecoderPool: opts.glbDecoderPool,
     appearance: () => currentAppearance,
     onBuildingMaterials: (kind) => { telemetry.buildings.materials = kind; },
   });
   const { loadScull, boatScullMeshIds, boatScullPrimitives, boatScullAltPrimitives } = loader;
-  const playerCrew: 'male' | 'female' = opts.crew === 'female' ? 'female' : 'male';
+  // `puppet-rower` — the figure chosen in the picker says who rows; the carved man and woman have each other for company.
+  const puppet = puppetStyleFor(opts.graphicsFeatures, currentAppearance.figure);
+  const playerCrew: 'male' | 'female' = (puppet === 'male' || puppet === 'female' ? puppet : opts.crew) === 'female' ? 'female' : 'male';
   await measureAttachAsync('crew', () => loadScull(playerCrew, BOAT_SCULL_PREFIX, boatScullPrimitives, true));
   // #713 D2a — the fleet rows both crews; the player's is already loaded.
-  // `puppet-rower` — one figure rows for everyone, so there is no second crew.
-  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0 && !puppetStyleFor(opts.graphicsFeatures)) {
+  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0 && (!puppet || otherPuppetStyle(puppet))) {
     await loadScull(playerCrew === 'male' ? 'female' : 'male', BOAT_SCULL_ALT_PREFIX, boatScullAltPrimitives, false);
   }
   opts.onLoadPhase?.('crew', boatScullPrimitives.length > 0 ? 'done' : 'failed');

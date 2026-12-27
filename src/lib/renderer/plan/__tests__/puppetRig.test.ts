@@ -12,7 +12,9 @@ import {
 } from '../puppetRig';
 import type { Mat4 } from '../../math/mat4';
 
-const STYLES = ['wood', 'felt', 'vinyl'] as const;
+const FIGURES = ['wood', 'felt', 'vinyl'] as const;
+const PEOPLE = ['neutral', 'female', 'male'] as const;
+const STYLES = [...FIGURES, ...PEOPLE] as const;
 const glb = (style: string) => fs.readFileSync(path.join(process.cwd(), 'public/assets/boat', `scull-puppet-${style}.glb`));
 const names = (style: string): string[] =>
   ((parseGlbJson(glb(style)) as { nodes?: { name?: string }[] }).nodes ?? []).flatMap((n) => (n.name ? [n.name] : []));
@@ -37,15 +39,27 @@ describe('the puppet GLBs match the rig', () => {
       return !!b && ([0, 1, 2] as const).every((i) => p[i] >= b.min[i]! - pad && p[i] <= b.max[i]! + pad);
     };
     for (const [side, prefix, j] of [['left', 'Left', PUPPET_LEFT], ['right', 'Right', PUPPET_RIGHT]] as const) {
-      expect(near(`${prefix}Arm_Fore_Joint`, j.elbow, 0), `${side} elbow`).toBe(true);
-      expect(near(`${prefix}Hand_Joint`, j.wrist, 0), `${side} wrist`).toBe(true);
+      // A person's elbow, wrist and knee are carved in one with the limb.
+      const person = PEOPLE.some((p) => p === style);
+      expect(near(`${prefix}Arm_Fore_${person ? 'Wood' : 'Joint'}`, j.elbow, 0), `${side} elbow`).toBe(true);
+      expect(near(person ? `${prefix}Arm_Fore_Wood` : `${prefix}Hand_Joint`, j.wrist, 0), `${side} wrist`).toBe(true);
       expect(near(`${prefix}Hand_Wood`, j.grip, 0.005), `${side} grip`).toBe(true);
-      expect(near(`${prefix}Knee_Joint`, j.knee, 0), `${side} knee`).toBe(true);
+      expect(near(person ? `${prefix}Shin_Wood` : `${prefix}Knee_Joint`, j.knee, 0), `${side} knee`).toBe(true);
       expect(near(`${prefix}Shin_Wood`, j.ankle, 0.06), `${side} ankle`).toBe(true);
     }
   });
 
-  it.each(STYLES)('%s: is a figure, not a man or a woman, and moves every part it names', (style) => {
+  it.each(PEOPLE)('%s: has a face and every hairstyle, and all of it moves with the head', (style) => {
+    const all = names(style);
+    const hair = all.filter((n) => n.startsWith('Hair_') && n !== 'Hair_Brows');
+    expect(new Set(hair.map((n) => n.split('_')[1]))).toEqual(new Set(['Short', 'Long', 'Buzz', 'Bun']));
+    for (const n of [...hair, 'Hair_Brows', 'Head_Mouth', 'Head_Eyes']) {
+      expect(all, n).toContain(n);
+      expect(puppetPartOf(n), n).toBe('head');
+    }
+  });
+
+  it.each(FIGURES)('%s: is a figure, not a man or a woman, and moves every part it names', (style) => {
     const all = names(style);
     expect(all.filter((n) => /^Hair_|Facial/.test(n))).toEqual([]);
     for (const n of ['Seat_Pan', 'Pelvis', 'Torso_Spine', 'Head_Wood', 'LeftHand_Wood', 'RightThigh', 'LeftOar_Blade', 'RightOar_Gate']) {

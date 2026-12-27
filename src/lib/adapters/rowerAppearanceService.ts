@@ -10,7 +10,7 @@
 // adapter and callers that depend on the port stay unchanged.
 // ============================================================================
 
-import type { AppearanceSlot, BoatSlot, HairstyleId, HatId } from '../scene/rowerAppearance';
+import type { AppearanceSlot, BoatSlot, FigureId, HairstyleId, HatId } from '../scene/rowerAppearance';
 import { isBladePattern, type BladePatternId } from '../domain/bladePattern';
 import {
   BOAT_SLOTS,
@@ -23,6 +23,7 @@ import {
   HAT_PALETTE,
   BODY_PALETTE,
   TRIM_PALETTE,
+  isFigure,
 } from '../scene/rowerAppearance';
 
 export const ROWER_APPEARANCE_STORAGE_KEY = 'virtualrow:appearance:v2';
@@ -52,6 +53,8 @@ export interface RowerAppearancePreference {
   /** `puppet-rower` — what the figure is made of (`BODY_PALETTE`), and the kit's second colour (`TRIM_PALETTE`). */
   body: string;
   trim: string;
+  /** `puppet-rower` — who rows (`FIGURE_OPTIONS`). */
+  figure: FigureId;
 }
 
 /** #1142 FR3 — a plain blade until the rower picks a pattern; white is the commonest accent. */
@@ -81,6 +84,7 @@ export const DEFAULT_ROWER_APPEARANCE: RowerAppearancePreference = {
   bladeAccent: DEFAULT_BLADE_ACCENT,
   body: BODY_PALETTE[0]!.id,
   trim: TRIM_PALETTE[0]!.id,
+  figure: 'wood',
 };
 
 const idSet = (palette: readonly { id: string }[]): Set<string> =>
@@ -124,6 +128,7 @@ export const sanitizeAppearance = (value: unknown): RowerAppearancePreference =>
         : DEFAULT_BLADE_ACCENT,
     body: raw.body && BODY_IDS.has(raw.body) ? raw.body : DEFAULT_ROWER_APPEARANCE.body,
     trim: raw.trim && TRIM_IDS.has(raw.trim) ? raw.trim : DEFAULT_ROWER_APPEARANCE.trim,
+    figure: isFigure(raw.figure) ? raw.figure : DEFAULT_ROWER_APPEARANCE.figure,
   };
 };
 

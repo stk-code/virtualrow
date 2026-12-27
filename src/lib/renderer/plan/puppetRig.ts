@@ -283,7 +283,7 @@ export const puppetPartOf = (nodeName: string): PartKey | null => {
   if (/^Seat_/.test(nodeName)) return 'seat';
   if (/^Pelvis(_|$)/.test(nodeName)) return 'pelvis';
   if (/^(Torso_|Neck(_|$))/.test(nodeName)) return 'chest';
-  if (/^(Head|Hat_)/.test(nodeName)) return 'head';
+  if (/^(Head|Hair_|Hat_)/.test(nodeName)) return 'head';
   const oar = OAR.exec(nodeName);
   if (oar) return `${oar[1] === 'Left' ? 'left' : 'right'}:${nodeName.endsWith('_Gate') ? 'gate' : 'oar'}`;
   const limb = LIMB.exec(nodeName);

@@ -108,6 +108,8 @@ export const fleetKitPreference = (
     bladeAccent: pick(OAR_BLADE_PALETTE, seed, 0x94d049bb).id,
     body: pick(BODY_PALETTE, seed, 0x2545f491).id,
     trim: pick(TRIM_PALETTE.filter((o) => o.id !== top!.id), seed, 0x6c62272e).id,
+    // A boat is drawn with a figure the player's scene has loaded, whatever this says.
+    figure: 'wood',
   };
 };
 

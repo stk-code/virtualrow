@@ -26,6 +26,7 @@
  * left to right; unknown names are reported and change nothing.
  */
 
+import type { FigureId } from './rowerAppearance';
 import { isPerformanceMode, tierRank, type PerformanceMode } from '../domain/performanceTier';
 
 export type GraphicsFeatureStatus = 'experimental' | 'ready';
@@ -777,12 +778,16 @@ export const applyGraphicsFeatureSpec = (
 export const formatGraphicsFeatureSpec = (flags: GraphicsFeatureFlags): string =>
   GRAPHICS_FEATURE_IDS.map((id) => (flags[id] ? id : `-${id}`)).join(',');
 
-/** What the figure's body is made of (`puppet-rower` and its alternatives). */
-export type PuppetStyle = 'wood' | 'felt' | 'vinyl';
+/** The figures a scull can be drawn with: the rower's choice, and the material proposals. */
+export type PuppetStyle = FigureId | 'felt' | 'vinyl';
 
-/** The figure that rows every boat, or null for the first crews. A material proposal brings the puppet with it. */
-export const puppetStyleFor = (flags: GraphicsFeatureFlags | undefined): PuppetStyle | null =>
-  flags?.['puppet-felt'] ? 'felt' : flags?.['puppet-vinyl'] ? 'vinyl' : flags?.['puppet-rower'] ? 'wood' : null;
+/** The figure that rows, or null for the first crews. A material proposal brings the puppet with it and leaves no choice. */
+export const puppetStyleFor = (flags: GraphicsFeatureFlags | undefined, figure: FigureId = 'wood'): PuppetStyle | null =>
+  flags?.['puppet-felt'] ? 'felt' : flags?.['puppet-vinyl'] ? 'vinyl' : flags?.['puppet-rower'] ? figure : null;
+
+/** The other crew's figure in a mixed field: a man and a woman row together; the rest row with their own kind. */
+export const otherPuppetStyle = (style: PuppetStyle): 'male' | 'female' | null =>
+  style === 'male' ? 'female' : style === 'female' ? 'male' : null;
 
 export const enabledGraphicsFeatures = (flags: GraphicsFeatureFlags): GraphicsFeature[] =>
   GRAPHICS_FEATURE_IDS.filter((id) => flags[id]);

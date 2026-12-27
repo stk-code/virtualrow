@@ -3,9 +3,9 @@
   the Male / Female / Auto rower (#672, above the disclosure) and the
   clothing, hair, hairstyle, hat and hat colour, inside a `<details>` disclosure
   so the pre-row panel stays compact. The hat-colour row is hidden when the hat
-  slot is 'none'. With the puppet crew (`puppet`) there is no Male / Female and
-  no hair to choose: the figure has a material and a trim colour, and a row of
-  matching kits sets every colour at once. DOM, class names, data-testids and copy are kept verbatim so
+  slot is 'none'. With the puppet crew (`puppet`) the rower is a wooden figure
+  or a carved person (neutral, female, male), of a timber and with a trim
+  colour; only a person has hair. A row of matching kits sets every colour at once. DOM, class names, data-testids and copy are kept verbatim so
   the Playwright selectors keep resolving.
 -->
 <script lang="ts">
@@ -19,8 +19,10 @@
     HAT_OPTIONS,
     BODY_PALETTE,
     TRIM_PALETTE,
+    FIGURE_OPTIONS,
     BOAT_SLOT_PALETTE,
     type PaletteOption,
+    type FigureId,
     type HairstyleId,
     type HatId,
   } from '../scene/rowerAppearance';
@@ -135,6 +137,10 @@
   </div>
 {/snippet}
 
+{#if puppet}
+  {@render textRow('Rower', FIGURE_OPTIONS, appearance.figure, (id) => onChange('figure', id as FigureId))}
+{/if}
+
 {#if puppet && onKit}
   <div class="rower-kits" role="group" aria-label="Matching kits" data-testid="appearance-kits">
     {#each APPEARANCE_KITS as kit (kit.id)}
@@ -163,14 +169,15 @@
   <summary class="rower-appearance-summary">Rower appearance</summary>
   <div class="rower-appearance-rows">
     {#if puppet}
-      {@render swatchRow('Figure', BODY_PALETTE, appearance.body, (id) => onChange('body', id))}
+      {@render swatchRow('Timber', BODY_PALETTE, appearance.body, (id) => onChange('body', id))}
     {/if}
     {@render swatchRow('Top', TOP_PALETTE, appearance.top, (id) => onChange('top', id))}
     {@render swatchRow('Shorts', SHORTS_PALETTE, appearance.shorts, (id) => onChange('shorts', id))}
     {@render swatchRow('Shoes', SHOES_PALETTE, appearance.shoes, (id) => onChange('shoes', id))}
     {#if puppet}
       {@render swatchRow('Trim', TRIM_PALETTE, appearance.trim, (id) => onChange('trim', id))}
-    {:else}
+    {/if}
+    {#if !puppet || appearance.figure !== 'wood'}
       {@render swatchRow('Hair', HAIR_PALETTE, appearance.hair, (id) => onChange('hair', id))}
       {@render textRow(
         'Hairstyle',

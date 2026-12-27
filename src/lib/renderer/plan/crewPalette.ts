@@ -31,6 +31,7 @@ import {
   type AppearanceSlot,
   type HairstyleId,
   type HatId,
+  type FigureId,
   OAR_BLADE_PALETTE,
 } from '../../scene/rowerAppearance';
 import type { RowerAppearancePreference } from '../../adapters/rowerAppearanceService';
@@ -70,6 +71,8 @@ export interface CrewPalette {
    * the blade's vertex colour.
    */
   readonly bladePaint?: readonly [number, number, number, number];
+  /** `puppet-rower` — who rows; absent is the wooden figure. Read once, when the crew loads. */
+  readonly figure?: FigureId;
   /** `puppet-rower` — the figure's own material, its joints, and the kit's second colour; linear. */
   readonly body?: readonly [number, number, number, number];
   readonly joints?: readonly [number, number, number, number];
@@ -351,6 +354,7 @@ export const paletteFromPreference = (
     body: boatHexToRgba(figure.body),
     joints: boatHexToRgba(figure.joints),
     trim: boatHexToRgba(figure.trim),
+    figure: preference.figure,
   };
 };
 

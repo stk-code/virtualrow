@@ -4,7 +4,8 @@ import { mat4, type Mat4 } from '../../math/mat4';
 import { vec3 } from '../../math/vec3';
 import { crewStrokePose, oarSweep, type MutVec3 } from '../../plan/crewStroke';
 import { scullPrimitiveTransform } from '../../plan/scullInstances';
-import { DEFAULT_GRAPHICS_FEATURES, puppetStyleFor } from '../../../scene/graphicsFeatures';
+import { crewGlbFor } from '../assetStreaming';
+import { DEFAULT_GRAPHICS_FEATURES, otherPuppetStyle, puppetStyleFor } from '../../../scene/graphicsFeatures';
 import { crewDriverFor, type ScullPoseArgs } from '../crewDriver';
 import { hullSitFor, sceneryLoaderFeatures } from '../featureOptions';
 import { createPlacement, placeBoat, type BoatMotion } from '../characterPlacement';
@@ -63,6 +64,20 @@ describe('the puppet flags', () => {
       expect(hullSitFor(only(id))).toBeCloseTo(0.04, 9);
     }
   });
+  it('the rower chooses the figure; a material proposal leaves no choice', () => {
+    expect(puppetStyleFor(only('puppet-rower'), 'neutral')).toBe('neutral');
+    expect(puppetStyleFor(only('puppet-felt'), 'male')).toBe('felt');
+    expect(puppetStyleFor(DEFAULT_GRAPHICS_FEATURES, 'male')).toBeNull();
+    expect(sceneryLoaderFeatures(only('puppet-rower'), 'female').puppet).toBe('female');
+  });
+
+  it('a carved man and woman row in one field; every other figure rows for both crews', () => {
+    expect([crewGlbFor('male', 'male'), crewGlbFor('male', 'female')]).toEqual(['scull-puppet-male.glb', 'scull-puppet-female.glb']);
+    expect([crewGlbFor('neutral', 'male'), crewGlbFor('neutral', 'female')]).toEqual(['scull-puppet-neutral.glb', 'scull-puppet-neutral.glb']);
+    expect([crewGlbFor(null, 'male'), crewGlbFor(undefined, 'female')]).toEqual(['scull-male.glb', 'scull-female.glb']);
+    expect([otherPuppetStyle('male'), otherPuppetStyle('female'), otherPuppetStyle('wood')]).toEqual(['female', 'male', null]);
+  });
+
   it('the cockpit view leaves the puppet’s head and trunk out, not its hands', () => {
     for (const n of ['Neck_Joint', 'Headband_Trim', 'Head_Wood', 'Torso_Collar_Trim']) expect(hiddenInCockpit(n), n).toBe(true);
     for (const n of ['LeftHand_Wood', 'LeftArm_Fore_Wood', 'LeftThigh']) expect(hiddenInCockpit(n), n).toBe(false);

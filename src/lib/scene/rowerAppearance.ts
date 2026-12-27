@@ -99,6 +99,16 @@ export const TRIM_PALETTE: readonly PaletteOption[] = [
   { id: 'magenta', label: 'Magenta', hex: '#C83A74' },
 ];
 
+/** `puppet-rower` — who rows: the jointed lay figure, or a carved person. */
+export type FigureId = 'wood' | 'neutral' | 'female' | 'male';
+export const FIGURE_OPTIONS: readonly { readonly id: FigureId; readonly label: string }[] = [
+  { id: 'wood', label: 'Wooden figure' },
+  { id: 'neutral', label: 'Neutral' },
+  { id: 'female', label: 'Female' },
+  { id: 'male', label: 'Male' },
+];
+export const isFigure = (value: unknown): value is FigureId => FIGURE_OPTIONS.some((option) => option.id === value);
+
 export interface BodyOption extends PaletteOption {
   /** Its joints: a timber (or paint) that shows against it. */
   readonly joints: string;

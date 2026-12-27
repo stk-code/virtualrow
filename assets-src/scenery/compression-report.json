@@ -11919,6 +11919,57 @@
       ],
       "simplified": true,
       "boundsDrift": 0
+    },
+    "scull-puppet-female": {
+      "path": "public/assets/boat/scull-puppet-female.glb",
+      "bytesBefore": 1669904,
+      "bytesAfter": 361936,
+      "trianglesBefore": 65240,
+      "trianglesAfter": 49594,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.0127465724945064,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
+    },
+    "scull-puppet-male": {
+      "path": "public/assets/boat/scull-puppet-male.glb",
+      "bytesBefore": 1589992,
+      "bytesAfter": 344968,
+      "trianglesBefore": 61156,
+      "trianglesAfter": 46416,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.0177567005157466,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
+    },
+    "scull-puppet-neutral": {
+      "path": "public/assets/boat/scull-puppet-neutral.glb",
+      "bytesBefore": 1606908,
+      "bytesAfter": 348412,
+      "trianglesBefore": 62266,
+      "trianglesAfter": 47304,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.0152516365051265,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
     }
   }
 }

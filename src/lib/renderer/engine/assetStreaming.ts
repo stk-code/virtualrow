@@ -54,7 +54,7 @@ import {
 } from '../plan/sceneryDrawDistance';
 import { mergeNodeGeometry } from '../plan/scullNodeMerge';
 import { scullPartUvs } from '../plan/scullSurfaceUvs';
-import type { PuppetStyle } from '../../scene/graphicsFeatures';
+import { otherPuppetStyle, type PuppetStyle } from '../../scene/graphicsFeatures';
 import {
   createGlbDecoderPool,
   type GlbDecoderPool,
@@ -222,7 +222,7 @@ export interface SceneryLoaderDeps {
   bakedAo?: boolean | undefined;
   /** `kit-textured` — the authored kit buildings sample the material atlas. */
   kitTextured?: boolean | undefined;
-  /** `puppet-rower` — every boat is rowed by this figure (`puppetStyleFor`). */
+  /** `puppet-rower` — the player's figure (`puppetStyleFor`); the others' too, but for a man's and a woman's mixed field. */
   puppet?: PuppetStyle | null | undefined;
   glbDecoderPool?: GlbDecoderPoolOptions | undefined;
   /** The player's palette now (the picker can change it mid-row). */
@@ -269,6 +269,10 @@ export const loaderDistanceRules = (
   return { drawFor, farBand, visibleFor: (id: string): number => farBand(id)?.drawMetres ?? drawFor(id) };
 };
 
+/** The scull GLB a crew rows: with the carved man or woman aboard, each crew has its own; any other figure rows for both. */
+export const crewGlbFor = (puppet: PuppetStyle | null | undefined, crew: 'male' | 'female'): string =>
+  puppet ? `scull-puppet-${otherPuppetStyle(puppet) ? crew : puppet}.glb` : `scull-${crew}.glb`;
+
 export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
   const { device, sceneryMeshPass, tierCaps } = deps;
   // #1184 FR1/FR7 — how far kit trees draw as meshes and as their far rung.
@@ -313,7 +317,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     paint: boolean,
   ): Promise<void> => {
   try {
-    const crewGlb = deps.puppet ? `scull-puppet-${deps.puppet}.glb` : crewName === 'female' ? 'scull-female.glb' : 'scull-male.glb';
+    const crewGlb = crewGlbFor(deps.puppet, crewName);
     // #729 FR4 — fetched and decoded in the decoder pool's worker, like the
     // scenery kit, so the main thread only registers the buffers.
     {

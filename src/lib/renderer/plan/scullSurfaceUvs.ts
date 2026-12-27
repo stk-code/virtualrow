@@ -176,11 +176,15 @@ export const grainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>, 
   return out;
 };
 
-const BODY_CODE: Readonly<Record<PuppetStyle, number>> = { wood: UV_WOOD, felt: UV_CLOTH, vinyl: UV_VINYL };
+const BODY_CODE: Readonly<Record<PuppetStyle, number>> = {
+  wood: UV_WOOD, neutral: UV_WOOD, female: UV_WOOD, male: UV_WOOD, felt: UV_CLOTH, vinyl: UV_VINYL,
+};
 
 /** The surface of a puppet scull's node by its name: timber, cloth, vinyl, or null for the slot's own. */
 export const puppetSurfaceCode = (nodeName: string, style: PuppetStyle): number | null => {
   if (/_(Wood|Joint)$/.test(nodeName)) return BODY_CODE[style];
+  // Carved hair: the grain reads as its strands.
+  if (/^Hair_/.test(nodeName)) return UV_WOOD;
   if (/^(Deck|SlideDeck|Cockpit)$/.test(nodeName)) return UV_WOOD;
   if (/^(Sheer|Splashboard)_Trim$/.test(nodeName)) return UV_GLOSS;
   if (/^(Torso_|Pelvis$|Hat_|(Left|Right)Thigh$)|_(Trim|Sleeve)$/.test(nodeName)) return UV_CLOTH;

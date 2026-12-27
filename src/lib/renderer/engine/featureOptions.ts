@@ -5,6 +5,7 @@
  */
 
 import { puppetStyleFor, type GraphicsFeature, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
+import type { FigureId } from '../../scene/rowerAppearance';
 import type { SceneryLoaderDeps } from './assetStreaming';
 import type { CoursePlacementInput } from './coursePlacement';
 import type { PostFxOptions } from './postFx';
@@ -50,7 +51,7 @@ export type SceneryLoaderFeatureOptions = Pick<
 export const hullSitFor = (flags: Flags): number | undefined => (puppetStyleFor(flags) === null ? undefined : -PUPPET_WATERLINE_Y);
 
 /** What the scenery GLB loader (`assetStreaming.ts`) takes from the flags. */
-export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions => ({
+export const sceneryLoaderFeatures = (flags: Flags, figure?: FigureId): SceneryLoaderFeatureOptions => ({
   foliageCards: on(flags, 'foliage-cards'),
   barkNatural: on(flags, 'bark-natural'),
   rampTurf: on(flags, 'ramp-turf'),
@@ -76,7 +77,7 @@ export const sceneryLoaderFeatures = (flags: Flags): SceneryLoaderFeatureOptions
   lifeLod: on(flags, 'life-lod'),
   buildingFar: on(flags, 'building-far'),
   kitTextured: on(flags, 'kit-textured'),
-  puppet: puppetStyleFor(flags),
+  puppet: puppetStyleFor(flags, figure),
 });
 
 export type CoursePlacementFeatureOptions = Pick<
