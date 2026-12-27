@@ -142,7 +142,7 @@ export const HAIR_PALETTE: readonly PaletteOption[] = [
   { id: 'dark-brown', label: 'Dark brown', hex: '#4A3626' },
   { id: 'light-brown', label: 'Light brown', hex: '#8A6238' },
   { id: 'blond', label: 'Blond', hex: '#D7B378' },
-  { id: 'auburn', label: 'Auburn', hex: '#8E3A1F' },
+  { id: 'auburn', label: 'Auburn', hex: '#7A4128' },
   { id: 'grey', label: 'Grey', hex: '#B8B8B4' },
 ];
 

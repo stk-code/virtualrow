@@ -494,6 +494,14 @@ graduate `water-flat-strip` once art direction accepts losing the tilt.
 | `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
 | `puppet-felt`, `puppet-vinyl` | Material proposals: the same figure sewn from felt, or moulded in vinyl |
 
+`puppet-rower`, `boat-float` and `oar-water` are **ready**, from `high` like the
+rest of the overhaul; basic, low and medium keep the first crews
+(2026-12-27): frame pacing over 90 s rows is unchanged (p95 16.8 ms before and
+after at low, medium and high, two rounds each), the wooden boat draws 7.7% fewer
+triangles than the first crews', and GPU time is within 0.1%. The two material
+proposals stay experimental. The profile page offers the crew the next row will
+draw, so it follows the quality setting too.
+
 The first crews slid 9 cm, swung the oars through 55 degrees and never
 feathered or cleared the water. `plan/puppetRig.ts` rows a 43 cm slide and 98
 degrees of oar, with the hands on the handles all the way; the blade squares,

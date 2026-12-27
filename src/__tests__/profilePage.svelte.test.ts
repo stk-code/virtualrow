@@ -107,6 +107,20 @@ describe('ProfilePage.svelte', () => {
     expect(section?.querySelector('[aria-label="Rower appearance"][role="radiogroup"]')).not.toBeNull();
   });
 
+  it('offers the crew the next row draws: the puppets from high up, the first crews below', () => {
+    const labels = (mode: string): (string | undefined)[] => {
+      vi.stubGlobal('__VIRTUALROW_PERFORMANCE_MODE', mode);
+      const { container, unmount } = render(ProfilePageHarness, { store: new AuthStore(stubAuth(null)) });
+      const radios = Array.from(container.querySelectorAll('[role="radio"]')).map((el) => el.textContent?.trim());
+      unmount();
+      return radios;
+    };
+    expect(labels('high')).toEqual(expect.arrayContaining(['Wooden figure', 'Neutral', 'Female', 'Male']));
+    expect(labels('medium')).toEqual(expect.arrayContaining(['Auto', 'Female', 'Male']));
+    expect(labels('medium')).not.toContain('Neutral');
+    vi.unstubAllGlobals();
+  });
+
   it('persists a crew and an appearance change through the shared stores', async () => {
     const crew = new CrewPreferenceStore();
     const rowerAppearance = new RowerAppearanceStore();

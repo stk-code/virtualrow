@@ -13,13 +13,32 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const mockBluetoothPath = path.resolve(__dirname, '../mock-bluetooth.js');
 
+/** The device's quality tier, decided before the app looks. */
+async function pinTier(page: Page, tier: string) {
+  await page.addInitScript((value) => {
+    Object.assign(window, { __VIRTUALROW_PERFORMANCE_MODE: value });
+  }, tier);
+}
+
 async function installMocks(page: Page) {
   await page.addInitScript({ content: fs.readFileSync(mockBluetoothPath, 'utf8') });
 }
 
 test.describe('profile page', () => {
+  test('from high up it offers the puppet crews, and the choice persists', async ({ page }) => {
+    await installMocks(page);
+    await pinTier(page, 'high');
+    await page.goto('./profile');
+    const neutral = page.getByRole('radio', { name: 'Neutral', exact: true });
+    await neutral.click();
+    await page.reload();
+    await expect(neutral).toHaveAttribute('aria-checked', 'true');
+  });
+
   test('a guest reaches it from the header and the choice persists', async ({ page }) => {
     await installMocks(page);
+    // Below high the first crews row (`puppet-rower`).
+    await pinTier(page, 'medium');
     await page.goto('./');
     await page.waitForSelector('.app-header', { timeout: 10_000 });
 

@@ -13,6 +13,8 @@
   import RowerAppearancePicker from './RowerAppearancePicker.svelte';
   import { readGraphicsFeatures } from '../adapters/graphicsFeatureSource';
   import { puppetStyleFor } from '../scene/graphicsFeatures';
+  import { resolvePerformanceMode } from '../scene/constants';
+  import { getGraphicsStore } from './graphicsContext';
   import type { C2AuthService, C2User } from '../adapters/c2AuthService';
   import { sharedC2Auth } from './sharedC2';
   import { c2PushPreferenceStore, type C2PushPreferenceStore } from '../adapters/c2PushPreferenceStore';
@@ -69,8 +71,13 @@
     devices = undefined,
   }: Props = $props();
 
-  // `puppet-rower` draws on every tier or on none, so any tier answers.
-  const puppetRows = puppetStyleFor(readGraphicsFeatures(typeof window === 'undefined' ? undefined : window, 'medium').flags) !== null;
+  // `puppet-rower` — the picker offers the crew the next row will draw, which
+  // the quality decides: the one chosen, or what Auto comes to on this device.
+  const graphics = getGraphicsStore();
+  const puppetRows = $derived(
+    typeof window !== 'undefined' &&
+      puppetStyleFor(readGraphicsFeatures(window, graphics?.performanceMode ?? resolvePerformanceMode()).flags) !== null,
+  );
 
   const auth = getAuth();
   let loginError = $state<string | null>(null);

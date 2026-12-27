@@ -226,7 +226,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // Dead switches removed (Dan, 2026-12-27): low-sun-lift and sky-sun-world
     // acted only where a tier lacked auto-exposure or the sky model; every
     // tier has both.
-    expect(ready.length).toBe(101);
+    // rower and boat group (2026-12-27): puppet-rower, boat-float, oar-water.
+    expect(ready.length).toBe(104);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium'))).toEqual([]);
     for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);
   });
