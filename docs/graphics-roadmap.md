@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Turned buildings stood at their mirror angle (fix, 2026-12-27)
+
+A `BuildingSpec`'s long axis runs along (cos yaw, sin yaw) in x/z (`osmBuildingToSpec`,
+`longAxisYaw`, `fitFootprint`), but `buildingSpecToKitInstances` set `rotationY = yaw`, and the
+instance matrix (`mat4FromRotationY`) turns the model's +X to (cos r, -sin r): every turned building
+stood at the mirror of its angle, crossing its street instead of lining it. It had hidden on the
+enrichment path (few turned buildings) and showed once `footprint-fit` turned the landscape path's
+too. Now `rotationY = -yaw`; a test lays the model's long side on the footprint's for several
+yaws. Prague's blocks now close into rows along their streets (reports/gfx/yaw-air, yaw-boston).
+
 #### brick-tones graduated (2026-12-27)
 
 `brick-tones` is **ready** from `basic` (owner's standing go-ahead). A real-GPU frame-pacing run

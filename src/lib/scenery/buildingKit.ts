@@ -392,7 +392,10 @@ export const buildingSpecToKitInstances = (
   const paintOf = (look: typeof regional): [number, number] | null => (look && (look.wall > 0 || look.roofMul > 0) ? [look.roofMul, look.wall] : null);
   const regionPaint = paintOf(regional);
   const endForEnd = varietyHash !== null && (varietyHash & 1) === 1;
-  const rotationY = (spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
+  // A spec's long axis runs along (cos yaw, sin yaw) in x/z; the instance
+  // matrix (`mat4FromRotationY`) turns the model's +X to (cos r, -sin r), so
+  // r is -yaw. With r = yaw every turned building stood at its mirror angle.
+  const rotationY = -(spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
   const along = built ? 1 : row.count;
   const deep = built ? 1 : row.rows;
