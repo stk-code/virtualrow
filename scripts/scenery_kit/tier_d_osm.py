@@ -1193,11 +1193,11 @@ def _house_dormers(w, d, wall):
     a small hipped cap and a window in its face (the roofs of Boston, Hamburg
     and the north-German town)."""
     p = []
-    y = d / 2 - 1400
-    for xo in (-1700, 1700):
-        p.append((box(1400, 1600, 1600, (xo, y, wall + 900)), OSM_RES_TRIM))
-        p.append((_hip(1700, 1900, wall + 1650, 600, xo, y), OSM_RES_ROOF))
-        p.append((box(800, 80, 900, (xo, y + 820, wall + 950)), OSM_COM_GLAZE))
+    y = d / 2 - 1500
+    for xo in (-1900, 1900):
+        p.append((box(2000, 1800, 1800, (xo, y, wall + 950)), OSM_RES_TRIM))
+        p.append((_hip(2400, 2200, wall + 1800, 750, xo, y), OSM_RES_ROOF))
+        p.append((box(1200, 80, 1050, (xo, y + 920, wall + 1000)), OSM_COM_GLAZE))
     return p
 
 def d_osm_residential_medium_dormers():

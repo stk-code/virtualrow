@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10377420,
+  "totalBytes": 10376348,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1892,7 +1892,7 @@
     },
     "d-osm-residential-medium-dormers": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.glb",
-      "bytes": 16972,
+      "bytes": 16068,
       "triangles": 284,
       "compressed": true,
       "footprint": {
@@ -1908,8 +1908,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.lod0_hq.glb",
-        "bytes": 58580,
-        "triangles": 4328
+        "bytes": 58748,
+        "triangles": 4376
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.far.glb",
@@ -2000,7 +2000,7 @@
     },
     "d-osm-residential-medium-gable-dormers": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.glb",
-      "bytes": 19644,
+      "bytes": 19476,
       "triangles": 300,
       "compressed": true,
       "footprint": {
@@ -2016,8 +2016,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.lod0_hq.glb",
-        "bytes": 59908,
-        "triangles": 4248
+        "bytes": 60104,
+        "triangles": 4296
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers.far.glb",
