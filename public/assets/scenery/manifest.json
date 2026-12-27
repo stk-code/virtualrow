@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10220476,
+  "totalBytes": 10226500,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1152,6 +1152,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-apartments-small.far.glb",
         "bytes": 2576,
         "triangles": 14
+      }
+    },
+    "d-osm-apron": {
+      "path": "assets/scenery/tier-d-osm/d-osm-apron.glb",
+      "bytes": 6024,
+      "triangles": 60,
+      "compressed": true,
+      "footprint": {
+        "minX": -5.0002,
+        "maxX": 5.0002,
+        "minZ": -5,
+        "maxZ": 5,
+        "extentX": 10.0003,
+        "extentZ": 10,
+        "radius": 5.0002,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apron.lod0_hq.glb",
+        "bytes": 4516,
+        "triangles": 60
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apron.far.glb",
+        "bytes": 2780,
+        "triangles": 18
       }
     },
     "d-osm-church-large": {

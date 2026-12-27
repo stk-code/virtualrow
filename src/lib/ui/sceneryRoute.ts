@@ -508,6 +508,8 @@ export interface EngineRouteOptions {
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on flat roofs (`scenery/roofClutter.ts`). */
   roofClutter?: boolean;
+  /** `town-aprons` — town buildings on a paved apron (`scenery/townAprons.ts`). */
+  townAprons?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */

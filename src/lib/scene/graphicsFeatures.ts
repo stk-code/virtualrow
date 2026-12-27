@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'town-aprons': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Town buildings (shops, blocks, apartments) stand on a paved apron with a kerb, not straight on the lawn',
+  },
   'flat-roofs': {
     minTier: 'low',
     phase: 3,

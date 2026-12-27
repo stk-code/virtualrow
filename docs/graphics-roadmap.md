@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### town-aprons (2026-12-27)
+
+`town-aprons` (**experimental**, from `low`): shop rows and city blocks stood straight on the lawn,
+grass up to the shopfront. A kit apron (`d-osm-apron`, 60 triangles: a concrete slab with a darker
+gutter and kerb, its top 60 mm up and its body 0.5 m down) is stretched under each town building's
+footprint plus 2 m (commercial, apartments, residential medium and large; not houses, works or
+churches), one per footprint so a repeated row shares one, on the building's own footing
+(`extraAnchorOf`). Touching neighbours' aprons sit 2–6 cm apart in height so they never share a
+plane. GPU p50 flag off → on: Prague 14 3.20 → 3.24, 3.18 → 3.20, 1.42 → 1.43 ms; Boston 61
+3.13 → 3.13, 3.05 → 3.05, 1.47 → 1.47 ms. reports/gfx/ap*-prague, apsh-*.
+
+`flat-roofs` fix: a mansard's shallow top (normal y 0.98) took a deck; flat now means y > 0.995.
+
 #### Roofs graduated (2026-12-27)
 
 `roof-clutter` and `flat-roofs` are **ready** from `low`, on the owner's standing go-ahead to

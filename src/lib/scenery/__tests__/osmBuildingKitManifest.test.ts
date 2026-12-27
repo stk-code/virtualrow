@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { APRON_ID } from '../townAprons';
 import { ROOF_PLANTS } from '../roofClutter';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,7 +45,7 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const ribbons = [...RIBBON_BASES].map((base) => `${base}-ribbons`);
     const crosses = [...CROSS_BASES].map((base) => `${base}-cross`);
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...ROOF_PLANTS].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...ROOF_PLANTS, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

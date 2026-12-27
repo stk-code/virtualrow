@@ -1064,3 +1064,18 @@ def d_osm_roof_plant_c():  # 8 x 6 x 5
     for z in (3800, 4800):
         p.append((box(1100, 80, 80, (3400, 2200, z)), OSM_IND_ROOF))
     return "d-osm", "7700 x 5500 x 5200mm (roof condensers and mast)", p
+
+
+# --- `town-aprons`: the paving round a town building --------------------------
+
+def d_osm_apron():  # 10 x 10 x 0.56, stretched to the footprint plus a margin
+    """A town building's paved apron: a concrete slab with a darker gutter
+    and kerb round its edge, its top 60 mm up and its body 0.5 m down so it
+    reads as a plinth where the ground falls away."""
+    s, e = 10000, 300
+    p = [(box(s - 2 * e, s - 2 * e, 560, (0, 0, -220)), OSM_APT_BALC)]
+    for sx in (-1, 1):
+        p.append((box(e, s, 600, (sx * (s / 2 - e / 2), 0, -200)), OSM_APT_JOINT))
+    for sy in (-1, 1):
+        p.append((box(s - 2 * e, e, 600, (0, sy * (s / 2 - e / 2), -200)), OSM_APT_JOINT))
+    return "d-osm", "10000 x 10000 x 600mm (town building apron)", p

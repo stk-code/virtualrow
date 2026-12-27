@@ -70,6 +70,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-apartments-large': { minX: -15.2, maxX: 15.2, minZ: -7.9003, maxZ: 7.6995, extentX: 30.4, extentZ: 15.5998, radius: 15.2, centreX: 0, centreZ: -0.1004 },
   'd-osm-apartments-medium': { minX: -11.2, maxX: 11.2, minZ: -6.3994, maxZ: 6.1997, extentX: 22.4, extentZ: 12.5991, radius: 11.2, centreX: 0, centreZ: -0.0999 },
   'd-osm-apartments-small': { minX: -7.1, maxX: 7.1, minZ: -6.5, maxZ: 4.6001, extentX: 14.2, extentZ: 11.1001, radius: 7.1, centreX: 0, centreZ: -0.9499 },
+  'd-osm-apron': { minX: -5.0002, maxX: 5.0002, minZ: -5, maxZ: 5, extentX: 10.0003, extentZ: 10, radius: 5.0002, centreX: 0, centreZ: 0 },
   'd-osm-church-large': { minX: -11.1001, maxX: 13, minZ: -8.0003, maxZ: 8.0003, extentX: 24.1001, extentZ: 16.0006, radius: 12.05, centreX: 0.95, centreZ: 0 },
   'd-osm-church-medium': { minX: -7.85, maxX: 8, minZ: -3.8, maxZ: 3.5, extentX: 15.85, extentZ: 7.3, radius: 7.925, centreX: 0.075, centreZ: -0.15 },
   'd-osm-church-small': { minX: -4, maxX: 4, minZ: -2.65, maxZ: 2.4998, extentX: 8, extentZ: 5.1499, radius: 4, centreX: 0, centreZ: -0.0751 },

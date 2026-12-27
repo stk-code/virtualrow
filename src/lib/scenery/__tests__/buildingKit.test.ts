@@ -17,7 +17,7 @@ import {
   buildingSpecToKitInstances,
   buildingSpecsToSceneryGlbs,
   ROW_HEIGHT,
-  roofAnchorOf,
+  extraAnchorOf,
   rowCopyHeight,
   rowCopyId,
   courseDistance,
@@ -389,7 +389,7 @@ describe('roof-clutter', () => {
     expect(pieces.length).toBeGreaterThan(blocks.length * 0.6);
     for (const p of pieces) {
       expect(p.position[1]).toBeGreaterThan(20);
-      expect(roofAnchorOf(p)).toBeDefined();
+      expect(extraAnchorOf(p)).toBeDefined();
     }
     const off = buildingSpecsToSceneryGlbs(blocks, KIT_LOOKUP);
     expect(off.some((g) => (ROOF_PLANTS as readonly string[]).includes(g.id))).toBe(false);

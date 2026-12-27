@@ -124,6 +124,26 @@ describe('placeOsmBuildings', () => {
     }
   });
 
+  it('lays a paved apron on the footing of its building with `town-aprons`', () => {
+    const shops = blocks.map((b) => ({ ...b, halfWidth: 10, halfDepth: 6, height: 12, tagKind: 'commercial' }));
+    const placed = placeOsmBuildings({
+      buildings: shops,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+      climate: 'na-east',
+      options: { townAprons: true, bankFooting: true },
+      footing: (x) => x / 10,
+      halfWidthAt: () => 30,
+    });
+    const aprons = placed.groups.find((g) => g.id === 'd-osm-apron')?.instances ?? [];
+    expect(aprons).toHaveLength(shops.length);
+    for (const a of aprons) {
+      const lift = a.position[1] - a.position[0] / 10;
+      expect(lift).toBeGreaterThanOrEqual(0.02 - 1e-6);
+      expect(lift).toBeLessThanOrEqual(0.06 + 1e-6);
+    }
+  });
+
   it('gives the copies of a repeated row their own heights with `row-variety`', () => {
     const rows = blocks.map((b) => ({ ...b, halfWidth: 30, halfDepth: 3, height: 12, tagKind: 'commercial' }));
     const heights = (rowVariety: boolean) =>

@@ -678,3 +678,11 @@ MODELS.update({
     "d-osm-roof-plant-b": d_osm_roof_plant_b,
     "d-osm-roof-plant-c": d_osm_roof_plant_c,
 })
+
+# `town-aprons` — the paving round a town building.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_apron,
+)
+MODELS.update({
+    "d-osm-apron": d_osm_apron,
+})

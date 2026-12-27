@@ -370,6 +370,7 @@
     blockRibbons: graphicsFlags()['block-ribbons'],
     rowVariety: graphicsFlags()['row-variety'],
     roofClutter: graphicsFlags()['roof-clutter'],
+    townAprons: graphicsFlags()['town-aprons'],
     regionalReeds: graphicsFlags()['regional-reeds'],
     gardenBoundaries: graphicsFlags()['garden-boundaries'],
     bankFooting: graphicsFlags()['bank-footing'],

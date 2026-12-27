@@ -47,6 +47,7 @@ import { setbackId } from './blockSetbacks';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { roofClutterFor } from './roofClutter';
+import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -219,6 +220,8 @@ export interface BuildingKitOptions {
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on the flat blocks' roofs. */
   roofClutter?: boolean;
+  /** `town-aprons` — town buildings on a paved apron. */
+  aprons?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -263,20 +266,20 @@ export const buildingSpecToKitInstance = (
  * the engine turns them (+x to (cos r, -sin r), +z to (sin r, cos r)).
  */
 /** `roof-clutter` — a piece on a roof, and the building it stands on (for its footing). */
-export interface RoofPiece {
+export interface KitExtra {
   assetId: string;
   instance: BuildingKitInstance;
-  anchor: RoofAnchor;
+  anchor: ExtraAnchor;
 }
-export interface RoofAnchor {
+export interface ExtraAnchor {
   x: number;
   z: number;
   baseId: string;
   scaleMax: number;
 }
-const ROOF_ANCHORS = new WeakMap<object, RoofAnchor>();
+const EXTRA_ANCHORS = new WeakMap<object, ExtraAnchor>();
 /** `roof-clutter` — the building a grouped roof piece stands on, so it takes the same footing. */
-export const roofAnchorOf = (instance: object): RoofAnchor | undefined => ROOF_ANCHORS.get(instance);
+export const extraAnchorOf = (instance: object): ExtraAnchor | undefined => EXTRA_ANCHORS.get(instance);
 
 /** `row-variety` — the id of a row's copy (k along, r deep): its own hash of the building's. */
 export const rowCopyId = (id: number, k: number, r: number): number => hashBuildingId(id ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(r + 1, 0x85ebca77));
@@ -304,7 +307,7 @@ export const buildingSpecToKitInstances = (
   spec: BuildingSpec,
   lookup: FootprintLookup,
   options: BuildingKitOptions & { repeat?: boolean } = {},
-): { assetId: string; instances: BuildingKitInstance[]; roofs: RoofPiece[] } => {
+): { assetId: string; instances: BuildingKitInstance[]; roofs: KitExtra[] } => {
   const key = buildingKitKeyForSpec(spec);
   const fp = lookup(key.assetId);
   const authoredH = AUTHORED_HEIGHT_FOR_BAND[key.sizeBand];
@@ -396,7 +399,7 @@ export const buildingSpecToKitInstances = (
   const c = Math.cos(rotationY);
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];
-  const roofs: RoofPiece[] = [];
+  const roofs: KitExtra[] = [];
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
       const a = ((k - (along - 1) / 2) * 2 * halfAlong) / along;
@@ -440,6 +443,15 @@ export const buildingSpecToKitInstances = (
       }
     }
   }
+  // `town-aprons` — one paved apron under the whole footprint, row or not.
+  if (options.aprons === true && takesApron(assetId)) {
+    const [ax, az] = apronScale(halfAlong, halfAcross);
+    roofs.push({
+      assetId: APRON_ID,
+      instance: { position: [spec.x, apronLift(id), spec.z], rotationY, scale: 1, scaleXZ: [ax, az], scaleY: 1 },
+      anchor: { x: spec.x, z: spec.z, baseId: assetId, scaleMax: Math.max(scaleX, scaleZ) },
+    });
+  }
   return { assetId, instances, roofs };
 };
 
@@ -464,7 +476,7 @@ export const buildingSpecsToSceneryGlbs = (
       else byId.set(groupId, [instance]);
     }
     for (const roof of roofs) {
-      ROOF_ANCHORS.set(roof.instance, roof.anchor);
+      EXTRA_ANCHORS.set(roof.instance, roof.anchor);
       const list = byId.get(roof.assetId);
       if (list) list.push(roof.instance);
       else byId.set(roof.assetId, [roof.instance]);
