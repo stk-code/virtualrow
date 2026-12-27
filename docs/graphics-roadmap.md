@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Hip house eaves (fix, 2026-12-27)
+
+The plain three-storey house (`d-osm-residential-medium`, the commonest single model on Prague 14
+and the plain house on Boston 61) wore a pyramid rising to a point from flush walls: a box with a
+hat. It is now a hip with 400 mm eaves and a short ridge, 3.3 m high, as the seven-storey block's;
+its balcony variant shares the body. Boston 61, before → after: GPU p50 1.649 → 1.647 ms, triangles
+unchanged.
+
 #### block-oriels (2026-12-27, graduated)
 
 `block-oriels` is **ready** from `low` (owner's standing go-ahead). The seven-storey block with a
