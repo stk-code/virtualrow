@@ -22,10 +22,13 @@ const STRAW = [1, 0.88, 0.68];
 const PLUME = [1, 0.78, 0.7];
 
 const canvas = (size) => {
+  const side = Math.ceil(size * 0.016);
+  const top = Math.ceil(size * 0.055);
   const alpha = new Float32Array(size * size);
   const colour = new Float32Array(size * size * 3);
   const dab = (x, y, cover, tone, shade) => {
-    if (x < 0 || y < 0 || x >= size || y >= size || cover <= 0) return;
+    // Clear at the sides and the top: the sampler repeats.
+    if (x < side || y < top || x >= size - side || y >= size || cover <= 0) return;
     const i = y * size + x;
     alpha[i] = 1 - (1 - alpha[i]) * (1 - cover);
     for (let k = 0; k < 3; k += 1) colour[i * 3 + k] = colour[i * 3 + k] * (1 - cover) + tone[k] * shade * cover;
@@ -71,7 +74,7 @@ const canvas = (size) => {
 };
 
 /** Where a stem stands across the card: bunched to the middle, clear of the sides. */
-const across = (r) => 0.5 + (r() + r() - 1) * 0.36;
+const across = (r) => 0.5 + (r() + r() - 1) * 0.4;
 
 export const paintReedStand = (size = 256, seed = 20) => {
   const r = rng(seed);
