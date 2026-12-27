@@ -137,6 +137,12 @@ describe('placeOsmBuildings', () => {
     });
     const aprons = placed.groups.find((g) => g.id === 'd-osm-apron')?.instances ?? [];
     expect(aprons).toHaveLength(shops.length);
+    // Each carries its building's centre and reach, for clearance.
+    for (const a of aprons) {
+      expect(a.anchorAt).toBeDefined();
+      expect(a.anchorAt![0]).toBeCloseTo(a.position[0], 9);
+      expect(a.anchorAt![2]).toBeGreaterThan(0);
+    }
     for (const a of aprons) {
       const lift = a.position[1] - a.position[0] / 10;
       expect(lift).toBeGreaterThanOrEqual(0.02 - 1e-6);

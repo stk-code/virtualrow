@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Roof pieces left in the air (fix, 2026-12-27)
+
+`roof-clutter`'s plants and `town-aprons`' slabs are their own instances, so the route's clearances
+judged them on their own: `lake-clear` (centre plus a rim at the instance's footprint), the bridge
+ramps and regatta lanes (by footprint) and `landmark-clear` (centre) could drop a building and keep
+the small plant on its roof, which then hung in the air (seen in Prague, reports/gfx/sd-*). Each such
+piece now carries `anchorAt`, its building's centre and reach (m), and every one of those tests
+judges it by that, so a building and its pieces go together. Tests in `coursePlacement`,
+`landmarkClear` and `osmBuildingPlacement`.
+
 #### street-doors graduated (2026-12-27)
 
 `street-doors` is **ready** from `low` (owner's standing go-ahead). A real-GPU frame-pacing run

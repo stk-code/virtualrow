@@ -289,6 +289,8 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   const materialCodes = new Map<Mat4, number>();
   // `regional-buildings` — each house's packed roof and wall colours (paint.y, paint.z).
   const regionPaints = new Map<Mat4, readonly [number, number]>();
+  // A roof piece's or apron's building centre, for `landmark-clear`.
+  const anchorCentres = new Map<Mat4, readonly [number, number]>();
   const ASSET_SCALE = 0.001;
   // `landmark-clear` — the venue models (tier R) placed on the bank, by footprint.
   const landmarks: LandmarkFootprint[] = [];
@@ -439,17 +441,22 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
       }
       // #1323 FR6 — by the instance's own footprint, so a building whose
       // centre stands just off a ramp doesn't poke through its slope.
-      const rampMargin = (SCENERY_FOOTPRINTS[group.id]?.radius ?? 0)
-        * Math.max(inst.scaleXZ?.[0] ?? inst.scale, inst.scaleXZ?.[1] ?? inst.scale) / ASSET_SCALE;
-      if (!onWaterByDesign && input.drawnLake && inDrawnLake(input.drawnLake, group.id, inst.position[0], inst.position[2], rampMargin)) {
+      // A roof piece or apron is tested as its building (`anchorAt`), so the
+      // two are kept or dropped together.
+      const [cx, cz, rampMargin] = inst.anchorAt ?? [
+        inst.position[0],
+        inst.position[2],
+        ((SCENERY_FOOTPRINTS[group.id]?.radius ?? 0) * Math.max(inst.scaleXZ?.[0] ?? inst.scale, inst.scaleXZ?.[1] ?? inst.scale)) / ASSET_SCALE,
+      ];
+      if (!onWaterByDesign && input.drawnLake && inDrawnLake(input.drawnLake, group.id, cx, cz, rampMargin)) {
         rejectedOnWater += 1;
         continue;
       }
-      if (!onWaterByDesign && onRamps(inst.position[0], inst.position[2], rampMargin)) {
+      if (!onWaterByDesign && onRamps(cx, cz, rampMargin)) {
         rejectedOnRamps += 1;
         continue;
       }
-      if (!onWaterByDesign && onRaceLanes?.(inst.position[0], inst.position[2], rampMargin)) {
+      if (!onWaterByDesign && onRaceLanes?.(cx, cz, rampMargin)) {
         rejectedOnWater += 1;
         continue;
       }
@@ -485,6 +492,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
       if (inst.osmTint) osmColourTints.set(trs, inst.osmTint);
       if (inst.materialCode) materialCodes.set(trs, inst.materialCode);
       if (inst.regionPaint) regionPaints.set(trs, inst.regionPaint);
+      if (inst.anchorAt) anchorCentres.set(trs, [inst.anchorAt[0], inst.anchorAt[1]]);
     }
     routeGlbInstanceMats.set(group.id, mats);
   }
@@ -588,7 +596,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   };
   const sceneryInstanceMats = mergeSceneryInstances([
     courseFurnitureInstanceMats,
-    input.landmarkClear === true ? clearBuildingsUnderLandmarks(routeGlbInstanceMats, landmarks).kept : routeGlbInstanceMats,
+    input.landmarkClear === true ? clearBuildingsUnderLandmarks(routeGlbInstanceMats, landmarks, (m) => anchorCentres.get(m) ?? [m[12]!, m[14]!]).kept : routeGlbInstanceMats,
   ]);
   return { sceneryInstanceMats, sceneryInstancesFor, ceilingAt, rejectedOnWater };
 };

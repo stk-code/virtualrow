@@ -208,6 +208,8 @@ export interface SceneryInstance {
   materialCode?: number;
   /** `regional-buildings` — packed [roof, wall] colour multipliers (`regionalBuildings.ts`). */
   regionPaint?: [number, number];
+  /** A roof piece's or apron's building: centre x/z and footprint radius (m), so clearance treats them as one. */
+  anchorAt?: [number, number, number];
 }
 
 /** All GLB instances for one `SceneryModelId`, so the engine knows what to load. */

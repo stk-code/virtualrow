@@ -91,9 +91,24 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     roofClutter: options.roofClutter === true,
     aprons: options.townAprons === true,
   });
+  // A roof piece or apron carries its building's centre and reach, so a
+  // clearance that drops the building drops it too (no plant left in the air).
+  const anchorAtOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>): [number, number, number] => [
+    anchor.x,
+    anchor.z,
+    footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax,
+  ];
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const groups = kitGroups.map((group) => {
-    if (options.bankFooting !== true || !footing) return group;
+    if (options.bankFooting !== true || !footing) {
+      return {
+        ...group,
+        instances: group.instances.map((i) => {
+          const anchor = extraAnchorOf(i);
+          return anchor ? { ...i, anchorAt: anchorAtOf(anchor) } : i;
+        }),
+      };
+    }
     const reach = footprintRadiusFor(group.id, BUILT_IN_FOOTPRINT_LOOKUP);
     return {
       ...group,
@@ -105,7 +120,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
           ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
           : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
         const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
-        return { ...i, position };
+        return { ...i, position, ...(anchor ? { anchorAt: anchorAtOf(anchor) } : {}) };
       }),
     };
   });

@@ -1,6 +1,7 @@
 // #1141 FR1 — the course placement that moved out of `rideScene.ts`:
 // furniture, buoys and route GLB groups turned into instance matrices once
 // per scene, with the bridge ceilings and per-instance styles the passes read.
+import type { SceneryRoute } from '../rideSceneTypes';
 import { SCENERY_FOOTPRINTS } from '../../../scenery/sceneryFootprints.generated';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
@@ -309,6 +310,22 @@ describe('placeCourse', () => {
     expect(kept[0]![12]!).toBeCloseTo(-1000 + r * 3, 3);
     expect(cleared.sceneryInstanceMats.get('e04-english-oak')).toHaveLength(1);
     expect(cleared.rejectedOnWater).toBe(2);
+    releaseTelemetry();
+  });
+
+  it('lake-clear: a roof plant goes with its building (anchorAt), though it stands dry itself', () => {
+    const drawnLake = (x: number) => x < -1000;
+    const r = SCENERY_FOOTPRINTS['d-osm-commercial-medium']!.radius;
+    // The building's front reaches the lake; its plant sits on the dry back of the roof.
+    const at: [number, number, number] = [-1000 + r / 2, -50, r];
+    // The engine's own instance type (rideSceneTypes) carries the anchor.
+    const glbs: NonNullable<SceneryRoute['sceneryGlbs']> = [
+      { id: 'd-osm-commercial-medium', instances: [{ position: [at[0], 0, at[1]], rotationY: 0, scale: 0.001 }] },
+      { id: 'd-osm-roof-plant-a', instances: [{ position: [at[0] + r * 0.8, 12, at[1]], rotationY: 0, scale: 0.001, anchorAt: at }] },
+    ];
+    const cleared = placeCourse(input({ drawnLake, opts: { route: sceneryRoute({ sceneryGlbs: glbs }), routeId: 'test-route' } }));
+    expect(cleared.sceneryInstanceMats.get('d-osm-commercial-medium') ?? []).toHaveLength(0);
+    expect(cleared.sceneryInstanceMats.get('d-osm-roof-plant-a') ?? []).toHaveLength(0);
     releaseTelemetry();
   });
 
