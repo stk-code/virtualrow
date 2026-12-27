@@ -380,8 +380,11 @@ export const buildingSpecToKitInstances = (
   // `storey-fit` — a low home draws the two-storey house, scaled from its own height:
   // alone, or each copy of a repeated row (a built terrace is one model of its own).
   const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
-  // A two-storey house skips the three-storey variants but may take dormers.
-  const lowVariant = (low: string, vid: number): string => (options.houseDormers === true ? houseDormerId(low, vid) : low);
+  // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
+  const lowVariant = (low: string, vid: number): string => {
+    const balconied = options.houseBalconies === true ? houseBalconyId(low, vid) : low;
+    return options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
+  };
   const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
   const fitY =
     lowId === null

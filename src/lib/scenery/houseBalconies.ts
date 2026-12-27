@@ -14,6 +14,10 @@ export const HOUSE_BALCONY_BASES: ReadonlySet<string> = new Set([
   'd-osm-residential-medium',
   'd-osm-residential-medium-gable',
   'd-osm-residential-medium-mansard',
+  // `storey-fit`'s two-storey houses.
+  'd-osm-residential-medium-low',
+  'd-osm-residential-medium-gable-low',
+  'd-osm-residential-medium-mansard-low',
 ]);
 
 /** The share of those that take it. */

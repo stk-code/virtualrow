@@ -611,6 +611,18 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `house-balconies` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_balconies,
+    d_osm_residential_medium_gable_low_balconies,
+    d_osm_residential_medium_mansard_low_balconies,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-balconies": d_osm_residential_medium_low_balconies,
+    "d-osm-residential-medium-gable-low-balconies": d_osm_residential_medium_gable_low_balconies,
+    "d-osm-residential-medium-mansard-low-balconies": d_osm_residential_medium_mansard_low_balconies,
+})
+
 # `house-dormers` on `storey-fit`'s two-storey houses.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_low_dormers,
