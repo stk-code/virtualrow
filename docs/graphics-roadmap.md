@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-dormers (2026-12-27, experimental)
+
+`house-dormers` (**experimental**, from `low`): four in ten of the plain three-storey houses with a
+hip or gable roof, still plain after oriels, cross-gables and balconies (`HOUSE_DORMER_SHARE`,
+`scenery/houseDormers.ts`), draw `<id>-dormers`: two dormers on the street side of the roof over the
+middle bays (`_house_dormers` in `tier_d_osm.py`). Prague 14, flag off → on: GPU p50 2.229 → 2.230
+ms, triangles +0.4 %. Not graduated: no street-level view yet (the aimed shots caught a house's back
+or were blocked), and from the bridge the 1.4 m dormers read as small boxes on the roof; they may
+want to be wider before they turn on.
+
 #### Hip house eaves (fix, 2026-12-27)
 
 The plain three-storey house (`d-osm-residential-medium`, the commonest single model on Prague 14
