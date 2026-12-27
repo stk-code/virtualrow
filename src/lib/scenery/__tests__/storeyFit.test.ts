@@ -43,6 +43,11 @@ describe('storeyLowId', () => {
     expect(on.instances[0]!.scaleY).toBeCloseTo(9 / STOREY_LOW_H, 6);
     expect(off.assetId).toBe('d-osm-residential-medium');
     expect(off.instances[0]!.scaleY).toBeCloseTo(9 / 13, 6);
+    // A long low footprint repeats the house: each copy is two storeys, rowVariety or not.
+    const row = buildingSpecToKitInstances({ ...spec, halfWidth: 30 }, lookup, { storeyFit: true, terraces: true, rowVariety: true });
+    expect(row.instances.length).toBeGreaterThan(1);
+    expect(row.assetId).toBe('d-osm-residential-medium-low');
+    for (const inst of row.instances) expect(inst.variantId ?? row.assetId).toBe('d-osm-residential-medium-low');
     // A taller home keeps the three-storey house.
     expect(buildingSpecToKitInstances({ ...spec, height: 13 }, lookup, { storeyFit: true }).assetId).toBe('d-osm-residential-medium');
   });
