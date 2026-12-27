@@ -1611,6 +1611,8 @@ describe('card-edge', () => {
     const calls = sceneryMeshWgsl.match(/cardEdgeOn\(/g) ?? [];
     expect(calls).toHaveLength(3); // the function, the shared cut, the lit pass
     expect(sceneryMeshWgsl).toContain('if (!CARD_EDGE) { return false; }');
+    // Reeds and grass (evergreen cards) stand upright: they keep every blade.
+    expect(sceneryMeshWgsl.match(/!evergreen && cardEdgeOn\(/g)).toHaveLength(2);
   });
 
   it('starts well past a card facing the eye', () => {
@@ -1618,7 +1620,7 @@ describe('card-edge', () => {
     const stretch = (degrees: number) => Math.cos((degrees * Math.PI) / 180) + 1 / Math.cos((degrees * Math.PI) / 180);
     const from = Number(/CARD_EDGE_FROM: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
     const to = Number(/CARD_EDGE_TO: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
-    expect(stretch(70)).toBeLessThan(from);
-    expect(stretch(84)).toBeGreaterThan(to);
+    expect(stretch(75)).toBeLessThan(from);
+    expect(stretch(87)).toBeGreaterThan(to);
   });
 });

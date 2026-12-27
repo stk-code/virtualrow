@@ -188,6 +188,11 @@ export const growSkeleton = (shape, seed) => {
     }
     // Leaves also cluster along the outer generations, not only at the tips.
     if (generation >= s.depth - 1) tips.push({ p: add(from, scale(d, length * 0.5)), dir: d, generation });
+    // A branch longer than the crown is wide is a leader: leaves all the way
+    // up, or a poplar's top two stand out of it as bare poles.
+    if (generation > 1 && length > s.crownRadius) {
+      for (const share of [0.25, 0.75, 0.88, 1]) tips.push({ p: add(from, scale(d, length * share)), dir: d, generation });
+    }
     const roll = r() * Math.PI * 2;
     const side = perpendicular(d);
     for (let k = 0; k < s.fork; k += 1) {
@@ -283,27 +288,29 @@ export const placeCards = (skeleton, shape, seed, budget = (shape.cards ?? DEFAU
   if (size < natural) budget = Math.min(budget * 4, Math.ceil(crownVolume / (size / s.cardEdge) ** 3));
   const perTip = Math.max(1, Math.round(budget / tips.length));
   const cards = [];
-  for (const tip of tips) {
-    for (let k = 0; k < perTip && cards.length < budget * 1.05; k += 1) {
-      const jitter = [(r() - 0.5) * size, (r() - 0.5) * size * 0.8, (r() - 0.5) * size];
-      const centre = add(tip.p, jitter);
-      const rel = sub(centre, env.centre);
-      const normal = norm([rel[0] / env.radii[0], (rel[1] / env.radii[1]) * 0.8 + 0.25, rel[2] / env.radii[2]]);
-      // The quad faces a random way around its twig, tipped towards the light.
-      const facing = norm(add(rotate(perpendicular(tip.dir), tip.dir, r() * Math.PI * 2), [0, 0.6, 0]));
-      const right = norm(cross(facing, Math.abs(facing[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
-      const up = norm(cross(right, facing));
-      const spin = r() * Math.PI * 2;
-      cards.push({
-        centre,
-        size: size * (0.75 + r() * 0.5),
-        normal,
-        right: rotate(right, facing, spin),
-        up: rotate(up, facing, spin),
-        tile: s.tiles[Math.floor(r() * s.tiles.length)],
-        flip: r() < 0.5,
-      });
-    }
+  // Spread over every twig: taken in order, the budget ran out before the
+  // last limb, and a poplar's or a birch's leader stood out of its crown bare.
+  const count = Math.min(Math.ceil(budget * 1.05), perTip * tips.length);
+  for (let i = 0; i < count; i += 1) {
+    const tip = tips[Math.floor((i * tips.length) / count)];
+    const jitter = [(r() - 0.5) * size, (r() - 0.5) * size * 0.8, (r() - 0.5) * size];
+    const centre = add(tip.p, jitter);
+    const rel = sub(centre, env.centre);
+    const normal = norm([rel[0] / env.radii[0], (rel[1] / env.radii[1]) * 0.8 + 0.25, rel[2] / env.radii[2]]);
+    // The quad faces a random way around its twig, tipped towards the light.
+    const facing = norm(add(rotate(perpendicular(tip.dir), tip.dir, r() * Math.PI * 2), [0, 0.6, 0]));
+    const right = norm(cross(facing, Math.abs(facing[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]));
+    const up = norm(cross(right, facing));
+    const spin = r() * Math.PI * 2;
+    cards.push({
+      centre,
+      size: size * (0.75 + r() * 0.5),
+      normal,
+      right: rotate(right, facing, spin),
+      up: rotate(up, facing, spin),
+      tile: s.tiles[Math.floor(r() * s.tiles.length)],
+      flip: r() < 0.5,
+    });
   }
   return cards;
 };

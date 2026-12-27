@@ -539,6 +539,17 @@ describe('full crowns', () => {
     }), { numRuns: 20 });
   });
 
+  it('every limb gets its leaves, the last one too, however small the budget', () => {
+    const poplar = { height: 24, crownRadius: 3, limbs: 14, spread: 0.3, tropism: 0.5, trunkShare: 0.08, excurrent: true, depth: 3 };
+    for (const budget of [120, 300, 700]) {
+      const tree = growTree(poplar, 3, budget);
+      const top = Math.max(...tree.segments.map((g) => g.b[1]));
+      const highest = Math.max(...tree.cards.map((c) => c.centre[1] + c.size / 2));
+      expect(highest).toBeGreaterThan(top - 0.5);
+      expect(tree.cards.length).toBeLessThanOrEqual(Math.ceil(budget * 1.05));
+    }
+  });
+
   it('every branch starts on another, down to the ground', () => {
     for (const lobes of [0, 0.4]) {
       for (let seed = 1; seed <= 12; seed += 1) {

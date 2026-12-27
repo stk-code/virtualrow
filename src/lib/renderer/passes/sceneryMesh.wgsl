@@ -31,8 +31,8 @@ struct Frame {
 // `foliage-cards` — a leaf card's alpha test, and how much it sharpens per mip.
 const LEAF_CARD_CUTOFF: f32 = 0.5;
 const LEAF_CARD_MIP_SHARPEN: f32 = 0.3;
-const CARD_EDGE_FROM: f32 = 4.0;
-const CARD_EDGE_TO: f32 = 9.0;
+const CARD_EDGE_FROM: f32 = 5.0;
+const CARD_EDGE_TO: f32 = 14.0;
 // One record per instance (112 B, `SCENERY_INSTANCE_BYTES`). #1142 FR3 —
 // `paint.x` is a scull blade's pattern code (0 none), `paint.y` its base and
 // `paint.z` its accent colour, packed sRGB (`bladePattern.ts`). `tint.rgb` is
@@ -195,7 +195,9 @@ fn winterCrownKept(p: vec3<f32>, dist: f32) -> bool {
 // `card-edge` — a leaf card seen nearly edge-on smears its leaves into one
 // long blade. Its texels are then stretched one way: this is the ratio of the
 // squared footprint to its area, 2 for a card facing the eye and rising as it
-// turns away. The leaves shrink out of the card before the smear shows.
+// turns away. The leaves shrink out of the card before the smear shows. Not on
+// an evergreen's cards: reeds and grass are upright blades already, seen
+// edge-on all along a bank, and a belt of them thinned away.
 fn cardEdgeOn(alpha: f32, uvDx: vec2<f32>, uvDy: vec2<f32>) -> bool {
   if (!CARD_EDGE) { return false; }
   let area = abs(uvDx.x * uvDy.y - uvDx.y * uvDy.x);
@@ -211,7 +213,7 @@ fn cutAway(in: VsOut, alpha: f32, uvDx: vec2<f32>, uvDy: vec2<f32>) -> bool {
   if (leaf && season == 3u && !evergreen && !winterCrownKept(in.worldPos, in.worldDist)) {
     return true;
   }
-  if (card && cardEdgeOn(alpha, uvDx, uvDy)) { return true; }
+  if (card && !evergreen && cardEdgeOn(alpha, uvDx, uvDy)) { return true; }
   if (card && !CARD_A2C) {
     let mip = max(0.0, 0.5 * log2(max(dot(uvDx, uvDx), dot(uvDy, uvDy))));
     if (alpha * (1.0 + mip * LEAF_CARD_MIP_SHARPEN) < LEAF_CARD_CUTOFF) {
@@ -376,7 +378,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // With MSAA (`CARD_A2C`) the edge becomes coverage, a pixel wide.
   var cardCoverage = 1.0;
   if (card) {
-    if (cardEdgeOn(texelA.a, uvDx, uvDy)) { discard; }
+    if (!evergreen && cardEdgeOn(texelA.a, uvDx, uvDy)) { discard; }
     let mip = max(0.0, 0.5 * log2(max(dot(uvDx, uvDx), dot(uvDy, uvDy))));
     let cardAlpha = texelA.a * (1.0 + mip * LEAF_CARD_MIP_SHARPEN);
     if (CARD_A2C) {
