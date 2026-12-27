@@ -807,7 +807,7 @@ const FEATURE_INFO = {
   'trees-clear-buildings': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'No kit tree grows through a building: a trunk inside a block\'s footprint (or within a metre of its wall) is dropped',
   },
   'window-curtains': {

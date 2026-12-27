@@ -1169,6 +1169,21 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### trees-clear-buildings (2026-12-28, graduated)
+
+Bank, park, woodland and floor trees were placed without looking at the map's buildings (a
+10 m clearance in `foliagePlan` was never fed), so a tree could stand inside a block and grow
+through its roof, more often since `footprint-fit` draws each block over its real outline.
+`trees-clear-buildings` drops every tier-e plant (every region's species, woodland blocks, reeds)
+whose trunk stands inside a building's fitted box or within 1 m of its wall, once the buildings
+are placed (`scenery/treesClearBuildings.ts`). A crown may still reach over the eaves.
+
+Boston 61: 46 plants dropped, GPU p50 2.353 → 2.318 ms, triangles −2.9 %. Prague 14: 9 dropped,
+−0.7 %. (The two crowns seen over a Prague block from the street stand behind it: an elevated view
+shows its roof clear.) Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall about 21 ms (run flagged noisy at 27 % CPU; the noise fell on the base side). **Ready** from
+`basic`.
+
 #### Baroque onion church tower (2026-12-27)
 
 `d-ce-01-baroque-church-onion`, Prague's landmark church, showed 2 m of blank tower over the nave
