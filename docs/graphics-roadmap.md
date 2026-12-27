@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### flat-roofs (2026-12-27)
+
+`flat-roofs` (**experimental**, from `low`): every flat block's deck was its authored grey. Under
+the flag a kit building's flat top (normal y above 0.97; not glass, not a works' shed) is covered
+by its seed (`flatRoofs.ts`): dark bitumen with a few rectangular strips of newer felt (36 %),
+pale gravel ballast with coarse patches (28 %), a light membrane with seams every 1.05 m (22 %),
+or a sedum roof gone rust-red in patches (14 %). Coarse value noise on world x/z lays the patches;
+a fine grain and the seams fade out with distance. Applied after the regional multiplier, so the
+colours land as they are. Boston 61 GPU p50 flag off → on: 3.12 → 3.12 (bow-crew-midday),
+3.06 → 3.08 (chase-bank-golden), 1.46 → 1.46 ms (phone-chase-low). reports/gfx/fr*-boston, frsh.
+
 #### roof-clutter (2026-12-27)
 
 `roof-clutter` (**experimental**, from `low`): the flat blocks' roofs were bare decks behind a

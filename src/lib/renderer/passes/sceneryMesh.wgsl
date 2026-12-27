@@ -526,6 +526,16 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       albedo = albedo * unpackRegionalMul(lane);
     }
   }
+  // `flat-roofs` — a kit building's flat top (not a works' shed, nor glass)
+  // in bitumen, gravel, membrane or sedum, after the regional colours so
+  // they land as they are.
+  if (FLAT_ROOFS && paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5 && normalize(in.worldNormal).y > 0.97) {
+    let codeF = u32(paint.w + 0.5);
+    let glazingF = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
+    if (!glazingF && (codeF / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
+      albedo = flatRoofDeck(in.worldPos.x, in.worldPos.z, bSeed, max(length(dWx), length(dWy)));
+    }
+  }
   // `bank-detail` — plain green kit ground (a ramp embankment, a sedge mat)
   // takes the bank's grass instead of one flat colour.
   if (KIT_GRASS && !leaf && !textured && paint.w < 0.5 && paint.x < 0.5 && in.uv.z < 0.5 && isKitGrass(albedo)) {

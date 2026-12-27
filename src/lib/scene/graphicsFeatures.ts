@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'flat-roofs': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "A flat roof's covering by building: dark bitumen with patches, pale gravel, a light membrane in strips, or a patchy sedum roof",
+  },
   'roof-clutter': {
     minTier: 'low',
     phase: 3,
