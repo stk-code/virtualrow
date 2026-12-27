@@ -1169,6 +1169,13 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### White house doors (fix, 2026-12-27)
+
+The three-storey house's and seven-storey block's front doors, and two church doors, shared their
+front plane with the light entrance surround (a 300 mm trim box and a 200 mm door box ending at the
+same depth), so the trim won and the door drew as a flat white panel, flickering where the depth
+test tied. The leaf now stands 40 mm proud (`tier_d_osm.py`); 18 kit models rebuilt. No cost.
+
 #### house-balconies graduated (2026-12-27)
 
 `house-balconies` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag
