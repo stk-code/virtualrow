@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'glass-occlusion': {
+    minTier: 'medium',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Windows looking out level reflect the street and facades opposite, not open sky, and the rooms behind are dimmer, so glass reads darker than the wall as it does by day',
+  },
   'shop-glass': {
     minTier: 'medium',
     phase: 3,

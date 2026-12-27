@@ -675,7 +675,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // near-black read as a void.
   if (SHOP_GLASS && shopG.x > 0.0) {
     let rS = reflect(-v, n);
-    let envS = select(skyColourToward(rS) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, rS.y < 0.0);
+    var envS = select(skyColourToward(rS) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, rS.y < 0.0);
+    if (GLASS_OCCLUSION) {
+      envS = mix(GLASS_STREET * lighting.ambient.rgb, envS, smoothstep(0.02, 0.45, rS.y));
+    }
     let fresS = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
     let hS = shopG.y;
     // The display: lit goods in the window's lower half, the shop dimmer
@@ -694,7 +697,12 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   let paneId = (floor(in.uv.y) + 0.5) / PANE_ID_BUCKETS;
   if (SCENERY_PBR && isWindow) {
     let r = reflect(-v, n);
-    let env = select(skyColourToward(r) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, r.y < 0.0);
+    var env = select(skyColourToward(r) * lighting.ambient.rgb, vec3<f32>(0.16, 0.18, 0.17) * lighting.ambient.rgb, r.y < 0.0);
+    // `glass-occlusion` — a pane looking out level sees the street, trees
+    // and facades opposite, not open sky: the sky shows only higher up.
+    if (GLASS_OCCLUSION) {
+      env = mix(GLASS_STREET * lighting.ambient.rgb, env, smoothstep(0.02, 0.45, r.y));
+    }
     let fresnel = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
     // The sentinel blue only marks the glass: a pane is dark and nearly
     // neutral (the room behind it), and what shows on it is mostly the
@@ -710,7 +718,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       }
     }
     if (WINDOW_DETAIL && wdRoom.w > 0.0) {
-      pane = wdRoom.rgb * lighting.ambient.rgb * WD_ROOM_DAYLIGHT;
+      pane = wdRoom.rgb * lighting.ambient.rgb * select(WD_ROOM_DAYLIGHT, GLASS_ROOM_DAYLIGHT, GLASS_OCCLUSION);
       reflectK = reflectK * wdRoom.w;
       glowTint = wdRoom.rgb * WD_ROOM_GLOW;
     }

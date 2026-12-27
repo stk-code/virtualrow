@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### glass-occlusion (2026-12-27)
+
+`glass-occlusion` (added to the plan, **experimental**, from `medium`): a before/after sheet of the
+building work (reports/gfx/before-after-buildings.png) showed the framed windows reading as white
+grids on pale walls (Hamburg's villa). A pane's reflection took open sky for any ray above the
+horizon, with a 0.3 floor, over a room lit at 0.32 of the daylight, so glass came out lighter than
+the wall. Under the flag a ray near level sees the street, trees and facades opposite
+(`GLASS_STREET`, 0.11, 0.12, 0.11), fading to sky by r.y 0.45, and the room takes 0.2 of the
+daylight. Shopfronts (`shop-glass`) take the same street. Windows now read darker than their walls,
+as in daytime photographs. Prague 14 flag off → on: GPU p50 3.17 → 3.19 (bow-crew-midday),
+3.16 → 3.19 (chase-bank-golden), 1.42 → 1.43 ms (phone-chase-low). reports/gfx/go-*.
+
 #### Building variants II graduated (2026-12-27)
 
 Owner's decision: `block-ribbons` and `house-crossgables` are **ready** from `low`, `shop-glass`
