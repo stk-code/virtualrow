@@ -1169,6 +1169,22 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### curtain-wall (2026-12-27)
+
+`curtain-wall` (**experimental**, from `low`): glass towers drew as slabs of flat dark glass. Two
+kinds of face, one grid (`scenery/curtainWall.ts`, WGSL twin):
+
+- A glazing quad taller than 4.8 m (`window-detail` gave up over 60 by 30 m) is cut into cells of
+  about 1.6 m by a 3.6 m storey (`curtainCell`), and each cell runs the pane path as a pane of its
+  own (frame, room, curtains, reflection), with an opaque spandrel at each floor.
+- A `glass-office` wall (atlas code 7), which is a wall, not glazing, takes the grid in the cladding
+  slot (`curtainFacade`): mullions, a spandrel at each storey, each light dark glass, sky-lit, a
+  blind or a lit room, keeping 30 % of the wall's own colour so an authored band still reads.
+
+The near-field landmark tower `g01-skyscraper-tower` (five on Prague 14) had no material at all and
+stood black; `kit-textured` now clads it as `glass-office` (grey glass without this flag, its grid
+with it). GPU p50 flag off → on, Prague 14 bridge and phone shots: 2.218 → 2.239 ms.
+
 #### Roof pieces left in the air (fix, 2026-12-27)
 
 `roof-clutter`'s plants and `town-aprons`' slabs are their own instances, so the route's clearances
