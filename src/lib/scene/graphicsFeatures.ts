@@ -873,7 +873,7 @@ const FEATURE_INFO = {
   'house-balconies': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third of the plain three-storey houses carry balconies on brackets with iron railings in front of their middle bays on the upper floors',
   },
   'block-ribbons': {

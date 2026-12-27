@@ -1169,6 +1169,21 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-balconies graduated (2026-12-27)
+
+`house-balconies` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag
+built in held at low and high: p50 16.7 ms and p99 16.8–16.9 ms both sides, longest stall 21–22 ms.
+
+#### house-balconies (2026-12-27)
+
+`house-balconies` (**experimental**, from `low`): the three-storey block is still half the buildings
+on the city courses (about 520 of Prague 14's 960), and its hip, gable and mansard forms without bay
+windows or a cross-gable kept one flat four-bay front. A third of those (`HOUSE_BALCONY_SHARE`, by
+id hash, `scenery/houseBalconies.ts`) now draw `<id>-balconies`: in front of each middle bay on the
+two upper floors a slab on two brackets with a dark iron railing, a door behind it. Three kit models
+(`_house_balconies` in `scripts/scenery_kit/tier_d_osm.py`). Prague 14 bridge and phone shots, flag
+off → on: GPU p50 2.239 → 2.236 ms, triangles +0.3 %, 2.5 draws more.
+
 #### curtain-wall graduated (2026-12-27)
 
 `curtain-wall` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag built
