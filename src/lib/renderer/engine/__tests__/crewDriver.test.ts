@@ -8,7 +8,7 @@ import { DEFAULT_GRAPHICS_FEATURES, puppetStyleFor } from '../../../scene/graphi
 import { crewDriverFor, type ScullPoseArgs } from '../crewDriver';
 import { hullSitFor, sceneryLoaderFeatures } from '../featureOptions';
 import { createPlacement, placeBoat, type BoatMotion } from '../characterPlacement';
-import { createOarSplashState, updateOarSplash } from '../oarSplashParticles';
+import { BLADE_WASH_LIFETIME_SEC, OAR_SPLASH_KIND_DROP, OAR_SPLASH_KIND_WASH, createOarSplashState, updateBladeWater } from '../oarSplashParticles';
 import { createPuddleDecalState, updatePuddleDecals } from '../puddleDecals';
 import { hiddenInCockpit } from '../camera';
 import { RouteCurve } from '../../math/curve';
@@ -86,16 +86,46 @@ describe('a boat that lies in the water', () => {
 
 describe('oar-water', () => {
   const blades = { portX: 3, portZ: 11, stbdX: -3, stbdZ: 12 };
-  it('the splash bursts at the spoons', () => {
+  const particles = (s: ReturnType<typeof createOarSplashState>) =>
+    Array.from({ length: s.spawnCount }, (_, i) => Array.from(s.pool.slice(i * 12, i * 12 + 12)));
+  const tipOf = (p: number[]) => (p[0]! > 0 ? [3, 11] : [-3, 12]);
+  // Heading 0: the bow is +z.
+  const cross = (from: number, to: number, amp = 1) => {
     const s = createOarSplashState();
-    s.lastPhase = 0.9;
-    updateOarSplash(s, 100, 100, 0, 0.05, true, 0.02, blades);
-    expect(s.spawnCount).toBeGreaterThan(0);
-    for (let i = 0; i < s.spawnCount; i += 1) {
-      expect(Math.abs(Math.abs(s.pool[i * 12]!) - 3)).toBeLessThan(0.2);
-      expect(Math.abs(s.pool[i * 12 + 2]! - 11.5)).toBeLessThan(0.7);
+    s.lastPhase = from;
+    updateBladeWater(s, blades, 0, to, amp, 0.02);
+    return particles(s);
+  };
+
+  it('throws small drops off the spoons: toward the bow going in, fewer toward the stern coming out', () => {
+    const entry = cross(0.99, 0.01).filter((p) => p[8] === OAR_SPLASH_KIND_DROP);
+    const exit = cross(0.49, 0.51).filter((p) => p[8] === OAR_SPLASH_KIND_DROP);
+    expect(entry.length).toBeGreaterThan(exit.length);
+    expect(exit.length).toBeGreaterThan(0);
+    for (const p of [...entry, ...exit]) {
+      expect(Math.hypot(p[0]! - tipOf(p)[0]!, p[2]! - tipOf(p)[1]!)).toBeLessThan(0.3);
+      expect(p[5]!).toBeLessThan(0.05);
+      // It has landed when its life ends.
+      expect(p[10]! * p[4]! - 4.9 * p[4]! ** 2).toBeLessThanOrEqual(1e-3);
     }
+    expect(entry.every((p) => p[7]! > 0)).toBe(true);
+    expect(exit.every((p) => p[7]! < 0)).toBe(true);
   });
+
+  it('lays wash behind the blade on the drive only, and none when nobody rows', () => {
+    const wash = (warped: number, amp: number) => {
+      const s = createOarSplashState();
+      s.lastPhase = warped;
+      for (let i = 0; i < 6; i += 1) updateBladeWater(s, blades, 0, warped, amp, 1 / 60);
+      return particles(s).filter((p) => p[8] === OAR_SPLASH_KIND_WASH);
+    };
+    expect(wash(0.25, 1).length).toBeGreaterThanOrEqual(2);
+    expect(wash(0.25, 1).every((p) => Math.abs(p[4]! - BLADE_WASH_LIFETIME_SEC) < 1e-6)).toBe(true);
+    expect(wash(0.75, 1)).toEqual([]);
+    expect(wash(0.25, 0)).toEqual([]);
+    expect(cross(0.99, 0.01, 0)).toEqual([]);
+  });
+
   it('the puddles open where the spoons come out', () => {
     const s = createPuddleDecalState();
     const step = (warpedPhase: number) => updatePuddleDecals(s, { boatKey: 'a', boatWorldX: 100, boatWorldZ: 100, boatHeadingRadians: 0, warpedPhase, strokeAmplitude: 1, dtSeconds: 0, blades });

@@ -101,7 +101,7 @@ import {
   mutableFleet,
   type MutableFleetState,
 } from './fleet';
-import { updateOarDrips, updateOarSplash, type OarDripTips, type OarSplashState } from './oarSplashParticles';
+import { updateBladeWater, updateOarDrips, updateOarSplash, type OarDripTips, type OarSplashState } from './oarSplashParticles';
 import { pickRemoteRowersSource } from './pickRemoteRowersSource';
 import { updatePuddleDecals, type PuddleDecalState } from './puddleDecals';
 import {
@@ -786,16 +786,19 @@ export const createScullPosing = (deps: ScullPosingDeps) => {
     // `oar-water` — where the two spoons are now; the splash, the drips and
     // the puddles all start there.
     const blades = bladeWater ? spoonTips(driver.pose(scullPoseScratch.player, playerCrew, warpedPlayerPhase, amp), boatPlacement.modelMatrix, frameScratch.dripTips) : undefined;
-    updateOarSplash(
-      oarSplashState,
-      boatPlacement.world[0]!,
-      boatPlacement.world[2]!,
-      boatPlacement.heading,
-      bladeWater ? warpedPlayerPhase : phase,
-      oarSplashMoving,
-      oarSplashDt,
-      blades,
-    );
+    if (blades) {
+      updateBladeWater(oarSplashState, blades, boatPlacement.heading, warpedPlayerPhase, oarSplashMoving ? amp : 0, oarSplashDt);
+    } else {
+      updateOarSplash(
+        oarSplashState,
+        boatPlacement.world[0]!,
+        boatPlacement.world[2]!,
+        boatPlacement.heading,
+        phase,
+        oarSplashMoving,
+        oarSplashDt,
+      );
+    }
     // #1165 — recovery drips: a short trail off each blade while out of the
     // water on the recovery. Reuses the oar-splash pool and pass. Gated to
     // medium+; hidden when the boat is stopped (amp = 0). The beads leave
