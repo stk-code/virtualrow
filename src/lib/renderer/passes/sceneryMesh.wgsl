@@ -529,7 +529,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // `flat-roofs` — a kit building's flat top (not a works' shed, nor glass)
   // in bitumen, gravel, membrane or sedum, after the regional colours so
   // they land as they are.
-  if (FLAT_ROOFS && paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5 && normalize(in.worldNormal).y > 0.97) {
+  if (FLAT_ROOFS && paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5 && normalize(in.worldNormal).y > FLAT_ROOF_MIN_NY) {
     let codeF = u32(paint.w + 0.5);
     let glazingF = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
     if (!glazingF && (codeF / KIT_INDUSTRIAL_BIT) % 2u == 0u) {

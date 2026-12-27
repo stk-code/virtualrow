@@ -11,6 +11,12 @@
  * Pure; `FLAT_ROOFS_WGSL` is the same.
  */
 
+/**
+ * A face counts as a flat roof above this normal y: a mansard's shallow top
+ * (about 11 degrees, y 0.98) keeps its slate, not a sedum or felt deck.
+ */
+export const FLAT_ROOF_MIN_NY = 0.995;
+
 export const FLAT_ROOF = {
   /** Cumulative shares: bitumen, gravel, membrane, then sedum. */
   shares: [0.36, 0.64, 0.86] as const,

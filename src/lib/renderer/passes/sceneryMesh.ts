@@ -20,7 +20,7 @@ import { TERRACE_UNITS_WGSL } from '../../scenery/terraceUnits';
 import { WINDOW_SURROUNDS_WGSL } from '../../scenery/windowSurrounds';
 import { EAVE_CORNICE_WGSL } from '../../scenery/eaveCornice';
 import { GROUND_SHOPS_WGSL } from '../../scenery/groundShops';
-import { FLAT_ROOFS_WGSL } from '../../scenery/flatRoofs';
+import { FLAT_ROOFS_WGSL, FLAT_ROOF_MIN_NY } from '../../scenery/flatRoofs';
 import { STOREY_BANDS_WGSL } from '../../scenery/storeyBands';
 import { MASONRY_PALETTE_WGSL } from '../../scenery/masonryPalette';
 import { WALL_VARIETY_WGSL } from '../../scenery/wallVariety';
@@ -636,7 +636,7 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `glass-occlusion` — level reflections see the street, not open sky.
   `const GLASS_OCCLUSION: bool = ${graphics?.['glass-occlusion'] === true};\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\n` +
   // `shop-glass` — shopfronts reflect the sky over a lit interior.
-  `const FLAT_ROOFS: bool = ${graphics?.['flat-roofs'] === true};\n` +
+  `const FLAT_ROOFS: bool = ${graphics?.['flat-roofs'] === true};\nconst FLAT_ROOF_MIN_NY: f32 = ${FLAT_ROOF_MIN_NY};\n` +
   `const SURROUND_FIT: bool = ${graphics?.['surround-fit'] === true};\n` +
   `const SHOP_FIT: bool = ${graphics?.['shop-fit'] === true};\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\n` +
   `const SHOP_GLASS: bool = ${graphics?.['shop-glass'] === true};\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\n` +

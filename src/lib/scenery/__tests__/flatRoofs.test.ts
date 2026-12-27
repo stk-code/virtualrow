@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { FLAT_ROOF, FLAT_ROOFS_WGSL, flatRoofDeck, flatRoofKindOf, roofNoise } from '../flatRoofs';
+import { FLAT_ROOF, FLAT_ROOFS_WGSL, FLAT_ROOF_MIN_NY, flatRoofDeck, flatRoofKindOf, roofNoise } from '../flatRoofs';
 
 const lum = (c: readonly number[]): number => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
 
@@ -42,5 +42,13 @@ describe('flatRoofs (flat-roofs)', () => {
 
   it('defines what the shader calls', () => {
     expect(FLAT_ROOFS_WGSL).toContain('fn flatRoofDeck(');
+  });
+});
+
+describe('FLAT_ROOF_MIN_NY', () => {
+  it('leaves a mansard top (900 mm over 4.5 m) out and a flat deck in', () => {
+    const mansardTopNy = Math.cos(Math.atan(0.9 / 4.5));
+    expect(mansardTopNy).toBeLessThan(FLAT_ROOF_MIN_NY);
+    expect(1).toBeGreaterThan(FLAT_ROOF_MIN_NY);
   });
 });
