@@ -569,6 +569,8 @@ describe('createSceneryMeshPass', () => {
       expect(sceneryMeshWgsl).toMatch(/bladeAccentAt\(u32\(paint\.x \+ 0\.5\), in\.uv\.xy\)/);
       expect(sceneryMeshWgsl).toMatch(/unpackSrgbLinear\(paint\.y\)[^;]*unpackSrgbLinear\(paint\.z\)/);
       expect(sceneryMeshWgsl).toMatch(/in\.uv\.z > 4\.5 && in\.uv\.z < 5\.5/);
+      // Only bare carbon shows its weave; a painted or timber loom does not read as rope.
+      expect(sceneryMeshWgsl).toMatch(/let k = 0\.22 \* bare \*/);
       // Leaves stay uv.z 2 and 3 (and cards 6, 7), so a blade or loom is never read as a crown.
       expect(sceneryMeshWgsl).toMatch(/let leaf = \(in\.uv\.z > 1\.5 && in\.uv\.z < 3\.5\) \|\| card;/);
       expect(sceneryMeshWgsl).toMatch(/let card = in\.uv\.z > 5\.5;/);

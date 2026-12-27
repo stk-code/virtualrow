@@ -52,6 +52,8 @@
 
 .rower-appearance-swatches {
   display: flex;
+  /* Beside its label while there is room for five swatches, else under it. */
+  flex: 1 1 15rem;
   gap: 0.35rem;
   flex-wrap: wrap;
 }

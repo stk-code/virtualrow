@@ -280,8 +280,13 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   if (in.uv.z > 4.5 && in.uv.z < 5.5) {
     let cell = vec2<i32>(floor(in.uv.xy));
     let twill = ((cell.x + cell.y) & 3) < 2;
-    let k = 0.22 * clamp(1.0 - in.worldDist / 6.0, 0.0, 1.0);
-    albedo = albedo * select(1.0 - k, 1.0 + k, twill);
+    // The weave belongs to bare carbon. Under paint it does not show, and on a
+    // timber loom it read as rope: there the grain runs instead.
+    let bare = 1.0 - smoothstep(0.05, 0.12, max(albedo.r, max(albedo.g, albedo.b)));
+    let k = 0.22 * bare * clamp(1.0 - in.worldDist / 6.0, 0.0, 1.0);
+    let timberLoom = smoothstep(1.8, 2.4, albedo.r / max(albedo.b, 0.001)) * smoothstep(1.15, 1.35, albedo.g / max(albedo.b, 0.001)) * (1.0 - smoothstep(4.5, 6.0, albedo.r / max(albedo.b, 0.001))) * (1.0 - bare);
+    let loomGrain = crewNoise(vec2<f32>(in.uv.x * 0.03, in.uv.y * 0.9));
+    albedo = albedo * select(1.0 - k, 1.0 + k, twill) * mix(1.0, 0.8 + 0.32 * loomGrain, timberLoom * (1.0 - smoothstep(6.0, 18.0, in.worldDist)));
   }
   // `puppet-rower` — wood grain (uv.z -3) and cloth (-4), uv.xy metres along
   // and across the part. Both fade before they can shimmer.

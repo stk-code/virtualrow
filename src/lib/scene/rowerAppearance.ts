@@ -108,7 +108,7 @@ export interface BodyOption extends PaletteOption {
 export const BODY_PALETTE: readonly BodyOption[] = [
   { id: 'beech', label: 'Beech', hex: '#D9B07C', joints: '#7A4E2D' },
   { id: 'birch', label: 'Birch', hex: '#EAD7B4', joints: '#B08455' },
-  { id: 'cherry', label: 'Cherry', hex: '#A9603A', joints: '#4E2A1C' },
+  { id: 'cherry', label: 'Cherry', hex: '#A0704E', joints: '#4E2A1C' },
   { id: 'walnut', label: 'Walnut', hex: '#6B452C', joints: '#D9B07C' },
   { id: 'ebony', label: 'Ebony', hex: '#2E2724', joints: '#B08455' },
   { id: 'driftwood', label: 'Driftwood', hex: '#A79C8C', joints: '#5C534A' },
