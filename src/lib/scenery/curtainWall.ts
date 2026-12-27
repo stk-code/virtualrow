@@ -41,12 +41,14 @@ export const GLASS_OFFICE_CODE = 7;
 
 /** Tones of a curtain wall's lights: dark glass, sky-lit, a blind, a lit room. */
 export const LIGHTS = {
-  dark: [0.05, 0.06, 0.075] as const,
-  sky: [0.2, 0.25, 0.31] as const,
-  blind: [0.52, 0.5, 0.45] as const,
-  room: [0.42, 0.36, 0.26] as const,
+  dark: [0.06, 0.07, 0.085] as const,
+  sky: [0.13, 0.16, 0.2] as const,
+  blind: [0.34, 0.33, 0.3] as const,
+  room: [0.3, 0.26, 0.19] as const,
   /** Cumulative shares: dark, sky, blind, then room. */
-  shares: [0.45, 0.8, 0.94] as const,
+  shares: [0.5, 0.86, 0.95] as const,
+  /** The wall's own colour kept under the grid (its authored bands show through). */
+  keepWall: 0.3,
   mullion: [0.55, 0.56, 0.57] as const,
   mullionHalfM: 0.05,
 } as const;
@@ -78,7 +80,8 @@ export const curtainFacade = (u: number, y: number, fp: number, seed: number): [
   const span = clamp((CURTAIN.spandrelM - yy) / k + 0.5, 0, 1) * (1 - far) + far * (CURTAIN.spandrelM / ch);
   const mix3 = (a: readonly number[], b: readonly number[], t: number): number[] => a.map((v, i) => v + (b[i]! - v) * t);
   const c = mix3(mix3(light, CURTAIN.spandrel, span), L.mullion, mull);
-  return [c[0]!, c[1]!, c[2]!, 0];
+  const k2 = 1 - L.keepWall;
+  return [c[0]! * k2, c[1]! * k2, c[2]! * k2, L.keepWall];
 };
 
 const f = (x: number): string => x.toFixed(4);
@@ -112,7 +115,7 @@ fn curtainFacade(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
   let mull = clamp((${f(LIGHTS.mullionHalfM)} - min(x, cw - x)) / k + 0.5, 0.0, 1.0) * (1.0 - far) + far * ${f((2 * LIGHTS.mullionHalfM) / CURTAIN.cellW)};
   let span = clamp((${f(CURTAIN.spandrelM)} - yy) / k + 0.5, 0.0, 1.0) * (1.0 - far) + far * ${f(CURTAIN.spandrelM / CURTAIN.storeyM)};
   let c = mix(mix(light, ${v3(CURTAIN.spandrel)}, span), ${v3(LIGHTS.mullion)}, mull);
-  return vec4<f32>(c, 0.0);
+  return vec4<f32>(c * ${f(1 - LIGHTS.keepWall)}, ${f(LIGHTS.keepWall)});
 }
 const CURTAIN_GLASS_OFFICE: u32 = ${GLASS_OFFICE_CODE}u;
 const CURTAIN_MIN_H: f32 = ${f(CURTAIN.minH)};

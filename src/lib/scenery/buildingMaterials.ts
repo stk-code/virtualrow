@@ -228,6 +228,7 @@ export const KIT_MODEL_MATERIAL: Readonly<Record<string, KitMaterialLook>> = {
   'd-us-03-collegiate-dome': { facade: 'brick', roof: 'slate' },
   'd-us-04-collegiate-tower': { facade: 'brick', roof: 'slate' },
   'd-us-07-mid-rise-office': { facade: 'glass-office', roof: 'flat-membrane' },
+  'g01-skyscraper-tower': { facade: 'glass-office', roof: null },
   'g06-dam-gravity-concrete': { facade: 'concrete', roof: null },
   'g07-lighthouse-harbour': { facade: 'render', roof: null },
   'g09-power-station-stack': { facade: 'brick', roof: null },

@@ -41,24 +41,30 @@ describe('curtainWall (curtain-wall)', () => {
     expect(CURTAIN_WALL_WGSL).toContain(CURTAIN.storeyM.toFixed(4));
   });
 
+  it('clads the landmark skyscraper as a glass-office curtain wall', async () => {
+    const { kitModelMaterial } = await import('../buildingMaterials');
+    expect(kitModelMaterial('g01-skyscraper-tower', true)?.facade).toBe('glass-office');
+  });
+
   it("finds the glass-office facade by its atlas code", () => {
     expect(GLASS_OFFICE_CODE).toBe(1 + MATERIAL_ATLAS_TILE['glass-office']);
   });
 
   it('paints a glass-office wall as lights, mullions and spandrels, all four tones present', () => {
-    const key = (c: readonly number[]): string => c.slice(0, 3).map((n) => n.toFixed(3)).join();
+    const k2 = 1 - LIGHTS.keepWall;
+    const key = (c: readonly number[], scale = 1): string => c.slice(0, 3).map((n) => (n * scale).toFixed(3)).join();
     const tones = new Set<string>();
     for (let ix = 0; ix < 40; ix += 1) for (let iy = 0; iy < 20; iy += 1) {
       tones.add(key(curtainFacade((ix + 0.5) * CURTAIN.cellW, (iy + 0.6) * CURTAIN.storeyM, 0.01, 0.3)));
     }
-    for (const t of [LIGHTS.dark, LIGHTS.sky, LIGHTS.blind, LIGHTS.room]) expect(tones.has(key(t))).toBe(true);
+    for (const t of [LIGHTS.dark, LIGHTS.sky, LIGHTS.blind, LIGHTS.room]) expect(tones.has(key(t, k2))).toBe(true);
     // At a cell's edge, the mullion; at a storey's foot, the spandrel.
-    expect(key(curtainFacade(0.001, 2, 0.01, 0.3))).toBe(key(LIGHTS.mullion));
-    expect(key(curtainFacade(0.8, CURTAIN.storeyM * 3 + 0.2, 0.01, 0.3))).toBe(key(CURTAIN.spandrel));
+    expect(key(curtainFacade(0.001, 2, 0.01, 0.3))).toBe(key(LIGHTS.mullion, k2));
+    expect(key(curtainFacade(0.8, CURTAIN.storeyM * 3 + 0.2, 0.01, 0.3))).toBe(key(CURTAIN.spandrel, k2));
     fc.assert(
       fc.property(fc.double({ min: -100, max: 100, noNaN: true }), fc.double({ min: 0, max: 200, noNaN: true }), fc.double({ min: 0.001, max: 3, noNaN: true }), (u, y, fp) => {
         const c = curtainFacade(u, y, fp, 0.7);
-        expect(c[3]).toBe(0);
+        expect(c[3]).toBe(LIGHTS.keepWall);
         for (const v of c.slice(0, 3)) {
           expect(v).toBeGreaterThanOrEqual(0);
           expect(v).toBeLessThanOrEqual(1);
