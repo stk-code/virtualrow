@@ -4230,3 +4230,45 @@ rest), so a window could not judge it and only delayed the render-scale step
 on a device that needed it. Still over budget, the scale now steps down at
 the next evaluation; between rows the scale is given back first, so a device
 the detail alone holds settles at full scale with the detail shed.
+
+## Flora and banks (2026-12-27)
+
+Nine flags, all **experimental**: what stands at the water's edge, from the
+map, and plants that read as plants. Judged by eye on side and chase surveys
+of recorded courses; GPU times are medians on the Radeon VII laptop.
+Pacing runs are still to do, so none has graduated.
+
+| Flag | From | What |
+|---|---|---|
+| `waterfront` | basic | Each shore classed every 25 m from OSM: promenade, quay, harbour, timber or a natural bank. A built one raises the bank strip's lip to a wall with paving behind it |
+| `bank-paths` | basic | Mapped riverside paths painted on the bank |
+| `bank-planting` | low | Kit plants by the land behind the shore: meadow grass, wood fern, reeds on wild banks, railings on a promenade, bollards on a quay |
+| `meadow-flowers` | basic | Painted flower drifts and buff seed heads on meadow ground, spring and summer |
+| `shore-wet` | basic | Tidal flats as brown mud, sand and soil dark where the water has left them |
+| `grass-hue` | basic | Ground, grass and leaves held to the red and blue a real plant reflects |
+| `full-crowns` | basic | Card trees leafed down to the crown's foot; broadleaf species had 70–90 % of their leaf area in the top two fifths |
+| `card-shade` | basic | The per-tree luminance clamp works on the crown colour, not on the textured pixel, so the shading painted in a card survives |
+| `mixed-reeds` | basic | Reeds and grass margins from two coloured whole-plant cards, in place of one solid green tuft |
+
+Measured so far, flag set off → on:
+
+| Course | Flags | GPU p50 | Triangles | Draws |
+|---|---|---|---|---|
+| Hamburg | `waterfront`, `bank-paths` | 1.423 → 1.415 ms | | 421 → 419 |
+| Prague | `waterfront`, `bank-paths` | 1.764 → 1.791 ms | | |
+| Hamburg | + `bank-planting`, `meadow-flowers` | 1.414 → 1.430 ms | 507k → 543k | 424 → 426 |
+| Charles | `grass-hue` | 1.915 → 1.916 ms | unchanged | unchanged |
+| Charles | + `bank-detail` | 1.916 → 1.928 ms | unchanged | unchanged |
+
+- The Hamburg promenade is the clearest gain. `grass-hue` ends the neon
+  ground on every course for no cost.
+- `bank-planting` changes little on Hamburg's parkland and nothing visible
+  on a course that is mostly open water.
+- `bank-detail`, listed in the roadmap for deletion, is worth another look:
+  on the Charles it turns the steep embankments from one flat green into
+  grass. It now also flattens the bank tile, whose tufts (0.68 in sRGB,
+  under half in linear light, every 12.5 m) read as camouflage.
+- `card-shade`, `mixed-reeds` and the damp soil of `shore-wet` have not been
+  judged on a rendered frame yet.
+- If `full-crowns` graduates, its models replace the matching files in
+  `tree-cards/`, so the app does not ship 6.1 MB twice.
