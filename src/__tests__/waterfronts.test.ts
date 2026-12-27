@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import type { OverpassElement } from '../lib/adapters/routeEnrichmentService';
 import {
   MIN_RUN_STEPS,
+  PATH_JUMP_METERS,
   PATH_QUANTUM_METERS,
   WATERFRONT_KINDS,
   bankPathAt,
@@ -108,6 +109,19 @@ describe('waterfrontsAlong', () => {
   it('measures the path from the shore, on its own bank only', () => {
     expect(Math.abs((bankPathAt(strip, 'left', 500) ?? NaN) - 8)).toBeLessThanOrEqual(PATH_QUANTUM_METERS);
     expect(bankPathAt(strip, 'right', 500)).toBeNull();
+  });
+
+  it('never swings from one path to another: it ends and the next begins', () => {
+    const two = waterfrontsAlong(route, [
+      way(1, { highway: 'footway' }, [[25, 0], [25, 500]]),
+      way(2, { highway: 'footway' }, [[45, 500], [45, 1000]]),
+    ], [], { halfWidthMeters: 20 });
+    const at10cm = Array.from({ length: 9000 }, (_, i) => bankPathAt(two, 'right', 50 + i / 10));
+    expect(at10cm).toContain(null);
+    at10cm.forEach((m, i) => {
+      const next = at10cm[i + 1];
+      if (m !== null && next !== null && next !== undefined) expect(Math.abs(next - m)).toBeLessThan(PATH_JUMP_METERS / 100);
+    });
   });
 
   it('is soft and pathless with no strip', () => {

@@ -375,11 +375,13 @@ export const waterfrontAt = (strip: WaterfrontStrip | undefined, side: 'left' | 
 };
 
 /** Neighbouring steps' paths further apart than this are two paths, not one bending. */
-const PATH_JUMP_METERS = 8;
+export const PATH_JUMP_METERS = 5;
 
 /**
  * Metres from the shore to the riverside path at `distanceMeters`, eased
  * between the steps' middles; null where the map has none along the bank.
+ * Where the nearest path becomes another one, the first ends and the second
+ * begins a step on: easing between them drew a path straight across the bank.
  */
 export const bankPathAt = (strip: WaterfrontStrip | undefined, side: 'left' | 'right', distanceMeters: number): number | null => {
   if (!strip) return null;
@@ -389,6 +391,7 @@ export const bankPathAt = (strip: WaterfrontStrip | undefined, side: 'left' | 'r
   const clamp = (k: number) => Math.max(0, Math.min(codes.length - 1, k));
   const a = decodePath(codes[clamp(i)]);
   const b = decodePath(codes[clamp(i + 1)]);
-  if (a === null || b === null || Math.abs(a - b) > PATH_JUMP_METERS) return f - i < 0.5 ? a : b;
+  if (a === null || b === null) return f - i < 0.5 ? a : b;
+  if (Math.abs(a - b) > PATH_JUMP_METERS) return null;
   return a + (b - a) * (f - i);
 };
