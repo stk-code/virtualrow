@@ -783,7 +783,7 @@ const FEATURE_INFO = {
   'curtain-wall': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "A glass tower's face is cut into its curtain-wall grid (a mullion every 1.6 m, a spandrel at each floor), each light with its own room, blind or reflection, instead of one slab of dark glass",
   },
   'street-doors': {

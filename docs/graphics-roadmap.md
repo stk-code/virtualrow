@@ -1169,6 +1169,11 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### curtain-wall graduated (2026-12-27)
+
+`curtain-wall` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag built
+in held at low and high: p50 16.7 ms and p99 16.8–16.9 ms both sides, longest stall about 20 ms.
+
 #### curtain-wall (2026-12-27)
 
 `curtain-wall` (**experimental**, from `low`): glass towers drew as slabs of flat dark glass. Two
