@@ -7,6 +7,7 @@
  * ride.
  */
 
+import { ROOF_PLANTS } from '../roofClutter';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
@@ -16,6 +17,7 @@ import {
   buildingSpecToKitInstances,
   buildingSpecsToSceneryGlbs,
   ROW_HEIGHT,
+  roofAnchorOf,
   rowCopyHeight,
   rowCopyId,
   courseDistance,
@@ -374,6 +376,23 @@ describe('buildingSpecToKitInstances (osm-terraces, repeated kit buildings)', ()
     const groups = buildingSpecsToSceneryGlbs([block], KIT_LOOKUP, { terraces: true });
     expect(groups).toEqual([expect.objectContaining({ id: 'd-osm-commercial-medium' })]);
     expect(groups[0]!.instances).toHaveLength(3);
+  });
+});
+
+// `roof-clutter` — a flat block's roof carries a piece, grouped under its own id.
+describe('roof-clutter', () => {
+  const blocks = Array.from({ length: 40 }, (_, i) => ({ x: i * 100, z: 0, halfWidth: 12, halfDepth: 8, height: 26, tagKind: 'residential', roofShape: 'flat', id: 500 + i, yaw: 0.3 }) satisfies BuildingSpec);
+
+  it('stands pieces on most flat blocks at the deck, and none with the flag off', () => {
+    const on = buildingSpecsToSceneryGlbs(blocks, KIT_LOOKUP, { roofClutter: true });
+    const pieces = on.filter((g) => (ROOF_PLANTS as readonly string[]).includes(g.id)).flatMap((g) => g.instances);
+    expect(pieces.length).toBeGreaterThan(blocks.length * 0.6);
+    for (const p of pieces) {
+      expect(p.position[1]).toBeGreaterThan(20);
+      expect(roofAnchorOf(p)).toBeDefined();
+    }
+    const off = buildingSpecsToSceneryGlbs(blocks, KIT_LOOKUP);
+    expect(off.some((g) => (ROOF_PLANTS as readonly string[]).includes(g.id))).toBe(false);
   });
 });
 

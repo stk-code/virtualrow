@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'roof-clutter': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Most flat city blocks carry a plant room, a stair head with a water tank, or condensers under an antenna mast on the roof, placed and turned per building',
+  },
   'bank-mix': {
     minTier: 'basic',
     phase: 3,

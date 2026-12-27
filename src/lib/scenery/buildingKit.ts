@@ -46,6 +46,7 @@ import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
+import { roofClutterFor } from './roofClutter';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -216,6 +217,8 @@ export interface BuildingKitOptions {
   ribbons?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant. */
   rowVariety?: boolean;
+  /** `roof-clutter` — plant rooms, stair heads and condensers on the flat blocks' roofs. */
+  roofClutter?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -259,6 +262,22 @@ export const buildingSpecToKitInstance = (
  * stretched only by what is left over, placed along the model's own axes as
  * the engine turns them (+x to (cos r, -sin r), +z to (sin r, cos r)).
  */
+/** `roof-clutter` — a piece on a roof, and the building it stands on (for its footing). */
+export interface RoofPiece {
+  assetId: string;
+  instance: BuildingKitInstance;
+  anchor: RoofAnchor;
+}
+export interface RoofAnchor {
+  x: number;
+  z: number;
+  baseId: string;
+  scaleMax: number;
+}
+const ROOF_ANCHORS = new WeakMap<object, RoofAnchor>();
+/** `roof-clutter` — the building a grouped roof piece stands on, so it takes the same footing. */
+export const roofAnchorOf = (instance: object): RoofAnchor | undefined => ROOF_ANCHORS.get(instance);
+
 /** `row-variety` — the id of a row's copy (k along, r deep): its own hash of the building's. */
 export const rowCopyId = (id: number, k: number, r: number): number => hashBuildingId(id ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(r + 1, 0x85ebca77));
 /** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
@@ -285,7 +304,7 @@ export const buildingSpecToKitInstances = (
   spec: BuildingSpec,
   lookup: FootprintLookup,
   options: BuildingKitOptions & { repeat?: boolean } = {},
-): { assetId: string; instances: BuildingKitInstance[] } => {
+): { assetId: string; instances: BuildingKitInstance[]; roofs: RoofPiece[] } => {
   const key = buildingKitKeyForSpec(spec);
   const fp = lookup(key.assetId);
   const authoredH = AUTHORED_HEIGHT_FOR_BAND[key.sizeBand];
@@ -377,6 +396,7 @@ export const buildingSpecToKitInstances = (
   const c = Math.cos(rotationY);
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];
+  const roofs: RoofPiece[] = [];
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
       const a = ((k - (along - 1) / 2) * 2 * halfAlong) / along;
@@ -399,9 +419,28 @@ export const buildingSpecToKitInstances = (
         ...(ownPaint ? { regionPaint: ownPaint } : {}),
         ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });
+      // `roof-clutter` — something on a flat block's roof, at real size.
+      const copyY = own === null ? scaleY : scaleY * rowCopyHeight(own);
+      const roof = options.roofClutter === true ? roofClutterFor(ownVariant, own ?? id, halfAlong / along, halfAcross / deep, copyY) : null;
+      if (roof) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        const turn = rotationY + roof.turn;
+        roofs.push({
+          assetId: roof.plant,
+          instance: {
+            position: [cx + roof.along * c + roof.across * s, roof.lift, cz - roof.along * s + roof.across * c],
+            rotationY: turn,
+            scale: 1,
+            scaleXZ: [1, 1],
+            scaleY: 1,
+          },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
     }
   }
-  return { assetId, instances };
+  return { assetId, instances, roofs };
 };
 
 /**
@@ -417,12 +456,18 @@ export const buildingSpecsToSceneryGlbs = (
   const byId = new Map<string, SceneryInstance[]>();
   for (const spec of specs) {
     const repeat = options.repeatNear ? options.repeatNear(spec.x, spec.z) : true;
-    const { assetId, instances } = buildingSpecToKitInstances(spec, lookup, { ...options, repeat });
+    const { assetId, instances, roofs } = buildingSpecToKitInstances(spec, lookup, { ...options, repeat });
     for (const { variantId, ...instance } of instances) {
       const groupId = variantId ?? assetId;
       const list = byId.get(groupId);
       if (list) list.push(instance);
       else byId.set(groupId, [instance]);
+    }
+    for (const roof of roofs) {
+      ROOF_ANCHORS.set(roof.instance, roof.anchor);
+      const list = byId.get(roof.assetId);
+      if (list) list.push(roof.instance);
+      else byId.set(roof.assetId, [roof.instance]);
     }
   }
   return [...byId.entries()].map(([id, instances]) => ({ id: id as SceneryGlbGroup['id'], instances }));

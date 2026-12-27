@@ -666,3 +666,15 @@ MODELS.update({
     "f03-bank-reed-margin-papyrus": f03_papyrus,
     "f03-bank-reed-margin-tussock": f03_tussock,
 })
+
+# `roof-clutter` — what stands on a flat block's roof deck.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_roof_plant_a,
+    d_osm_roof_plant_b,
+    d_osm_roof_plant_c,
+)
+MODELS.update({
+    "d-osm-roof-plant-a": d_osm_roof_plant_a,
+    "d-osm-roof-plant-b": d_osm_roof_plant_b,
+    "d-osm-roof-plant-c": d_osm_roof_plant_c,
+})

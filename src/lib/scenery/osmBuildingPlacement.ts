@@ -13,6 +13,7 @@ import {
   REPEAT_NEAR_METRES,
   applyMaxBuildingsPerSegment,
   buildingSpecsToSceneryGlbs,
+  roofAnchorOf,
   courseDistance,
   rankBuildingsByVisibility,
   type BuildingSpec,
@@ -35,6 +36,7 @@ export interface OsmBuildingOptions {
   readonly blockBalconies?: boolean | undefined;
   readonly blockRibbons?: boolean | undefined;
   readonly rowVariety?: boolean | undefined;
+  readonly roofClutter?: boolean | undefined;
   readonly buildingVariety?: boolean | undefined;
   readonly bankFooting?: boolean | undefined;
   readonly gardenBoundaries?: boolean | undefined;
@@ -85,6 +87,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     balconies: options.blockBalconies === true,
     ribbons: options.blockRibbons === true,
     rowVariety: options.rowVariety === true,
+    roofClutter: options.roofClutter === true,
   });
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const groups = kitGroups.map((group) => {
@@ -93,8 +96,13 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     return {
       ...group,
       instances: group.instances.map((i) => {
-        const [x, , z] = i.position;
-        const position: [number, number, number] = [x, footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1]))), z];
+        const [x, lift, z] = i.position;
+        // `roof-clutter` — a roof piece stands on its building's footing, at its deck.
+        const anchor = roofAnchorOf(i);
+        const ground = anchor
+          ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
+          : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
+        const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
         return { ...i, position };
       }),
     };

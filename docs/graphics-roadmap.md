@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### roof-clutter (2026-12-27)
+
+`roof-clutter` (**experimental**, from `low`): the flat blocks' roofs were bare decks behind a
+parapet, the same on every block, and from a bridge or the far bank a city is roofs. Three small
+kit pieces (`d-osm-roof-plant-a/b/c`, 156, 132 and 252 triangles): a plant room with louvres, vent
+stacks, condensers and a duct; a stair head beside a water tank on legs; six condensers on a frame
+with roof lights and an antenna mast. `roofClutter.ts` stands one on 85 % of the flat blocks with
+a bare deck (residential large and its balcony variant, apartments and commercial large and
+medium) that are at least 12 × 9 m, off centre and turned by the building's hash, at real size on
+the deck (deck height × the block's `scaleY`). With `bank-footing` a piece takes its building's
+footing, not its own spot's (`roofAnchorOf`). Boston 61 GPU p50 flag off → on: 3.13 → 3.14
+(bow-crew-midday), 3.07/3.06 → 3.06/3.06 (chase-bank-golden, two runs each), 1.47 → 1.46 ms
+(phone-chase-low); Prague 14 3.20 → 3.21, 3.18 → 3.18, 1.42 → 1.42 ms. reports/gfx/rc2-*, rcsh*.
+
 #### Building fixes graduated (2026-12-27)
 
 `shop-fit`, `surround-fit` and `row-variety` are **ready** from `low`, `bank-mix` from `basic`

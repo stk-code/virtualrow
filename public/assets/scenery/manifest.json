@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10178576,
+  "totalBytes": 10220476,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2133,6 +2133,72 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-small.far.glb",
         "bytes": 2816,
         "triangles": 18
+      }
+    },
+    "d-osm-roof-plant-a": {
+      "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-a.glb",
+      "bytes": 12968,
+      "triangles": 156,
+      "compressed": true,
+      "footprint": {
+        "minX": -4.8,
+        "maxX": 4.5,
+        "minZ": -2.1501,
+        "maxZ": 3.76,
+        "extentX": 9.3,
+        "extentZ": 5.9101,
+        "radius": 4.65,
+        "centreX": -0.15,
+        "centreZ": 0.8049
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-a.lod0_hq.glb",
+        "bytes": 7448,
+        "triangles": 156
+      }
+    },
+    "d-osm-roof-plant-b": {
+      "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-b.glb",
+      "bytes": 12556,
+      "triangles": 132,
+      "compressed": true,
+      "footprint": {
+        "minX": -4.1,
+        "maxX": 3.55,
+        "minZ": -1.6,
+        "maxZ": 2.86,
+        "extentX": 7.65,
+        "extentZ": 4.46,
+        "radius": 3.825,
+        "centreX": -0.275,
+        "centreZ": 0.63
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-b.lod0_hq.glb",
+        "bytes": 9396,
+        "triangles": 132
+      }
+    },
+    "d-osm-roof-plant-c": {
+      "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-c.glb",
+      "bytes": 16376,
+      "triangles": 252,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.95,
+        "maxX": 3.95,
+        "minZ": -2.5,
+        "maxZ": 2.4002,
+        "extentX": 6.9,
+        "extentZ": 4.9002,
+        "radius": 3.45,
+        "centreX": 0.5,
+        "centreZ": -0.0499
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-roof-plant-c.lod0_hq.glb",
+        "bytes": 8780,
+        "triangles": 252
       }
     },
     "d-ce-01-baroque-church-onion": {

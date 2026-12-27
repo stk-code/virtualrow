@@ -1006,3 +1006,61 @@ d_osm_residential_medium_flat = _with_facades(d_osm_residential_medium_flat,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_mansard = _with_facades(d_osm_residential_medium_mansard,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+
+
+# --- `roof-clutter`: what stands on a flat city roof -------------------------
+# Small kit pieces the placement stands on a flat block's roof deck (origin at
+# the deck), so the same block reads apart by what is on top of it: a plant
+# room with louvres and ducts, a stair head beside a water tank on legs, or
+# an array of condenser units under an antenna mast. Real size, not scaled
+# with the block.
+
+def _ac_unit(x, y, z0=0):
+    return [(box(1200, 800, 900, (x, y, z0 + 450)), OSM_APT_BALC),
+            (box(900, 60, 600, (x, y - 430, z0 + 500)), OSM_IND_ROOF)]   # fan grille
+
+
+def d_osm_roof_plant_a():  # 11 x 8 x 4
+    """A plant room with a louvre band, a cap, vent stacks, three condenser
+    units and a duct run along the deck."""
+    p = [(box(6000, 4000, 2800, (0, 0, 1400)), OSM_APT_JOINT),
+         (box(6040, 4040, 600, (0, 0, 2000)), OSM_IND_ROOF),            # louvres
+         (box(6300, 4300, 160, (0, 0, 2880)), OSM_APT_BALC)]            # cap
+    for x in (-1800, 1200):
+        p.append((box(420, 420, 1300, (x, 900, 3600)), OSM_IND_ROOF))    # vent stacks
+    for x in (-4200, -2700, -1200):
+        p += _ac_unit(x, -3300)
+    p.append((box(4200, 500, 500, (2400, -3300, 250)), OSM_APT_BALC))    # duct
+    p.append((box(500, 2200, 500, (4250, -2450, 250)), OSM_APT_BALC))
+    return "d-osm", "10800 x 7500 x 4250mm (roof plant room)", p
+
+
+def d_osm_roof_plant_b():  # 9 x 5 x 4
+    """A stair head with its door, and a water tank on four legs beside it."""
+    p = [(box(3200, 3000, 3000, (-2400, 0, 1500)), OSM_APT_JOINT),
+         (box(3400, 3200, 160, (-2400, 0, 3080)), OSM_APT_BALC),
+         (box(1000, 60, 2100, (-2400, -1530, 1050)), OSM_HOUSE_DOOR)]
+    for dx in (-850, 850):
+        for dy in (-850, 850):
+            p.append((box(160, 160, 1500, (2400 + dx, dy, 750)), OSM_IND_ROOF))
+    p.append((box(2200, 2200, 1700, (2400, 0, 2350)), OSM_IND_WALL))     # tank
+    p.append((box(2300, 2300, 120, (2400, 0, 3260)), OSM_IND_ROOF))
+    p += _ac_unit(-2400, -2400)
+    return "d-osm", "8400 x 5200 x 3320mm (roof stair head and tank)", p
+
+
+def d_osm_roof_plant_c():  # 8 x 6 x 5
+    """Six condenser units in two rows on a frame, a duct, two roof lights and
+    an antenna mast with crossbars."""
+    p = [(box(4600, 2400, 200, (0, -1200, 100)), OSM_IND_ROOF)]          # frame
+    for x in (-1500, 0, 1500):
+        for y in (-1800, -600):
+            p += _ac_unit(x, y, 200)
+    p.append((box(500, 3000, 500, (2700, 0, 250)), OSM_APT_BALC))       # duct
+    for x in (-2200, 0):
+        p.append((box(1500, 1000, 300, (x, 2000, 150)), OSM_APT_BALC))  # roof light kerb
+        p.append((box(1300, 800, 80, (x, 2000, 340)), OSM_COM_GLAZE))
+    p.append((box(140, 140, 5200, (3400, 2200, 2600)), OSM_IND_ROOF))    # mast
+    for z in (3800, 4800):
+        p.append((box(1100, 80, 80, (3400, 2200, z)), OSM_IND_ROOF))
+    return "d-osm", "7700 x 5500 x 5200mm (roof condensers and mast)", p

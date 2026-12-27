@@ -102,6 +102,28 @@ describe('placeOsmBuildings', () => {
     expect(new Set(ids(true))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-large-ribbons']));
   });
 
+  it('stands a roof piece on the footing of its building plus its deck with `roof-clutter`', () => {
+    const flat = blocks.map((b) => ({ ...b, halfWidth: 12, halfDepth: 8, height: 26, roofShape: 'flat' }));
+    const placed = placeOsmBuildings({
+      buildings: flat,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+      climate: 'na-east',
+      options: { roofClutter: true, bankFooting: true },
+      // Ground rising 1 m per 10 m east: the piece takes its building's, not its own spot's.
+      footing: (x) => x / 10,
+      halfWidthAt: () => 30,
+    });
+    const pieces = placed.groups.filter((g) => g.id.startsWith('d-osm-roof-plant-')).flatMap((g) => g.instances);
+    expect(pieces.length).toBeGreaterThan(0);
+    const bases = placed.groups.filter((g) => !g.id.startsWith('d-osm-roof-plant-')).flatMap((g) => g.instances);
+    for (const p of pieces) {
+      const base = bases.reduce((a, b) => (Math.hypot(b.position[0] - p.position[0], b.position[2] - p.position[2]) < Math.hypot(a.position[0] - p.position[0], a.position[2] - p.position[2]) ? b : a));
+      expect(p.position[1] - base.position[1]).toBeGreaterThan(15);
+      expect(p.position[1] - base.position[1]).toBeLessThan(40);
+    }
+  });
+
   it('gives the copies of a repeated row their own heights with `row-variety`', () => {
     const rows = blocks.map((b) => ({ ...b, halfWidth: 30, halfDepth: 3, height: 12, tagKind: 'commercial' }));
     const heights = (rowVariety: boolean) =>
