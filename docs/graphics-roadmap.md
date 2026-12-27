@@ -1169,6 +1169,31 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### shop-fit (2026-12-27)
+
+`shop-fit` (added to the plan, **experimental**, from `low`), after the owner pointed at Prague's
+shop row as unrealistic. The shop storey was laid out in world metres (fascia ledge to 3.62 m),
+but a three-storey house drawn at 0.7 of its authored height put that ledge across its first-floor
+windows: half-covered windows with stone caps, like eyes. The lettering was a row of equal white
+blocks, and the glass a flat grey void. Under the flag:
+
+- the shop storey is laid out in the model's own height (scale clamped to 0.85–1.2, so a door
+  stays a door), and u runs to the viewer's right on every face, so signs do not read mirrored;
+- the fascia's lettering is block-alphabet strokes, 4–12 glyphs with word spaces, fading to its
+  mean coverage far off (`shopLetters` / `gsLetters`);
+- behind the glass each shop has a kind: shelves of goods with gaps and shelf shadows,
+  a boutique's few tall items on rails, or a café's tables low down in a warm room. The interior
+  is lit at 0.32 plus a little daylight, darker than the street, as in a daytime photograph.
+
+Prague 14 flag off → on: GPU p50 3.18 → 3.20 (bow-crew-midday), 3.17 → 3.20 (chase-bank-golden),
+1.42 → 1.41 ms (phone-chase-low). reports/gfx/sf4-*, sfsh.
+
+#### row-variety (2026-12-27)
+
+`row-variety` (**experimental**, from `low`): a long footprint drawn as a row of kit copies
+(`osm-terraces`) gave every copy the same height, colours and variant. Under the flag each copy
+past the first has its own id: its own height within ±8 %, its regional colours and its variant.
+
 #### glass-occlusion graduated (2026-12-27)
 
 Owner's decision: `glass-occlusion` is **ready** from `medium`. A real-GPU frame-pacing run

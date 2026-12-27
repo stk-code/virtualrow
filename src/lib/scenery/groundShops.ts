@@ -147,6 +147,45 @@ export const shopGlassMask = (u: number, y: number, fp: number, seed: number): [
   return [g, hb];
 };
 
+/**
+ * `shop-fit` — the fascia's lettering as letters: strokes of a block alphabet
+ * (stems, bars), one glyph a cell from the shop's hash, with word spaces, in
+ * a centred run of 4–12. The blocks it replaces read as a row of white dots.
+ * Far off, where a stroke is under a pixel, the run fades to its mean
+ * coverage, then out. 0..1 ink. Pure; the WGSL `gsLetters` is the same.
+ */
+export const LETTERS = { cellM: 0.26, glyphShare: 0.72, strokeShare: 0.2, spaceShare: 0.14, mean: 0.32 } as const;
+export const shopLetters = (x: number, y: number, bay: number, hb: number, fp: number): number => {
+  const s = SHOPS;
+  const L = LETTERS;
+  const fh = s.fasciaM[1] - s.fasciaM[0];
+  const y0 = s.fasciaM[0] + fh * 0.3;
+  const y1 = s.fasciaM[1] - fh * 0.3;
+  const n = 4 + Math.floor(fract(hb * 29.3) * 9);
+  const span = Math.min(n * L.cellM, bay * 0.7);
+  const xs = (bay - span) / 2;
+  const band = inside(y, y0, y1, fp) * inside(x, xs, xs + span, fp) * (1 - smoothstep(0.08, 0.2, fp));
+  if (band <= 0) return 0;
+  const cx = (x - xs) / L.cellM;
+  const j = Math.floor(cx);
+  const lx = fract(cx) / L.glyphShare;
+  const ly = (y - y0) / (y1 - y0);
+  const gh = hash1(j * 7.1 + hb * 91);
+  let v = 0;
+  if (gh >= L.spaceShare && lx < 1) {
+    const bits = Math.floor(fract(gh * 13.7) * 64);
+    const sw = L.strokeShare;
+    const centre = (bits & 32) !== 0;
+    if (lx < sw && ((bits & 1) !== 0 || !centre)) v = 1;
+    if (lx > 1 - sw && (bits & 2) !== 0) v = 1;
+    if (centre && Math.abs(lx - 0.5) < sw / 2) v = 1;
+    if (ly > 1 - sw && (bits & 4) !== 0) v = 1;
+    if (Math.abs(ly - 0.5) < sw / 2 && (bits & 8) !== 0) v = 1;
+    if (ly < sw && (bits & 16) !== 0) v = 1;
+  }
+  return band * mix(L.mean, v, 1 - smoothstep(0.012, 0.04, fp));
+};
+
 const f = (x: number): string => x.toFixed(4);
 const v3 = (c: readonly number[]): string => `vec3<f32>(${f(c[0]!)}, ${f(c[1]!)}, ${f(c[2]!)})`;
 const S = SHOPS;
@@ -161,6 +200,36 @@ fn gsInside(x: f32, lo: f32, hi: f32, fp: f32) -> f32 {
 }
 fn gsHash(x: f32) -> f32 {
   return fract(sin(x * 127.1 + 311.7) * 43758.5453);
+}
+fn gsLetters(x: f32, y: f32, bay: f32, hb: f32, fp: f32) -> f32 {
+  let fh = ${f(S.fasciaM[1] - S.fasciaM[0])};
+  let y0 = ${f(S.fasciaM[0])} + fh * 0.3;
+  let y1 = ${f(S.fasciaM[1])} - fh * 0.3;
+  let n = 4.0 + floor(fract(hb * 29.3) * 9.0);
+  let span = min(n * ${f(LETTERS.cellM)}, bay * 0.7);
+  let xs = (bay - span) * 0.5;
+  let band = gsInside(y, y0, y1, fp) * gsInside(x, xs, xs + span, fp) * (1.0 - smoothstep(0.08, 0.2, fp));
+  if (band <= 0.0) {
+    return 0.0;
+  }
+  let cx = (x - xs) / ${f(LETTERS.cellM)};
+  let j = floor(cx);
+  let lx = fract(cx) / ${f(LETTERS.glyphShare)};
+  let ly = (y - y0) / (y1 - y0);
+  let gh = gsHash(j * 7.1 + hb * 91.0);
+  var v = 0.0;
+  if (gh >= ${f(LETTERS.spaceShare)} && lx < 1.0) {
+    let bits = u32(floor(fract(gh * 13.7) * 64.0));
+    let sw = ${f(LETTERS.strokeShare)};
+    let centre = (bits & 32u) != 0u;
+    if (lx < sw && ((bits & 1u) != 0u || !centre)) { v = 1.0; }
+    if (lx > 1.0 - sw && (bits & 2u) != 0u) { v = 1.0; }
+    if (centre && abs(lx - 0.5) < sw * 0.5) { v = 1.0; }
+    if (ly > 1.0 - sw && (bits & 4u) != 0u) { v = 1.0; }
+    if (abs(ly - 0.5) < sw * 0.5 && (bits & 8u) != 0u) { v = 1.0; }
+    if (ly < sw && (bits & 16u) != 0u) { v = 1.0; }
+  }
+  return band * mix(${f(LETTERS.mean)}, v, 1.0 - smoothstep(0.012, 0.04, fp));
 }
 fn groundShops(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
   if (fract(sin(seed * 71.3 + 4.7) * 43758.5453) >= ${f(S.share)} || y > ${f(S.ledgeTopM)} + fp || y < -0.5) {
@@ -183,7 +252,12 @@ fn groundShops(u: f32, y: f32, fp: f32, seed: f32) -> vec4<f32> {
   w = mix(w, ${f(S.ledgeTone)}, gsInside(y, ${f(S.fasciaM[1])}, ${f(S.ledgeTopM)}, fp));
   let fh = ${f(S.fasciaM[1] - S.fasciaM[0])};
   let fm = gsInside(y, ${f(S.fasciaM[0])}, ${f(S.fasciaM[1])}, fp);
-  let letters = gsInside(y, ${f(S.fasciaM[0])} + fh * 0.33, ${f(S.fasciaM[1])} - fh * 0.33, fp) * gsInside(x, bay * 0.22, bay * 0.78, fp) * select(0.0, 1.0, fract(x * 2.6 + hb * 7.0) < 0.62) * (1.0 - smoothstep(0.03, 0.12, fp));
+  var letters = 0.0;
+  if (SHOP_FIT) {
+    letters = gsLetters(x, y, bay, hb, fp);
+  } else {
+    letters = gsInside(y, ${f(S.fasciaM[0])} + fh * 0.33, ${f(S.fasciaM[1])} - fh * 0.33, fp) * gsInside(x, bay * 0.22, bay * 0.78, fp) * select(0.0, 1.0, fract(x * 2.6 + hb * 7.0) < 0.62) * (1.0 - smoothstep(0.03, 0.12, fp));
+  }
   w = w * (1.0 - fm);
   c = mix(c, mix(fascia, ink, letters * 0.85), fm);
   let frontIn = gsInside(x, ${f(S.pilasterHalfM)}, bay - ${f(S.pilasterHalfM)}, fp);

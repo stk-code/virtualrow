@@ -774,6 +774,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'About half the commercial, apartment and larger town buildings keep shops on the ground floor: pilasters, shopfront glass over a stall riser, doors, and a fascia sign in each shop\'s own colour with a line of lettering',
   },
+  'shop-fit': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "The shop storey sized by the building's own storeys, so a squat house keeps its first-floor windows clear; fascia lettering drawn as letters, not blocks; goods on shelves behind the glass",
+  },
   'row-variety': {
     minTier: 'low',
     phase: 3,

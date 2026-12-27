@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { SHOPS, GROUND_SHOPS_WGSL, groundShops, shopBayOf, shopGlassMask, shopStyleOf } from '../groundShops';
+import { LETTERS, SHOPS, GROUND_SHOPS_WGSL, groundShops, shopBayOf, shopGlassMask, shopLetters, shopStyleOf } from '../groundShops';
 
 // `ground-shops`: a town block's ground storey is often shops — pilasters
 // between the bays, shopfront glass over a stall riser, a door, a painted
@@ -89,5 +89,52 @@ describe('shopGlassMask', () => {
         return g >= 0 && g <= 1 && shopGlassMask(u, y, fp, plain)[0] === 0;
       }),
     );
+  });
+});
+
+// `shop-fit` — lettering as glyph strokes, not a row of blocks.
+describe('shopLetters', () => {
+  const yMid = (SHOPS.fasciaM[0] + SHOPS.fasciaM[1]) / 2;
+
+  it('inks strokes with gaps between them close up, never a solid run', () => {
+    let ink = 0;
+    let n = 0;
+    let gaps = 0;
+    for (let x = 0; x < 6; x += 0.01) {
+      const v = shopLetters(x, yMid, 6, 0.37, 0.002);
+      if (v > 0) ink += 1;
+      if (v === 0 && x > 1.5 && x < 4.5) gaps += 1;
+      n += 1;
+    }
+    expect(ink).toBeGreaterThan(0);
+    expect(gaps).toBeGreaterThan(20);
+    expect(ink / n).toBeLessThan(0.6);
+  });
+
+  it('keeps off the fascia above and below the letter band, and past the bay', () => {
+    expect(shopLetters(3, SHOPS.fasciaM[0] + 0.01, 6, 0.5, 0.002)).toBe(0);
+    expect(shopLetters(3, SHOPS.fasciaM[1] - 0.01, 6, 0.5, 0.002)).toBe(0);
+    expect(shopLetters(0.1, yMid, 6, 0.5, 0.002)).toBe(0);
+  });
+
+  it('fades to its mean coverage, then out, far off', () => {
+    const mid = shopLetters(3, yMid, 6, 0.5, 0.05);
+    expect(mid).toBeCloseTo(LETTERS.mean, 1);
+    expect(shopLetters(3, yMid, 6, 0.5, 0.3)).toBe(0);
+  });
+
+  it('stays in [0, 1] anywhere', () => {
+    fc.assert(
+      fc.property(fc.double({ min: -2, max: 8, noNaN: true }), fc.double({ min: 0, max: 5, noNaN: true }), fc.double({ min: 4.5, max: 6.5, noNaN: true }), fc.double({ min: 0, max: 0.999, noNaN: true }), fc.double({ min: 0.001, max: 1, noNaN: true }), (x, y, bay, hb, fp) => {
+        const v = shopLetters(x, y, bay, hb, fp);
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(1);
+      }),
+    );
+  });
+
+  it('is what the shader draws under the flag', () => {
+    expect(GROUND_SHOPS_WGSL).toContain('fn gsLetters(');
+    expect(GROUND_SHOPS_WGSL).toContain('letters = gsLetters(x, y, bay, hb, fp);');
   });
 });

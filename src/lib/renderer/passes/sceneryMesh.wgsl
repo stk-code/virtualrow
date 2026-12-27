@@ -389,8 +389,15 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   if ((worksI || shopsI) && in.uv.z < 0.5) {
     let nI = normalize(in.worldNormal);
     if (nI.y <= 0.6) {
-      let uI = select(in.worldPos.x, in.worldPos.z, abs(nI.x) > abs(nI.z));
-      let yI = in.worldPos.y - instances[in.instance].model[3].y;
+      var uI = select(in.worldPos.x, in.worldPos.z, abs(nI.x) > abs(nI.z));
+      // `shop-fit` — u runs to the viewer's right on every face, so a sign
+      // does not read mirrored on half the walls.
+      if (SHOP_FIT && shopsI) {
+        uI = select(in.worldPos.x * sign(nI.z), -in.worldPos.z * sign(nI.x), abs(nI.x) > abs(nI.z));
+      }
+      // `shop-fit` — the shop storey in the model's own height (within
+      // 0.85–1.2), so a house drawn squat keeps its first-floor windows clear.
+      let yI = (in.worldPos.y - instances[in.instance].model[3].y) / select(1.0, clamp(length(instances[in.instance].model[1].xyz), SHOP_FIT_MIN, SHOP_FIT_MAX), SHOP_FIT && shopsI);
       let fpI = max(length(dWx), length(dWy));
       // An if, not a select: a select would run both.
       if (worksI) {
@@ -683,12 +690,55 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let hS = shopG.y;
     // The display: lit goods in the window's lower half, the shop dimmer
     // behind, with racks as soft vertical stripes across the bay.
-    let yS = in.worldPos.y - instances[in.instance].model[3].y;
+    let yS = (in.worldPos.y - instances[in.instance].model[3].y) / select(1.0, clamp(length(instances[in.instance].model[1].xyz), SHOP_FIT_MIN, SHOP_FIT_MAX), SHOP_FIT);
     let display = 1.0 - smoothstep(0.9, 2.2, yS);
-    let racks = 0.8 + 0.2 * sin(in.worldPos.x * 3.1 + in.worldPos.z * 3.1 + hS * 40.0);
-    let room = mix(vec3<f32>(0.42, 0.33, 0.22), vec3<f32>(0.28, 0.30, 0.32), fract(hS * 5.7)) * (0.35 + 0.65 * fract(hS * 13.3)) * (0.45 + 0.75 * display * racks);
+    let alongS = in.worldPos.x + in.worldPos.z;
+    let racks = 0.8 + 0.2 * sin(alongS * 3.1 + hS * 40.0);
+    var room = mix(vec3<f32>(0.42, 0.33, 0.22), vec3<f32>(0.28, 0.30, 0.32), fract(hS * 5.7)) * (0.35 + 0.65 * fract(hS * 13.3)) * (0.45 + 0.75 * display * racks);
+    var roomLight = SHOP_ROOM_LIGHT;
+    if (SHOP_FIT) {
+      // Goods on shelves: a mosaic of muted colours in the display, the
+      // shelves' edges as darker lines, the back of the shop a pale wall.
+      // Shelves 0.3 m apart; on each, items of their own width with gaps,
+      // under the shelf above's shadow.
+      // The shop's kind: shelves (books, groceries), a boutique's rails
+      // (few, tall things, wide apart), or a cafe (tables low down only).
+      let kindS = fract(hS * 17.3);
+      let boutique = kindS > 0.5 && kindS <= 0.8;
+      let cafe = kindS > 0.8;
+      let rowS = yS * select(3.3, 1.1, boutique);
+      let fy = fract(rowS);
+      let ax = alongS * select(9.0, 2.2, boutique);
+      let cellS = vec2<f32>(floor(ax), floor(rowS));
+      let gS = fract(sin(dot(cellS, vec2<f32>(12.9898, 78.233)) + hS * 91.0) * 43758.5453);
+      var itemIn = step(fract(ax), 0.6 + 0.35 * fract(gS * 3.1)) * step(fy, 0.55 + 0.3 * fract(gS * 5.3));
+      if (boutique) {
+        itemIn = step(fract(ax), 0.35) * step(0.25, fy) * step(fy, 0.92) * step(0.35, gS);
+      }
+      if (cafe) {
+        // Tables and chairs: a dark band to 0.75 m with gaps, then the room.
+        itemIn = step(yS, 0.75) * step(fract(alongS * 1.3), 0.55);
+      }
+      let nearS = 1.0 - smoothstep(12.0, 45.0, in.worldDist);
+      var goods = vec3<f32>(0.62, 0.22, 0.16);
+      if (gS > 0.25) { goods = vec3<f32>(0.70, 0.56, 0.28); }
+      if (gS > 0.45) { goods = vec3<f32>(0.22, 0.32, 0.52); }
+      if (gS > 0.62) { goods = vec3<f32>(0.78, 0.75, 0.68); }
+      if (gS > 0.80) { goods = vec3<f32>(0.26, 0.42, 0.28); }
+      var back = mix(vec3<f32>(0.80, 0.77, 0.70), vec3<f32>(0.66, 0.70, 0.72), fract(hS * 5.7));
+      if (cafe) {
+        back = vec3<f32>(0.72, 0.52, 0.34);
+        goods = vec3<f32>(0.20, 0.13, 0.08);
+      }
+      // Muted towards the back wall, and to their mean far off, where the
+      // cells would shimmer.
+      let shelfDark = vec3<f32>(0.16, 0.14, 0.12);
+      let item = mix(mix(shelfDark, mix(goods, back, 0.3) * (0.7 + 0.3 * fract(gS * 7.3)), itemIn), vec3<f32>(0.36, 0.31, 0.26), 1.0 - nearS);
+      room = mix(back * 0.4, item, display * 0.9);
+      roomLight = SHOP_FIT_LIGHT;
+    }
     // A shop is lit from inside by day too: its own light, plus some daylight.
-    let paneS = room * (SHOP_ROOM_LIGHT + lighting.ambient.rgb * SHOP_ROOM_DAYLIGHT) + room * vegetation.y * SHOP_ROOM_GLOW;
+    let paneS = room * (roomLight + lighting.ambient.rgb * SHOP_ROOM_DAYLIGHT) + room * vegetation.y * SHOP_ROOM_GLOW;
     lit = mix(lit, mix(paneS, envS, clamp(SHOP_REFLECT_MIN + fresS, 0.0, 0.6)), shopG.x);
   }
   // `window-detail` — the tint the room gives the dusk glow below.
