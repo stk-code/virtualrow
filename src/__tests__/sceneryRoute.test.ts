@@ -1001,3 +1001,31 @@ describe('toEngineRoute (bank-berm)', () => {
     expect(rest(toEngineRoute(long(), wide, 'medium', null, { bankBerm: true }))).toBe(rest(toEngineRoute(long(), wide, 'medium')));
   });
 });
+
+// `waterfront`, `bank-paths` — the map's bank edges handed to the engine
+// (`rideSceneTypes.ts`), and the scenery cleared from and lifted onto them.
+describe('toEngineRoute (waterfront)', () => {
+  const long = () => makeRoute({ coordinates: [{ lat: 0, lng: 0 }, { lat: 0, lng: 0.02 }] });
+  const steps = Math.ceil((0.02 * 111_320) / 25) + 1;
+  const town = {
+    waterWidthMeters: 40, segmentProfiles: [], elevations: [], buildings: null, crossings: null, waterBodyType: 'river',
+    waterfronts: { stepMeters: 25, left: 'p'.repeat(steps), right: 's'.repeat(steps), leftPath: '', rightPath: '' },
+  } as unknown as Parameters<typeof toEngineRoute>[1];
+  const layout = (waterfront: boolean) => toEngineRoute(long(), town, 'medium', null, { waterfront, bankGrass: true });
+
+  it('hands over the edge only under the flag', () => {
+    expect(layout(false)?.waterfrontForProgress).toBeUndefined();
+    const on = layout(true);
+    expect(on?.waterfrontForProgress?.(0.5, 'left').kind).toBe('promenade');
+    expect(on?.waterfrontForProgress?.(0.5, 'right')).toEqual({ kind: 'soft', liftM: 0 });
+    expect(on?.bankPathForProgress).toBeUndefined();
+    expect(toEngineRoute(long(), town, 'medium', null, { bankPaths: true })?.bankPathForProgress?.(0.5, 'left')).toBeNull();
+  });
+
+  it('takes the grass margin off the promenade and keeps it on the soft bank', () => {
+    const margin = (r: ReturnType<typeof layout>) =>
+      (r?.sceneryGlbs ?? []).filter((g) => g.id.startsWith('f48-')).reduce((n, g) => n + g.instances.length, 0);
+    expect(margin(layout(true))).toBeGreaterThan(0);
+    expect(margin(layout(true))).toBeLessThan(margin(layout(false)));
+  });
+});

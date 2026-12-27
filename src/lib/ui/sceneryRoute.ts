@@ -35,6 +35,8 @@ import { marginVariantId } from '../scenery/marginVariants';
 import { treelineVariantAt } from '../scenery/treelinePlan';
 import { townscapeVariantId } from '../scenery/townscapeVariants';
 import { bankFootingAt } from '../scenery/bankFooting';
+import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type WaterfrontForProgress } from '../scenery/waterfront';
+import { bankPathAt, waterfrontAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
 import type { WaterRoute } from '../types/index';
@@ -58,6 +60,7 @@ import { LAND_COVER_MAX_TEXELS, type LandCoverMask } from '../scenery/landCoverM
 import { TREELINE_BUDGET, coastLandSide, landscapeScenery, type LandCoverSummary } from '../scenery/landscapeScenery';
 import {
   RELIEF_BUDGET,
+  nearestAlongCourse,
   landformSurfaceAt,
   planHorizonRelief,
   reliefClearanceMargin,
@@ -311,6 +314,12 @@ export interface EngineRoute {
   densityFloor?: { left: FloorSide; right: FloorSide };
   /** #725 FR10 — each bank's shoreline biome along the route, for the water-edge band. */
   shoreForProgress?: (progress: number, side: 'left' | 'right') => ShoreBiome;
+  /** `waterfront` — each bank's built edge and its lift along the route. */
+  waterfrontForProgress?: WaterfrontForProgress;
+  /** `waterfront` — metres the built edge lifts the bank at a scene (x, z). */
+  waterfrontLiftAtPoint?: (x: number, z: number) => number;
+  /** `bank-paths` — metres from the water to the riverside path, or null where none runs. */
+  bankPathForProgress?: (progress: number, side: 'left' | 'right') => number | null;
   /** #1146 FR7 — the named rowing clubs beside the route (OSM). */
   rowingClubs?: readonly RowingClub[];
   /** #1146 FR3 — the towpath on each bank at a progress (0..1), or null. */
@@ -512,6 +521,10 @@ export interface EngineRouteOptions {
   regionalTrees?: boolean;
   /** `bank-berm` — a low earth bank along the bare waterline (`scenery/waterlineMargin.ts`). */
   bankBerm?: boolean;
+  /** `waterfront` — quay, promenade, harbour and boarded edges where the map has them (`scenery/waterfront.ts`). */
+  waterfront?: boolean;
+  /** `bank-paths` — the riverside paths of the map drawn on the bank. */
+  bankPaths?: boolean;
 }
 
 /**
@@ -1089,6 +1102,33 @@ export function* engineRouteSteps(
   if (relief?.placements.length) {
     sceneryGlbsResult = liftTreesOverLandforms(sceneryGlbsResult, relief.placements, KIT_TREE_IDS);
   }
+  // `waterfront` — the scene's pieces against the built edge: what its wall
+  // leaves no room for goes, and what stands on the bank stands on its top.
+  const fronts = layoutEnrichment?.waterfronts;
+  const frontMetres = fronts ? fronts.left.length * fronts.stepMeters : 0;
+  const waterfront = options.waterfront === true && fronts && frontMetres > 0
+    ? waterfrontForProgress((along, side) => waterfrontAt(fronts, side, along), frontMetres)
+    : null;
+  const frontNear = (x: number, z: number) => {
+    const { along, side, distance } = nearestAlongCourse(reliefClearance.course, x, z);
+    return waterfront === null || courseLengthM <= 0
+      ? null
+      : { sample: waterfront(along / courseLengthM, side), fromWater: distance - waterHalfWidthAt(along, side) };
+  };
+  if (waterfront) {
+    sceneryGlbsResult = sceneryGlbsResult.map((group) => ({
+      ...group,
+      instances: group.instances.flatMap((inst) => {
+        const near = frontNear(inst.position[0], inst.position[2]);
+        if (!near) return [inst];
+        if (clashesWithWaterfront(group.id, near.sample.kind, near.fromWater)) return [];
+        const lift = waterfrontLiftAt(near.sample, near.fromWater);
+        const [x, y, z] = inst.position;
+        const lifted: SceneryInstance = { ...inst, position: [x, y + lift, z] };
+        return lift > 0 ? [lifted] : [inst];
+      }),
+    })).filter((group) => group.instances.length > 0);
+  }
   // #886 FR5, FR6 — what a browser spec checks the scene against.
   const groundingSummary = relief
     ? (() => {
@@ -1162,6 +1202,21 @@ export function* engineRouteSteps(
             shoreBiomeAt(strip, side, Math.max(0, Math.min(1, progress)) * strip.left.length * strip.stepMeters))(
             layoutEnrichment.shoreBiomes,
           ),
+        }
+      : {}),
+    ...(waterfront
+      ? {
+          waterfrontForProgress: waterfront,
+          waterfrontLiftAtPoint: (x: number, z: number): number => {
+            const near = frontNear(x, z);
+            return near ? waterfrontLiftAt(near.sample, near.fromWater) : 0;
+          },
+        }
+      : {}),
+    ...(options.bankPaths === true && fronts && frontMetres > 0
+      ? {
+          bankPathForProgress: (progress: number, side: 'left' | 'right'): number | null =>
+            bankPathAt(fronts, side, Math.max(0, Math.min(1, progress)) * frontMetres),
         }
       : {}),
     ...(layoutEnrichment?.rowingClubs?.length ? { rowingClubs: layoutEnrichment.rowingClubs } : {}),

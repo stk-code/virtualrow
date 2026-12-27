@@ -41,6 +41,7 @@ import type { InstancePool } from '../plan/instancePools';
 // #890 FR3 — no separate buildings pool; the kit-mesh depth path covers
 // every building the shadow stage used to cast.
 import type { RouteCurve } from '../math/curve';
+import type { BankFronts } from '../plan/bankFront';
 import type { WaterEdges } from '../plan/waterStrip';
 import type { BoatMeshBuffers } from '../plan/boatMesh';
 import type { Mat4 } from '../math/mat4';
@@ -122,6 +123,8 @@ export interface ShadowStageOptions {
   bankFootprint?: WaterFootprint | null;
   /** #755 FR4 — the same one-sided land the lit bank pass draws. */
   bankLandSide?: 'left' | 'right' | undefined;
+  /** `waterfront` — the lit bank pass's built edges. */
+  bankFronts?: BankFronts | undefined;
   /** #745 FR1 — the route's land relief for the bank caster. */
   bankReliefForProgress?: ((progress: number) => number) | undefined;
   /**
@@ -239,6 +242,7 @@ export const createShadowStage = async (
       footprint: opts.bankFootprint,
       landSide: opts.bankLandSide,
       reliefForProgress: opts.bankReliefForProgress,
+      fronts: opts.bankFronts,
     }),
     createSceneryDepthPipeline(device),
     charactersMesh ? createCharactersDepthPipeline(device, charactersMesh) : null,

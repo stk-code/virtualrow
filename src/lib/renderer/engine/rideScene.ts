@@ -245,6 +245,7 @@ export const createRideScene = async (
   const routeLandSide = isSceneryRoute(opts.route) ? opts.route.landSide : undefined;
   // #745 FR1 — the route's land relief; the bank strips climb to it.
   const routeRelief = isSceneryRoute(opts.route) ? opts.route.reliefForProgress : undefined;
+  const bankFronts = isSceneryRoute(opts.route) ? opts.route : undefined;
   // #742 VP-22 FR2 — the water and bank strips close the gap between legs
   // that run beside each other. Fleet lanes and course furniture keep the
   // measured shores (`waterEdgesForProgress`).
@@ -485,7 +486,7 @@ export const createRideScene = async (
     bankEdgesForProgress: stripEdgesForProgress,
     bankFootprint,
     bankLandSide: routeLandSide,
-    bankReliefForProgress: routeRelief,
+    bankReliefForProgress: routeRelief, bankFronts,
     // #591-fu P1c: tier-gated flora + GLB-scenery shadow casters. Each
     // input stays null below medium so the depth stage adds nothing on
     // basic/low; at medium+ the stage picks up every solid-flora pool
@@ -533,7 +534,7 @@ export const createRideScene = async (
     season, dryness: groundDryness,
     groundLast: tierCaps.leanPasses || opts.graphicsFeatures?.['ground-late'] === true,
     landSide: routeLandSide,
-    reliefForProgress: routeRelief,
+    reliefForProgress: routeRelief, fronts: bankFronts,
     // #764 FR1/FR2 — the ground takes the map's land cover where it is known.
     ...(isSceneryRoute(opts.route) && opts.route.landCover ? { landCover: opts.route.landCover } : {}),
     // #745 FR2 — a shore round each drawn lake, open where the ribbon runs out.
@@ -761,7 +762,7 @@ export const createRideScene = async (
     routeKey: opts.routeId ?? 'route',
     tier: resolvedTier(opts.tier), lifeLod: opts.graphicsFeatures?.['life-lod'] === true,
     waterEdgesForProgress,
-    reliefForProgress: routeRelief,
+    reliefForProgress: routeRelief, waterfrontForProgress: bankFronts?.waterfrontForProgress,
     towpathForProgress: isSceneryRoute(opts.route) ? opts.route.towpathForProgress : undefined,
     rowingClubs: isSceneryRoute(opts.route) ? opts.route.rowingClubs : undefined,
     telemetry,

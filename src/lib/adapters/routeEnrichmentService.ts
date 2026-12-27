@@ -60,14 +60,16 @@ const ROUTE_ENRICHMENT_CACHE_ROOT = 'virtualrow:route-enrichment:';
  * crossings their span (#1194). v8: a lake route's outlines are every water
  * area it rows on, not only the lake ones (a bay or cut between two lakes was
  * drawn as land). v9: a crossing's progress is its share of the route's
- * length, not of its points, and a bridge's sidewalks merge into it.
+ * length, not of its points, and a bridge's sidewalks merge into it. v10: the
+ * waterfront strip (what each bank's edge is built of).
  * Entries under the bare root or an older version are pruned on start-up (D9 b).
  */
-const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v9:`;
+const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v10:`;
 
 export type { SceneryProfile } from '../types/index';
 import type { SceneryProfile } from '../types/index';
 import { shoreBiomesAlong, type ShoreBiomeStrip } from '../utils/shoreBiomes';
+import { waterfrontsAlong, type WaterfrontStrip } from '../utils/waterfronts';
 import { hasTowpath, towpathsAlong, type TowpathStrip } from '../utils/towpaths';
 import { rowingClubsAlong, type RowingClub } from '../utils/rowingClubs';
 import { readOverpassElements } from './overpassReply';
@@ -166,6 +168,11 @@ export interface RouteEnrichmentData {
    * existed, which draw grass.
    */
   shoreBiomes?: ShoreBiomeStrip | undefined;
+  /**
+   * `waterfront` — what each bank's edge is built of and where its riverside
+   * path runs, every 25 m (`utils/waterfronts.ts`).
+   */
+  waterfronts?: WaterfrontStrip | undefined;
   /**
    * #1146 FR3 — the OSM footway, path or cycleway on each bank every 25 m
    * (`utils/towpaths.ts`), where the bank-side figures walk and ride.
@@ -699,6 +706,9 @@ export const buildOverpassSceneryQuery = (coordinates: Coordinate[]) => {
   nwr["historic"](${corridor});
   nwr["tourism"="attraction"](${corridor});
   nwr["amenity"="place_of_worship"](${corridor});
+  // Quays and retaining walls at the water, for the bank's edge.
+  way["man_made"="quay"](${towpathCorridor});
+  way["barrier"="retaining_wall"](${towpathCorridor});
   way["landuse"](${bbox});
   relation["landuse"](${bbox});
   way["natural"](${bbox});
@@ -2004,10 +2014,9 @@ export class RouteEnrichmentService {
 
         const buildings = buildingsFromElements(nearElements);
         // #725 FR10 — the shoreline biomes every 25 m, from the land beside the measured shores.
-        const shoreBiomes = shoreBiomesAlong(route.coordinates, elements, detection.samples, {
-          routeId: route.id,
-          halfWidthMeters: (segmentProfiles[0]?.waterWidthMeters ?? getFallback().waterWidthMeters) / 2,
-        });
+        const halfWidthMeters = (segmentProfiles[0]?.waterWidthMeters ?? getFallback().waterWidthMeters) / 2;
+        const shoreBiomes = shoreBiomesAlong(route.coordinates, elements, detection.samples, { routeId: route.id, halfWidthMeters });
+        const waterfronts = waterfrontsAlong(route.coordinates, elements, detection.samples, { halfWidthMeters });
         // #1146 FR3 — the towpath on each bank, for the walkers and cyclists.
         const towpaths = towpathsAlong(route.coordinates, elements);
         const rowingClubs = rowingClubsAlong(route.coordinates, elements);
@@ -2018,6 +2027,7 @@ export class RouteEnrichmentService {
           crossings: findCrossings(route.coordinates, nearElements),
           ...(buildings.length > 0 ? { buildings } : {}),
           shoreBiomes,
+          waterfronts,
           ...(hasTowpath(towpaths) ? { towpaths } : {}),
           ...(rowingClubs.length > 0 ? { rowingClubs } : {}),
           waterBodyType: resolvedWaterBodyType,

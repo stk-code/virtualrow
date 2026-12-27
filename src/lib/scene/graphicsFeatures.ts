@@ -358,6 +358,18 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Auto-exposure meters the banks and water round the horizon, not the frame\'s lower part, so a portrait phone does not meter the water under the boat and blow out the sky',
   },
+  waterfront: {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'The bank\'s edge follows the map: a stone promenade or quay in town, sheet piling and concrete at a harbour, boards along gardens, grass and reeds elsewhere',
+  },
+  'bank-paths': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'The map\'s riverside footways and cycleways are drawn on the bank where they run',
+  },
   'bank-berm': {
     minTier: 'basic',
     phase: 2,

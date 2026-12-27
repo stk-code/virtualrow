@@ -270,10 +270,10 @@ describe('bank-lip', () => {
 });
 
 describe('bank-lip wiring', () => {
-  it('the bank pass asks for the lip only under the flag', async () => {
+  it('the bank pass asks for the lip only under the flag, or for the wall of a waterfront', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const src = readFileSync(resolve(__dirname, '../../passes/bank.ts'), 'utf8');
-    expect(src).toContain("...(graphics?.['bank-lip'] === true ? { lipMetres: BANK_LIP_METRES } : {}),");
+    expect(src).toContain("...(graphics?.['bank-lip'] === true || fronts?.waterfrontForProgress ? { lipMetres: BANK_LIP_METRES } : {}),");
   });
 });

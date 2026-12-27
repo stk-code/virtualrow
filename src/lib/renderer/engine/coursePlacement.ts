@@ -261,6 +261,8 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   const onRamps = (x: number, z: number, margin = 0): boolean => ramps?.footprint.contains(x, z, margin) ?? false;
   const sceneryGlbList = isSceneryRoute(opts.route) ? opts.route.sceneryGlbs ?? [] : [];
   const { composed, composedFurniture } = composeCourseExtras(opts, totalDistanceMeters, placementsRegistry, input.venueFacing === true);
+  // `waterfront` — furniture behind a built edge stands level with its top.
+  const liftAt = isSceneryRoute(opts.route) ? opts.route.waterfrontLiftAtPoint : undefined;
   const furniture: FurniturePlacement[] = placeFurniture({
     curve: routeCurve,
     routeMeters: totalDistanceMeters,
@@ -342,7 +344,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
     rot[8]! *= k; rot[9]! *= k; rot[10]! *= k;
     mat4Identity(t);
     t[12] = place.position[0];
-    t[13] = place.position[1];
+    t[13] = place.position[1] + (place.kind === 'furniture' && place.placement === 'bank' ? liftAt?.(place.position[0], place.position[2]) ?? 0 : 0);
     t[14] = place.position[2];
     mat4Multiply(trs, t, rot);
     // #449 AC9 — a generated tier-r model is not in the course-furniture

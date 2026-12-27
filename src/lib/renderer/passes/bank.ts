@@ -16,10 +16,10 @@ import {
   SHADOW_UNIFORMS_WGSL,
 } from '../engine/shaderSnippets';
 import { buildGroundPlane } from '../plan/groundPlane';
-import { BANK_LIP_METRES, buildBankStrips, indexUpload } from '../plan/bankStrip';
+import { BANK_LIFT_METRES, BANK_LIP_METRES, buildBankStrips, indexUpload } from '../plan/bankStrip';
 import type { LakeOutline, WaterFootprint } from '../plan/waterFootprint';
 import { buildLakeShore } from '../plan/lakeShore';
-import type { WaterEdges } from '../plan/waterStrip';
+import { WATER_SURFACE_Y, type WaterEdges } from '../plan/waterStrip';
 import { paintBiomeDensityR8 } from '../../scenery/biomeDensity';
 import { BANK_ATLAS_SIZE, paintBankAtlas } from '../../scenery/bankAtlas';
 import type { LandCoverMask } from '../../scenery/landCoverMask';
@@ -34,6 +34,7 @@ import { renderPipelineAsync } from '../engine/pipelineAsync';
 import { sceneMultisample } from '../engine/msaa';
 import type { ShoreBiome } from '../../scenery/biomeMap';
 import { SHORE_WEIGHTS, bankShoreWgsl } from '../plan/bankShore';
+import { FRONT_FLOATS, bankFrontWgsl, type BankFronts } from '../plan/bankFront';
 
 export interface ShadowResources {
   uniforms: GPUBuffer;
@@ -91,6 +92,8 @@ export interface BankPassOptions {
   profileForProgress?: ((progress: number, side: 'left' | 'right') => SceneryProfile) | undefined;
   /** #725 FR10 — the shoreline biome at a progress on a side; grass when omitted. */
   shoreForProgress?: ((progress: number, side: 'left' | 'right') => ShoreBiome) | undefined;
+  /** `waterfront`, `bank-paths` — the built edge and the riverside path of each bank; none when omitted. */
+  fronts?: BankFronts | undefined;
   /**
    * #745 FR1 — the route's land relief (scene units above the flat bank) at a
    * progress. The strips climb to it; the ground plane sits at it at the boat.
@@ -183,6 +186,7 @@ export const createBankPass = async ({
   landSide,
   profileForProgress,
   shoreForProgress,
+  fronts,
   reliefForProgress,
   lakes,
   lakeShoreOnWater,
@@ -195,7 +199,13 @@ export const createBankPass = async ({
 }: BankPassOptions): Promise<BankPass> => {
   // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
   const code = bankFeatureWgsl(graphics) + SHADOW_UNIFORMS_WGSL + SAMPLE_SHADOW_WGSL + GROUND_SHADOW_WGSL + SEASONAL_GROUND_WGSL + HORIZON_HAZE_WGSL + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL
-    + bankBiomeWgsl() + bankShoreWgsl() + bankWgsl;
+    + bankBiomeWgsl() + bankShoreWgsl()
+    + bankFrontWgsl({
+      waterfront: fronts?.waterfrontForProgress !== undefined,
+      paths: fronts?.bankPathForProgress !== undefined,
+      waterY: WATER_SURFACE_Y,
+      bankLiftM: BANK_LIFT_METRES,
+    }) + bankWgsl;
   const module = device.createShaderModule({ label: 'bank', code });
   const pipeline = await renderPipelineAsync(device, {
     multisample: sceneMultisample(device),
@@ -228,6 +238,14 @@ export const createBankPass = async ({
           // #725 FR10: shoreline weights (sand, reed, gravel, rock).
           arrayStride: SHORE_WEIGHTS * 4,
           attributes: [{ shaderLocation: 4, offset: 0, format: 'float32x4' }],
+        },
+        {
+          // `waterfront`, `bank-paths`: the edge's materials and the path (bankFront.ts).
+          arrayStride: FRONT_FLOATS * 4,
+          attributes: [
+            { shaderLocation: 5, offset: 0, format: 'float32x4' },
+            { shaderLocation: 6, offset: 16, format: 'float32x4' },
+          ],
         },
       ],
     },
@@ -455,8 +473,9 @@ export const createBankPass = async ({
     curve, edgesForProgress, footprint, landSide, profileForProgress: profileAt, reliefForProgress,
     basins: basinsForCurve(curve ?? null, edgesForProgress ? { edgesForProgress } : {}),
     ...(shoreForProgress ? { shoreForProgress } : {}),
+    fronts,
     // `bank-lip` — a short face down into the water along the shore, for the water to mirror.
-    ...(graphics?.['bank-lip'] === true ? { lipMetres: BANK_LIP_METRES } : {}),
+    ...(graphics?.['bank-lip'] === true || fronts?.waterfrontForProgress ? { lipMetres: BANK_LIP_METRES } : {}),
   });
   // #725 FR10 — the shoreline weights; all grass (zeros) without shore data.
   const shoreWeights = geom.shores ?? new Float32Array((geom.positions.length / 3) * SHORE_WEIGHTS);
@@ -466,6 +485,14 @@ export const createBankPass = async ({
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
   device.queue.writeBuffer(shoreBuffer, 0, shoreWeights as BufferSource);
+  // The built edges and paths; none (zeros) without them.
+  const frontData = geom.fronts ?? new Float32Array((geom.positions.length / 3) * FRONT_FLOATS);
+  const frontBuffer = device.createBuffer({
+    label: 'bank-front',
+    size: Math.max(32, frontData.byteLength),
+    usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+  });
+  device.queue.writeBuffer(frontBuffer, 0, frontData as BufferSource);
   const biomes = geom.biomes!;
   const biomeBuffer = device.createBuffer({
     label: 'bank-biome',
@@ -502,6 +529,7 @@ export const createBankPass = async ({
         biomes: make('bank-lake-shore-biome', shoreBiomes, GPUBufferUsage.VERTEX),
         // A lake shore keeps the riverside look (no shoreline data on its rings).
         shoreWeights: make('bank-lake-shore-weights', new Float32Array(Math.max(4, verts * SHORE_WEIGHTS)), GPUBufferUsage.VERTEX),
+        fronts: make('bank-lake-shore-front', new Float32Array(Math.max(8, verts * FRONT_FLOATS)), GPUBufferUsage.VERTEX),
         indices: make('bank-lake-shore-idx', shore.indices, GPUBufferUsage.INDEX),
         count: shore.indices.length,
       };
@@ -615,6 +643,7 @@ export const createBankPass = async ({
       pass.setVertexBuffer(1, sideBuffer);
       pass.setVertexBuffer(2, biomeBuffer);
       pass.setVertexBuffer(3, shoreBuffer);
+      pass.setVertexBuffer(4, frontBuffer);
       pass.setIndexBuffer(indexBuffer, geom.indexFormat);
       pass.drawIndexed(geom.indices.length);
       if (shoreBuffers) {
@@ -622,6 +651,7 @@ export const createBankPass = async ({
         pass.setVertexBuffer(1, shoreBuffers.sides);
         pass.setVertexBuffer(2, shoreBuffers.biomes);
         pass.setVertexBuffer(3, shoreBuffers.shoreWeights);
+        pass.setVertexBuffer(4, shoreBuffers.fronts);
         pass.setIndexBuffer(shoreBuffers.indices, 'uint32');
         pass.drawIndexed(shoreBuffers.count);
       }
@@ -635,10 +665,12 @@ export const createBankPass = async ({
       groundIndexBuffer.destroy();
       sideBuffer.destroy();
       biomeBuffer.destroy();
+      frontBuffer.destroy();
       if (shoreBuffers) {
         shoreBuffers.positions.destroy();
         shoreBuffers.sides.destroy();
         shoreBuffers.biomes.destroy();
+        shoreBuffers.fronts.destroy();
         shoreBuffers.indices.destroy();
       }
       indexBuffer.destroy();
