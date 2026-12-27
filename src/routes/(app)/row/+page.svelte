@@ -368,6 +368,7 @@
     blockSetbacks: graphicsFlags()['block-setbacks'],
     blockBalconies: graphicsFlags()['block-balconies'],
     blockRibbons: graphicsFlags()['block-ribbons'],
+    houseBalconies: graphicsFlags()['house-balconies'],
     rowVariety: graphicsFlags()['row-variety'],
     roofClutter: graphicsFlags()['roof-clutter'],
     townAprons: graphicsFlags()['town-aprons'],

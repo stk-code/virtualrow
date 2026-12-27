@@ -31,6 +31,12 @@ describe('placeOsmBuildings', () => {
     );
   });
 
+  it('gives some plain gabled blocks balconies with `house-balconies`, never an oriel or cross-gabled one', () => {
+    expect(ids({ regionalRoofs: true, houseBalconies: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-balconies']));
+    const all = ids({ regionalRoofs: true, orielFronts: true, houseCrossgables: true, houseBalconies: true });
+    expect([...all].filter((id) => id.includes('-oriel-') || id.includes('-cross-'))).toEqual([]);
+  });
+
   it('builds some commercial blocks in masonry with `masonry-commercial`, none without', () => {
     const shops = blocks.map((b) => ({ ...b, tagKind: 'commercial', halfWidth: 10, halfDepth: 7, height: 14 }));
     const placed = (masonryCommercial: boolean) =>

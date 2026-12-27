@@ -1079,3 +1079,39 @@ def d_osm_apron():  # 10 x 10 x 0.56, stretched to the footprint plus a margin
     for sy in (-1, 1):
         p.append((box(s - 2 * e, e, 600, (0, sy * (s / 2 - e / 2), -200)), OSM_APT_JOINT))
     return "d-osm", "10000 x 10000 x 600mm (town building apron)", p
+
+
+def _house_balconies(w, d, wall):
+    """`house-balconies` — a balcony in front of each of the two middle bays on
+    the upper floors of the three-storey block's street front: a stone slab
+    on two brackets, a dark iron railing, and a door in place of the window
+    (the Gruenderzeit and Haussmann town house's commonest relief)."""
+    p = []
+    y0 = d / 2
+    for z in (5400, 8600):
+        floor = z - 900
+        for xo in (-1700, 1700):
+            p.append((box(2200, 900, 160, (xo, y0 + 450, floor)), OSM_RES_TRIM))                 # slab
+            for bx in (-800, 800):
+                p.append((box(160, 600, 300, (xo + bx, y0 + 300, floor - 230)), OSM_RES_TRIM))   # bracket
+            p.append((box(2200, 50, 900, (xo, y0 + 875, floor + 530)), FRAME_STL))               # railing front
+            for sx in (-1, 1):
+                p.append((box(50, 850, 900, (xo + sx * 1075, y0 + 450, floor + 530)), FRAME_STL))  # railing side
+            p.append((box(900, 80, 2200, (xo, y0 + 20, z - 250)), OSM_COM_GLAZE))                 # balcony door
+    return p
+
+def d_osm_residential_medium_balconies():
+    return "d-osm","14000 x 10900 x 13000mm (OSM residential medium, balconies)",d_osm_residential_medium()[2] + _house_balconies(14000, 10000, 10000)
+
+def d_osm_residential_medium_gable_balconies():
+    return "d-osm","14600 x 10900 x 14900mm (OSM residential medium, gable roof, balconies)",_residential_medium("gable") + _house_balconies(14000, 10000, 10000)
+
+def d_osm_residential_medium_mansard_balconies():
+    return "d-osm","14200 x 10900 x 14300mm (OSM residential medium, mansard roof, balconies)",_residential_medium("mansard") + _house_balconies(14000, 10000, 10000)
+
+d_osm_residential_medium_balconies = _with_facades(d_osm_residential_medium_balconies,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_gable_balconies = _with_facades(d_osm_residential_medium_gable_balconies,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_mansard_balconies = _with_facades(d_osm_residential_medium_mansard_balconies,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))

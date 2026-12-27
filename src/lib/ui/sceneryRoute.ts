@@ -518,6 +518,8 @@ export interface EngineRouteOptions {
   blockBalconies?: boolean;
   /** `block-ribbons` — some plain flat large blocks as ribbon-window slabs (`scenery/blockRibbons.ts`). */
   blockRibbons?: boolean;
+  /** `house-balconies` — some plain three-storey blocks with balconies on the front (`scenery/houseBalconies.ts`). */
+  houseBalconies?: boolean;
   /** `row-variety` — each copy of a repeated row its own height, colours and variant (`scenery/buildingKit.ts`). */
   rowVariety?: boolean;
   /** `roof-clutter` — plant rooms, stair heads and condensers on flat roofs (`scenery/roofClutter.ts`). */

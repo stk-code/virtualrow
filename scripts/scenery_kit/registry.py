@@ -581,6 +581,18 @@ MODELS.update({
     "d-osm-residential-large-ribbons": d_osm_residential_large_ribbons,
 })
 
+# `house-balconies` — the three-storey block with balconies on its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_balconies,
+    d_osm_residential_medium_gable_balconies,
+    d_osm_residential_medium_mansard_balconies,
+)
+MODELS.update({
+    "d-osm-residential-medium-balconies": d_osm_residential_medium_balconies,
+    "d-osm-residential-medium-gable-balconies": d_osm_residential_medium_gable_balconies,
+    "d-osm-residential-medium-mansard-balconies": d_osm_residential_medium_mansard_balconies,
+})
+
 # `block-balconies` — the flat seven-storey block with balcony stacks.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_balconies,

@@ -870,6 +870,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A third of the three-storey gable and mansard houses without bay windows carry a street-facing cross-gable over their middle bays, with a first-floor balcony',
   },
+  'house-balconies': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A third of the plain three-storey houses carry balconies on brackets with iron railings in front of their middle bays on the upper floors',
+  },
   'block-ribbons': {
     minTier: 'low',
     phase: 3,
