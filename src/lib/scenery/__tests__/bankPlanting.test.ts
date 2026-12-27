@@ -14,6 +14,7 @@ describe('planBankPlanting', () => {
     expect(ids('soft', 'wild')).toContain('f20-reed-stand');
     expect(ids('soft', 'meadow')).toContain('f48-grass-margin-b');
     expect(plan('soft', 'park')).toEqual([]);
+    expect(plan('soft', 'bare')).toEqual([]);
     expect(plan('soft', 'town')).toEqual([]);
   });
   it('fits a built edge and plants nothing on it', () => {

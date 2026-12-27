@@ -58,6 +58,8 @@ describe('waterfrontLandFor', () => {
     expect(waterfrontLandFor({ leisure: 'marina' })).toBe('marina');
     expect(waterfrontLandFor({ landuse: 'grass' })).toBe('verge');
     expect(waterfrontLandFor({ natural: 'wetland' })).toBe('wild');
+    expect(waterfrontLandFor({ natural: 'wetland', wetland: 'tidalflat' })).toBe('bare');
+    expect(waterfrontLandFor({ natural: 'beach' })).toBe('bare');
     expect(waterfrontLandFor({ amenity: 'cafe' })).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RouteCurve } from '../../math/curve';
 import { vec3 } from '../../math/vec3';
 import { buildBankStrips } from '../bankStrip';
-import { SHORE_ALBEDO, SHORE_BAND_M, SHORE_FADE_M, SHORE_WEIGHTS, bankShoreWgsl, shoreBandWeight, writeShoreWeights } from '../bankShore';
+import { SHORE_ALBEDO, SHORE_BAND_M, SHORE_FADE_M, SHORE_WEIGHTS, WET_SAND_SHADE, bankShoreWgsl, shoreBandWeight, writeShoreWeights } from '../bankShore';
 import bankWgsl from '../../passes/bank.wgsl?raw';
 
 describe('bank shoreline band (#725 FR10)', () => {
@@ -14,6 +14,18 @@ describe('bank shoreline band (#725 FR10)', () => {
     expect(Array.from(out)).toEqual([0, 0, 0, 0]);
     writeShoreWeights('rock', out);
     expect(Array.from(out)).toEqual([0, 0, 0, 1]);
+  });
+
+  it('carries mud below zero in the sand slot: mud under `shore-wet`, sand as before without', () => {
+    const out = new Float32Array(SHORE_WEIGHTS);
+    writeShoreWeights('mud', out);
+    expect(Array.from(out)).toEqual([-1, 0, 0, 0]);
+    expect(bankShoreWgsl()).toContain('const SHORE_WET: bool = false;');
+    expect(bankShoreWgsl(true)).toContain('const SHORE_WET: bool = true;');
+    expect(bankWgsl).toContain('let muddy = in.shore.x < 0.0;');
+    // The mud, and sand at the water, are darker than any dry shore.
+    const lum = ([r, g, b]: readonly number[]) => 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+    expect(lum(SHORE_ALBEDO.mud)).toBeLessThan(lum(SHORE_ALBEDO.sand) * WET_SAND_SHADE);
   });
 
   it('covers the first metres of bank and fades out above them', () => {
@@ -52,7 +64,7 @@ describe('bank shoreline band (#725 FR10)', () => {
 
   it('draws the material in the band in bank.wgsl', () => {
     expect(bankShoreWgsl()).toContain('fn shoreBandWeight(shoreDist: f32) -> f32');
-    expect(bankWgsl).toContain('let shoreW = in.shore * shoreBandWeight(shoreDist);');
+    expect(bankWgsl).toContain('let shoreW = vec4<f32>(abs(in.shore.x), in.shore.yzw) * shoreBandWeight(shoreDist);');
     expect(bankWgsl).toContain('@location(4) shore: vec4<f32>');
   });
 });

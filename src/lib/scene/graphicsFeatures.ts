@@ -382,6 +382,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'Drifts of white, yellow and violet flowers and buff seed heads painted over meadow ground, in spring and summer',
   },
+  'shore-wet': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A tidal flat is brown mud and a beach is dark and wet at the water, not a white strip along the bank',
+  },
   'grass-hue': {
     minTier: 'basic',
     phase: 3,

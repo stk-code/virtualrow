@@ -201,7 +201,7 @@ export const createBankPass = async ({
 }: BankPassOptions): Promise<BankPass> => {
   // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
   const code = bankFeatureWgsl(graphics) + SHADOW_UNIFORMS_WGSL + SAMPLE_SHADOW_WGSL + GROUND_SHADOW_WGSL + SEASONAL_GROUND_WGSL + HORIZON_HAZE_WGSL + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL
-    + bankBiomeWgsl() + bankShoreWgsl() + grassHueWgsl(graphics?.['grass-hue'] === true)
+    + bankBiomeWgsl() + bankShoreWgsl(graphics?.['shore-wet'] === true) + grassHueWgsl(graphics?.['grass-hue'] === true)
     + bankFrontWgsl({
       waterfront: fronts?.waterfrontForProgress !== undefined,
       paths: fronts?.bankPathForProgress !== undefined,

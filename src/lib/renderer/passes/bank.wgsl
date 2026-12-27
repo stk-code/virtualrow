@@ -605,7 +605,9 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // #725 FR10 — the shoreline material along the water's edge: sand, reed,
   // gravel or rock (grass keeps the riverside earth-to-grass above), each
   // with its own texture of noise, fading out a few metres up the bank.
-  let shoreW = in.shore * shoreBandWeight(shoreDist);
+  // Mud rides in sand's slot, below zero (plan/bankShore.ts).
+  let muddy = in.shore.x < 0.0;
+  let shoreW = vec4<f32>(abs(in.shore.x), in.shore.yzw) * shoreBandWeight(shoreDist);
   let shoreSum = min(1.0, shoreW.x + shoreW.y + shoreW.z + shoreW.w);
   if (shoreSum > 0.001) {
     let near = 1.0 - farTex;
@@ -613,7 +615,13 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let ripple = mix(0.5, hash12(floor(in.worldXZ * vec2<f32>(0.6, 1.8))), near);
     let stalks = mix(0.5, hash12(floor(in.worldXZ * vec2<f32>(9.0, 2.0))), near);
     let blotch = mix(0.5, hash12(floor(in.worldXZ * 0.7)), near);
-    let sand = SHORE_SAND * (0.88 + 0.12 * ripple + 0.08 * grain);
+    var sand = SHORE_SAND * (0.88 + 0.12 * ripple + 0.08 * grain);
+    if (SHORE_WET) {
+      // Wet to a wandering line up the beach; a mudflat gleams with puddles.
+      let line = WET_SAND_M * (0.6 + 0.8 * valueNoise(in.worldXZ / 5.3));
+      sand = select(sand * mix(WET_SAND_SHADE, 0.8, smoothstep(line * 0.5, line, shoreDist)),
+        SHORE_MUD * (0.75 + 0.5 * valueNoise(in.worldXZ / vec2<f32>(1.7, 4.1)) + 0.12 * grain), muddy);
+    }
     let reed = SHORE_REED * (0.7 + 0.6 * stalks);
     let gravel = SHORE_GRAVEL * (0.65 + 0.7 * grain);
     let rock = SHORE_ROCK * (0.7 + 0.5 * blotch + 0.15 * grain);

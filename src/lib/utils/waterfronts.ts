@@ -48,12 +48,12 @@ export interface WaterfrontStrip {
 }
 
 /** What the land behind a stretch of shore is used for. */
-export type WaterfrontLand = 'town' | 'harbour' | 'marina' | 'park' | 'meadow' | 'wood' | 'wild' | 'verge' | 'unknown';
+export type WaterfrontLand = 'town' | 'harbour' | 'marina' | 'park' | 'meadow' | 'wood' | 'wild' | 'bare' | 'verge' | 'unknown';
 
 const LAND_CODE: Readonly<Record<WaterfrontLand, string>> = {
-  town: 't', harbour: 'h', marina: 'm', park: 'p', meadow: 'g', wood: 'w', wild: 'r', verge: 'v', unknown: '-',
+  town: 't', harbour: 'h', marina: 'm', park: 'p', meadow: 'g', wood: 'w', wild: 'r', bare: 'b', verge: 'v', unknown: '-',
 };
-const LANDS: readonly WaterfrontLand[] = ['town', 'harbour', 'marina', 'park', 'meadow', 'wood', 'wild', 'verge'];
+const LANDS: readonly WaterfrontLand[] = ['town', 'harbour', 'marina', 'park', 'meadow', 'wood', 'wild', 'bare', 'verge'];
 
 const HARBOUR_LANDUSE = new Set(['industrial', 'port', 'harbour', 'depot', 'railway']);
 const TOWN_LANDUSE = new Set(['residential', 'commercial', 'retail', 'religious', 'education', 'institutional', 'civic_admin', 'construction', 'brownfield', 'garages', 'military']);
@@ -62,13 +62,16 @@ const PARK_LANDUSE = new Set(['village_green', 'recreation_ground', 'cemetery'])
 const PARK_LEISURE = new Set(['park', 'garden', 'common', 'golf_course', 'recreation_ground', 'dog_park']);
 /** Small patches that say nothing of the bank they lie on: a lawn is as common on a quay as in a park. */
 const VERGE_LEISURE = new Set(['pitch', 'playground', 'outdoor_seating', 'fitness_station', 'bleachers', 'track', 'swimming_pool', 'sports_centre']);
-const WILD_NATURAL = new Set(['wetland', 'beach', 'sand', 'shingle', 'bare_rock', 'rock', 'scree', 'cliff', 'dune', 'heath', 'scrub']);
+const WILD_NATURAL = new Set(['wetland', 'dune', 'heath', 'scrub']);
+/** Shores nothing grows on: beach, rock, and the mud a tide uncovers. */
+const BARE_NATURAL = new Set(['beach', 'sand', 'shingle', 'bare_rock', 'rock', 'scree', 'cliff', 'mud']);
 
 /** The land a tag bag stands for, or null when it names no land use. */
 export const waterfrontLandFor = (tags: Readonly<Record<string, string>> = {}): WaterfrontLand | null => {
   const { landuse, leisure, natural } = tags;
   if (leisure === 'marina' || tags['waterway'] === 'boatyard') return 'marina';
   if (landuse !== undefined && HARBOUR_LANDUSE.has(landuse)) return 'harbour';
+  if (tags['wetland'] === 'tidalflat' || (natural !== undefined && BARE_NATURAL.has(natural))) return 'bare';
   if (natural !== undefined && WILD_NATURAL.has(natural)) return 'wild';
   if (natural === 'wood' || landuse === 'forest') return 'wood';
   if (landuse !== undefined && TOWN_LANDUSE.has(landuse)) return 'town';
@@ -123,7 +126,7 @@ export const waterfrontFrom = (e: WaterfrontEvidence): WaterfrontKind => {
   const pathWithin = (metres: number): boolean => e.pathMetres !== null && e.pathMetres <= metres;
   const promenade = e.surface !== 'none' && pathWithin(PROMENADE_PATH_METERS);
   if (e.wall) return promenade ? 'promenade' : 'quay';
-  if (e.land === 'wood' || e.land === 'wild' || e.land === 'meadow') return 'soft';
+  if (e.land === 'wood' || e.land === 'wild' || e.land === 'bare' || e.land === 'meadow') return 'soft';
   if (e.land === 'marina') return 'timber';
   const dense = e.buildings >= TOWN_BUILDINGS;
   const town = e.land === 'town' || dense;
