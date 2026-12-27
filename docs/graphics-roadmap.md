@@ -1169,6 +1169,11 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Ground and frontages graduated (2026-12-27)
+
+`town-aprons` (from `low`) and `bank-clusters` (from `basic`) are **ready**, on the owner's standing
+go-ahead. A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every tier's 90 s row.
+
 #### bank-clusters (2026-12-27)
 
 `bank-clusters` (**experimental**, from `basic`): with `bank-mix` the regional bank buildings were
