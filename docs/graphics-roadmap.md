@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### storey-fit (2026-12-27, graduated)
+
+`storey-fit` is **ready** from `low` (owner's standing go-ahead). The medium band runs from 7 to 18 m
+and drew every home with the 13 m three-storey model, so a two-storey house of 8-10 m stood squashed
+to 0.6: floors of 2 m, windows half their height. A single (not repeated) plain hip, gable or mansard
+home lower than `STOREY_LOW_MAX_M` (11.4 m, the geometric mean of 10 and 13) now draws `<id>-low`,
+the same house two storeys high, scaled from its own 10 m (`scenery/storeyFit.ts`, `_house_low_hip`
+and `_residential_medium(..., wall=6800, zs=...)` in `tier_d_osm.py`). The variant chains (oriels,
+cross-gables, balconies, dormers) do not reach it. Three kit models.
+
+On Boston 61 it reaches 19 of about 400 three-storey homes: most homes are untagged (their height
+is the band's) or stand in rows. GPU p50 2.384 → 2.367 ms, triangles −0.3 %. Frame pacing with the
+flag built in, low and high, quiet machine: p50 16.7 ms, p99 16.8 ms, longest stall about 21 ms.
+
 #### house-dormers graduated (2026-12-27)
 
 `house-dormers` is **ready** from `low` (owner's standing go-ahead), after the dormers were widened

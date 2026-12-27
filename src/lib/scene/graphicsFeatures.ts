@@ -873,7 +873,7 @@ const FEATURE_INFO = {
   'storey-fit': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A two-storey town house lower than about 11 m draws as two storeys, not as the three-storey house squashed to 2 m floors',
   },
   'house-dormers': {
