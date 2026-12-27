@@ -11868,6 +11868,57 @@
       "simplified": false,
       "hqCapped": true,
       "boundsDrift": 0
+    },
+    "scull-puppet-felt": {
+      "path": "public/assets/boat/scull-puppet-felt.glb",
+      "bytesBefore": 1315952,
+      "bytesAfter": 299272,
+      "trianglesBefore": 51096,
+      "trianglesAfter": 39720,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.0394215583801265,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
+    },
+    "scull-puppet-vinyl": {
+      "path": "public/assets/boat/scull-puppet-vinyl.glb",
+      "bytesBefore": 1256980,
+      "bytesAfter": 283008,
+      "trianglesBefore": 48152,
+      "trianglesAfter": 37706,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.024998545646667,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
+    },
+    "scull-puppet-wood": {
+      "path": "public/assets/boat/scull-puppet-wood.glb",
+      "bytesBefore": 1264668,
+      "bytesAfter": 287464,
+      "trianglesBefore": 48602,
+      "trianglesAfter": 38258,
+      "bounds": [
+        -2.7561707038747914,
+        -0.1850000023841846,
+        -4.099999904632567,
+        2.7561707038747914,
+        1.02980625629425,
+        4.133999824523924
+      ],
+      "simplified": true,
+      "boundsDrift": 0
     }
   }
 }

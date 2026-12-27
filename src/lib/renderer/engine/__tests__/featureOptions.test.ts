@@ -31,7 +31,7 @@ describe('sceneryLoaderFeatures', () => {
     fc.assert(
       fc.property(fc.constantFrom(...GRAPHICS_FEATURE_IDS), (id) => {
         const options = sceneryLoaderFeatures(only(id));
-        const set = Object.values(options).filter((v) => v !== false);
+        const set = Object.values(options).filter((v) => v !== false && v !== null);
         expect(set.length).toBeLessThanOrEqual(1);
       }),
     );

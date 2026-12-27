@@ -69,10 +69,26 @@ export interface CrewPalette {
    * the blade's vertex colour.
    */
   readonly bladePaint?: readonly [number, number, number, number];
+  /** `puppet-rower` — the figure's own material, its joints, and the kit's second colour; linear. */
+  readonly body?: readonly [number, number, number, number];
+  readonly joints?: readonly [number, number, number, number];
+  readonly trim?: readonly [number, number, number, number];
 }
 
-/** A primitive the palette recolours: a crew slot (#578) or a boat slot (#650). */
-export type PaintSlot = CrewSlot | BoatSlot;
+/** `puppet-rower` — what only the puppet has. */
+export type PuppetSlot = 'body' | 'joints' | 'trim';
+
+/** A primitive the palette recolours: a crew slot (#578), a boat slot (#650) or a puppet's own. */
+export type PaintSlot = CrewSlot | BoatSlot | PuppetSlot;
+
+/** The puppet scull's nodes by name ending (`scripts/build_puppet.py`); its clothes share the crew's slots. */
+export const classifyPuppetSlot = (nodeName: string): PaintSlot | undefined => {
+  if (nodeName.endsWith('_Wood')) return 'body';
+  if (nodeName.endsWith('_Joint')) return 'joints';
+  if (nodeName.endsWith('_Trim')) return 'trim';
+  if (nodeName.endsWith('Arm_Upper_Sleeve')) return 'top';
+  return nodeName === 'Pelvis' ? 'shorts' : undefined;
+};
 
 /**
  * The pre-#578 baked look — matches `scripts/build_crew.py`'s palette
@@ -202,7 +218,7 @@ export const classifyCrewSlot = (nodeName: string): CrewSlot | undefined => {
 
 /** #650 FR5 — the crew or boat slot a scull GLB node paints into. */
 export const classifyPaintSlot = (nodeName: string): PaintSlot | undefined =>
-  classifyCrewSlot(nodeName) ?? classifyBoatSlot(nodeName);
+  classifyCrewSlot(nodeName) ?? classifyBoatSlot(nodeName) ?? classifyPuppetSlot(nodeName);
 
 /** sRGB-encoded channel (0..1) to linear, the space the scull GLB's colours are in. */
 export const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -347,6 +363,8 @@ export const isCrewNodeVisible = (nodeName: string | undefined, palette: CrewPal
   if (!nodeName) return true;
   const hair = HAIR_NODE.exec(nodeName);
   if (hair) return hair[1]!.toLowerCase() === (palette.hairstyle ?? 'short');
+  // The puppet's sweatband is worn when no hat is.
+  if (nodeName === 'Headband_Trim') return (palette.hatStyle ?? 'none') === 'none';
   const hat = HAT_NODE.exec(nodeName);
   if (hat) return hat[1]!.toLowerCase() === (palette.hatStyle ?? 'none');
   return true;

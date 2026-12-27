@@ -54,7 +54,7 @@ import {
   buildingFarDistances,
 } from '../plan/sceneryDrawDistance';
 import { mergeNodeGeometry } from '../plan/scullNodeMerge';
-import { scullPartUvs } from '../plan/scullSurfaceUvs';
+import { scullPartUvs, type PuppetStyle } from '../plan/scullSurfaceUvs';
 import {
   createGlbDecoderPool,
   type GlbDecoderPool,
@@ -224,6 +224,8 @@ export interface SceneryLoaderDeps {
   bakedAo?: boolean | undefined;
   /** `kit-textured` — the authored kit buildings sample the material atlas. */
   kitTextured?: boolean | undefined;
+  /** `puppet-rower` — every boat is rowed by this figure (`puppetStyleFor`). */
+  puppet?: PuppetStyle | null | undefined;
   glbDecoderPool?: GlbDecoderPoolOptions | undefined;
   /** The player's palette now (the picker can change it mid-row). */
   appearance: () => CrewPalette;
@@ -313,7 +315,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     paint: boolean,
   ): Promise<void> => {
   try {
-    const crewGlb = crewName === 'female' ? 'scull-female.glb' : 'scull-male.glb';
+    const crewGlb = deps.puppet ? `scull-puppet-${deps.puppet}.glb` : crewName === 'female' ? 'scull-female.glb' : 'scull-male.glb';
     // #729 FR4 — fetched and decoded in the decoder pool's worker, like the
     // scenery kit, so the main thread only registers the buffers.
     {
@@ -363,6 +365,8 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
           positions: merged.positions,
           nodeWorld: prim.nodeWorldMatrix,
           pivot: pivotPoint,
+          nodeName: slotKey,
+          puppet: deps.puppet,
         });
         // GLB primitives today ship one scalar baseColor per primitive; the
         // engine fans each out over its own vertices in one per-vertex buffer

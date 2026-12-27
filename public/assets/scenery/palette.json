@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-27",
   "deltaE": 3,
   "maxPerBiome": 24,
   "biomes": {
     "boat": {
-      "swatchCount": 16,
-      "materialCount": 79,
+      "swatchCount": 21,
+      "materialCount": 125,
       "swatches": [
         {
           "linear": [
@@ -14,7 +14,7 @@
             0.6867
           ],
           "srgbHex": "#e8e4d8",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -23,7 +23,7 @@
             0.0331
           ],
           "srgbHex": "#1e2a33",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -32,7 +32,7 @@
             0.0212
           ],
           "srgbHex": "#2a2a28",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -41,7 +41,7 @@
             0.0103
           ],
           "srgbHex": "#1a1a1a",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -50,7 +50,7 @@
             0.6308
           ],
           "srgbHex": "#c8ccd0",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -59,7 +59,7 @@
             0.0648
           ],
           "srgbHex": "#3e4348",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -68,7 +68,7 @@
             0.0296
           ],
           "srgbHex": "#2b2d30",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -77,7 +77,7 @@
             0.0273
           ],
           "srgbHex": "#c8102e",
-          "uses": 6
+          "uses": 9
         },
         {
           "linear": [
@@ -86,7 +86,7 @@
             0.8714
           ],
           "srgbHex": "#f2f2f0",
-          "uses": 5
+          "uses": 8
         },
         {
           "linear": [
@@ -95,7 +95,25 @@
             0.1144
           ],
           "srgbHex": "#1e3a5f",
-          "uses": 4
+          "uses": 7
+        },
+        {
+          "linear": [
+            0.6867,
+            0.6867,
+            0.6584
+          ],
+          "srgbHex": "#d8d8d4",
+          "uses": 7
+        },
+        {
+          "linear": [
+            0.0273,
+            0.147,
+            0.0685
+          ],
+          "srgbHex": "#2e6b4a",
+          "uses": 6
         },
         {
           "linear": [
@@ -104,7 +122,7 @@
             0.2307
           ],
           "srgbHex": "#c9a184",
-          "uses": 4
+          "uses": 5
         },
         {
           "linear": [
@@ -126,15 +144,6 @@
         },
         {
           "linear": [
-            0.6867,
-            0.6867,
-            0.6584
-          ],
-          "srgbHex": "#d8d8d4",
-          "uses": 4
-        },
-        {
-          "linear": [
             0.016,
             0.0194,
             0.0232
@@ -144,12 +153,48 @@
         },
         {
           "linear": [
-            0.0273,
-            0.147,
-            0.0685
+            0.4851,
+            0.2195,
+            0.0704
           ],
-          "srgbHex": "#2e6b4a",
+          "srgbHex": "#b9814b",
           "uses": 3
+        },
+        {
+          "linear": [
+            0.1946,
+            0.0762,
+            0.0262
+          ],
+          "srgbHex": "#7a4e2d",
+          "uses": 3
+        },
+        {
+          "linear": [
+            0.5841,
+            0.5457,
+            0.4564
+          ],
+          "srgbHex": "#c9c3b4",
+          "uses": 1
+        },
+        {
+          "linear": [
+            0.7454,
+            0.1946,
+            0.0497
+          ],
+          "srgbHex": "#e07a3f",
+          "uses": 1
+        },
+        {
+          "linear": [
+            0.6939,
+            0.4342,
+            0.2016
+          ],
+          "srgbHex": "#d9b07c",
+          "uses": 1
         }
       ]
     },

@@ -135,7 +135,7 @@ import {
 } from '../plan/conditionsLighting';
 import { createScullPosing } from './scullPosing';
 import { createSceneryLoader, createSceneryStreaming, BOAT_SCULL_ALT_PREFIX, BOAT_SCULL_PREFIX } from './assetStreaming';
-import { coursePlacementFeatures, postFxFeatures, sceneryLoaderFeatures } from './featureOptions';
+import { coursePlacementFeatures, hullSitFor, postFxFeatures, puppetStyleFor, sceneryLoaderFeatures } from './featureOptions';
 import { framePasses, kitReflects } from './framePasses';
 import { placeCourse, raceFinishProgress } from './coursePlacement';
 import { planCourseRamps } from './courseRamps';
@@ -462,7 +462,8 @@ export const createRideScene = async (
   const playerCrew: 'male' | 'female' = opts.crew === 'female' ? 'female' : 'male';
   await measureAttachAsync('crew', () => loadScull(playerCrew, BOAT_SCULL_PREFIX, boatScullPrimitives, true));
   // #713 D2a — the fleet rows both crews; the player's is already loaded.
-  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0) {
+  // `puppet-rower` — one figure rows for everyone, so there is no second crew.
+  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0 && !puppetStyleFor(opts.graphicsFeatures)) {
     await loadScull(playerCrew === 'male' ? 'female' : 'male', BOAT_SCULL_ALT_PREFIX, boatScullAltPrimitives, false);
   }
   opts.onLoadPhase?.('crew', boatScullPrimitives.length > 0 ? 'done' : 'failed');
@@ -846,6 +847,7 @@ export const createRideScene = async (
     boatScullAltPrimitives,
     boatScullMeshIds,
     playerCrew,
+    floatOnWater,
     appearance: () => currentAppearance,
     cameraRig,
     oarSplashState,
@@ -975,7 +977,7 @@ export const createRideScene = async (
       totalDistanceMeters,
       curveLength,
       smoothedFrame?.laneOffsetM ?? 0, // #1404 FR1 — a regatta boat rows in its own lane
-      { reversible: !!opts.reversible, motion: playerMotion, basinTurn, surface: floatOnWater },
+      { reversible: !!opts.reversible, motion: playerMotion, basinTurn, surface: floatOnWater, sitMetres: hullSitFor(opts.graphicsFeatures) },
     );
     // #1146 — the birds, the coach launch and the people on the bank.
     sceneLife.update(

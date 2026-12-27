@@ -1,0 +1,428 @@
+"""
+The puppet crew: a genderless jointed figure in a properly shaped single scull.
+
+One rig, three ways to make the figure (`--style`):
+
+    wood    an artist's lay figure: turned limbs, darker ball joints, cloth kit
+    felt    a stuffed felt doll: soft limbs with no visible joints, stitched seams
+    vinyl   a smooth moulded figure: slim limbs, coloured joints, a visor band
+
+Every style has the same skeleton, the same clothes and the same node names, so
+the engine poses and paints them alike (`puppetRig.ts`, `crewPalette.ts`):
+
+    *_Wood   the body's own material      (picker: body)
+    *_Joint  the balls between the limbs  (picker: joints)
+    *_Trim   collar, bands, socks, sheer  (picker: trim)
+    Torso_Spine, *Arm_Upper_Sleeve        (picker: top)
+    Pelvis, *Thigh                        (picker: shorts)
+
+Metres, up +Y, beam +X. The figure faces +Z (the stern); the export turns the
+scull half a turn about Y so the shipped bow is +Z, as `build_crew.py` does.
+It is authored upright with its hands at mid-drive; `puppetRig.ts` mirrors the
+joints of `skeleton()` below and `puppetRig.test.ts` holds the two together.
+
+    python3 scripts/build_puppet.py <out-dir> [--style wood|felt|vinyl|all]
+    node scripts/compress-scenery.mjs      # then as for every kit GLB
+"""
+import argparse
+import math
+from pathlib import Path
+
+import cadquery as cq
+import numpy as np
+
+import crew_body as cb
+from crew_body import col, ellipsoid, path_loft, premesh, section_loft, sphere, two_bone
+
+# --- rig: mirrored in src/lib/renderer/plan/puppetRig.ts ---------------------
+GATE = (0.80, 0.34, 0.50)
+OAR_DROOP_DEG = 10.0
+GRIP_RADIUS = 0.70            # gate to the middle of the fist, horizontally
+OAR_INBOARD = 0.79            # handles end short of each other: hands never cross
+OAR_OUTBOARD = 1.98
+WRIST = np.array([0.0, 0.016, -0.062])   # from the grip, oar square off
+HIP_Y = 0.275
+WAIST_Y = 0.395
+NECK_Y = 0.765
+SHOULDER = (0.170, 0.700)
+HIP_HALF = 0.082
+ANKLE = (0.095, 0.17, 0.78)
+UPPER_ARM, FOREARM = 0.300, 0.268
+THIGH, SHIN = 0.455, 0.430
+HEAD_Y = 0.888
+
+BLADE_LENGTH = 0.48
+BLADE_TOP = ((0, .018), (.12, .042), (.30, .056), (.455, .058), (.48, .036))
+BLADE_BOTTOM = ((0, -.016), (.06, -.06), (.15, -.12), (.26, -.16), (.40, -.17), (.462, -.160), (.48, -.128))
+
+STYLES = {
+    "wood": dict(body="#D9B07C", joint="#7A4E2D", eyes="#1A1A1A", arm=1.0, leg=1.0, joint_k=1.0, head=(1.08, 1.04, 1.15)),
+    "felt": dict(body="#C9C3B4", joint="#C9C3B4", eyes="#1A1A1A", arm=1.22, leg=1.16, joint_k=0.98, head=(1.16, 1.02, 1.16)),
+    "vinyl": dict(body="#F2F2F0", joint="#E07A3F", eyes="#1E2A33", arm=0.94, leg=0.96, joint_k=1.06, head=(1.04, 1.0, 1.12)),
+}
+TOP, SHORTS, TRIM, SHOE, SOLE = "#1E3A5F", "#1E3A5F", "#F2F2F0", "#2A2A28", "#D8D8D4"
+HULL, UNDER, DECK = "#E8E4D8", "#1E2A33", "#B9814B"
+METAL, BLACK, SEAT, LOOM, BLADE, GRIP = "#C8CCD0", "#1A1A1A", "#3E4348", "#2B2D30", "#C8102E", "#2E6B4A"
+X = (1.0, 0.0, 0.0)
+SIDES = (("Left", -1.0), ("Right", 1.0))
+
+
+def v(*p):
+    return np.array(p, float)
+
+
+def skeleton():
+    """Rest joints per side, metres, rig space."""
+    out = {}
+    for side, s in SIDES:
+        grip = v(s * (GATE[0] - GRIP_RADIUS), GATE[1] + GRIP_RADIUS * math.tan(math.radians(OAR_DROOP_DEG)), GATE[2])
+        shoulder = v(s * SHOULDER[0], SHOULDER[1], 0)
+        wrist = grip + WRIST
+        hip = v(s * HIP_HALF, HIP_Y, 0)
+        ankle = v(s * ANKLE[0], ANKLE[1], ANKLE[2])
+        out[side] = dict(
+            s=s, shoulder=shoulder, elbow=two_bone(shoulder, wrist, UPPER_ARM, FOREARM, (s * 0.8, -0.5, -0.4)),
+            wrist=wrist, grip=grip, hip=hip, ankle=ankle,
+            knee=two_bone(hip, ankle, THIGH, SHIN, (s * 0.25, 1.0, 0.0)))
+    return out
+
+
+def upright(sections):
+    """A loft up the Y axis: (y, half width, half depth[, z of its middle])."""
+    y0, y1 = sections[0][0], sections[-1][0]
+    return section_loft(v(0, y0, 0), v(0, y1, 0),
+                        [((q[0] - y0) / (y1 - y0), q[1], q[2], 0.0, -(q[3] if len(q) > 3 else 0.0)) for q in sections], X)
+
+
+def bone(a, b, t0, t1, radii, s=1.0):
+    """A turned limb along a->b between t0 and t1; radii as (t, r) over the limb."""
+    p, q = a + (b - a) * t0, a + (b - a) * t1
+    return section_loft(p, q, [((t - t0) / (t1 - t0), r, r) for t, r in radii], (s, 0, 0))
+
+
+def add(parent, shape, name, colour, coarse=False):
+    parent.add(premesh(shape, coarse=coarse), name=name, color=col(colour))
+
+
+TORSO = [(0.335, .146, .106), (0.40, .134, .098), (0.50, .143, .106, .006), (0.60, .157, .112, .008),
+         (0.68, .160, .100, .002), (0.725, .128, .074, -.004), (0.752, .064, .056, -.002)]
+
+
+def stretched(shape, kx, ky, kz):
+    from OCP.gp import gp_GTrsf
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_GTransform
+    gt = gp_GTrsf()
+    for i, k in enumerate((kx, ky, kz)):
+        gt.SetValue(i + 1, i + 1, k)
+    return cq.Shape.cast(BRepBuilderAPI_GTransform(shape.wrapped, gt, True).Shape())
+
+
+def torso_band(y0, y1, k):
+    """A slice of the shirt itself, a little larger, so it cannot dip under it."""
+    slab = cq.Workplane("XY").box(1, y1 - y0, 1).val().translate((0, (y0 + y1) / 2, 0))
+    return stretched(upright(TORSO).intersect(slab), k, 1, k)
+
+
+EGG = [(-.112, .012), (-.100, .040), (-.066, .063), (-.012, .078), (.035, .081), (.078, .067), (.102, .040), (.112, .010)]
+
+
+def head_r(y):
+    return float(np.interp(y, [q[0] for q in EGG], [q[1] for q in EGG]))
+
+
+def build_head(st, name):
+    kx, ky, kz = st["head"]
+    c = v(0, HEAD_Y, 0.012)
+    wp = cq.Workplane("XY").moveTo(0, -.114)
+    prof = wp.spline([(r, y) for y, r in EGG] + [(0, .114)], includeCurrent=True).close()
+    egg = prof.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    egg = stretched(egg, kx, ky, kz).translate(cq.Vector(*c))
+
+    def face(x, y, proud=0.0):
+        r = head_r(y / ky)
+        return c + v(x, y, kz * math.sqrt(max(r * r - (x / kx) ** 2, 0)) + proud)
+
+    parts = [("Head_Wood", egg, st["body"])]
+    if name == "vinyl":
+        # No eyes: a dark wrap-round visor, like a helmeted designer toy.
+        pts, radii = [], []
+        for a in np.linspace(-68, 68, 13):
+            r = head_r(0.012) * 1.0
+            pts.append(c + v(kx * r * math.sin(math.radians(a)), 0.012, kz * r * math.cos(math.radians(a))))
+            radii.append((0.024 * math.cos(math.radians(a) * 0.9) + .002, 0.006))
+        parts.append(("Head_Eyes", path_loft(pts, radii, (0, 1, 0)), st["eyes"]))
+    else:
+        r = .0095 if name == "wood" else .0125
+        eyes = [ellipsoid(r, r * 1.15, .005, face(sx * .031 * kx, .010)) for sx in (-1, 1)]
+        parts.append(("Head_Eyes", cb.compound(eyes), st["eyes"]))
+        nose = ellipsoid(.0105, .017, .012, face(0, -.016)) if name == "wood" else ellipsoid(.014, .012, .011, face(0, -.018))
+        parts.append(("Head_Nose_Wood", nose, st["body"]))
+    if name == "felt":
+        smile = [face(x, -.052 + 14 * x * x, .001) for x in np.linspace(-.022, .022, 7)]
+        parts.append(("Head_Mouth", path_loft(smile, [(.0022, .0022)] * 7, (0, 1, 0)), st["eyes"]))
+        seam = [c + v(kx * head_r(y) * .0, y * ky, -kz * (head_r(y) + .001)) for y in np.linspace(-.085, .070, 9)]
+        parts.append(("Head_Seam", path_loft(seam, [(.003, .002)] * 9, X), "#C9A184"))
+    # The sweatband, worn when there is no hat.
+    band = [(HEAD_Y + y, (head_r(y / ky) + .0045) * kx, (head_r(y / ky) + .0045) * kz, .012) for y in (.040, .052, .064, .074)]
+    parts.append(("Headband_Trim", upright(band), TRIM))
+    return parts
+
+
+def build_hats(st):
+    kx, ky, kz = st["head"]
+    j = dict(head=v(0, HEAD_Y + .012, 0.012), head_up=v(0, 1, 0))
+    d = dict(head_k=0.95 * max(kx, 0.97))
+    out = []
+    for hat, names in (("Cap", ("Crown", "Brim", "Button")), ("Visor", ("Band", "Brim")), ("Beanie", ("Dome", "Cuff"))):
+        sub = cq.Assembly(name=f"Hat_{hat}")
+        for shape, nm in zip(cb.build_hat(hat, d, j), names):
+            sub.add(shape, name=f"Hat_{hat}_{nm}", color=col("#1A1A1A"))
+        out.append(sub)
+    return out
+
+
+def build_shoe(ankle, s):
+    """A shoe on the foot plate: heel low, toes up toward the stern."""
+    up = v(0, .66, .75)
+    heel, toe = ankle + v(0, -.050, -.022), ankle + v(0, -.050, -.022) + up / np.linalg.norm(up) * .245
+    z = (toe - heel) / np.linalg.norm(toe - heel)
+    n = np.cross(z, v(1, 0, 0))          # out of the sole, toward the shin
+    n = n if n[1] > 0 else -n
+    sign = float(np.sign(np.dot(np.cross(z, v(s, 0, 0)), n)))
+    upper = section_loft(heel, toe, [
+        (0, .030, .034, 0, sign * .012), (.18, .036, .044, 0, sign * .018), (.5, .042, .032, 0, sign * .008),
+        (.82, .042, .023, 0, sign * .001), (1, .026, .013, 0, -sign * .004)], (s, 0, 0))
+    collar = section_loft(ankle + v(0, -.030, .004), ankle + v(0, .020, -.008), [(0, .036, .040), (1, .035, .038)], (s, 0, 0))
+    sole = section_loft(heel - n * .026 - z * .006, toe - n * .018 + z * .004, [(0, .031, .007), (.5, .045, .007), (1, .027, .006)], (s, 0, 0))
+    strap = section_loft(heel + z * .100 + n * .004, heel + z * .132 + n * .003, [(0, .0455, .0400), (1, .0460, .0360)], (s, 0, 0))
+    return cb.compound([upper, collar]), sole, strap
+
+
+def figure(name):
+    st = STYLES[name]
+    j = skeleton()
+    ak, lk, jk = st["arm"], st["leg"], st["joint_k"]
+    rower = cq.Assembly(name="Rower")
+
+    torso = cq.Assembly(name="Rower_Torso")
+    add(torso, upright([(.198, .100, .072), (.235, .142, .102), (.30, .150, .108), (.365, .138, .100), (.41, .118, .086)]), "Pelvis", SHORTS)
+    add(torso, upright(TORSO), "Torso_Spine", TOP)
+    yoke = section_loft(v(-SHOULDER[0], SHOULDER[1], 0), v(SHOULDER[0], SHOULDER[1], 0),
+                        [(0, .054, .056), (.22, .050, .066), (.5, .046, .068), (.78, .050, .066), (1, .054, .056)], (0, 1, 0))
+    add(torso, yoke, "Torso_Shoulders", TOP)
+    add(torso, torso_band(.555, .605, 1.025), "Torso_Band_Trim", TRIM, coarse=True)
+    add(torso, torso_band(.736, .7515, 1.05), "Torso_Collar_Trim", TRIM, coarse=True)
+    add(torso, cb.compound([sphere(.036 * jk, v(0, NECK_Y, 0)), upright([(.74, .030, .030), (.80, .028, .028, .006)])]), "Neck_Joint", st["joint"])
+    for nm, shape, colour in build_head(st, name):
+        add(torso, shape, nm, colour)
+    hats = cq.Assembly(name="Hat")
+    for sub in build_hats(st):
+        hats.add(sub)
+    torso.add(hats)
+    rower.add(torso)
+
+    for side, _ in SIDES:
+        q, s = j[side], j[side]["s"]
+        arm = cq.Assembly(name=f"Rower_{side}Arm")
+        sh, el, wr, gr = q["shoulder"], q["elbow"], q["wrist"], q["grip"]
+        axis = (el - sh) / np.linalg.norm(el - sh)
+        cap = sphere(.060, sh)
+        sleeve = section_loft(sh - axis * .012, sh + (el - sh) * .50, [(0, .058, .060), (.35, .058, .059), (.8, .054, .055), (1, .057, .058)], (s, 0, 0))
+        add(arm, cb.compound([cap, sleeve]), f"{side}Arm_Upper_Sleeve", TOP)
+        cuff = section_loft(sh + (el - sh) * .465, sh + (el - sh) * .515, [(0, .0585, .0595), (1, .0595, .0605)], (s, 0, 0))
+        add(arm, cuff, f"{side}Arm_Upper_Trim", TRIM, coarse=True)
+        add(arm, bone(sh, el, .30, .96, [(.30, .037 * ak), (.55, .036 * ak), (.8, .031 * ak), (.96, .026 * ak)], s), f"{side}Arm_Upper_Wood", st["body"])
+        add(arm, sphere(.0345 * ak * jk, el), f"{side}Arm_Fore_Joint", st["joint"])
+        add(arm, bone(el, wr, .06, .95, [(.06, .026 * ak), (.30, .034 * ak), (.65, .028 * ak), (.95, .020 * ak)], s), f"{side}Arm_Fore_Wood", st["body"])
+        add(arm, sphere(.0245 * ak * jk, wr), f"{side}Hand_Joint", st["joint"])
+        # A mitten folded over the handle, and a thumb under it.
+        def around(deg, r):
+            t = math.radians(deg)
+            return gr + v(0, math.sin(t), -math.cos(t)) * r
+        mitt = path_loft([wr + v(0, 0, .010), around(48, .036), around(92, .034), around(140, .033), around(190, .032), around(238, .031), around(262, .030)],
+                         [(.022, .018), (.036, .017), (.040, .015), (.040, .014), (.038, .013), (.034, .011), (.026, .006)], X)
+        thumb = path_loft([wr + v(-s * .018, -.004, .012), around(-14, .034) + v(-s * .030, 0, 0), around(-55, .031) + v(-s * .028, 0, 0), around(-86, .030) + v(-s * .024, 0, 0)],
+                          [(.013, .012), (.013, .011), (.012, .010), (.007, .005)], X)
+        add(arm, cb.compound([mitt, thumb]), f"{side}Hand_Wood", st["body"])
+        rower.add(arm)
+
+        leg = cq.Assembly(name=f"Rower_{side}Leg")
+        hip, kn, an = q["hip"], q["knee"], q["ankle"]
+        thigh_axis = (kn - hip) / np.linalg.norm(kn - hip)
+        short = section_loft(hip - thigh_axis * .03, hip + (kn - hip) * .58, [(0, .066, .074), (.2, .078, .084), (.6, .074, .078), (.92, .070, .073), (1, .073, .076)], (s, 0, 0))
+        add(leg, short, f"{side}Thigh", SHORTS)
+        add(leg, bone(hip, kn, .35, .95, [(.35, .056 * lk), (.6, .053 * lk), (.8, .045 * lk), (.95, .036 * lk)], s), f"{side}Thigh_Wood", st["body"])
+        add(leg, sphere(.0475 * lk * jk, kn), f"{side}Knee_Joint", st["joint"])
+        add(leg, bone(kn, an, .07, .97, [(.07, .035 * lk), (.30, .047 * lk), (.55, .041 * lk), (.8, .031 * lk), (.97, .026 * lk)], s), f"{side}Shin_Wood", st["body"])
+        add(leg, bone(kn, an, .74, .97, [(.74, .0375 * lk), (.80, .0350 * lk), (.97, .0315 * lk)], s), f"{side}Shin_Trim", TRIM, coarse=True)
+        shoe, sole, strap = build_shoe(an, s)
+        add(leg, shoe, f"{side}Foot", SHOE)
+        add(leg, sole, f"{side}Foot_Sole", SOLE, coarse=True)
+        add(leg, strap, f"{side}Foot_Trim", TRIM, coarse=True)
+        rower.add(leg)
+    return rower
+
+
+# --- the scull ---------------------------------------------------------------
+HALF_LENGTH = 4.10
+SHEER_Y = 0.085
+
+
+def half_beam(z):
+    return max(.140 * (1 - abs(z / HALF_LENGTH) ** 2.3) ** .85, .010)
+
+
+def keel_y(z):
+    return -.112 + .080 * abs(z / HALF_LENGTH) ** 2.6
+
+
+def loft_wires(make):
+    zs = [-4.10, -4.0, -3.7, -3.2, -2.5, -1.7, -.85, 0, .85, 1.7, 2.5, 3.2, 3.7, 4.0, 4.10]
+    return cq.Solid.makeLoft([make(z) for z in zs], False)
+
+
+def hull_wire(z):
+    b, k = half_beam(z), keel_y(z)
+    side = [(b * .985, SHEER_Y), (b, SHEER_Y * .45), (b * .93, k * .18), (b * .62, k * .74), (0, k)]
+    pts = [cq.Vector(x, y, z) for x, y in side] + [cq.Vector(-x, y, z) for x, y in reversed(side[:-1])]
+    return cq.Wire.assembleEdges([cq.Edge.makeSpline(pts), cq.Edge.makeLine(pts[-1], pts[0])])
+
+
+def deck_wire(z):
+    b = half_beam(z) * .985
+    crown = SHEER_Y + .004 + .026 * b / .14
+    a, m, c = cq.Vector(b, SHEER_Y, z), cq.Vector(0, crown, z), cq.Vector(-b, SHEER_Y, z)
+    return cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(a, m, c), cq.Edge.makeLine(c, a)])
+
+
+def slab(y0, y1):
+    return cq.Workplane("XY").box(1, y1 - y0, 9).val().translate((0, (y0 + y1) / 2, 0))
+
+
+def well(hw, z0, z1, y0, y1, r):
+    """A cockpit-shaped prism: square at the stern, drawn to a point toward the bow."""
+    return (cq.Workplane("XZ", origin=(0, y1, 0)).moveTo(-hw, z1).lineTo(hw, z1).lineTo(hw, z0 + .18).lineTo(.02, z0)
+            .lineTo(-.02, z0).lineTo(-hw, z0 + .18).close().extrude(y1 - y0).edges("|Y").fillet(r).val())
+
+
+def box(w, h, d, c):
+    return cq.Workplane("XY").box(w, h, d).val().translate(tuple(float(q) for q in c))
+
+
+def strut(a, b, r):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    length = float(np.linalg.norm(b - a))
+    return cq.Solid.makeCylinder(r, length, cq.Vector(*a), cq.Vector(*((b - a) / length)))
+
+
+def blade(s):
+    """The spoon: the hatchet outline, bent toward the drive face (the stern)."""
+    wires = []
+    for u in (0, .03, .06, .12, .18, .26, .34, .41, .455, .472, .48):
+        top = float(np.interp(u, *zip(*BLADE_TOP)))
+        low = float(np.interp(u, *zip(*BLADE_BOTTOM)))
+        x = s * (OAR_OUTBOARD - BLADE_LENGTH + u)
+        t = .0065 - .003 * u / BLADE_LENGTH
+        z = .050 * (u / BLADE_LENGTH) ** 2
+        # The edges reach further toward the drive face than the middle: a spoon, not a plate.
+        mid, cup = (top + low) / 2, .016 * min(1, u / .2)
+        rows = [(top, cup), (mid, 0), (low, cup)]
+        pts = [cq.Vector(x, y, z + c + t) for y, c in rows] + [cq.Vector(x, y, z + c - t) for y, c in reversed(rows)]
+        wires.append(cq.Wire.makePolygon(pts + [pts[0]]))
+    return cq.Solid.makeLoft(wires, True)
+
+
+def oar(side, s):
+    a = cq.Assembly(name=f"{side}Oar")
+    ax = lambda x: v(s * x, 0, 0)
+    add(a, section_loft(ax(-.66), ax(OAR_OUTBOARD - BLADE_LENGTH * .72), [(0, .0175, .0175), (.35, .0185, .0185), (.8, .0150, .0150), (1, .0105, .0105)], (0, 1, 0)), f"{side}Oar_Shaft", LOOM)
+    add(a, section_loft(ax(-OAR_INBOARD), ax(-.65), [(0, .0180, .0180), (.5, .0190, .0190), (1, .0185, .0185)], (0, 1, 0)), f"{side}Oar_Grip", GRIP)
+    a.add(blade(s), name=f"{side}Oar_Blade", color=col(BLADE))
+    a.add(cb.compound([strut(ax(-.10), ax(.16), .0225), strut(ax(-.040), ax(-.026), .036)]), name=f"{side}Oar_Collar", color=col(BLACK))
+    # The gate turns with the oar but does not feather with it.
+    parts = [box(.045, .010, .058, (0, -.030, 0)), box(.045, .010, .058, (0, .032, 0)), box(.045, .066, .009, (0, .001, .027)), box(.045, .066, .009, (0, .001, -.027))]
+    a.add(cb.compound(parts), name=f"{side}Oar_Gate", color=col(BLACK))
+    return a
+
+
+def scull():
+    a = cq.Assembly(name="scull")
+    hull = loft_wires(hull_wire)
+    opening = well(.108, -.86, 1.17, .012, .20, .012)
+    flank = hull.intersect(slab(-.045, .2)).cut(opening)
+    a.add(flank, name="Hull", color=col(HULL))
+    a.add(hull.intersect(slab(-.3, -.045)), name="Hull_Underside", color=col(UNDER))
+    band = hull.intersect(slab(.050, .064))
+    a.add(stretched(band, 1.02, 1, 1), name="Sheer_Trim", color=col(TRIM))
+    a.add(loft_wires(deck_wire).cut(opening), name="Deck", color=col(DECK))
+    a.add(well(.107, -.85, 1.165, .006, .018, .010), name="Cockpit", color=col("#7A4E2D"))
+    # The slide deck, its tracks, and the rolling seat.
+    a.add(box(.17, .100, .98, (0, .064, .07)), name="SlideDeck", color=col(DECK))
+    for side, sx in (("L", -.075), ("R", .075)):
+        a.add(box(.016, .012, .90, (sx, .120, .09)), name=f"Track_{side}", color=col(METAL))
+    seat = cq.Assembly(name="Seat")
+    pan = cq.Workplane("XZ", origin=(0, .196, 0)).rect(.27, .22).extrude(.024).edges("|Y").fillet(.05).edges("<Y or >Y").fillet(.007).val()
+    for sx in (-1, 1):
+        pan = pan.cut(ellipsoid(.042, .009, .046, (sx * .058, .197, -.012)))
+    add(seat, pan, "Seat_Pan", SEAT)
+    seat.add(cb.compound([box(.19, .012, .020, (0, .160, z)) for z in (-.07, .07)] + [strut((sx - .006, .139, z), (sx + .006, .139, z), .014) for sx in (-.075, .075) for z in (-.07, .07)]),
+             name="Seat_Carriage", color=col(BLACK))
+    a.add(seat)
+    # The foot plate under the shoes, on two bars.
+    d = v(0, .66, .75) / math.hypot(.66, .75)
+    n = v(0, .75, -.66) / math.hypot(.66, .75)
+    c = v(0, ANKLE[1] - .050, ANKLE[2] - .022) + d * .115 - n * .037
+    a.add(box(.235, .010, .270, (0, 0, 0)).rotate((0, 0, 0), (1, 0, 0), -math.degrees(math.atan2(.66, .75))).translate(tuple(c)), name="FootStretcher", color=col(BLACK))
+    a.add(cb.compound([strut((sx, .088, .80), (sx, .190, .925), .006) for sx in (-.112, .112)]), name="Stretcher_Bars", color=col(METAL))
+    # The splashboard, a V on the bow deck ahead of the cockpit.
+    wings = []
+    for s in (-1, 1):
+        wings.append(section_loft(v(0, .130, -1.02), v(s * .124, .110, -.66), [(0, .004, .030), (1, .004, .016)], (0, 0, 1)))
+    a.add(cb.compound(wings), name="Splashboard_Trim", color=col(TRIM))
+    a.add(cq.Workplane("XY").sphere(.024).val().translate((0, .060, -4.11)), name="BowBall", color=col("#F2F2F0"))
+    a.add(box(.004, .10, .14, (0, -.135, 2.6)), name="Fin", color=col(BLACK))
+
+    gx, gy, gz = GATE
+    for side, s in SIDES:
+        rig = cq.Assembly(name=f"{side}Rigger")
+        wing = [v(s * gx, gy - .062, gz), v(s * .74, gy - .070, gz - .13), v(s * .58, gy - .086, gz - .42), v(s * .34, gy - .112, -.32), v(s * .14, gy - .124, -.435), v(0, gy - .126, -.45)]
+        add(rig, path_loft(wing, [(.014, .010), (.018, .011), (.022, .011), (.024, .011), (.026, .012), (.026, .012)], (0, 0, 1)), f"{side}Rig_Stay1", METAL)
+        feet = [strut(v(s * .100, .205, -.43), v(s * .124, .088, -.47), .009), strut(v(s * .16, .212, -.41), v(s * .128, .088, -.33), .009)]
+        rig.add(cb.compound(feet), name=f"{side}Rig_Stay2", color=col(METAL))
+        rig.add(strut(v(s * gx, gy - .064, gz), v(s * .128, .090, .74), .007), name=f"{side}Rig_Stay3", color=col(METAL))
+        rig.add(cb.compound([strut(v(s * gx, gy - .075, gz), v(s * gx, gy - .034, gz), .013), strut(v(s * (gx + .030), gy - .045, gz), v(s * (gx + .030), gy + .055, gz), .006)]), name=f"{side}Gate", color=col(METAL))
+        a.add(rig)
+        o = oar(side, s)
+        o.loc = cq.Location(cq.Vector(s * gx, gy, gz), cq.Vector(0, 0, 1), -s * OAR_DROOP_DEG)
+        a.add(o)
+    return a
+
+
+def export(style, out):
+    boat = scull()
+    boat.add(figure(style))
+    root = cq.Assembly(name="scull_root")
+    root.add(boat, loc=cq.Location(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 90) * cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 180))
+    glb = out / f"scull-puppet-{style}.glb"
+    root.export(str(glb), tolerance=.02, angularTolerance=.35)
+    print(f"{glb}: {glb.stat().st_size / 1024:.0f} KB")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    parser.add_argument("out")
+    parser.add_argument("--style", choices=(*STYLES, "all"), default="all")
+    parser.add_argument("--joints", action="store_true", help="print the rest joints puppetRig.ts mirrors, and stop")
+    args = parser.parse_args()
+    if args.joints:
+        for side, q in skeleton().items():
+            print(side, {k: [round(float(x), 5) for x in p] for k, p in q.items() if k != "s"})
+        return
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for style in STYLES if args.style == "all" else (args.style,):
+        export(style, out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 9874092,
+  "totalBytes": 10743836,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -9630,6 +9630,57 @@
         "path": "assets/boat/scull-male.lod0_hq.glb",
         "bytes": 674916,
         "triangles": 141924
+      }
+    },
+    "scull-puppet-felt": {
+      "path": "assets/boat/scull-puppet-felt.glb",
+      "bytes": 299272,
+      "triangles": 39720,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.0028,
+        "maxX": 0.0028,
+        "minZ": -0.0041,
+        "maxZ": 0.0041,
+        "extentX": 0.0055,
+        "extentZ": 0.0082,
+        "radius": 0.0041,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "scull-puppet-vinyl": {
+      "path": "assets/boat/scull-puppet-vinyl.glb",
+      "bytes": 283008,
+      "triangles": 37706,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.0028,
+        "maxX": 0.0028,
+        "minZ": -0.0041,
+        "maxZ": 0.0041,
+        "extentX": 0.0055,
+        "extentZ": 0.0082,
+        "radius": 0.0041,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "scull-puppet-wood": {
+      "path": "assets/boat/scull-puppet-wood.glb",
+      "bytes": 287464,
+      "triangles": 38258,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.0028,
+        "maxX": 0.0028,
+        "minZ": -0.0041,
+        "maxZ": 0.0041,
+        "extentX": 0.0055,
+        "extentZ": 0.0082,
+        "radius": 0.0041,
+        "centreX": 0,
+        "centreZ": 0
       }
     },
     "scull": {

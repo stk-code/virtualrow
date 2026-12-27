@@ -813,7 +813,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
   });
 
   it('town-furniture: lights a lamp post lantern (uv.z -1) with the hour\'s dusk glow, and nothing else', () => {
-    expect(sceneryMeshWgsl).toContain('if (in.uv.z < -0.5) {');
+    expect(sceneryMeshWgsl).toContain('if (in.uv.z < -0.5 && in.uv.z > -1.5) {');
     expect(sceneryMeshWgsl).toContain('lit = lit + LAMP_LIGHT * vegetation.y * LAMP_GLOW;');
   });
 
@@ -1572,8 +1572,8 @@ describe('kit grass (bank-detail on kit ground)', () => {
 
 describe('gelcoat hull (scenery-pbr)', () => {
   it('gives a gloss vertex (uv.z < 0) a sharp highlight and a Fresnel reflection, behind SCENERY_PBR', () => {
-    expect(sceneryMeshWgsl).toContain('let gloss = in.uv.z < -0.5;');
-    expect(sceneryMeshWgsl).toContain('let rough = select(select(0.7, 0.08, isWindow), GLOSS_ROUGHNESS, gloss);');
+    expect(sceneryMeshWgsl).toContain('let gloss = in.uv.z < -0.5 && in.uv.z > -2.5;');
+    expect(sceneryMeshWgsl).toMatch(/let rough = select\(.*0\.08, isWindow\), GLOSS_ROUGHNESS, gloss\);/);
     const at = sceneryMeshWgsl.indexOf('if (SCENERY_PBR && gloss)');
     expect(at).toBeGreaterThan(0);
     expect(sceneryMeshWgsl.slice(at, at + 600)).toContain('skyColourToward(r)');

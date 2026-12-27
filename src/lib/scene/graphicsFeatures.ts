@@ -768,6 +768,36 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A racing shell\'s faint, short wake instead of a white foam trail like a launch\'s',
   },
+  'puppet-rower': {
+    minTier: 'basic',
+    phase: 4,
+    status: 'experimental',
+    summary: 'A jointed wooden figure in rowing kit rows a cedar-decked shell: full slide, 98 degrees of oar, hands on the handles, blades that square, bury, lift and feather',
+  },
+  'puppet-felt': {
+    minTier: 'basic',
+    phase: 4,
+    status: 'experimental',
+    summary: 'Alternative to `puppet-rower`: the same figure sewn from felt',
+  },
+  'puppet-vinyl': {
+    minTier: 'basic',
+    phase: 4,
+    status: 'experimental',
+    summary: 'Alternative to `puppet-rower`: the same figure as a moulded vinyl toy with a visor',
+  },
+  'boat-float': {
+    minTier: 'basic',
+    phase: 4,
+    status: 'experimental',
+    summary: 'The hull heaves, pitches and rocks with the crew sliding in it, and rocks gently at rest',
+  },
+  'oar-water': {
+    minTier: 'basic',
+    phase: 4,
+    status: 'experimental',
+    summary: 'Splashes and puddles start where the blades enter and leave the water, not abeam of the seat',
+  },
   'boat-waterline': {
     minTier: 'low',
     phase: 4,

@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decodeModelGlb } from '../../../scenery/glbDecodeWorker';
 import type { GlbPrimitive } from '../../../scenery/glbLoader';
-import { bladeUvs, carbonUvs, scullPartUvs, UV_BLADE, UV_CARBON, UV_GLOSS } from '../scullSurfaceUvs';
+import { bladeUvs, carbonUvs, grainUvs, puppetSurfaceCode, scullPartUvs, UV_BLADE, UV_CARBON, UV_CLOTH, UV_GLOSS, UV_VINYL, UV_WOOD } from '../scullSurfaceUvs';
+import { LAMP_GLASS_CODE } from '../../engine/sceneryMeshBuffers';
+import { classifyPaintSlot, isCrewNodeVisible, DEFAULT_CREW_PALETTE } from '../crewPalette';
 
 const load = async (file: string): Promise<GlbPrimitive[]> =>
   (await decodeModelGlb(new Uint8Array(readFileSync(join(process.cwd(), 'public/assets/boat', file))), true)).primitives;
@@ -99,5 +101,42 @@ describe('scull part coordinates: which rule each part takes', () => {
     // A blade without its gate, or a part without a node matrix, stays flat.
     expect(scullPartUvs({ slot: 'oarBlade', positions, nodeWorld: node })).toBeUndefined();
     expect(scullPartUvs({ slot: 'hull', positions })).toBeUndefined();
+  });
+});
+
+describe('the puppet scull\u2019s surfaces', () => {
+  it('no scull surface shares the street lamp\u2019s glow code', () => {
+    for (const code of [UV_BLADE, UV_CARBON, UV_GLOSS, UV_WOOD, UV_CLOTH, UV_VINYL]) expect(code).not.toBe(LAMP_GLASS_CODE);
+  });
+
+  it('body, joints and clothes read as what they are made of', () => {
+    expect(puppetSurfaceCode('Head_Wood', 'wood')).toBe(UV_WOOD);
+    expect(puppetSurfaceCode('LeftKnee_Joint', 'felt')).toBe(UV_CLOTH);
+    expect(puppetSurfaceCode('LeftHand_Wood', 'vinyl')).toBe(UV_VINYL);
+    expect(puppetSurfaceCode('Torso_Spine', 'wood')).toBe(UV_CLOTH);
+    expect(puppetSurfaceCode('Deck', 'vinyl')).toBe(UV_WOOD);
+    expect(puppetSurfaceCode('LeftOar_Shaft', 'wood')).toBeNull();
+  });
+
+  it('grain runs along a part, whichever way the part lies', () => {
+    const rod = new Float32Array([0, 0, 0, 0.01, 0, 0, 0, 1, 0, 0.01, 1, 0, 0, 2, 0, 0.01, 2, 0]);
+    const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const uv = grainUvs(rod, identity, UV_WOOD);
+    expect(Math.abs(uv[12]! - uv[0]!)).toBeCloseTo(2, 3);
+    expect(uv[2]).toBe(UV_WOOD);
+  });
+
+  it('the picker\u2019s slots reach the puppet', () => {
+    expect(classifyPaintSlot('Head_Wood')).toBe('body');
+    expect(classifyPaintSlot('LeftElbow_Joint')).toBe('joints');
+    expect(classifyPaintSlot('Torso_Band_Trim')).toBe('trim');
+    expect(classifyPaintSlot('RightArm_Upper_Sleeve')).toBe('top');
+    expect(classifyPaintSlot('Pelvis')).toBe('shorts');
+    expect(classifyPaintSlot('LeftThigh')).toBe('shorts');
+  });
+
+  it('a hat takes the sweatband\u2019s place', () => {
+    expect(isCrewNodeVisible('Headband_Trim', { ...DEFAULT_CREW_PALETTE, hatStyle: 'none' })).toBe(true);
+    expect(isCrewNodeVisible('Headband_Trim', { ...DEFAULT_CREW_PALETTE, hatStyle: 'cap' })).toBe(false);
   });
 });

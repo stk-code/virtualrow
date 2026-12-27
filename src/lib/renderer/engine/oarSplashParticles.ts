@@ -213,6 +213,8 @@ export const updateOarSplash = (
   strokePhase: number,
   isPlaying: boolean,
   dt: number,
+  /** `oar-water` — where the spoons are; absent bursts abeam of the hull's middle. */
+  blades?: Readonly<OarDripTips> | undefined,
 ): void => {
   ageAll(state, dt);
   if (!isPlaying) {
@@ -233,8 +235,8 @@ export const updateOarSplash = (
     const portBladeZ = boatWorldZ - starboardZ * OAR_SPLASH_LATERAL_OFFSET_METRES;
     const stbdBladeX = boatWorldX + starboardX * OAR_SPLASH_LATERAL_OFFSET_METRES;
     const stbdBladeZ = boatWorldZ + starboardZ * OAR_SPLASH_LATERAL_OFFSET_METRES;
-    burstAt(state, portBladeX, portBladeZ, port);
-    burstAt(state, stbdBladeX, stbdBladeZ, stbd);
+    burstAt(state, blades?.portX ?? portBladeX, blades?.portZ ?? portBladeZ, port);
+    burstAt(state, blades?.stbdX ?? stbdBladeX, blades?.stbdZ ?? stbdBladeZ, stbd);
   }
   state.lastPhase = strokePhase;
 };
@@ -298,6 +300,7 @@ export const updateOarDrips = (
   strokeAmp: number,
   enabled: boolean,
   dt: number,
+  height = bladeHeightMeters(warpedPhase),
 ): void => {
   if (!enabled || strokeAmp <= 0 || !(dt > 0)) {
     state.dripAccumSec = 0;
@@ -310,7 +313,6 @@ export const updateOarDrips = (
     state.dripAccumSec = 0;
     return;
   }
-  const height = bladeHeightMeters(warpedPhase);
   // Only drip while the blade is actually above water — the extraction
   // ramp and the drop-in before the catch both cross through zero.
   if (height <= 0) {

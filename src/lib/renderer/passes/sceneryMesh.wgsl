@@ -76,6 +76,16 @@ const WINDOW_B_OVER_G = 4.5;
 const WINDOW_B_OVER_R = 10.0;
 const GLASS_REFLECT_MIN = 0.3;
 // `town-furniture` — a lit lantern's colour and its strength against the dusk glow.
+// `puppet-rower` — value noise for the grain of the figure's timber and cloth.
+fn crewHash(p: vec2<f32>) -> f32 {
+  return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453);
+}
+fn crewNoise(p: vec2<f32>) -> f32 {
+  let i = floor(p);
+  let f = fract(p);
+  let u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(crewHash(i), crewHash(i + vec2<f32>(1.0, 0.0)), u.x), mix(crewHash(i + vec2<f32>(0.0, 1.0)), crewHash(i + vec2<f32>(1.0, 1.0)), u.x), u.y);
+}
 const LAMP_LIGHT: vec3<f32> = vec3<f32>(1.0, 0.82, 0.5);
 const LAMP_GLOW: f32 = 1.6;
 // The dusk glow by room: the cell size, metres, and the share lit.
@@ -273,6 +283,22 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let k = 0.22 * clamp(1.0 - in.worldDist / 6.0, 0.0, 1.0);
     albedo = albedo * select(1.0 - k, 1.0 + k, twill);
   }
+  // `puppet-rower` — wood grain (uv.z -3) and cloth (-4), uv.xy metres along
+  // and across the part. Both fade before they can shimmer.
+  if (in.uv.z < -2.5 && in.uv.z > -4.5) {
+    let near = 1.0 - smoothstep(7.0, 22.0, in.worldDist);
+    if (in.uv.z > -3.5) {
+      let ring = crewNoise(vec2<f32>(in.uv.x * 3.0, in.uv.y * 55.0));
+      let vein = crewNoise(vec2<f32>(in.uv.x * 9.0 + 31.0, in.uv.y * 170.0));
+      let figure = ring * 0.65 + vein * 0.35;
+      albedo = albedo * mix(vec3<f32>(1.0), mix(vec3<f32>(0.70, 0.62, 0.54), vec3<f32>(1.14, 1.12, 1.08), figure), near);
+    } else {
+      let fold = crewNoise(in.uv.xy * vec2<f32>(9.0, 26.0));
+      let thread = crewNoise(in.uv.xy * 420.0);
+      let closeUp = 1.0 - smoothstep(2.0, 5.0, in.worldDist);
+      albedo = albedo * (1.0 + near * 0.22 * (fold - 0.5) + closeUp * 0.35 * (thread - 0.5));
+    }
+  }
   // #1194 FR5 — a kit building or masonry bridge (paint.w > 0; a blade's
   // paint.x is 0 here) wears the material atlas as detail on its own
   // colour: walls by a side projection, the roof (faces up) from above.
@@ -453,12 +479,25 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // `scenery-pbr` — a scull hull's gelcoat (uv.z -1): it mirrors the sky,
   // or the water below the horizon, by Schlick Fresnel, so the white shell
   // takes the day's colours along its flanks instead of reading as paper.
-  let gloss = in.uv.z < -0.5;
+  let gloss = in.uv.z < -0.5 && in.uv.z > -2.5;
+  let satin = in.uv.z < -4.5;
+  let cloth = in.uv.z < -3.5 && !satin;
+  let timber = in.uv.z < -2.5 && in.uv.z > -3.5;
   if (SCENERY_PBR && gloss) {
     let r = reflect(-v, n);
     let env = select(skyColourToward(r), GLOSS_WATER, r.y < 0.0) * lighting.ambient.rgb;
     let fresnel = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
     lit = mix(lit, env, clamp(GLOSS_REFLECT_MIN + fresnel, 0.0, GLOSS_REFLECT_MAX));
+  }
+  // `puppet-rower` — cloth lifts toward its edges where the nap catches the
+  // sky; moulded vinyl takes a thin reflection there instead.
+  if (cloth) {
+    lit = lit + albedo * shade * 0.45 * pow(1.0 - nDotV, 3.0);
+  }
+  if (SCENERY_PBR && satin) {
+    let r = reflect(-v, n);
+    let env = select(skyColourToward(r), GLOSS_WATER, r.y < 0.0) * lighting.ambient.rgb;
+    lit = mix(lit, env, 0.03 + 0.45 * pow(1.0 - nDotV, 5.0));
   }
   if (SCENERY_PBR && isWindow) {
     let r = reflect(-v, n);
@@ -503,8 +542,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   }
   // `town-furniture` — a lamp post's lantern glass (the decoder codes it
   // uv.z −1, `markLampGlass`) lights with the hour's window glow: dark at
-  // midday, a warm lamp at dusk. No other kit vertex carries a negative code.
-  if (in.uv.z < -0.5) {
+  // midday, a warm lamp at dusk. The scull's codes run from −2 down.
+  if (in.uv.z < -0.5 && in.uv.z > -1.5) {
     lit = lit + LAMP_LIGHT * vegetation.y * LAMP_GLOW;
   }
   // #1185 — a bare winter crown is twigs: no cool shade tint or sky rim,
@@ -524,7 +563,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(0.7, 0.08, isWindow), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(select(select(0.7, 0.92, cloth), 0.42, timber || satin), 0.08, isWindow), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;
