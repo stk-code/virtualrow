@@ -485,6 +485,36 @@ boat on it. That is a large engine feature for a ±0.27 m swell that adds
 little over the waves the shading already draws. Recommended instead:
 graduate `water-flat-strip` once art direction accepts losing the tilt.
 
+#### The puppet crew, the boat afloat and the blades' water (2026-12-27)
+
+| Flag | What |
+|---|---|
+| `puppet-rower` | A jointed figure rows a cedar-decked shell; the rower chooses who (below) |
+| `boat-float` | The hull lies in the water, heaves, pitches and rocks with the crew sliding in it |
+| `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
+| `puppet-felt`, `puppet-vinyl` | Material proposals: the same figure sewn from felt, or moulded in vinyl |
+
+The first crews slid 9 cm, swung the oars through 55 degrees and never
+feathered or cleared the water. `plan/puppetRig.ts` rows a 43 cm slide and 98
+degrees of oar, with the hands on the handles all the way; the blade squares,
+buries, lifts and feathers (`plan/oarBlade.ts`). `scripts/build_puppet.py`
+makes every figure on one skeleton, so they share the stroke, the kit and the
+picker's slots.
+
+**Who rows** is the `figure` of the appearance preference:
+
+- `wood` (the default): an artist's lay figure with ball joints, no sex, no hair.
+- `neutral`, `female`, `male`: carved from the same timbers, with a face, hands
+  with fingers and four hairstyles. They differ in build, jaw and brows only.
+
+A man or woman meets both in the fleet and among live rowers; with the wooden
+or the neutral figure everyone rows as that one. Live rowers' frames do not
+carry timber, trim or figure, so the first two are seeded from who they are.
+
+**Colours**: cloth tones beside the flag colours, eight timbers with matching
+joints, a trim colour through kit and boat, and eight matching kits that set
+everything at once (`scene/appearanceKits.ts`).
+
 ### Phase 5: Textured kit, ongoing
 
 | Flag | What |

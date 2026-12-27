@@ -120,7 +120,11 @@ The grounded-natural look is a PBR scene, so every GLB complies with:
 
 ### Crew and boat
 
-- Crew materials use the vegetationPalette.ts shading idiom only for their
+- With `puppet-rower` the crew is a carved, jointed puppet of one of eight
+  timbers in cloth kit, never a realistic person: the wooden figure by default,
+  or a neutral, female or male one with a face and hair. Grain and weave are
+  procedural and fade with distance; the joints of the wooden figure show.
+- The first crews' materials use the vegetationPalette.ts shading idiom only for their
   outfit textiles. Skin uses the HD rower's authored PBR; no flat kit
   colours for human skin.
 - Boat materials sit in the `boat` palette (15 swatches today, all within
