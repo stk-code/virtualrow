@@ -780,6 +780,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: "Where the map has no buildings, the bank's regional buildings stand in frontages of three, side by side, a third as often: a hamlet or a street end, not a lone house in a field",
   },
+  'footprint-fit': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: "An OSM building's box fits its outline on a tilted street grid, instead of being mirrored past it into the house next door",
+  },
   'window-curtains': {
     minTier: 'low',
     phase: 3,

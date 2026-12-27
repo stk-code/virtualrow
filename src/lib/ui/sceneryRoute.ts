@@ -29,6 +29,7 @@
  * the scenery instancing (the engine mounts an empty scenery pass for an empty
  * `pools`, which is what it already does on the fallback route).
  */
+import { fitFootprint, trimOverlaps } from '../scenery/footprintFit';
 import { climateOverride, groundDrynessFor, regionalTreeIds, treeClimateFor, type TreeClimate } from '../scenery/treeClimate';
 import { regionalReedAt } from '../scenery/regionalReeds';
 import { marginVariantId } from '../scenery/marginVariants';
@@ -341,9 +342,10 @@ const DEFAULT_OSM_BUILDING_HEIGHT_M = 6;
 /** Minimum footprint area in m² to be worth drawing as a prism. */
 const MIN_OSM_BUILDING_FOOTPRINT_M2 = 4;
 
-const osmBuildingToSpec = (
+export const osmBuildingToSpec = (
   osm: OsmBuilding,
   origin: { lat: number; lng: number },
+  fit = false,
 ): BuildingSpec | null => {
   if (!osm.footprint || osm.footprint.length < 3) return null;
   // Project every vertex to scene XZ first so both the oriented size + yaw
@@ -365,24 +367,34 @@ const osmBuildingToSpec = (
     if (sceneZ > maxZ) maxZ = sceneZ;
   }
   if (!Number.isFinite(minX) || points.length < 3) return null;
-  const centreX = (minX + maxX) / 2;
-  const centreZ = (minZ + maxZ) / 2;
+  let centreX = (minX + maxX) / 2;
+  let centreZ = (minZ + maxZ) / 2;
   // Oriented half-size: rotate the polygon by -yaw and read the extent on
   // each axis. For a rectangular footprint this recovers the authored
   // half-width and half-depth rather than the AABB's, so the kit's rectangle
   // is stretched to the real one even on a tilted street grid.
-  const yaw = longAxisYaw(points);
+  let yaw = longAxisYaw(points);
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
   let halfWidth = 0;
   let halfDepth = 0;
-  for (const [x, z] of points) {
-    const dx = x - centreX;
-    const dz = z - centreZ;
-    const u = cos * dx + sin * dz;
-    const v = -sin * dx + cos * dz;
-    if (Math.abs(u) > halfWidth) halfWidth = Math.abs(u);
-    if (Math.abs(v) > halfDepth) halfDepth = Math.abs(v);
+  if (fit) {
+    // `footprint-fit` — the outline's own box, not one mirrored about the AABB's centre.
+    const box = fitFootprint(points);
+    yaw = box.yaw;
+    centreX = box.x;
+    centreZ = box.z;
+    halfWidth = box.halfWidth;
+    halfDepth = box.halfDepth;
+  } else {
+    for (const [x, z] of points) {
+      const dx = x - centreX;
+      const dz = z - centreZ;
+      const u = cos * dx + sin * dz;
+      const v = -sin * dx + cos * dz;
+      if (Math.abs(u) > halfWidth) halfWidth = Math.abs(u);
+      if (Math.abs(v) > halfDepth) halfDepth = Math.abs(v);
+    }
   }
   if (halfWidth * halfDepth * 4 < MIN_OSM_BUILDING_FOOTPRINT_M2) return null;
   return {
@@ -510,6 +522,8 @@ export interface EngineRouteOptions {
   roofClutter?: boolean;
   /** `town-aprons` — town buildings on a paved apron (`scenery/townAprons.ts`). */
   townAprons?: boolean;
+  /** `footprint-fit` — an OSM outline's box fitted to it, not mirrored about its AABB centre (`scenery/footprintFit.ts`). */
+  footprintFit?: boolean;
   /** `regional-reeds` — the waterline fringe by climate: cane, cattail, papyrus, tussock (`scenery/regionalReeds.ts`). */
   regionalReeds?: boolean;
   /** `garden-boundaries` — a hedge, fence or wall between each riverside home and the water (`scenery/gardenBoundaries.ts`). */
@@ -713,9 +727,11 @@ export function* engineRouteSteps(
     enrichmentBuildingsFrom = buildings.length;
     if (origin && layoutEnrichment?.buildings?.length) {
       for (const osm of layoutEnrichment.buildings) {
-        const spec = osmBuildingToSpec(osm, origin);
+        const spec = osmBuildingToSpec(osm, origin, options.footprintFit === true);
         if (spec) buildings.push(spec);
       }
+      // `footprint-fit` — no OSM building standing inside its neighbour.
+      if (options.footprintFit === true) buildings = [...buildings.slice(0, enrichmentBuildingsFrom), ...trimOverlaps(buildings.slice(enrichmentBuildingsFrom))];
     }
 
     // GLB scenery (bank-edge, scatter, buildings, trees, landform, backdrop,
@@ -1076,6 +1092,7 @@ export function* engineRouteSteps(
           maxSkylines: caps.maxSkylineInstances,
           maxLandmarks: caps.maxLandmarks,
           landmarkKit: options.landmarkKit === true,
+          footprintFit: options.footprintFit === true,
         })
       : null;
   if (built) {

@@ -21,6 +21,7 @@ import type {
   ScenePoint,
 } from '../adapters/landscapeService';
 import { LANDSCAPE_REACH_M } from '../adapters/landscapeArea';
+import { fitFootprint, trimOverlaps } from './footprintFit';
 import { LandCoverClass, classAt, type LandCoverMask } from './landCoverMask';
 import { heightAt, landformSurfaceAt, type ReliefPlacement } from './horizonRelief';
 import { nearestOnCourse, signedArea, stripsOnFacingEdges } from './treelinePlan';
@@ -173,6 +174,8 @@ export interface BuiltFormInput {
   maxLandmarks: number;
   /** `landmark-kit` — chimneys and masts from their own kit models ({@link LANDMARK_KIT_MODELS}). */
   landmarkKit?: boolean;
+  /** `footprint-fit` — each outline's own turned box, overlaps trimmed (`footprintFit.ts`). */
+  footprintFit?: boolean;
 }
 
 const profileFor = (kind: string): BuildingProfile =>
@@ -200,7 +203,7 @@ const insideRing = (ring: readonly ScenePoint[], x: number, z: number): boolean 
 };
 
 /** FR1 — a footprint as the engine's prism, with its plan area; null when too small. */
-export const footprintToSpec = (fp: BuiltFootprint): { spec: BuildingSpec; areaM2: number } | null => {
+export const footprintToSpec = (fp: BuiltFootprint, fit = false): { spec: BuildingSpec; areaM2: number } | null => {
   const open = openRing(fp.points);
   if (open.length < 3) return null;
   let minX = Infinity;
@@ -215,6 +218,21 @@ export const footprintToSpec = (fp: BuiltFootprint): { spec: BuildingSpec; areaM
   }
   const areaM2 = Math.abs(signedArea(open));
   if (areaM2 < MIN_FOOTPRINT_M2) return null;
+  if (fit) {
+    const box = fitFootprint(open);
+    return {
+      spec: {
+        x: box.x,
+        z: box.z,
+        halfWidth: box.halfWidth,
+        halfDepth: box.halfDepth,
+        yaw: box.yaw,
+        height: fp.heightM ?? DEFAULT_HEIGHT_M[fp.kind] ?? FALLBACK_HEIGHT_M,
+        profile: profileFor(fp.kind),
+      },
+      areaM2,
+    };
+  }
   return {
     spec: {
       x: (minX + maxX) / 2,
@@ -251,7 +269,7 @@ export const planBuiltForm = (input: BuiltFormInput): BuiltFormPlan | null => {
   let near = 0;
   let mid = 0;
   for (const fp of built.footprints) {
-    const made = footprintToSpec(fp);
+    const made = footprintToSpec(fp, input.footprintFit === true);
     if (!made) continue;
     const { spec, areaM2 } = made;
     const d = nearestOnCourse(course, spec.x, spec.z).distance;
@@ -334,7 +352,7 @@ export const planBuiltForm = (input: BuiltFormInput): BuiltFormPlan | null => {
     .map((l) => ({ ...l, y: standOn(l.x, l.z) }));
 
   return {
-    buildings,
+    buildings: input.footprintFit === true ? trimOverlaps(buildings) : buildings,
     skylines,
     landmarks,
     summary: { near, mid, skylineInstances: skylines.length, landmarks: landmarks.length },

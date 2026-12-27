@@ -1169,6 +1169,27 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### footprint-fit (2026-12-27)
+
+`footprint-fit` (**experimental**, from `basic`), from the owner's question about a Prague block a
+smaller house stood half inside. Two causes, both fixed under the flag (`scenery/footprintFit.ts`):
+
+- The landscape path (`builtFormPlan.footprintToSpec`, the usual one) drew every map footprint as its
+  **axis-aligned** box, unturned: on a tilted street grid a building came out up to twice its size,
+  square to north, overlapping its neighbours. Now each outline gets its least-area box over its own
+  edge directions (`fitFootprint`: exact for a rectangle, a wall's line for an L), long side as
+  `halfWidth`, turned to `yaw`.
+- The enrichment path (`sceneryRoute.osmBuildingToSpec`) turned the box but centred it on the
+  axis-aligned box's centre, half sizes the farthest vertex either way, so it was mirrored out past
+  the near side. Now it uses the same fitted box.
+
+Then `trimOverlaps`, largest first: a smaller box cutting into a larger trims the larger back to it on
+the side that keeps most (no less than 60 % of it); failing that the smaller goes where it stands half
+inside; a shed (< 25 m²) goes wherever it overlaps. Streets now read as rows along their own grid
+(reports/gfx/ff3-air, ff-boston). OSM kit instances: Prague 14 1542 → 1502, Boston 61 1331 → 1300.
+GPU p50 flag off → on: Prague 14 3.29 → 3.29, 3.10 → 3.12, 1.37 → 1.37 ms; Hamburg 124 unchanged
+(12 buildings); Boston 61 3.36 → 3.26, 2.95 → 2.94, 1.43 → 1.41 ms. reports/gfx/ffsh-*.
+
 #### window-curtains graduated (2026-12-27)
 
 `window-curtains` is **ready** from `low` (owner's standing go-ahead). A real-GPU frame-pacing run

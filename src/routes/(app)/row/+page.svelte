@@ -371,6 +371,7 @@
     rowVariety: graphicsFlags()['row-variety'],
     roofClutter: graphicsFlags()['roof-clutter'],
     townAprons: graphicsFlags()['town-aprons'],
+    footprintFit: graphicsFlags()['footprint-fit'],
     regionalReeds: graphicsFlags()['regional-reeds'],
     gardenBoundaries: graphicsFlags()['garden-boundaries'],
     bankFooting: graphicsFlags()['bank-footing'],
