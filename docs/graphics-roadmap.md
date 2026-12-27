@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-oriels (2026-12-27, graduated)
+
+`block-oriels` is **ready** from `low` (owner's standing go-ahead). The seven-storey block with a
+hip or mansard roof (about 150 on Prague 14: 102 mansard, 51 hip) had no variant of its front; the
+flat block's balconies, setbacks and ribbons never reached it. Four in ten (`BLOCK_ORIEL_SHARE`, by
+id hash, `scenery/blockOriels.ts`) now draw `<id>-oriel`: two three-sided bay windows over the second
+bays out, from a corbel over the ground floor to 0.6 m under the eave (clear of the hip's overhang),
+glazed on all three faces at each upper floor (`_block_oriels` in `tier_d_osm.py`). Two kit models.
+
+Prague 14 bridge and phone shots, flag off → on: GPU p50 2.232 → 2.243 ms, triangles +1.0 %, 1.5
+draws more. Frame pacing with the flag built in, low and high, three runs all taken while other work
+loaded the machine (14–41 % CPU): p50 16.7 ms every time, longest stall at most 37.5 ms, p99 at or
+below the run without the flag in five of six readings.
+
 #### White house doors (fix, 2026-12-27)
 
 The three-storey house's and seven-storey block's front doors, and two church doors, shared their

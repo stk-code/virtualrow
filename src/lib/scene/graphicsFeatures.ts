@@ -873,7 +873,7 @@ const FEATURE_INFO = {
   'block-oriels': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
   'house-balconies': {
