@@ -783,7 +783,7 @@ const FEATURE_INFO = {
   'window-curtains': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Each pane dressed its own way (bare, side curtains, nets, a blind, drawn), the cloth cutting the reflection so a long block\'s panes read apart from afar',
   },
   'town-aprons': {

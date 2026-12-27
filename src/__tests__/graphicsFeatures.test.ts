@@ -214,7 +214,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // shop-fit, surround-fit, row-variety from low; bank-mix from basic (owner's decision, 2026-12-27).
     // roof-clutter, flat-roofs from low (graduated on the owner's standing go-ahead, 2026-12-27).
     // town-aprons from low, bank-clusters from basic (standing go-ahead, 2026-12-27).
-    expect(ready.length).toBe(134);
+    // window-curtains from low (standing go-ahead, 2026-12-27).
+    expect(ready.length).toBe(135);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
