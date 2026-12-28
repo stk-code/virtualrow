@@ -1177,7 +1177,7 @@ still plain, so the first in the chain took most: a gabled three-storey block dr
 block bay windows 40 %. The shares now rise down the chain (`ORIEL_SHARE` 0.18, `CROSS_SHARE`
 0.22, `HOUSE_BALCONY_SHARE` 0.27, `HOUSE_DORMER_SHARE` 0.33, `HOUSE_SHOP_SHARE` 0.45,
 `BLOCK_ORIEL_SHARE` 0.33), so each variant ends near an even share
-(`__tests__/variantBalance.test.ts` holds it). Prague 14: the commonest model 5.3 % → 4.3 % of
+(`__tests__/variantBalance.test.ts` holds it). That left `storey-fit`'s two-storey houses, with only balconies and dormers, three-quarters plain, and on Boston 61 the mansard one rose to the commonest model (3.7 % → 4.3 %); they now take `house-shops` too (three kit models), and Boston's commonest is back to 3.8 % across 80 models in view (GPU unchanged, triangles +0.1 %). Prague 14: the commonest model 5.3 % → 4.3 % of
 the 884 buildings in view, the top four now 4.0–4.3 %; GPU p50 2.341 → 2.335 ms, triangles −0.4 %.
 
 #### Session catalogue (2026-12-28)
