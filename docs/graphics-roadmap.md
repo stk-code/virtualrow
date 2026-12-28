@@ -1169,6 +1169,15 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### masonry-commercial on the eight-storey block (2026-12-28)
+
+`masonry-commercial` covered only the four-storey commercial block; the eight-storey one
+(`d-osm-commercial-large`) stood as the glass-banded tower everywhere, beside Prague's old town houses
+too. Half now draw `-masonry`: an inter-war block with punched windows front, back and sides, a
+tall glazed shop floor between piers under a string course, a cornice, a parapet and the plant on
+the roof, walls in the region's colour. One kit model; the flag was already ready, so the share
+applies at once. Prague 14: GPU p50 2.358 → 2.328 ms, triangles +0.1 %.
+
 #### Tall windows on the pitched city blocks (2026-12-28)
 
 The seven-storey block's windows were near square (1.4 × 1.6 m) whatever its roof, which on Prague's
