@@ -526,35 +526,6 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       w.low = Math.min(w.low, pos[v * 3 + 1]!);
     }
   }
-  for (let v = 0; v < count; v += 1) {
-    const w = wallOf[v];
-    if (!w) continue;
-    const eps = 0.02 * (w.max - w.min) + 1e-6;
-    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
-    const y = pos[v * 3 + 1]!;
-    if (h - w.min <= eps) w.topMin = Math.max(w.topMin, y);
-    if (w.max - h <= eps) w.topMax = Math.max(w.topMax, y);
-  }
-  // A mansard's wall runs up behind its roof: the eave is where the roof
-  // starts, its lowest edge near the wall's plane, along it, in the wall's
-  // upper third (a porch roof leaning on it lower down is not the eave).
-  const near = 4 * q;
-  for (const t of roofs) {
-    const vs = [mesh.indices[t]!, mesh.indices[t + 1]!, mesh.indices[t + 2]!];
-    const bottom = Math.min(...vs.map((v) => pos[v * 3 + 1]!));
-    for (const w of walls.values()) {
-      const top = Math.max(w.topMin, w.topMax);
-      if (bottom >= top || bottom < w.low + (2 / 3) * (top - w.low)) continue;
-      const touches = vs.some((v) => {
-        if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
-        const x = pos[v * 3]!;
-        const z = pos[v * 3 + 2]!;
-        const h = x * w.hx + z * w.hz;
-        return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
-      });
-      if (touches) w.curb = Math.min(w.curb, bottom);
-    }
-  }
   // A small board standing proud of the wall (a shutter, a porch post, a
   // door) is no wall: under 1.2 m wide and 3 m tall, it keeps no bands. A
   // bay's side, as narrow but storeys tall, does. The kit is authored in
@@ -582,6 +553,51 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
     // 0.8 m tall however wide: no wall either, and its top no eave.
     return (s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre) || s[3] - s[2] < 0.8 * metre;
   };
+  // Per piece: its tops at its own two ends (a gable's at its eaves, not its
+  // apex). A plane's eave is the highest of its pieces' (boards and bands
+  // left out): a wide ground floor under a narrower upper storey has the
+  // upper storey's eave, though the ground floor stands at the plane's ends.
+  const ends = new Map<number, [number, number]>();
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w) continue;
+    const r = root(v);
+    const s = span.get(r)!;
+    const eps = 0.02 * (s[1] - s[0]) + 1e-6;
+    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const y = pos[v * 3 + 1]!;
+    const e = ends.get(r) ?? [-Infinity, -Infinity];
+    if (h - s[0] <= eps) e[0] = Math.max(e[0], y);
+    if (s[1] - h <= eps) e[1] = Math.max(e[1], y);
+    ends.set(r, e);
+  }
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w || board(v)) continue;
+    const e = ends.get(root(v))!;
+    w.topMin = Math.max(w.topMin, e[0]);
+    w.topMax = Math.max(w.topMax, e[1]);
+  }
+  // A mansard's wall runs up behind its roof: the eave is where the roof
+  // starts, its lowest edge near the wall's plane, along it, in the wall's
+  // upper third (a porch roof leaning on it lower down is not the eave).
+  const near = 4 * q;
+  for (const t of roofs) {
+    const vs = [mesh.indices[t]!, mesh.indices[t + 1]!, mesh.indices[t + 2]!];
+    const bottom = Math.min(...vs.map((v) => pos[v * 3 + 1]!));
+    for (const w of walls.values()) {
+      const top = Math.max(w.topMin, w.topMax);
+      if (bottom >= top || bottom < w.low + (2 / 3) * (top - w.low)) continue;
+      const touches = vs.some((v) => {
+        if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
+        const x = pos[v * 3]!;
+        const z = pos[v * 3 + 2]!;
+        const h = x * w.hx + z * w.hz;
+        return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
+      });
+      if (touches) w.curb = Math.min(w.curb, bottom);
+    }
+  }
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
     if (!w || board(v)) continue;

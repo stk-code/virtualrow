@@ -575,6 +575,29 @@ describe('markWallEaves', () => {
     expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
   });
 
+  // A wall built as a wide ground floor and a narrower upper part in the
+  // same plane: the plane's ends are the ground floor's, but its eave is
+  // the upper part's top.
+  it('takes a facade\'s eave from its highest piece, not from whatever stands at its ends', () => {
+    const ground = prim({
+      positions: new Float32Array([0, 0, 0, 8, 0, 0, 8, 3, 0, 0, 3, 0]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const upper = prim({
+      positions: new Float32Array([1, 3, 0, 7, 3, 0, 7, 9, 0, 1, 9, 0]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const merged = mergeSceneryPrimitives([ground, upper, pane]);
+    markWallEaves(merged);
+    // The ground floor's top (y 3) is 6 below the eave (y 9).
+    expect(merged.uvs[2 * 3 + 1]).toBeCloseTo(6, 6);
+    expect(merged.uvs[6 * 3 + 1]).toBeCloseTo(0, 6);
+  });
+
   // A string course, a sign band or a canopy's fascia: wide, but a hand's
   // height. It is no wall, so it takes no eave of its own (its top is not the
   // building's eave) and keeps its colour.
