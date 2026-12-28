@@ -129,6 +129,22 @@ describe('placeOsmBuildings', () => {
     expect(deckers('continental')).toBe(false);
   });
 
+  it('passes `rusticated-bases` on to the kit in central Europe only', () => {
+    const rustic = (on: boolean, climate: 'continental' | 'na-east'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', roofShape: 'mansard', id: 21000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, rusticBases: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-rustic'));
+    expect(rustic(false, 'continental')).toBe(false);
+    expect(rustic(true, 'continental')).toBe(true);
+    expect(rustic(true, 'na-east')).toBe(false);
+  });
+
   it('passes `corner-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

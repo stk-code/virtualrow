@@ -623,6 +623,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `rusticated-bases` — the Gründerzeit base on the plain three-storey house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_rustic,
+    d_osm_residential_medium_mansard_rustic,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-rustic": d_osm_residential_medium_gable_rustic,
+    "d-osm-residential-medium-mansard-rustic": d_osm_residential_medium_mansard_rustic,
+})
+
 # `oriel-fronts` and `house-crossgables` on the hipped three-storey house.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_oriel,

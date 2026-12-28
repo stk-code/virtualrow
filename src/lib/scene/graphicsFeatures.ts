@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'rusticated-bases': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some plain three-storey mansard and gabled houses in central Europe stand on a rusticated ground floor under a cornice, with pediments over the first-floor windows',
+  },
   'corner-turrets': {
     minTier: 'low',
     phase: 3,

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11588352,
+  "totalBytes": 11636756,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2788,6 +2788,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-gable-rustic": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-rustic.glb",
+      "bytes": 22452,
+      "triangles": 968,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.37,
+        "maxX": 7.37,
+        "minZ": -5.3001,
+        "maxZ": 5.3001,
+        "extentX": 14.74,
+        "extentZ": 10.6001,
+        "radius": 7.37,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-rustic.lod0_hq.glb",
+        "bytes": 68704,
+        "triangles": 4748
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-rustic.far.glb",
+        "bytes": 2776,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-gable-shop": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-shop.glb",
       "bytes": 26248,
@@ -3190,6 +3217,33 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-oriel.far.glb",
         "bytes": 2876,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-mansard-rustic": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-rustic.glb",
+      "bytes": 25952,
+      "triangles": 1284,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.1,
+        "maxX": 7.1,
+        "minZ": -5.29,
+        "maxZ": 5.1999,
+        "extentX": 14.2,
+        "extentZ": 10.4899,
+        "radius": 7.1,
+        "centreX": 0,
+        "centreZ": -0.045
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-rustic.lod0_hq.glb",
+        "bytes": 79092,
+        "triangles": 6192
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-rustic.far.glb",
+        "bytes": 2884,
         "triangles": 18
       }
     },

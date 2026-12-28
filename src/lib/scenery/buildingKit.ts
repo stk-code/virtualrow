@@ -56,6 +56,7 @@ import { industrialMaterialCode, industrialVariantId } from './industrialVariant
 import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
 import { deckerId } from './tripleDeckers';
 import { turretId } from './cornerTurrets';
+import { rusticId } from './rusticBases';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -249,6 +250,8 @@ export interface BuildingKitOptions {
   tripleDeckers?: boolean;
   /** `corner-turrets` — a turret on the corner of some pitched seven-storey blocks. */
   cornerTurrets?: boolean;
+  /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses. */
+  rusticBases?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -376,7 +379,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `triple-deckers` — some blocks still plain stack porches up the front.
   const decker = options.tripleDeckers === true ? deckerId(framed, id) : framed;
   // `corner-turrets` — some pitched seven-storey blocks still plain crown a corner.
-  return options.cornerTurrets === true ? turretId(decker, id) : decker;
+  const turret = options.cornerTurrets === true ? turretId(decker, id) : decker;
+  // `rusticated-bases` — some plain three-storey houses still plain take the Gründerzeit base.
+  return options.rusticBases === true ? rusticId(turret, id) : turret;
 };
 
 export const buildingSpecToKitInstances = (

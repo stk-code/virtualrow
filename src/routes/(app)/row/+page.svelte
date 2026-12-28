@@ -378,6 +378,7 @@
     halfTimber: graphicsFlags()['half-timber'],
     tripleDeckers: graphicsFlags()['triple-deckers'],
     cornerTurrets: graphicsFlags()['corner-turrets'],
+    rusticBases: graphicsFlags()['rusticated-bases'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],

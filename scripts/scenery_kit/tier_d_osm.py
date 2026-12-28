@@ -1836,3 +1836,41 @@ def d_osm_residential_medium_cross():
     _, _, p = d_osm_residential_medium()
     return "d-osm", "14800 x 11400 x 13450mm (OSM residential medium, hipped roof, cross-gable)", p + _cross_gable(14000, 10000, 10000, 3300)
 
+
+# `rusticated-bases` — the Gründerzeit base on the plain three-storey house.
+def _rustic(w=14000, d=10000, wall=10000):
+    """The street front (+y) of the three-storey house dressed as a period
+    town house: banded rustication on the ground floor's piers between the
+    windows over a plinth, a cornice over the ground floor, quoins up the
+    upper floors' corners, and a pediment over each first-floor window. All
+    within 200 mm of the wall, inside the base model's bounds."""
+    y0, p = d / 2, []
+    def proud(x0, x1, z0, z1, out=50):
+        return box(x1 - x0, out, z1 - z0, ((x0 + x1) / 2, y0 + out / 2, (z0 + z1) / 2))
+    p.append((proud(-w / 2, w / 2, 0, 450, 80), OSM_RES_TRIM))                                  # plinth
+    for x0, x1 in ((-w / 2, -5600), (-4400, -2300), (2300, 4400), (5600, w / 2)):           # the piers' courses
+        for z in range(650, 3100, 420):
+            p.append((proud(x0, x1, z, z + 300), OSM_RES_TRIM))
+    p.append((proud(-w / 2, w / 2, 3150, 3600, 60), OSM_RES_TRIM))                              # lintel band
+    p.append((proud(-w / 2 - 100, w / 2 + 100, 3600, 3850, 200), OSM_RES_TRIM))                 # cornice
+    for sx in (-1, 1):                                                                      # quoins, long and short
+        for i, z in enumerate(range(4100, wall - 300, 500)):
+            lw = 900 if i % 2 == 0 else 550
+            x1 = sx * w / 2
+            p.append((proud(min(x1, x1 - sx * lw), max(x1, x1 - sx * lw), z, z + 380, 60), OSM_RES_TRIM))
+    for xo in (-5000, -1700, 1700, 5000):                                                   # pediments, first floor
+        zb = 5400 + 700 + 120
+        p.append((proud(xo - 650, xo + 650, zb - 120, zb, 120), OSM_RES_TRIM))
+        tri = (cq.Workplane("XZ").polyline([(xo - 700, zb), (xo + 700, zb), (xo, zb + 420)]).close()
+               .extrude(-150).val().translate((0, y0, 0)))
+        p.append((tri, OSM_RES_TRIM))
+    return p
+
+def d_osm_residential_medium_gable_rustic():
+    _, _, p = d_osm_residential_medium_gable()
+    return "d-osm", "14600 x 10600 x 14900mm (OSM residential medium, gable roof, rusticated base)", p + _rustic()
+
+def d_osm_residential_medium_mansard_rustic():
+    _, _, p = d_osm_residential_medium_mansard()
+    return "d-osm", "14200 x 10450 x 14300mm (OSM residential medium, mansard roof, rusticated base)", p + _rustic()
+
