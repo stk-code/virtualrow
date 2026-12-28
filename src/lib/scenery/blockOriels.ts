@@ -10,7 +10,7 @@
 import { hashBuildingId } from './buildingPalette';
 
 /** The kit models with an `-oriel` sibling. */
-export const BLOCK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
+export const BLOCK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard', 'd-osm-residential-large']);
 
 /** The share of those that take it. */
 // `variant-balance`: with `house-shops` (0.45 of those left) after it, the

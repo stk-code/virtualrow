@@ -113,6 +113,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-large-mansard-oriel': { minX: -9.0995, maxX: 9.0995, minZ: -7.9499, maxZ: 7.1998, extentX: 18.199, extentZ: 15.1497, radius: 9.0995, centreX: 0, centreZ: -0.3751 },
   'd-osm-residential-large-mansard-shop': { minX: -9.1, maxX: 9.1, minZ: -7.35, maxZ: 7.1998, extentX: 18.2, extentZ: 14.5497, radius: 9.1, centreX: 0, centreZ: -0.0751 },
   'd-osm-residential-large-mansard-turret': { minX: -9.1, maxX: 10.1564, minZ: -8.1561, maxZ: 7.2009, extentX: 19.2564, extentZ: 15.357, radius: 9.6282, centreX: 0.5282, centreZ: -0.4776 },
+  'd-osm-residential-large-oriel': { minX: -9.2005, maxX: 9.2005, minZ: -7.9494, maxZ: 7.1994, extentX: 18.401, extentZ: 15.1487, radius: 9.2005, centreX: 0, centreZ: -0.375 },
   'd-osm-residential-large-ribbons': { minX: -9.1005, maxX: 9.1005, minZ: -7.4, maxZ: 7.1006, extentX: 18.2011, extentZ: 14.5006, radius: 9.1005, centreX: 0, centreZ: -0.1497 },
   'd-osm-residential-large-setback': { minX: -9.15, maxX: 9.15, minZ: -7.34, maxZ: 7.1506, extentX: 18.3, extentZ: 14.4906, radius: 9.15, centreX: 0, centreZ: -0.0947 },
   'd-osm-residential-medium': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },

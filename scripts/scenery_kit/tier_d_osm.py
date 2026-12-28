@@ -1809,3 +1809,18 @@ def d_osm_residential_large_mansard_turret_lod1():
     _, _, p = d_osm_residential_large_mansard_lod1()
     return "d-osm", "18200 x 14450 x 32850mm (OSM residential large, mansard roof, corner turret, LOD1)", p + _turret(glass=False)
 
+
+# `block-oriels` on the flat seven-storey block: Boston's bow fronts, a
+# Back Bay or South End apartment block with bays up its street front.
+def d_osm_residential_large_oriel():
+    _, _, p = d_osm_residential_large()
+    return "d-osm", "18400 x 15950 x 25000mm (OSM residential large, oriels)", p + _block_oriels(18000, 14000, 24000)
+
+d_osm_residential_large_oriel = _with_facades(d_osm_residential_large_oriel,
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+
+def d_osm_residential_large_oriel_lod1():
+    """From afar: the block's walls and cornice, the bays' prisms."""
+    p = [(box(18000, 14000, 24000, (0, 0, 12000)), OSM_RES_WALL), (box(18400, 14400, 600, (0, 0, 24300)), OSM_RES_TRIM)]
+    return "d-osm", "18400 x 15950 x 25000mm (OSM residential large, oriels, LOD1)", p + _block_oriels_lod1(14000, 24000)
+

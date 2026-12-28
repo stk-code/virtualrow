@@ -14,10 +14,14 @@ describe('blockOrielId', () => {
     }
   });
 
-  it('leaves the flat block and the three-storey houses as they are', () => {
+  it('bays the flat seven-storey block too (Boston bow fronts)', () => {
+    expect([...BLOCK_ORIEL_BASES].sort()).toEqual(['d-osm-residential-large', 'd-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
+  });
+
+  it('leaves the flat block variants and the three-storey houses as they are', () => {
     fc.assert(
       fc.property(
-        fc.constantFrom('d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-medium-mansard', 'd-osm-residential-medium-gable'),
+        fc.constantFrom('d-osm-residential-large-setback', 'd-osm-residential-large-balconies', 'd-osm-residential-medium-mansard', 'd-osm-residential-medium-gable'),
         fc.nat(),
         (base, id) => blockOrielId(base, id) === base,
       ),

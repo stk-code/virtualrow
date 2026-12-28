@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11515228,
+  "totalBytes": 11541708,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2256,6 +2256,38 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard.far.glb",
         "bytes": 2908,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-large-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.glb",
+      "bytes": 26480,
+      "triangles": 1452,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -7.9494,
+        "maxZ": 7.1994,
+        "extentX": 18.401,
+        "extentZ": 15.1487,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": -0.375
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.lod1.glb",
+        "bytes": 4604,
+        "triangles": 48
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.lod0_hq.glb",
+        "bytes": 135208,
+        "triangles": 10572
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.far.glb",
+        "bytes": 2604,
+        "triangles": 14
       }
     },
     "d-osm-residential-large-ribbons": {
