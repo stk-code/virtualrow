@@ -549,6 +549,8 @@ export interface EngineRouteOptions {
   lowBowFronts?: boolean;
   /** `narrow-fronts` — a narrow plot's three-storey block as the narrow town house (`scenery/narrowFronts.ts`). */
   narrowFronts?: boolean;
+  /** `large-perimeter` — a large block up to four a side round the edge of a big footprint (`scenery/largePerimeter.ts`). */
+  largePerimeter?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

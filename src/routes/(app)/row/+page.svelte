@@ -384,6 +384,7 @@
     dormerBalconies: graphicsFlags()['dormer-balconies'],
     lowBowFronts: graphicsFlags()['low-bow-fronts'],
     narrowFronts: graphicsFlags()['narrow-fronts'],
+    largePerimeter: graphicsFlags()['large-perimeter'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

@@ -252,6 +252,23 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `large-perimeter` on to the kit', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        // A 72 m square seven-storey block: two by two stretched, or a ring of twelve.
+        buildings: [{ x: 0, z: -200, halfWidth: 36, halfDepth: 36, height: 24, tagKind: 'apartments', id: 41000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options: { osmTerraces: true, largePerimeter: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => !g.id.includes('apron')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(false)).toBeLessThanOrEqual(4);
+    expect(copies(true)).toBeGreaterThan(4);
+    expect(copies(true)).toBeLessThanOrEqual(12);
+  });
+
   it('passes `narrow-fronts` on to the kit', () => {
     const narrow = (on: boolean): boolean =>
       placeOsmBuildings({

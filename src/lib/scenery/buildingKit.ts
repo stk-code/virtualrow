@@ -65,6 +65,7 @@ import { houseDormerId } from './houseDormers';
 import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
 import { NARROW_BASE, NARROW_IDS, narrowFrontFor } from './narrowFronts';
+import { LARGE_PERIMETER_MAX, perimeterCell } from './largePerimeter';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
 import { blockShopId } from './blockShops';
@@ -251,6 +252,8 @@ export interface BuildingKitOptions {
   lowBowFronts?: boolean;
   /** `narrow-fronts` — a narrow plot's three-storey block as the narrow town house. */
   narrowFronts?: boolean;
+  /** `large-perimeter` — a large block up to four a side round the edge of a big footprint. */
+  largePerimeter?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -333,6 +336,7 @@ export const buildingSpecToKitInstance = (
     dormerBalconies: options.dormerBalconies === true,
     lowBowFronts: options.lowBowFronts === true,
     narrowFronts: options.narrowFronts === true,
+    largePerimeter: options.largePerimeter === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -463,13 +467,16 @@ export const buildingSpecToKitInstances = (
   // whether the row runs along its depth (the model a quarter turned).
   const built = TERRACE_KIT_IDS.has(key.assetId);
   const repeated = options.repeat !== false && REPEATED_KIT_IDS.has(key.assetId);
+  // `large-perimeter` — a large block round the edge of a big footprint, up to four a side.
+  const largeMax = options.largePerimeter === true ? LARGE_PERIMETER_MAX : REPEAT_MAX_LARGE;
+  const perimeterOnly = options.largePerimeter === true && key.sizeBand === 'large' && !built;
   const terraceRow =
     options.terraces === true && kitFp && (built || repeated)
       ? chooseTerrace(
           spec.halfWidth / AUTHORED_HALF_X(kitFp) / scaleY,
           spec.halfDepth / AUTHORED_HALF_Z(kitFp) / scaleY,
-          built ? 3 : key.sizeBand === 'large' ? REPEAT_MAX_LARGE : REPEAT_MAX_COUNT,
-          built ? 2 : key.sizeBand === 'large' ? REPEAT_MAX_LARGE : REPEAT_MAX_ROWS,
+          built ? 3 : key.sizeBand === 'large' ? largeMax : REPEAT_MAX_COUNT,
+          built ? 2 : key.sizeBand === 'large' ? largeMax : REPEAT_MAX_ROWS,
         )
       : { count: 1, rows: 1, turn: false };
   // `narrow-fronts` — a narrow plot's three-storey block (not the two-storey
@@ -579,6 +586,7 @@ export const buildingSpecToKitInstances = (
   const roofs: KitExtra[] = [];
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
+      if (perimeterOnly && !perimeterCell(k, r, along, deep)) continue;
       const a = ((k - (along - 1) / 2) * 2 * halfAlong) / along;
       const b = ((r - (deep - 1) / 2) * 2 * halfAcross) / deep;
       // `row-variety` — each copy of a row past the first is its own building:

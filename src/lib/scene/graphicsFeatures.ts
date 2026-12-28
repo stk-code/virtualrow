@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'large-perimeter': {
+    minTier: 'medium',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A large block on a city-block footprint stands up to four a side round its edge, a perimeter block round an open courtyard, instead of two by two stretched to four times its width',
+  },
   'narrow-fronts': {
     minTier: 'low',
     phase: 3,
