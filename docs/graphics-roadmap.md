@@ -1169,6 +1169,15 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Tall windows on the pitched city blocks (2026-12-28)
+
+The seven-storey block's windows were near square (1.4 × 1.6 m) whatever its roof, which on Prague's
+mansard and hip blocks read as an office grid. The pitched forms, the perimeter blocks of Prague,
+Vienna and Hamburg, now take tall windows (1.2 × 2.0 m) front, back and sides (`LARGE_WINDOW` in
+`tier_d_osm.py`); the flat post-war slab keeps its squarer one, so the two eras read apart. Four
+models (`-hip`, `-mansard` and their `-oriel`s). Prague 14: GPU p50 2.404 → 2.391 ms, triangles
+unchanged.
+
 #### house-porches (2026-12-28, graduated)
 
 The small single home is the commonest building on suburban courses (Boston 61), and every one
