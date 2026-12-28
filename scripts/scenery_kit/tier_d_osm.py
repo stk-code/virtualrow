@@ -1924,7 +1924,8 @@ def _pavlac(length, levels):
         for i in range(n + 1):
             x = -length / 2 + 25 + i * (length - 50) / n
             p.append((box(50, 50, 1000, (x, -1270, z + 500)), iron))               # posts
-            p.append((box(100, 900, 220, (x, -450, z - 185)), iron))               # brackets
+            if i % 2 == 0:
+                p.append((box(100, 900, 220, (x, -450, z - 185)), iron))           # brackets, every other post
     p.append((box(120, 120, levels[-1] + 1000, (length / 2 - 300, -160, (levels[-1] + 1000) / 2)), iron))   # downpipe
     return p
 

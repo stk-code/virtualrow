@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11684616,
+  "totalBytes": 11679236,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2004,46 +2004,46 @@
     },
     "d-osm-pavlac-large": {
       "path": "assets/scenery/tier-d-osm/d-osm-pavlac-large.glb",
-      "bytes": 21120,
-      "triangles": 1452,
+      "bytes": 17344,
+      "triangles": 1164,
       "compressed": true,
       "footprint": {
-        "minX": -8.5247,
-        "maxX": 8.5247,
+        "minX": -8.5256,
+        "maxX": 8.5006,
         "minZ": 0.0004,
         "maxZ": 1.2996,
-        "extentX": 17.0493,
+        "extentX": 17.0262,
         "extentZ": 1.2991,
-        "radius": 8.5247,
-        "centreX": 0,
+        "radius": 8.5131,
+        "centreX": -0.0125,
         "centreZ": 0.65
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-pavlac-large.lod0_hq.glb",
-        "bytes": 21120,
-        "triangles": 1452
+        "bytes": 17344,
+        "triangles": 1164
       }
     },
     "d-osm-pavlac-medium": {
       "path": "assets/scenery/tier-d-osm/d-osm-pavlac-medium.glb",
-      "bytes": 15420,
-      "triangles": 396,
+      "bytes": 13816,
+      "triangles": 324,
       "compressed": true,
       "footprint": {
         "minX": -6.525,
-        "maxX": 6.525,
+        "maxX": 6.5,
         "minZ": 0,
         "maxZ": 1.3,
-        "extentX": 13.05,
+        "extentX": 13.025,
         "extentZ": 1.3,
-        "radius": 6.525,
-        "centreX": 0,
+        "radius": 6.5125,
+        "centreX": -0.0125,
         "centreZ": 0.65
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-pavlac-medium.lod0_hq.glb",
-        "bytes": 8528,
-        "triangles": 396
+        "bytes": 7568,
+        "triangles": 324
       }
     },
     "d-osm-residential-large-balconies": {

@@ -36,6 +36,10 @@ describe('courtyard-galleries', () => {
     );
   });
 
+  it('takes a quarter of them: at 0.4 Prague drew 164 and +6 % triangles', () => {
+    expect(GALLERY_SHARE).toBe(0.25);
+  });
+
   it('is a central European form', () => {
     expect([...GALLERY_CLIMATES]).toEqual(['continental']);
   });

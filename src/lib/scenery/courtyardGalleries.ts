@@ -24,8 +24,8 @@ const LARGE = /^d-osm-residential-large-(hip|mansard)(-(oriel|shop|turret))?$/;
 /** The climates whose towns build them. */
 export const GALLERY_CLIMATES: ReadonlySet<string> = new Set(['continental']);
 
-/** The share of those that have one. */
-export const GALLERY_SHARE = 0.4;
+/** The share of those that have one: at 0.4 Prague's chase view drew 164, +6 % triangles. */
+export const GALLERY_SHARE = 0.25;
 
 export interface Gallery {
   assetId: string;
