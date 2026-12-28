@@ -1030,6 +1030,12 @@ def _narrow_front(w, wall, xs):
                 if i == 0 and j == len(xs) - 1 and not back:
                     continue
                 p.append((box(1000, 80, 1500, (xo, yo, z)), OSM_COM_GLAZE))
+    # Freestanding as often as in a row: windows down both sides too (a
+    # blank side wall was what the water saw of a house standing end on).
+    for xo in (w / 2 + 20, -w / 2 - 20):
+        for z in (2200, 5400, 8600):
+            for yo in (-2800, 0, 2800):
+                p.append((box(80, 1000, 1500, (xo, yo, z)), OSM_COM_GLAZE))
     door_x = xs[-1]
     p.append((box(1500, 300, 2700, (door_x, NARROW_D / 2 + 100, 1350)), OSM_RES_TRIM))
     p.append((box(1100, 200, 2300, (door_x, NARROW_D / 2 + 190, 1150)), OSM_HOUSE_DOOR))
