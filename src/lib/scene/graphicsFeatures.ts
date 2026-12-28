@@ -662,7 +662,7 @@ const FEATURE_INFO = {
   },
   'ao-reach': {
     phase: 4,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Ambient shading only where surfaces are close in depth: no dark outline round a head, an oar or a tree with water or sky behind it',
   },
   'oar-water': {

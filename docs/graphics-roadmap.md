@@ -492,6 +492,7 @@ graduate `water-flat-strip` once art direction accepts losing the tilt.
 | `puppet-rower` | A jointed figure rows a cedar-decked shell; the rower chooses who (below) |
 | `boat-float` | The hull lies in the water, heaves, pitches and rocks with the crew sliding in it |
 | `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
+| `ao-reach` | Ambient shading only between surfaces close in depth: a head no longer wears a dark outline against the water behind it. No GPU cost |
 | `puppet-felt`, `puppet-vinyl` | Material proposals: the same figure sewn from felt, or moulded in vinyl |
 
 `puppet-rower`, `boat-float` and `oar-water` are **ready**, from `high` like the
