@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10617996,
+  "totalBytes": 10623616,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1183,68 +1183,68 @@
     },
     "d-osm-church-large": {
       "path": "assets/scenery/tier-d-osm/d-osm-church-large.glb",
-      "bytes": 33816,
-      "triangles": 2344,
+      "bytes": 34688,
+      "triangles": 2364,
       "compressed": true,
       "footprint": {
         "minX": -11.1001,
-        "maxX": 13,
+        "maxX": 13.0599,
         "minZ": -8.0003,
         "maxZ": 8.0003,
-        "extentX": 24.1001,
+        "extentX": 24.16,
         "extentZ": 16.0006,
-        "radius": 12.05,
-        "centreX": 0.95,
+        "radius": 12.08,
+        "centreX": 0.9799,
         "centreZ": 0
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-church-large.lod0_hq.glb",
-        "bytes": 177228,
-        "triangles": 30388
+        "bytes": 178352,
+        "triangles": 30480
       }
     },
     "d-osm-church-medium": {
       "path": "assets/scenery/tier-d-osm/d-osm-church-medium.glb",
-      "bytes": 14360,
-      "triangles": 128,
+      "bytes": 16156,
+      "triangles": 148,
       "compressed": true,
       "footprint": {
         "minX": -7.85,
-        "maxX": 8,
+        "maxX": 8.06,
         "minZ": -3.84,
         "maxZ": 3.5,
-        "extentX": 15.85,
+        "extentX": 15.91,
         "extentZ": 7.3399,
-        "radius": 7.925,
-        "centreX": 0.075,
+        "radius": 7.955,
+        "centreX": 0.105,
         "centreZ": -0.17
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-church-medium.lod0_hq.glb",
-        "bytes": 46668,
-        "triangles": 2940
+        "bytes": 47856,
+        "triangles": 3020
       }
     },
     "d-osm-church-small": {
       "path": "assets/scenery/tier-d-osm/d-osm-church-small.glb",
-      "bytes": 10904,
-      "triangles": 92,
+      "bytes": 13856,
+      "triangles": 132,
       "compressed": true,
       "footprint": {
-        "minX": -4,
-        "maxX": 4,
+        "minX": -4.06,
+        "maxX": 4.06,
         "minZ": -2.65,
         "maxZ": 2.4998,
-        "extentX": 8,
+        "extentX": 8.12,
         "extentZ": 5.1499,
-        "radius": 4,
+        "radius": 4.06,
         "centreX": 0,
         "centreZ": -0.0751
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-church-small.lod0_hq.glb",
-        "bytes": 19792,
-        "triangles": 732
+        "bytes": 21820,
+        "triangles": 892
       }
     },
     "d-osm-commercial-large": {

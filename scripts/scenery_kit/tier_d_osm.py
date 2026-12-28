@@ -254,10 +254,25 @@ def d_osm_apartments_large():  # 30 x 15 x 28
     return "d-osm","30000 x 15000 x 28000mm (OSM apartments large)",p
 
 # --- church: nave + roof + tower + spire, scaled by band ---
+def _nave_roof(w, d, wall, ridge, cx, colour, wall_colour, west=True):
+    """A nave's roof with its ridge down the nave (`gable` runs it across,
+    and a church read squat), its east gable (and its west one, where no
+    tower stands against it) clad in the wall's stone with a lancet."""
+    p = [(_block_profile([(-d / 2, wall), (0, ridge), (d / 2, wall)], w).translate((cx, 0, 0)), colour)]
+    hy = d / 2 - 250
+    skin = cq.Workplane("YZ").polyline([(-hy, wall), (0, wall + hy * (ridge - wall) / (d / 2)), (hy, wall)]).close().extrude(15).val()
+    lh = (ridge - wall) * 0.45
+    for sx in ((-1, 1) if west else (1,)):
+        xe = cx + sx * w / 2
+        p.append((skin.translate((xe if sx > 0 else xe - 15, 0, 0)), wall_colour))
+        p.append((box(40, d * 0.12, lh, (xe + sx * 40, 0, wall + lh / 2 + 300)), OSM_COM_GLAZE))
+    return p
+
+
 def d_osm_church_small():  # 8 x 5 x 7 (chapel)
     p=[]
     p.append((box(8000,5000,3500,(0,0,1750)), OSM_CH_WALL))
-    p.append((gable(8000,5000,3500,6000,0,0,0), OSM_CH_ROOF))
+    p += _nave_roof(8000, 5000, 3500, 6000, 0, OSM_CH_ROOF, OSM_CH_WALL)
     # tiny belfry at the ridge
     p.append((box(1200,1200,900,(-3000,0,6000)), OSM_CH_WALL))
     p.append((pyramid(1400,1400,6900,2000,-3000,0), OSM_CH_SPIRE))
@@ -270,7 +285,7 @@ def d_osm_church_small():  # 8 x 5 x 7 (chapel)
 def d_osm_church_medium():  # 12 x 7 x 15
     p=[]
     p.append((box(12000,7000,5000,(2000,0,2500)), OSM_CH_WALL))        # nave
-    p.append((gable(12000,7000,5000,9000,2000,0,0), OSM_CH_ROOF))
+    p += _nave_roof(12000, 7000, 5000, 9000, 2000, OSM_CH_ROOF, OSM_CH_WALL, west=False)
     p.append((box(4500,4500,14000,(-5500,0,7000)), OSM_CH_WALL))       # tower
     p.append((box(4700,4700,1000,(-5500,0,14500)), LOUVRE))            # belfry louvres
     p.append((pyramid(4700,4700,15000,6000,-5500,0), OSM_CH_SPIRE))    # spire
@@ -285,11 +300,11 @@ def d_osm_church_medium():  # 12 x 7 x 15
 def d_osm_church_large():  # 20 x 10 x 32 (nave + aisles + west tower + spire)
     p=[]
     p.append((box(20000,10000,8000,(3000,0,4000)), OSM_CH_WALL))       # nave
-    p.append((gable(20000,10000,8000,14000,3000,0,0), OSM_CH_ROOF))
-    # aisles
-    for yo in (-6500, 6500):
-        p.append((box(20000,3000,4500,(3000,yo,2250)), OSM_CH_WALL))
-        p.append((gable(20000,3000,4500,7200,3000,yo,0), OSM_CH_ROOF))
+    p += _nave_roof(20000, 10000, 8000, 14000, 3000, OSM_CH_ROOF, OSM_CH_WALL, west=False)
+    # aisles under lean-to roofs against the nave
+    for sy in (-1, 1):
+        p.append((box(20000,3000,4500,(3000,sy*6500,2250)), OSM_CH_WALL))
+        p.append((_block_profile([(sy * 5000, 4500), (sy * 5000, 7200), (sy * 8000, 4500)][::sy], 20000).translate((3000, 0, 0)), OSM_CH_ROOF))
     # west tower + spire
     p.append((box(7000,7000,22000,(-7500,0,11000)), OSM_CH_WALL))
     p.append((box(7200,7200,1600,(-7500,0,22800)), LOUVRE))            # belfry
