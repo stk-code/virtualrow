@@ -192,6 +192,21 @@ describe('placeOsmBuildings', () => {
     expect(ironwork(true)).toBe(true);
   });
 
+  it('passes `mirror-variety` on to the kit, and reaches a mirrored building by its size', () => {
+    const mirrored = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 40 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 9, halfDepth: 7, height: 24, tagKind: 'residential', id: 37000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { mirrorVariety: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.flatMap((g) => g.instances).filter((i) => (i.scaleXZ?.[0] ?? 1) < 0).length;
+    expect(mirrored(false)).toBe(0);
+    expect(mirrored(true)).toBeGreaterThan(5);
+  });
+
   it('passes `block-shops` on to the kit', () => {
     const shops = (on: boolean): boolean =>
       placeOsmBuildings({

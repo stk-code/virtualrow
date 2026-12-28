@@ -254,6 +254,8 @@ export interface BuildingKitOptions {
   shopFronts?: boolean;
   /** `block-shops` — shops on the ground floor of some flat seven-storey blocks. */
   blockShops?: boolean;
+  /** `mirror-variety` — half the buildings mirrored along their front. */
+  mirrorVariety?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -332,6 +334,7 @@ export const buildingSpecToKitInstance = (
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
+    mirrorVariety: options.mirrorVariety === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -564,13 +567,17 @@ export const buildingSpecToKitInstances = (
       const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
       const ownVariant = own === null ? assetId : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
+      // `mirror-variety` — half the buildings (each copy its own) mirrored
+      // along their front: a corner turret, a bay, a shop's two signs on the
+      // other side. Its street front still faces the street (+Z untouched).
+      const flip = options.mirrorVariety === true && (hashBuildingId((own ?? id) ^ 0x7f3a2c91) & 1) === 1 ? -1 : 1;
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,
         scale: 1,
         // Copies overlap a little: the footprint's extent counts the parapet's
         // overhang, so walls spaced by it left a crack of sky between them.
-        scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
+        scaleXZ: [flip * scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
         scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         // `industrial-variants` — a warehouse in brick, not the works cladding.
@@ -588,7 +595,7 @@ export const buildingSpecToKitInstances = (
         roofs.push({
           assetId: roof.plant,
           instance: {
-            position: [cx + roof.along * c + roof.across * s, roof.lift, cz - roof.along * s + roof.across * c],
+            position: [cx + flip * roof.along * c + roof.across * s, roof.lift, cz - flip * roof.along * s + roof.across * c],
             rotationY: turn,
             scale: 1,
             scaleXZ: [1, 1],
@@ -605,7 +612,7 @@ export const buildingSpecToKitInstances = (
         roofs.push({
           assetId: FIRE_ESCAPE_ID,
           instance: {
-            position: [cx + esc.along * c + esc.across * s, 0, cz - esc.along * s + esc.across * c],
+            position: [cx + flip * esc.along * c + esc.across * s, 0, cz - flip * esc.along * s + esc.across * c],
             rotationY,
             scale: 1,
             scaleXZ: [1, 1],

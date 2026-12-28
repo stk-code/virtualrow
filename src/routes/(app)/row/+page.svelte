@@ -386,6 +386,7 @@
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],
+    mirrorVariety: graphicsFlags()['mirror-variety'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
     courtyardGalleries: graphicsFlags()['courtyard-galleries'],
