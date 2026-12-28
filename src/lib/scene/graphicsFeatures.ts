@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'porch-shutters': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
+  },
   'low-bow-fronts': {
     minTier: 'low',
     phase: 3,

@@ -839,6 +839,28 @@ MODELS.update({
     "d-osm-house-small-steep-porch": d_osm_house_small_steep_porch,
 })
 
+# `porch-shutters` — the small homes' portico and shutters together.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_porch_shutters,
+    d_osm_residential_small_hip_porch_shutters,
+    d_osm_residential_small_gambrel_porch_shutters,
+    d_osm_residential_small_steep_porch_shutters,
+    d_osm_house_small_porch_shutters,
+    d_osm_house_small_hip_porch_shutters,
+    d_osm_house_small_gambrel_porch_shutters,
+    d_osm_house_small_steep_porch_shutters,
+)
+MODELS.update({
+    "d-osm-residential-small-porch-shutters": d_osm_residential_small_porch_shutters,
+    "d-osm-residential-small-hip-porch-shutters": d_osm_residential_small_hip_porch_shutters,
+    "d-osm-residential-small-gambrel-porch-shutters": d_osm_residential_small_gambrel_porch_shutters,
+    "d-osm-residential-small-steep-porch-shutters": d_osm_residential_small_steep_porch_shutters,
+    "d-osm-house-small-porch-shutters": d_osm_house_small_porch_shutters,
+    "d-osm-house-small-hip-porch-shutters": d_osm_house_small_hip_porch_shutters,
+    "d-osm-house-small-gambrel-porch-shutters": d_osm_house_small_gambrel_porch_shutters,
+    "d-osm-house-small-steep-porch-shutters": d_osm_house_small_steep_porch_shutters,
+})
+
 # `commercial-lofts` — the four-storey commercial block as a brick loft.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_medium_loft,

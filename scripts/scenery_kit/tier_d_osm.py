@@ -1734,6 +1734,40 @@ def d_osm_house_small_steep_shutters():
     return "d-osm", "7000 x 6150 x 7100mm (OSM house small, steep roof, shutters)", p + _shutters(6000, 2200)
 
 
+# `porch-shutters` — the small homes' portico and shutters together.
+def d_osm_residential_small_porch_shutters():
+    _, _, p = d_osm_residential_small_porch()
+    return "d-osm", "8000 x 9000 x 6000mm (OSM residential small, porch, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_hip_porch_shutters():
+    _, _, p = d_osm_residential_small_hip_porch()
+    return "d-osm", "8300 x 9150 x 6900mm (OSM residential small, hip roof, porch, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_gambrel_porch_shutters():
+    _, _, p = d_osm_residential_small_gambrel_porch()
+    return "d-osm", "8000 x 9075 x 6900mm (OSM residential small, gambrel roof, porch, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_steep_porch_shutters():
+    _, _, p = d_osm_residential_small_steep_porch()
+    return "d-osm", "8000 x 9075 x 8400mm (OSM residential small, steep roof, porch, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_house_small_porch_shutters():
+    _, _, p = d_osm_house_small_porch()
+    return "d-osm", "7000 x 8000 x 5000mm (OSM house small, porch, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_hip_porch_shutters():
+    _, _, p = d_osm_house_small_hip_porch()
+    return "d-osm", "7300 x 8150 x 5900mm (OSM house small, hip roof, porch, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_gambrel_porch_shutters():
+    _, _, p = d_osm_house_small_gambrel_porch()
+    return "d-osm", "7000 x 8075 x 5900mm (OSM house small, gambrel roof, porch, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_steep_porch_shutters():
+    _, _, p = d_osm_house_small_steep_porch()
+    return "d-osm", "7000 x 8075 x 7100mm (OSM house small, steep roof, porch, shutters)", p + _shutters(6000, 2200)
+
+
 # `industrial-variants` — a sawtooth workshop and a brick warehouse.
 def _tooth(w, y0, depth, z0, h):
     """One sawtooth: the slope rising from y0 to y0+depth, its vertical

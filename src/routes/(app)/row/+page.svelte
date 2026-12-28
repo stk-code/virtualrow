@@ -383,6 +383,7 @@
     balconFilant: graphicsFlags()['balcon-filant'],
     dormerBalconies: graphicsFlags()['dormer-balconies'],
     lowBowFronts: graphicsFlags()['low-bow-fronts'],
+    porchShutters: graphicsFlags()['porch-shutters'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
     courtyardGalleries: graphicsFlags()['courtyard-galleries'],

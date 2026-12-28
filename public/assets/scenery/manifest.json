@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12086192,
+  "totalBytes": 12282052,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1539,6 +1539,28 @@
         "triangles": 18
       }
     },
+    "d-osm-house-small-gambrel-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel-porch-shutters.glb",
+      "bytes": 24656,
+      "triangles": 280,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel-porch-shutters.lod0_hq.glb",
+        "bytes": 23268,
+        "triangles": 1024
+      }
+    },
     "d-osm-house-small-gambrel-porch": {
       "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel-porch.glb",
       "bytes": 22136,
@@ -1613,6 +1635,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel.far.glb",
         "bytes": 2812,
         "triangles": 18
+      }
+    },
+    "d-osm-house-small-hip-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-hip-porch-shutters.glb",
+      "bytes": 19976,
+      "triangles": 204,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.65,
+        "maxX": 3.65,
+        "minZ": -5,
+        "maxZ": 3.1501,
+        "extentX": 7.3,
+        "extentZ": 8.15,
+        "radius": 4.075,
+        "centreX": 0,
+        "centreZ": -0.925
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-hip-porch-shutters.lod0_hq.glb",
+        "bytes": 20808,
+        "triangles": 924
       }
     },
     "d-osm-house-small-hip-porch": {
@@ -1708,6 +1752,28 @@
         "triangles": 18
       }
     },
+    "d-osm-house-small-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-porch-shutters.glb",
+      "bytes": 24392,
+      "triangles": 256,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-porch-shutters.lod0_hq.glb",
+        "bytes": 22996,
+        "triangles": 1000
+      }
+    },
     "d-osm-house-small-porch": {
       "path": "assets/scenery/tier-d-osm/d-osm-house-small-porch.glb",
       "bytes": 21868,
@@ -1750,6 +1816,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-house-small-shutters.lod0_hq.glb",
         "bytes": 22000,
         "triangles": 924
+      }
+    },
+    "d-osm-house-small-steep-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-steep-porch-shutters.glb",
+      "bytes": 29128,
+      "triangles": 344,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-steep-porch-shutters.lod0_hq.glb",
+        "bytes": 26360,
+        "triangles": 1384
       }
     },
     "d-osm-house-small-steep-porch": {
@@ -3878,6 +3966,28 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-small-gambrel-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel-porch-shutters.glb",
+      "bytes": 24740,
+      "triangles": 280,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel-porch-shutters.lod0_hq.glb",
+        "bytes": 24412,
+        "triangles": 1108
+      }
+    },
     "d-osm-residential-small-gambrel-porch": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel-porch.glb",
       "bytes": 22248,
@@ -3952,6 +4062,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel.far.glb",
         "bytes": 2812,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-small-hip-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-hip-porch-shutters.glb",
+      "bytes": 19596,
+      "triangles": 204,
+      "compressed": true,
+      "footprint": {
+        "minX": -4.15,
+        "maxX": 4.15,
+        "minZ": -5.5,
+        "maxZ": 3.65,
+        "extentX": 8.3,
+        "extentZ": 9.15,
+        "radius": 4.575,
+        "centreX": 0,
+        "centreZ": -0.925
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-hip-porch-shutters.lod0_hq.glb",
+        "bytes": 21952,
+        "triangles": 1016
       }
     },
     "d-osm-residential-small-hip-porch": {
@@ -4052,6 +4184,28 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-small-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-porch-shutters.glb",
+      "bytes": 24432,
+      "triangles": 256,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-porch-shutters.lod0_hq.glb",
+        "bytes": 24108,
+        "triangles": 1084
+      }
+    },
     "d-osm-residential-small-porch": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-small-porch.glb",
       "bytes": 21924,
@@ -4094,6 +4248,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-small-shutters.lod0_hq.glb",
         "bytes": 22752,
         "triangles": 1008
+      }
+    },
+    "d-osm-residential-small-steep-porch-shutters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-steep-porch-shutters.glb",
+      "bytes": 28940,
+      "triangles": 344,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-steep-porch-shutters.lod0_hq.glb",
+        "bytes": 27416,
+        "triangles": 1468
       }
     },
     "d-osm-residential-small-steep-porch": {

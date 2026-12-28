@@ -547,6 +547,8 @@ export interface EngineRouteOptions {
   dormerBalconies?: boolean;
   /** `low-bow-fronts` — two bows up the front of some two-storey houses (`scenery/lowBowFronts.ts`). */
   lowBowFronts?: boolean;
+  /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
+  porchShutters?: boolean;
   /** `roof-gardens` — planters and a pergola on some set-back blocks' terraces (`scenery/roofGardens.ts`). */
   roofGardens?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */

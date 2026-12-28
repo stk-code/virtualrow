@@ -64,6 +64,7 @@ import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
+import { porchShutterId } from './porchShutters';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
@@ -245,6 +246,8 @@ export interface BuildingKitOptions {
   dormerBalconies?: boolean;
   /** `low-bow-fronts` — two bows up the front of some two-storey houses. */
   lowBowFronts?: boolean;
+  /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
+  porchShutters?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -320,6 +323,7 @@ export const buildingSpecToKitInstance = (
     balconFilant: options.balconFilant === true,
     dormerBalconies: options.dormerBalconies === true,
     lowBowFronts: options.lowBowFronts === true,
+    porchShutters: options.porchShutters === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -403,7 +407,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `shop-variants` — the small shop's cornice front or awning.
   const shop = options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
   // `house-porches` — some small homes take an entrance portico.
-  const porch = options.housePorches === true ? housePorchId(shop, id) : shop;
+  const porched = options.housePorches === true ? housePorchId(shop, id) : shop;
+  // `porch-shutters` — some of those hang shutters too.
+  const porch = options.porchShutters === true ? porchShutterId(porched, id) : porched;
   // `house-shutters` — some of those still plain hang shutters.
   const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
   // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
