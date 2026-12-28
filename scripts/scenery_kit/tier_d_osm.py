@@ -127,6 +127,7 @@ def d_osm_industrial_small():  # 15 x 10 x 5
     p=[]
     p.append((box(15000,10000,3500,(0,0,1750)), OSM_IND_WALL))
     p.append((gable(15000,10000,3500,5000,0,0,0), OSM_IND_ROOF))
+    p += _gable_skin(15000, 10000, 3500, 1500, OSM_IND_WALL)                   # the gable ends clad like the walls
     for xo in (-5000, 0, 5000):
         p.append((box(200,10100,3500,(xo,0,1750)), OSM_IND_ROOF_RIB))  # wall rib
     p.append((box(3600,200,2600,(0,5060,1300)), OSM_IND_ROOF_RIB))     # roller door
@@ -138,6 +139,7 @@ def d_osm_industrial_medium():  # 30 x 15 x 12
     p=[]
     p.append((box(30000,15000,8000,(0,0,4000)), OSM_IND_WALL))
     p.append((gable(30000,15000,8000,12000,0,0,0), OSM_IND_ROOF))
+    p += _gable_skin(30000, 15000, 8000, 4000, OSM_IND_WALL)                   # the gable ends clad like the walls
     for xo in range(-12000, 12001, 3000):
         p.append((box(200,15200,8000,(xo,0,4000)), OSM_IND_ROOF_RIB))
     # clerestory
@@ -150,6 +152,7 @@ def d_osm_industrial_large():  # 50 x 25 x 24
     p=[]
     p.append((box(50000,25000,18000,(0,0,9000)), OSM_IND_WALL))
     p.append((gable(50000,25000,18000,24000,0,0,0), OSM_IND_ROOF))
+    p += _gable_skin(50000, 25000, 18000, 6000, OSM_IND_WALL)                   # the gable ends clad like the walls
     for xo in range(-22000, 22001, 4000):
         p.append((box(240,25200,18000,(xo,0,9000)), OSM_IND_ROOF_RIB))
     # stair tower + lift headhouse

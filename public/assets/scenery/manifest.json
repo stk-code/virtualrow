@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10612060,
+  "totalBytes": 10617996,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1558,8 +1558,8 @@
     },
     "d-osm-industrial-large": {
       "path": "assets/scenery/tier-d-osm/d-osm-industrial-large.glb",
-      "bytes": 18676,
-      "triangles": 484,
+      "bytes": 20800,
+      "triangles": 494,
       "compressed": true,
       "footprint": {
         "minX": -25,
@@ -1574,8 +1574,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-large.lod0_hq.glb",
-        "bytes": 206412,
-        "triangles": 18880
+        "bytes": 207044,
+        "triangles": 18896
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-large.far.glb",
@@ -1585,8 +1585,8 @@
     },
     "d-osm-industrial-medium": {
       "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium.glb",
-      "bytes": 14376,
-      "triangles": 400,
+      "bytes": 16564,
+      "triangles": 414,
       "compressed": true,
       "footprint": {
         "minX": -15,
@@ -1601,14 +1601,14 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium.lod0_hq.glb",
-        "bytes": 69604,
-        "triangles": 5692
+        "bytes": 69840,
+        "triangles": 5708
       }
     },
     "d-osm-industrial-small": {
       "path": "assets/scenery/tier-d-osm/d-osm-industrial-small.glb",
-      "bytes": 9596,
-      "triangles": 92,
+      "bytes": 11220,
+      "triangles": 108,
       "compressed": true,
       "footprint": {
         "minX": -7.5,
@@ -1623,8 +1623,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-small.lod0_hq.glb",
-        "bytes": 23464,
-        "triangles": 1220
+        "bytes": 23704,
+        "triangles": 1236
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-small.far.glb",
