@@ -183,7 +183,9 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
     // (`OSM_RES_TRIM`, linear 0.89 0.84 0.72: no wall in a recoloured profile
     // is lighter than 0.58 on a channel) stay stone, not the wall's brick.
     let trimV = STONE_TRIM && min(c.r, min(c.g, c.b)) > STONE_TRIM_MIN;
-    if (!glazingV && !industrialV && !trimV) {
+    // `roof-gardens` — the terrace shrubs' leaf (`OSM_PLANT`) stays green.
+    let plantV = ROOF_GARDENS && c.g > c.r * PLANT_G_OVER_R && c.g > c.b * PLANT_G_OVER_B;
+    if (!glazingV && !industrialV && !trimV && !plantV) {
       // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
       if (MASONRY_PALETTE && abs(ny) < 0.25) {
         out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
@@ -568,7 +570,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let lane = select(paint.z, paint.y, upR);
     // `stone-trim` — the kit's stone keeps its colour on a pink or ochre wall.
     let trimR = STONE_TRIM && min(in.color.r, min(in.color.g, in.color.b)) > STONE_TRIM_MIN;
-    if (!glazingR && !trimR && lane > 0.5) {
+    let plantR = ROOF_GARDENS && in.color.g > in.color.r * PLANT_G_OVER_R && in.color.g > in.color.b * PLANT_G_OVER_B;
+    if (!glazingR && !trimR && !plantR && lane > 0.5) {
       albedo = albedo * unpackRegionalMul(lane);
     }
   }
@@ -578,7 +581,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   if (FLAT_ROOFS && paint.x < 0.5 && paint.w > 0.5 && in.uv.z < 0.5 && normalize(in.worldNormal).y > FLAT_ROOF_MIN_NY) {
     let codeF = u32(paint.w + 0.5);
     let glazingF = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
-    if (!glazingF && (codeF / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
+    // `roof-gardens` — a shrub's top is leaf, not deck.
+    let plantF = ROOF_GARDENS && in.color.g > in.color.r * PLANT_G_OVER_R && in.color.g > in.color.b * PLANT_G_OVER_B;
+    if (!glazingF && !plantF && (codeF / KIT_INDUSTRIAL_BIT) % 2u == 0u) {
       albedo = flatRoofDeck(in.worldPos.x, in.worldPos.z, bSeed, max(length(dWx), length(dWy)));
     }
   }
