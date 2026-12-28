@@ -539,10 +539,12 @@ at once (`scene/appearanceKits.ts`).
 **The coach** of a structured workout is in the same style (2026-12-28):
 `scripts/build_coach.py` stands the crew's figure at the helm of a small open
 launch, one GLB per build, and `plan/coachCrew.ts` paints it by the crew's
-slots. The coach takes the player's look and build, the club's jacket, trim and
-deck, and wears the blades' colour as cap, life jacket, megaphone rim, hull
-stripe and pennant, so blades that match the hat carry to the launch as well.
-Grey hair, dark trousers and "COACH" on the hull tell them from a rower. The
+slots. The coach takes the player's look and build but is no second rower: the
+kit is turned over (the rower's trousers colour as jacket, the shirt's as
+trousers, collar and chest band; a one-colour kit gives its trim to the
+jacket), the hair is grey, and the sun hat is the coach's alone. The blades'
+colour marks hat, life jacket, megaphone rim, hull stripe and pennant, so blades
+that match the rower's hat carry to the launch as well. The hull says "COACH". The
 launch, the coach and the megaphone arm are a mesh each, fetched when a workout
 first brings the launch out. Without `puppet-rower` the kit's launch and coach
 stay.

@@ -201,7 +201,7 @@ def build_hair(style, skull):
 
 
 def fitted_hat(kind, st):
-    """A cap, visor or beanie shaped over the figure's own head: high on the forehead, low at the nape."""
+    """A cap, visor, beanie or (the coach's) sun hat shaped over the figure's own head: high on the forehead, low at the nape."""
     # Room for the hair, and the top of it.
     c, room, top = FACE_C, .0135, .122
     kx, _, kz = st["head"]
@@ -234,6 +234,14 @@ def fitted_hat(kind, st):
 
     if kind == "Cap":
         return [between(shell(room, top), .046, .004, .3), brim(.046, .050), ellipsoid(.0065, .0045, .0065, c + v(0, top, at(widest)[2]))]
+    if kind == "Sun":
+        # A brim all the way round, sloping down, tilted like the crown's edge: up at the brow.
+        w, d, z = at(.026)
+        ring = lambda lift, y: [(y0 + y, w + room + lift + q, d + room + lift + q) for y0, q in ((.004, -.004), (-.006, .014), (-.020, .036), (-.034, .054))]
+        disc = lambda rows_: upright([(c[1] + .026 + y, a, b, c[2] + z) for y, a, b in reversed(rows_)])
+        brim_ = disc(ring(.0, 0)).cut(disc(ring(-.0035, -.003)))
+        tilt = lambda q: q.rotate(cq.Vector(0, c[1] + .026, c[2] + z), cq.Vector(1, c[1] + .026, c[2] + z), -11.3)
+        return [between(shell(room, top - .002), .046, .006, .3), tilt(brim_), between(shell(room + .0022, top + .03), .047, .007, .020)]
     if kind == "Visor":
         return [between(shell(room - .001, top + .02), .042, .022, .026), brim(.044, .052)]
     return [between(shell(room + .001, top + .012), .050, -.004, .3), between(shell(room + .0065, top + .03), .040, -.014, .034)]
@@ -282,8 +290,9 @@ def figure(name, j=None):
                         [(0, .054 * ck, .056 * ck), (.22, .050 * ck, .066 * ck), (.5, .046, .068), (.78, .050 * ck, .066 * ck), (1, .054 * ck, .056 * ck)], (0, 1, 0))
     add(torso, yoke, "Torso_Shoulders", TOP)
     add(torso, torso_band(profile, .505, .550, 1.025), "Torso_Band_Trim", TRIM, coarse=True)
-    # A cone round the neck: it meets the shoulders at an angle, so its edge is clean.
-    add(torso, upright([(.712, .090 * nk, .080), (.745, .071 * nk, .067), (.768, .056 * nk, .055), (.773, .052 * nk, .051)]), "Torso_Collar_Trim", TRIM)
+    # A low band round the neck that stands off the shirt: sunk along it, its edge tore.
+    out = .004 * st["bust"]
+    add(torso, upright([(.738, .071 * nk + 2 * out, .0690 + out, -.002), (.748, .069 * nk + 2 * out, .0675 + out, -.002), (.764, .058 * nk + out, .0575 + out, -.002), (.768, .053 * nk + out, .0525 + out, -.002)]), "Torso_Collar_Trim", TRIM)
     add(torso, upright([(.735, .056 * nk, .052, -.004), (.775, .043 * nk, .042, -.002), (.835, .041 * nk, .044, .002)]), "Neck_Wood", st["body"])
     for nm, shape, colour in build_face(st):
         add(torso, shape, nm, colour)

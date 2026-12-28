@@ -43,7 +43,7 @@ export interface GfxShot {
   readonly route?: string;
   /**
    * A close-up of the player's own boat (`cameraAim.ts`): eye and target in
-   * metres from its middle ([starboard, up, toward the bow]), and the vertical
+   * metres from its middle ([port, up, toward the bow]), and the vertical
    * field of view. The rig's views show the crew a few pixels tall.
    */
   readonly boatCam?: {
@@ -246,7 +246,7 @@ export const GFX_SHOTS: readonly GfxShot[] = [
     time: 12.17,
     viewport: DESKTOP,
     coach: true,
-    boatCam: { eye: [-9.2, 2.3, 12.4], look: [-12.1, 1.35, 16.2], fov: 36 },
+    boatCam: { eye: [6.3, 2.1, 15.2], look: [12.1, 1.05, 16.2], fov: 36 },
   },
   {
     id: 'coach-chase-midday',

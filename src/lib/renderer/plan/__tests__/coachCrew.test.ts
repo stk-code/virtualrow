@@ -4,10 +4,11 @@ import fc from 'fast-check';
 import { decodeModelGlb } from '../../../scenery/glbDecodeWorker';
 import { DEFAULT_ROWER_APPEARANCE } from '../../../adapters/rowerAppearanceService';
 import { mat4, mat4Identity } from '../../math/mat4';
-import { boatHexToRgba, paletteFromPreference } from '../crewPalette';
+import { SHORTS_PALETTE, TOP_PALETTE, TRIM_PALETTE } from '../../../scene/rowerAppearance';
+import { boatHexToRgba, isCrewNodeVisible, paletteFromPreference } from '../crewPalette';
 import { LAUNCH_COCKPIT_M } from '../coachLaunch';
 import { UV_SKIN, UV_WOOD_FINE } from '../scullSurfaceUvs';
-import { COACH_PARTS, COACH_SHOULDER_M, buildCoachMeshes, coachArmTransform, coachPalette, coachPartOf, coachSlotOf, megaphoneRaise, type CoachMesh, type CoachPart } from '../coachCrew';
+import { COACH_PARTS, COACH_SHOULDER_M, alike, buildCoachMeshes, coachArmTransform, coachPalette, coachPartOf, coachSlotOf, megaphoneRaise, type CoachMesh, type CoachPart } from '../coachCrew';
 
 const FIGURES = ['neutral', 'female', 'male'] as const;
 const RED = '#C8102E';
@@ -46,8 +47,9 @@ describe('the coach in the crew\'s style', () => {
     expect(bounds(meshes.get('arm')!)[2]!.lo).toBeLessThan(-0.45);
   });
 
-  it('takes the club\'s colours: cap, megaphone, life jacket and stripe match the blades', async () => {
-    for (const node of ['Hat_Cap_Crown', 'Megaphone_Rim_Accent', 'Jacket_Life_Accent', 'Launch_Stripe_Accent']) expect(coachSlotOf(node), node).toBe('oarBlade');
+  it('takes the club\'s colours: hat, megaphone, life jacket and stripe match the blades', async () => {
+    for (const node of ['Hat_Sun_Crown', 'Megaphone_Rim_Accent', 'Jacket_Life_Accent', 'Launch_Stripe_Accent']) expect(coachSlotOf(node), node).toBe('oarBlade');
+    expect(coachSlotOf('Hat_Sun_Band_Trim')).toBe('trim');
     expect(coachSlotOf('Launch_Planks_Deck')).toBe('deck');
     expect(coachSlotOf('LeftArm_Fore_Jacket')).toBe('top');
     for (const node of ['Launch_Hull', 'Megaphone_Horn', 'Jacket_Belt']) expect(coachSlotOf(node), node).toBeUndefined();
@@ -60,6 +62,24 @@ describe('the coach in the crew\'s style', () => {
     };
     for (const part of COACH_PARTS) expect(has(part, rower.oarBlade!), part).toBe(true);
     expect(has('launch', rower.deck!)).toBe(true);
+  });
+
+  it('law: the coach never wears the rower\'s shirt colour, and turns a two-colour kit over', () => {
+    const id = (p: readonly { id: string }[]) => fc.constantFrom(...p.map((o) => o.id));
+    fc.assert(fc.property(id(TOP_PALETTE), id(SHORTS_PALETTE), id(TRIM_PALETTE), (top, shorts, trim) => {
+      const rower = paletteFromPreference({ ...DEFAULT_ROWER_APPEARANCE, top, shorts, trim });
+      const coach = coachPalette(rower, 'neutral');
+      expect(alike(coach.top, rower.top)).toBe(false);
+      expect(coach.shorts).toEqual(rower.top);
+      if (!alike(rower.shorts, rower.top)) expect(coach.top).toEqual(rower.shorts);
+    }));
+  });
+
+  it.each(FIGURES)('%s: wears a sun hat no rower can choose', async (figure) => {
+    const { primitives, rower } = await load(figure);
+    const hats = primitives.map((p) => p.nodeName ?? '').filter((n) => n.startsWith('Hat_'));
+    expect(new Set(hats)).toEqual(new Set(['Hat_Sun_Crown', 'Hat_Sun_Brim', 'Hat_Sun_Band_Trim']));
+    for (const n of hats) expect(isCrewNodeVisible(n, coachPalette(rower, figure)), n).toBe(true);
   });
 
   it('is a carved puppet beside a puppet, and a person beside a person', async () => {

@@ -10,7 +10,7 @@ and the person. `plan/coachCrew.ts` moves three groups by name:
     everything else               the coach; origin between the feet
     Right*, Megaphone_*           the coach's raised arm, about RightShoulder
 
-    *_Accent   the blades' colour (cap, megaphone, stripe, life jacket)
+    *_Accent   the blades' colour (hat, megaphone, stripe, life jacket)
     *_Deck     the scull's deck: floor, foredeck and bench
 
 Metres, up +Y. Coach and launch face -Z as shipped, like the rower.
@@ -27,7 +27,7 @@ import numpy as np
 
 import crew_body as cb
 from build_puppet import (BLACK, DECK, FACE_C, FOREARM, HIP_HALF, HIP_Y, METAL, SHOULDER, STYLES, TRIM, UPPER_ARM, WRIST,
-                          THIGH, SHIN, X, add, box, figure, strut, torso_band, torso_of, v)
+                          THIGH, SHIN, X, add, box, figure, fitted_hat, strut, torso_band, torso_of, v)
 from crew_body import col, path_loft, premesh, section_loft, two_bone
 
 WHITE, SHELL, RUBBER, GLASS, ORANGE = "#F2F2F0", "#E8E4D8", "#1E2A33", "#7E97A6", "#D9622B"
@@ -38,7 +38,7 @@ SOLE_Y = ANKLE_Y - .083
 MOUTH = FACE_C + v(0, -.0615, .094)
 # The megaphone's grip, under its body.
 GRIP = v(0, MOUTH[1] - .106, .236)
-# What the unseen half of the crew's kit is called: the coach wears a jacket, trousers and a cap.
+# What the unseen half of the crew's kit is called: the coach wears a jacket, trousers and a sun hat.
 UNSEEN = ("Arm_Upper_Trim", "Shin_Trim", "Arm_Upper_Wood", "Thigh_Wood", "Shin_Wood", "Arm_Fore_Joint", "Knee_Joint")
 HAIR = {"neutral": "Short", "male": "Short", "female": "Long"}
 
@@ -103,7 +103,7 @@ def life_jacket(st):
     radii = [(.020, .008), (.034, .013), (.036, .015), (.034, .015), (.028, .015), (.022, .014), (.019, .013)]
     belt = torso_band(profile, .440, .472, 1.05)
     return [("Jacket_Life_Accent", path_loft(path, [*radii, (.018, .013), *reversed(radii)], X), ACCENT),
-            ("Jacket_Belt", belt, BLACK), ("Jacket_Buckle", box(.040, .030, .012, front(0, .456, .008)), METAL)]
+            ("Jacket_Belt", belt, BLACK), ("Jacket_Buckle", box(.040, .030, .012, front(0, .456, .013)), METAL)]
 
 
 # --- the launch ----------------------------------------------------------------
@@ -157,7 +157,9 @@ def launch():
     floor = cq.Workplane("XY").box(1.30, .016, 3.5).val().translate((0, FLOOR_Y + .001, -.34)).intersect(cockpit.translate((0, -.02, 0)))
     planks = between_heights(-.016, .010, -2.45, 2.52).intersect(launch_hull(-.055)).cut(cockpit)
     bench = [box(1.32, .036, .40, (0, .790, -1.30)), box(1.30, .22, .030, (0, .97, -1.51))]
-    put("Planks_Deck", cb.compound([floor, planks, *bench]), DECK)
+    put("Planks_Deck", cb.compound([floor, planks]), DECK)
+    # Its own part, so its grain runs along it, across the boat.
+    put("Bench_Deck", cb.compound(bench), DECK)
     put("Bench_Legs", cb.compound([box(.05, .33, .30, (x, .612, -1.30)) for x in (-.5, .5)]), SHELL)
     # The helm: a console with a sloping dash, a wheel, a low curved screen.
     console = (cq.Workplane("YZ", origin=(-.40, 0, 0)).polyline([(FLOOR_Y, 1.12), (1.10, 1.12), (1.24, 1.30), (1.24, 1.44), (FLOOR_Y, 1.44)]).close().extrude(.80).edges("|X").fillet(.03).val())
@@ -203,9 +205,12 @@ def coach(style):
             continue
         if name.startswith("Hair_") and "Brows" not in name and HAIR[style] not in name:
             continue
-        if name.startswith("Hat_") and "Cap" not in name:
+        if name.startswith("Hat_"):
             continue
         root.add(node.obj, name=name, color=node.color)
+    # Only the coach has this hat.
+    for shape, nm, colour in zip(fitted_hat("Sun", st), ("Crown", "Brim", "Band_Trim"), (ACCENT, ACCENT, TRIM)):
+        add(root, shape, f"Hat_Sun_{nm}", colour)
     for name, shape, colour in [*life_jacket(st), *megaphone()]:
         add(root, shape, name, colour)
     return root

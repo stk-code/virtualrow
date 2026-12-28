@@ -10,7 +10,7 @@
 // and the camera stands `distanceM` from `at`, on the boat's side of it, at
 // height `eyeY`, looking at `at`. Never read without `testSeamsEnabled`.
 //
-// `{ boat: { eye: [side, up, ahead], look: [side, up, ahead], fov } }` frames
+// `{ boat: { eye: [port, up, ahead], look: [port, up, ahead], fov } }` frames
 // the player's own boat instead, in metres from its middle: the crew, the
 // hull and the blades are a few pixels in the rig's views.
 // ============================================================================
@@ -24,7 +24,7 @@ export interface CameraAim {
   eyeY: number;
 }
 
-/** A close-up of the player's boat: offsets [starboard, up, toward the bow], metres. */
+/** A close-up of the player's boat: offsets [port, up, toward the bow], metres. */
 export interface BoatAim {
   eye: [number, number, number];
   look: [number, number, number];

@@ -28,8 +28,9 @@ const ARM_OUT_RAD = 0.35;
 export const coachPartOf = (nodeName: string): CoachPart =>
   nodeName.startsWith('Launch_') ? 'launch' : /^(Right(Arm|Hand)|Megaphone_)/.test(nodeName) ? 'arm' : 'body';
 
-/** The coach's own gear, and what the blades' colour marks: cap, megaphone, life jacket, stripe and pennant. */
+/** The coach's own gear, and what the blades' colour marks: hat, megaphone, life jacket, stripe and pennant. */
 export const coachSlotOf = (nodeName: string): PaintSlot | undefined => {
+  if (nodeName.endsWith('_Trim')) return 'trim';
   if (nodeName.endsWith('_Accent') || nodeName.startsWith('Hat_')) return 'oarBlade';
   if (nodeName.endsWith('_Deck')) return 'deck';
   return /^(Launch|Megaphone|Jacket)_/.test(nodeName) ? undefined : classifyPaintSlot(nodeName);
@@ -39,17 +40,34 @@ export const coachSlotOf = (nodeName: string): PaintSlot | undefined => {
 const COACH_SEED = 1829;
 const COACH_HAIR = HAIR_PALETTE.find((o) => o.id === 'grey')?.hex ?? '#B8B8B4';
 
-/** The coach's colours, from the rower's: the club's jacket, trim, deck and blades; grey hair, dark trousers. */
+type Rgba = readonly [number, number, number, number];
+const linearToSrgb = (c: number): number => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+const asSrgb = (c: Rgba): Rgba => [linearToSrgb(c[0]), linearToSrgb(c[1]), linearToSrgb(c[2]), c[3]];
+/** Two cloths that read as one colour across the water (sRGB). */
+export const alike = (a: Rgba, b: Rgba): boolean => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.2;
+
+/**
+ * The coach's jacket (sRGB): the rower's kit turned over, so their trousers'
+ * colour. A one-colour kit has nothing to turn, so its trim, then white or
+ * charcoal: never the rower's shirt.
+ */
+const coachJacket = (rower: CrewPalette): Rgba =>
+  [rower.shorts, ...(rower.trim ? [asSrgb(rower.trim)] : []), hexToRgba('#F2F2F0'), hexToRgba('#2E3135')].find((c) => !alike(c, rower.top)) ?? rower.shorts;
+
+/** The coach's colours, from the rower's: the kit turned over, the same deck and blades; grey hair and a sun hat. */
 export const coachPalette = (rower: CrewPalette, figure: FigureId): CrewPalette => ({
   ...rower,
   ...figureFor(COACH_SEED, rower.look),
-  ...(rower.trim ? { trim: rower.trim } : {}),
-  shorts: hexToRgba('#2E3135'),
+  top: coachJacket(rower),
+  shorts: rower.top,
+  // Collar and chest band in the rower's shirt colour: one club.
+  trim: paintFor(rower, 'top') ?? rower.top,
   shoes: hexToRgba('#2A2A28'),
   hair: hexToRgba(COACH_HAIR),
   // The styles each build's GLB carries.
   hairstyle: figure === 'female' ? 'long' : 'short',
-  hatStyle: 'cap',
+  // The sun hat is the coach's alone, so none of the rowers' hats.
+  hatStyle: 'none',
   sleeves: 'long',
   legs: 'trousers',
 });
