@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Central Europe's roof mix (2026-12-28)
+
+`regional-roofs`' continental weights put the steep form first (`steep 4, gable 3, hip 2`), and
+the three- and seven-storey blocks draw `steep` as a mansard, so Prague's homes were mansards
+nearly one in two and seven of its eight commonest models were mansard ones. Now `gable 4, hip 3,
+steep 3`. Prague 14: the mansard share of buildings in view 26.9 %, the commonest model 5.3 % (was
+7.4 %), 45 models over 884 buildings; GPU p50 2.356 → 2.355 ms, triangles −0.2 %.
+
 #### OSM church naves (2026-12-28)
 
 `gable()` runs its ridge along y, across the churches' footprints, so `d-osm-church-small`,
