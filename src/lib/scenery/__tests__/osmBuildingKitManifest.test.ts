@@ -11,6 +11,7 @@ import { INDUSTRIAL_VARIANTS } from '../industrialVariants';
 import { HALF_TIMBER_BASES } from '../halfTimber';
 import { DECKER_BASES } from '../tripleDeckers';
 import { TURRET_BASES } from '../cornerTurrets';
+import { IRONWORK_BASES } from '../ironBalconies';
 import { RUSTIC_BASES } from '../rusticBases';
 import { FIRE_ESCAPE_ID } from '../fireEscapes';
 import { GALLERY_PIECES } from '../courtyardGalleries';
@@ -71,7 +72,7 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const lofts = [...COMMERCIAL_LOFT_BASES].map((base) => `${base}-loft`);
     const shops = [...SHOP_VARIANT_BASES].flatMap((base) => SHOP_VARIANTS.map((v) => `${base}-${v}`));
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...[...TURRET_BASES].map((b) => `${b}-turret`), ...[...RUSTIC_BASES].map((b) => `${b}-rustic`), ...ROOF_PLANTS, FIRE_ESCAPE_ID, GALLERY_PIECES.medium.id, GALLERY_PIECES.large.id, APRON_ID].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...[...TURRET_BASES].map((b) => `${b}-turret`), ...[...IRONWORK_BASES].map((b) => `${b}-ironwork`), ...[...RUSTIC_BASES].map((b) => `${b}-rustic`), ...ROOF_PLANTS, FIRE_ESCAPE_ID, GALLERY_PIECES.medium.id, GALLERY_PIECES.large.id, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

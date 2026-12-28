@@ -539,6 +539,8 @@ export interface EngineRouteOptions {
   tripleDeckers?: boolean;
   /** `corner-turrets` — a corner turret on some pitched seven-storey blocks (`scenery/cornerTurrets.ts`). */
   cornerTurrets?: boolean;
+  /** `iron-balconies` — wrought-iron balconies on some pitched seven-storey blocks (`scenery/ironBalconies.ts`). */
+  ironBalconies?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */
   rusticBases?: boolean;
   /** `fire-escapes` — cast-iron fire escapes on New England's flat blocks (`scenery/fireEscapes.ts`). */

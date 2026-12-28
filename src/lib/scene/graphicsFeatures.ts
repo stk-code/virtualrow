@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'iron-balconies': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
+  },
   'stone-trim': {
     minTier: 'basic',
     phase: 3,

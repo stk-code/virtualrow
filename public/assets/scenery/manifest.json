@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11676564,
+  "totalBytes": 11766172,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2068,6 +2068,38 @@
         "triangles": 9304
       }
     },
+    "d-osm-residential-large-hip-ironwork": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.glb",
+      "bytes": 42932,
+      "triangles": 2620,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.4005,
+        "maxX": 9.4005,
+        "minZ": -8.0005,
+        "maxZ": 7.4,
+        "extentX": 18.8009,
+        "extentZ": 15.4005,
+        "radius": 9.4005,
+        "centreX": 0,
+        "centreZ": -0.3002
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.lod1.glb",
+        "bytes": 10632,
+        "triangles": 208
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.lod0_hq.glb",
+        "bytes": 148592,
+        "triangles": 12028
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.far.glb",
+        "bytes": 2824,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-large-hip-oriel": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.glb",
       "bytes": 32000,
@@ -2193,6 +2225,38 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip.far.glb",
         "bytes": 2928,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-large-mansard-ironwork": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.glb",
+      "bytes": 46676,
+      "triangles": 2992,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.0995,
+        "maxX": 9.0995,
+        "minZ": -8.0005,
+        "maxZ": 7.1998,
+        "extentX": 18.199,
+        "extentZ": 15.2003,
+        "radius": 9.0995,
+        "centreX": 0,
+        "centreZ": -0.4004
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.lod1.glb",
+        "bytes": 11616,
+        "triangles": 244
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.lod0_hq.glb",
+        "bytes": 161100,
+        "triangles": 13568
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.far.glb",
+        "bytes": 2812,
         "triangles": 18
       }
     },

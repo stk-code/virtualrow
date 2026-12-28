@@ -687,6 +687,22 @@ LOD1_MODELS.update({   # from afar the block's plain walls, the turret's silhoue
     "d-osm-residential-large-mansard-turret": d_osm_residential_large_mansard_turret_lod1,
 })
 
+# `iron-balconies` — wrought-iron balconies on the seven-storey block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_ironwork,
+    d_osm_residential_large_mansard_ironwork,
+    d_osm_residential_large_hip_ironwork_lod1,
+    d_osm_residential_large_mansard_ironwork_lod1,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-ironwork": d_osm_residential_large_hip_ironwork,
+    "d-osm-residential-large-mansard-ironwork": d_osm_residential_large_mansard_ironwork,
+})
+LOD1_MODELS.update({   # from afar the slabs and the railings' silhouettes
+    "d-osm-residential-large-hip-ironwork": d_osm_residential_large_hip_ironwork_lod1,
+    "d-osm-residential-large-mansard-ironwork": d_osm_residential_large_mansard_ironwork_lod1,
+})
+
 # `triple-deckers` — New England's stacked front porches.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_decker,

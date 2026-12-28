@@ -50,6 +50,7 @@ export interface OsmBuildingOptions {
   readonly halfTimber?: boolean | undefined;
   readonly tripleDeckers?: boolean | undefined;
   readonly cornerTurrets?: boolean | undefined;
+  readonly ironBalconies?: boolean | undefined;
   readonly rusticBases?: boolean | undefined;
   readonly fireEscapes?: boolean | undefined;
   readonly courtyardGalleries?: boolean | undefined;
@@ -118,6 +119,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     halfTimber: options.halfTimber === true && HALF_TIMBER_CLIMATES.has(climate),
     tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
     cornerTurrets: options.cornerTurrets === true,
+    ironBalconies: options.ironBalconies === true,
     rusticBases: options.rusticBases === true && RUSTIC_CLIMATES.has(climate),
     fireEscapes: options.fireEscapes === true && FIRE_ESCAPE_CLIMATES.has(climate),
     courtyardGalleries: options.courtyardGalleries === true && GALLERY_CLIMATES.has(climate),

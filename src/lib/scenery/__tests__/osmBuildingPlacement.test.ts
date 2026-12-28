@@ -177,6 +177,21 @@ describe('placeOsmBuildings', () => {
     expect(rustic(true, 'na-east')).toBe(false);
   });
 
+  it('passes `iron-balconies` on to the kit', () => {
+    const ironwork = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 28, tagKind: 'residential', roofShape: 'hipped', id: 21000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'continental',
+        options: { regionalRoofs: true, ironBalconies: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-ironwork'));
+    expect(ironwork(false)).toBe(false);
+    expect(ironwork(true)).toBe(true);
+  });
+
   it('passes `corner-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

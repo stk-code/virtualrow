@@ -19,7 +19,7 @@ export const GALLERY_PIECES = {
 /** The pitched three-storey house in any of its street-front variants. */
 const MEDIUM = /^d-osm-residential-medium(-(gable|mansard))?(-(balconies|dormers|shop|oriel|cross|timber|rustic))?$/;
 /** The pitched seven-storey block in any of its variants. */
-const LARGE = /^d-osm-residential-large-(hip|mansard)(-(oriel|shop|turret))?$/;
+const LARGE = /^d-osm-residential-large-(hip|mansard)(-(oriel|shop|turret|ironwork))?$/;
 
 /** The climates whose towns build them. */
 export const GALLERY_CLIMATES: ReadonlySet<string> = new Set(['continental']);

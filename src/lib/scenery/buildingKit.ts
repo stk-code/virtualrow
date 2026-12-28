@@ -56,6 +56,7 @@ import { industrialMaterialCode, industrialVariantId } from './industrialVariant
 import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
 import { deckerId } from './tripleDeckers';
 import { turretId } from './cornerTurrets';
+import { ironworkId } from './ironBalconies';
 import { rusticId } from './rusticBases';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
@@ -252,6 +253,8 @@ export interface BuildingKitOptions {
   tripleDeckers?: boolean;
   /** `corner-turrets` — a turret on the corner of some pitched seven-storey blocks. */
   cornerTurrets?: boolean;
+  /** `iron-balconies` — wrought-iron balconies up the front of some pitched seven-storey blocks. */
+  ironBalconies?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses. */
   rusticBases?: boolean;
   /** `fire-escapes` — a cast-iron fire escape on the back of some flat seven-storey blocks. */
@@ -311,6 +314,7 @@ export const buildingSpecToKitInstance = (
     halfTimber: options.halfTimber === true,
     tripleDeckers: options.tripleDeckers === true,
     cornerTurrets: options.cornerTurrets === true,
+    ironBalconies: options.ironBalconies === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -358,8 +362,10 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   const balconied = options.houseBalconies === true ? houseBalconyId(crossed, id) : crossed;
   // `block-oriels` — some pitched seven-storey blocks take bay windows.
   const blockOriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
+  // `iron-balconies` — some of those without bays take wrought-iron balconies.
+  const ironwork = options.ironBalconies === true ? ironworkId(blockOriel, id) : blockOriel;
   // `house-dormers` — some hip or gable houses still plain take dormers.
-  const dormer = options.houseDormers === true ? houseDormerId(blockOriel, id) : blockOriel;
+  const dormer = options.houseDormers === true ? houseDormerId(ironwork, id) : ironwork;
   // `house-shops` — some of those still plain keep a shop on the ground floor.
   const oriel = options.houseShops === true ? houseShopId(dormer, id) : dormer;
   // `masonry-commercial` — half the commercial blocks in masonry.
