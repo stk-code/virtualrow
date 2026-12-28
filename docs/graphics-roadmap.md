@@ -1169,6 +1169,23 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### half-timber (2026-12-28, graduated)
+
+The gabled three-storey block stood in Prague or an English market town in the same plain render
+or brick, though both frame their upper storeys in oak. In the `continental` and `oceanic`
+climates (the placement gates it) half the plain `d-osm-residential-medium-gable` blocks now draw
+`-timber` (`scenery/halfTimber.ts`, `tier_d_osm.py` `_half_timber`): the ground floor in the
+region's wall, the upper storeys cream infill between dark oak sill, storey and eave rails, posts
+through both storeys at the corners, the middle and between the window pairs, and K-braces beside
+the outer windows; rails round the gable ends. Braces are flat boxes turned in the wall's plane (a
+rod would cost a cylinder's triangles). The first frame (posts beside every window, a St Andrew's
+cross) drew 1,548 triangles against the plain block's 336 and broke the Charles shadow-cost bound
+(#727); the lean one draws 852. Its copies carry a render-under-tile material code, so no brick
+shows between the timbers. Prague 14: GPU +0.1 %, triangles +0.2 %; Boston 61 (another climate)
+unchanged.
+Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 22 ms.
+**Ready** from `low`.
+
 #### industrial-variants (2026-12-28, graduated)
 
 Every works was the same steel-clad shed in three sizes; the small one stood a dozen times on

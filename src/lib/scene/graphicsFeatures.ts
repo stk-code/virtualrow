@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'half-timber': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In central and north-west Europe half the plain gabled three-storey blocks frame their upper storeys in dark oak over cream infill',
   },
   'industrial-variants': {
