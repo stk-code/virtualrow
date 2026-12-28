@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'shop-variants': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'The small shop is no longer one building: a third take a main-street cornice front (corbels, pilasters, window hoods), a third a canvas awning over the shopfront',
+  },
   'house-balconies': {
     minTier: 'low',
     phase: 3,

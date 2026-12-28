@@ -1344,3 +1344,30 @@ d_osm_residential_medium_gable_low_balconies = _with_facades(d_osm_residential_m
     facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
 d_osm_residential_medium_mansard_low_balconies = _with_facades(d_osm_residential_medium_mansard_low_balconies,
     facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+
+
+# `shop-variants` — the small shop (Boston's commonest building) had one look.
+def d_osm_commercial_small_cornice():
+    """The small shop as a main-street front: a heavy cornice on corbels under
+    the parapet, pilasters at the corners, hoods and sills on the windows."""
+    _, _, p = d_osm_commercial_small()
+    p.append((box(12600, 8600, 250, (0, 0, 5550)), OSM_COM_FASCIA))          # cornice ledge
+    for xo in range(-5500, 5501, 1100):
+        p.append((box(250, 300, 350, (xo, 4150, 5250)), OSM_COM_FASCIA))     # corbels
+    for xo in (-5850, 5850):
+        p.append((box(300, 160, 5400, (xo, 4080, 2700)), OSM_COM_FASCIA))    # corner pilasters
+    for xo in (-3600, 0, 3600):
+        p.append((box(1300, 160, 220, (xo, 4120, 5110)), OSM_COM_FASCIA))    # window hood
+        p.append((box(1100, 160, 100, (xo, 4120, 3750)), OSM_COM_FASCIA))    # sill
+    return "d-osm", "12600 x 8600 x 6100mm (OSM commercial small, cornice front)", p
+
+def d_osm_commercial_small_awning():
+    """The small shop with a canvas awning out over its shopfront and a
+    blade sign at the corner."""
+    _, _, p = d_osm_commercial_small()
+    p.append((cq.Workplane("YZ").polyline([(4040, 3150), (5040, 2650), (5040, 2560), (4040, 3060)]).close()
+              .extrude(11000).val().translate((-5500, 0, 0)), PUB_SIGN))     # awning
+    p.append((box(11000, 30, 320, (0, 5040, 2450)), PUB_SIGN))               # valance
+    p.append((box(80, 900, 700, (5700, 4500, 4200)), OSM_COM_FASCIA))        # blade sign
+    return "d-osm", "12200 x 9100 x 6100mm (OSM commercial small, awning)", p
+# (`d_osm_commercial_small` is already the facade build's, windows and all.)

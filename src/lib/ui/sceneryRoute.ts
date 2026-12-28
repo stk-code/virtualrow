@@ -521,6 +521,8 @@ export interface EngineRouteOptions {
   blockRibbons?: boolean;
   /** `house-balconies` — some plain three-storey blocks with balconies on the front (`scenery/houseBalconies.ts`). */
   houseBalconies?: boolean;
+  /** `shop-variants` — the small shop with a cornice front or an awning (`scenery/shopVariants.ts`). */
+  shopVariants?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

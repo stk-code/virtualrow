@@ -37,6 +37,24 @@ describe('placeOsmBuildings', () => {
     expect([...all].filter((id) => id.includes('-oriel-') || id.includes('-cross-'))).toEqual([]);
   });
 
+  it('gives the small shops a cornice front or an awning with `shop-variants`', () => {
+    const shops: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 6, halfDepth: 4, height: 6, tagKind: 'retail', id: 2000 + i }));
+    const shopIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: shops,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id).filter((id) => id.startsWith('d-osm-commercial')),
+      );
+    expect(shopIds({ shopVariants: true })).toEqual(new Set(['d-osm-commercial-small', 'd-osm-commercial-small-cornice', 'd-osm-commercial-small-awning']));
+    expect(shopIds({})).toEqual(new Set(['d-osm-commercial-small']));
+  });
+
   it('gives some plain gabled houses dormers with `house-dormers`, never a balconied one', () => {
     expect(ids({ regionalRoofs: true, houseDormers: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-dormers']));
     const all = ids({ regionalRoofs: true, houseBalconies: true, houseDormers: true });

@@ -611,6 +611,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `shop-variants` — the small shop's cornice front and awning.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_small_cornice,
+    d_osm_commercial_small_awning,
+)
+MODELS.update({
+    "d-osm-commercial-small-cornice": d_osm_commercial_small_cornice,
+    "d-osm-commercial-small-awning": d_osm_commercial_small_awning,
+})
+
 # `house-balconies` on `storey-fit`'s two-storey houses.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_low_balconies,

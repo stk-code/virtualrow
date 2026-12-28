@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10623616,
+  "totalBytes": 10656820,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1326,6 +1326,60 @@
         "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium.far.glb",
         "bytes": 2568,
         "triangles": 14
+      }
+    },
+    "d-osm-commercial-small-awning": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-awning.glb",
+      "bytes": 12872,
+      "triangles": 132,
+      "compressed": true,
+      "footprint": {
+        "minX": -6.1,
+        "maxX": 6.1,
+        "minZ": -5.0548,
+        "maxZ": 4.0997,
+        "extentX": 12.2,
+        "extentZ": 9.1545,
+        "radius": 6.1,
+        "centreX": 0,
+        "centreZ": -0.4775
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-awning.lod0_hq.glb",
+        "bytes": 37280,
+        "triangles": 2304
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-awning.far.glb",
+        "bytes": 2568,
+        "triangles": 14
+      }
+    },
+    "d-osm-commercial-small-cornice": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-cornice.glb",
+      "bytes": 20332,
+      "triangles": 336,
+      "compressed": true,
+      "footprint": {
+        "minX": -6.3,
+        "maxX": 6.3,
+        "minZ": -4.3002,
+        "maxZ": 4.3002,
+        "extentX": 12.6,
+        "extentZ": 8.6005,
+        "radius": 6.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-cornice.lod0_hq.glb",
+        "bytes": 37224,
+        "triangles": 2340
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-cornice.far.glb",
+        "bytes": 2780,
+        "triangles": 18
       }
     },
     "d-osm-commercial-small": {

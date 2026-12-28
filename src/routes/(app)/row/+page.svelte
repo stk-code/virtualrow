@@ -369,6 +369,7 @@
     blockBalconies: graphicsFlags()['block-balconies'],
     blockRibbons: graphicsFlags()['block-ribbons'],
     houseBalconies: graphicsFlags()['house-balconies'],
+    shopVariants: graphicsFlags()['shop-variants'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],
