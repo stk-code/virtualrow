@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Small houses' gable ends (2026-12-28)
+
+The gable, steep and gambrel small houses (about a quarter of Boston's buildings, with their rows)
+showed a blank triangle over the front door and the back wall, and that triangle was the roof's own
+end face: a house wore its roof down to the front eaves. Each gable now carries a thin skin of the
+wall's cladding, inset 250 mm so the roof's verge still frames it, and a trimmed attic window low in
+the triangle (`_gable_skin`, `_gable_attic` in `tier_d_osm.py`). A row (`-x2` .. `-x3-d2`, served
+from `buildings/terraces/`) has both on its two end gables; the single home's sit in gables the row
+roof turns away and are left out. 36 kit models. Boston 61, against the commit before both: GPU p50
+2.321 → 2.322 ms, triangles +0.9 %.
+
 #### trees-clear-buildings (2026-12-28, graduated)
 
 Bank, park, woodland and floor trees were placed without looking at the map's buildings (a
