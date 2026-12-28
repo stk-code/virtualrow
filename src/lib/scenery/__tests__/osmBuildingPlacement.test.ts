@@ -1,3 +1,4 @@
+import { KIT_INDUSTRIAL_BIT, packKitMaterial } from '../buildingMaterials';
 // The OSM-building stage: its route switches reach the kit.
 import { describe, expect, it } from 'vitest';
 import type { BuildingSpec } from '../buildingKit';
@@ -75,6 +76,27 @@ describe('placeOsmBuildings', () => {
       }).groups.map((g) => g.id);
     expect(shedIds({ industrialVariants: true }).some((id) => id.endsWith('-sawtooth'))).toBe(true);
     expect(shedIds({}).some((id) => id.endsWith('-sawtooth'))).toBe(false);
+  });
+
+  it('clads a warehouse in brick under slate, not in the works cladding', () => {
+    const halls: BuildingSpec[] = Array.from({ length: 40 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 15, halfDepth: 7.5, height: 12, tagKind: 'industrial', id: 9000 + i }));
+    const groups = placeOsmBuildings({
+      buildings: halls,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+      climate: 'oceanic',
+      options: { industrialVariants: true },
+      footing: null,
+      halfWidthAt: () => 30,
+    }).groups;
+    const codes = (id: string): number[] => groups.filter((g) => g.id === id).flatMap((g) => g.instances.map((i) => i.materialCode ?? 0));
+    const warehouses = codes('d-osm-industrial-medium-warehouse');
+    expect(warehouses.length).toBeGreaterThan(0);
+    for (const c of warehouses) {
+      expect(c & KIT_INDUSTRIAL_BIT).toBe(0);
+      expect(c).toBe(packKitMaterial({ facade: 'brick', roof: 'slate' }));
+    }
+    for (const c of codes('d-osm-industrial-medium')) expect(c & KIT_INDUSTRIAL_BIT).toBe(KIT_INDUSTRIAL_BIT);
   });
 
   it('gives some small homes a porch with `house-porches`', () => {

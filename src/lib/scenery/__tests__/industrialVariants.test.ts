@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { INDUSTRIAL_VARIANTS, INDUSTRIAL_VARIANT_SHARE, industrialVariantId } from '../industrialVariants';
+import { INDUSTRIAL_VARIANTS, INDUSTRIAL_VARIANT_SHARE, industrialMaterialCode, industrialVariantId } from '../industrialVariants';
 
 describe('industrial-variants', () => {
   it.each(Object.entries(INDUSTRIAL_VARIANTS))('turns about its share of %s into the %s', (base, suffix) => {
@@ -17,5 +17,11 @@ describe('industrial-variants', () => {
         expect(industrialVariantId('d-osm-industrial-small', id)).toBe(industrialVariantId('d-osm-industrial-small', id));
       }),
     );
+  });
+
+  it('gives only the warehouse its own material code', () => {
+    expect(industrialMaterialCode('d-osm-industrial-medium-warehouse')).not.toBeNull();
+    expect(industrialMaterialCode('d-osm-industrial-medium')).toBeNull();
+    expect(industrialMaterialCode('d-osm-industrial-small-sawtooth')).toBeNull();
   });
 });

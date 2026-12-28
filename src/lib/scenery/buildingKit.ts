@@ -52,7 +52,7 @@ import { commercialLoftId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
-import { industrialVariantId } from './industrialVariants';
+import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -492,7 +492,8 @@ export const buildingSpecToKitInstances = (
         scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
         scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
-        materialCode,
+        // `industrial-variants` — a warehouse in brick, not the works cladding.
+        materialCode: industrialMaterialCode(ownVariant) ?? materialCode,
         ...(ownPaint ? { regionPaint: ownPaint } : {}),
         ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });
