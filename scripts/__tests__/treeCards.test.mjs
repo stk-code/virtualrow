@@ -548,7 +548,7 @@ describe('full crowns', () => {
       const tree = growTree(poplar, 3, budget);
       const top = Math.max(...tree.segments.map((g) => g.b[1]));
       const highest = Math.max(...tree.cards.map((c) => c.centre[1] + c.size / 2));
-      expect(highest).toBeGreaterThan(top - 0.5);
+      expect(highest).toBeGreaterThan(top - 1);
       expect(tree.cards.length).toBeLessThanOrEqual(Math.ceil(budget * 1.05));
     }
   });
@@ -695,8 +695,8 @@ describe('loose leaf clusters', () => {
     for (let seed = 1; seed <= 8; seed += 1) {
       const { cards } = growTree({ height: 14, crownRadius: 6, limbs: 5, spread: 0.7, trunkShare: 0.2, lobes: 0.3 }, seed, 110);
       for (const c of cards) {
-        const near = Math.min(...cards.filter((o) => o !== c).map((o) => len3(o.centre, c.centre)));
-        expect(near).toBeLessThan(c.size);
+        const [, second] = cards.filter((o) => o !== c).map((o) => len3(o.centre, c.centre)).sort((a, b) => a - b);
+        expect(second).toBeLessThan(c.size);
       }
     }
   });

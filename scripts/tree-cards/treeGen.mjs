@@ -533,18 +533,25 @@ const LOOSE_CARD = 0.62;
 /**
  * No leaf cluster on its own in the sky: a light rung has few, large cards,
  * and one on a lone twig hung over the crown with daylight all round it. A
- * card with no neighbour within {@link LOOSE_CARD} of its size moves toward
- * the crown's middle until it touches one. Deterministic.
+ * card without two neighbours within {@link LOOSE_CARD} of its size moves
+ * toward the crown's middle until it has them (one is not enough: the leaves
+ * painted on two cards can miss each other). Deterministic.
  */
 export const gatherLooseCards = (cards, envelope) => {
   const out = cards.map((c) => ({ ...c }));
-  const nearest = (i) => {
-    let best = Infinity;
-    for (let k = 0; k < out.length; k += 1) if (k !== i) best = Math.min(best, len(sub(out[k].centre, out[i].centre)));
-    return best;
+  const secondNearest = (i) => {
+    let first = Infinity;
+    let second = Infinity;
+    for (let k = 0; k < out.length; k += 1) {
+      if (k === i) continue;
+      const d = len(sub(out[k].centre, out[i].centre));
+      if (d < first) [first, second] = [d, first];
+      else if (d < second) second = d;
+    }
+    return second;
   };
   for (let i = 0; i < out.length; i += 1) {
-    for (let step = 0; step < 12 && nearest(i) > out[i].size * LOOSE_CARD; step += 1) {
+    for (let step = 0; step < 12 && secondNearest(i) > out[i].size * LOOSE_CARD; step += 1) {
       out[i].centre = add(out[i].centre, scale(sub(envelope.centre, out[i].centre), 0.08));
     }
   }
