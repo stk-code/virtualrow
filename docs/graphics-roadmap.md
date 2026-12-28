@@ -1185,7 +1185,7 @@ leader on Prague 14 at about 5 %, and in a town's streets many keep a shop on th
 About a third of the hip, gable and mansard blocks still plain (no bay windows, cross-gable,
 balconies or dormers) now draw `-shop` (`scenery/houseShops.ts`, `tier_d_osm.py`): a shop window
 each side of the door between pilasters, on a stall riser, under a sign band across the front.
-Three kit models; a repeated row's copies pick their own. Prague 14: GPU p50 2.328 → 2.325 ms,
+Three kit models, and two more for the pitched seven-storey blocks (`d-osm-residential-large-hip`, `-mansard`), a city's perimeter blocks, which take shop windows each side of their entrance under a sign band below the first floor band; from afar they share the plain block's LOD1 (Prague 14 with those: GPU p50 2.328 → 2.322 ms, triangles unchanged). A repeated row's copies pick their own. Prague 14: GPU p50 2.328 → 2.325 ms,
 triangles +0.2 %. Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
 stall about 20 ms. **Ready** from `low`.
 
