@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Bay fronts glazed (2026-12-28, fix)
+
+Lab front views (`GFX_FRONT`) of Prague's mansard block showed its bays blind from the street,
+glass only on the slanted sides. The bow's front pane (`_oriels`, `_block_oriels`) and the
+cross gable's attic windows (`_cross_gable`) are single faces (`_pane`), and they were wound into
+the building (+z; the street is −z), so the renderer culled them, on every `-oriel` and `-cross`
+model since `oriel-fronts` shipped. Rewound; `sceneryStreetPanes.test.ts` holds those models to
+it. Prague: GPU +0.3 % (noise), triangles ±0. The large blocks' bows are also dressed stone
+under a dark metal cap now, not the wall's own colour (no triangles added).
+
 #### house-shutters on the rows (2026-12-28)
 
 Once the single homes varied, Boston 61's commonest models were the New England home's rows
