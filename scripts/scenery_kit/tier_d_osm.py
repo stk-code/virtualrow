@@ -805,7 +805,7 @@ def _pane(pts):
     by the right hand)."""
     return cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*q) for q in pts], close=True))
 
-def _oriels(w, d, wall):
+def _oriels(w, d, wall, zs=(2200, 5400, 8600)):
     """`oriel-fronts` — two bay windows up the street front of the three-storey
     block, over its outer window bays (x = +-5000): a three-sided bow 2.4 m
     wide at the wall, 1.4 m across the front and 0.8 m deep, from the plinth
@@ -822,7 +822,7 @@ def _oriels(w, d, wall):
                   (cx + front / 2 + 150, y0 + depth + 150), (cx - front / 2 - 150, y0 + depth + 150)]).close()
                   .extrude(250).val().translate((0, 0, wall - 50)), OSM_RES_TRIM))       # the bow's cap
         out = 20
-        for z in (2200, 5400, 8600):
+        for z in zs:
             h = 1400
             zl, zh = z - h / 2, z + h / 2
             yf = y0 + depth + out
@@ -1439,6 +1439,23 @@ def d_osm_residential_medium_gable_low():
 
 def d_osm_residential_medium_mansard_low():
     return "d-osm","14200 x 10450 x 11100mm (OSM residential medium, mansard roof, two storeys)",_residential_medium("mansard", wall=6800, zs=(2200, 5400))
+
+# `low-bow-fronts` — the two-storey houses' two bows, glazed at both floors.
+def d_osm_residential_medium_low_oriel():
+    return "d-osm","14800 x 10800 x 9950mm (OSM residential medium, two storeys, oriels)",_house_low_hip() + _oriels(14000, 10000, 6800, zs=(2200, 5400))
+
+def d_osm_residential_medium_gable_low_oriel():
+    return "d-osm","14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys, oriels)",_residential_medium("gable", wall=6800, zs=(2200, 5400)) + _oriels(14000, 10000, 6800, zs=(2200, 5400))
+
+def d_osm_residential_medium_mansard_low_oriel():
+    return "d-osm","14200 x 10450 x 11100mm (OSM residential medium, mansard roof, two storeys, oriels)",_residential_medium("mansard", wall=6800, zs=(2200, 5400)) + _oriels(14000, 10000, 6800, zs=(2200, 5400))
+
+d_osm_residential_medium_low_oriel = _with_facades(d_osm_residential_medium_low_oriel,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+d_osm_residential_medium_gable_low_oriel = _with_facades(d_osm_residential_medium_gable_low_oriel,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
+d_osm_residential_medium_mansard_low_oriel = _with_facades(d_osm_residential_medium_mansard_low_oriel,
+    facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))
 
 d_osm_residential_medium_low = _with_facades(d_osm_residential_medium_low,
     facade_windows(14000, 10000, (2200, 5400), 900, 1400, 3300))

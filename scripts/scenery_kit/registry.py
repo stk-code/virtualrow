@@ -604,11 +604,17 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_low,
     d_osm_residential_medium_gable_low,
     d_osm_residential_medium_mansard_low,
+    d_osm_residential_medium_low_oriel,
+    d_osm_residential_medium_gable_low_oriel,
+    d_osm_residential_medium_mansard_low_oriel,
 )
 MODELS.update({
     "d-osm-residential-medium-low": d_osm_residential_medium_low,
     "d-osm-residential-medium-gable-low": d_osm_residential_medium_gable_low,
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
+    "d-osm-residential-medium-low-oriel": d_osm_residential_medium_low_oriel,
+    "d-osm-residential-medium-gable-low-oriel": d_osm_residential_medium_gable_low_oriel,
+    "d-osm-residential-medium-mansard-low-oriel": d_osm_residential_medium_mansard_low_oriel,
 })
 
 # `house-shops` — the three-storey block with a shop on its ground floor.

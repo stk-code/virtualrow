@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12018016,
+  "totalBytes": 12086192,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -3041,6 +3041,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-gable-low-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-oriel.glb",
+      "bytes": 28676,
+      "triangles": 300,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.37,
+        "maxX": 7.37,
+        "minZ": -5.95,
+        "maxZ": 5.3001,
+        "extentX": 14.74,
+        "extentZ": 11.2501,
+        "radius": 7.37,
+        "centreX": 0,
+        "centreZ": -0.325
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-oriel.lod0_hq.glb",
+        "bytes": 48380,
+        "triangles": 3072
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-oriel.far.glb",
+        "bytes": 2784,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-gable-low-shop": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-shop.glb",
       "bytes": 24324,
@@ -3338,6 +3365,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-low-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-oriel.glb",
+      "bytes": 21360,
+      "triangles": 220,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.4,
+        "maxX": 7.4,
+        "minZ": -5.95,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 11.3498,
+        "radius": 7.4,
+        "centreX": 0,
+        "centreZ": -0.2751
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-oriel.lod0_hq.glb",
+        "bytes": 44312,
+        "triangles": 2968
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-oriel.far.glb",
+        "bytes": 2884,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-low-shop": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-shop.glb",
       "bytes": 17740,
@@ -3525,6 +3579,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-balconies.far.glb",
         "bytes": 5256,
         "triangles": 32
+      }
+    },
+    "d-osm-residential-medium-mansard-low-oriel": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-oriel.glb",
+      "bytes": 18140,
+      "triangles": 616,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.1,
+        "maxX": 7.1,
+        "minZ": -5.9498,
+        "maxZ": 5.1999,
+        "extentX": 14.2,
+        "extentZ": 11.1497,
+        "radius": 7.1,
+        "centreX": 0,
+        "centreZ": -0.3749
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-oriel.lod0_hq.glb",
+        "bytes": 59272,
+        "triangles": 4516
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-oriel.far.glb",
+        "bytes": 2872,
+        "triangles": 18
       }
     },
     "d-osm-residential-medium-mansard-low-shop": {

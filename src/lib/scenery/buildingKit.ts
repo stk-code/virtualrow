@@ -63,6 +63,7 @@ import { rusticId } from './rusticBases';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { dormerBalconyId } from './dormerBalconies';
+import { lowBowId } from './lowBowFronts';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
@@ -242,6 +243,8 @@ export interface BuildingKitOptions {
   balconFilant?: boolean;
   /** `dormer-balconies` — balconies under the dormers of some three-storey blocks. */
   dormerBalconies?: boolean;
+  /** `low-bow-fronts` — two bows up the front of some two-storey houses. */
+  lowBowFronts?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -316,6 +319,7 @@ export const buildingSpecToKitInstance = (
     houseBalconies: options.houseBalconies === true,
     balconFilant: options.balconFilant === true,
     dormerBalconies: options.dormerBalconies === true,
+    lowBowFronts: options.lowBowFronts === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -471,7 +475,9 @@ export const buildingSpecToKitInstances = (
   const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
   // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
   const lowVariant = (low: string, vid: number): string => {
-    const balconied = options.houseBalconies === true ? houseBalconyId(low, vid) : low;
+    // `low-bow-fronts` — some take two bows first, and nothing else after.
+    const bowed = options.lowBowFronts === true ? lowBowId(low, vid) : low;
+    const balconied = options.houseBalconies === true ? houseBalconyId(bowed, vid) : bowed;
     const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
     const shop = options.houseShops === true ? houseShopId(dormered, vid) : dormered;
     // `half-timber` — the two-storey gabled house framed too (the caller gates it by climate).

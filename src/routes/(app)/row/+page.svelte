@@ -382,6 +382,7 @@
     roofGardens: graphicsFlags()['roof-gardens'],
     balconFilant: graphicsFlags()['balcon-filant'],
     dormerBalconies: graphicsFlags()['dormer-balconies'],
+    lowBowFronts: graphicsFlags()['low-bow-fronts'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
     courtyardGalleries: graphicsFlags()['courtyard-galleries'],

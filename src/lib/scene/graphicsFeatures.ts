@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'low-bow-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some two-storey houses carry two glazed bows up their street front to the eave, the bow fronts of Boston\'s row houses under their mansards',
+  },
   'dormer-balconies': {
     minTier: 'low',
     phase: 3,
