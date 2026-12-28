@@ -27,15 +27,15 @@ describe('variant-balance', () => {
     expect(Math.max(...counts.values()) / n).toBeLessThan(0.3);
   });
 
-  it.each(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard'])('splits %s over oriels, iron balconies, shops, turrets and plain, none above 28 %%', (base) => {
+  it.each(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard'])('splits %s over oriels with and without balconies, iron balconies, shops, turrets and plain, none above 26 %%', (base) => {
     const counts = new Map<string, number>();
     for (let id = 0; id < 6000; id += 1) {
       const v = turretId(houseShopId(ironworkId(blockOrielId(base, id), id), id), id);
       counts.set(v, (counts.get(v) ?? 0) + 1);
     }
-    expect(counts.size).toBe(5);
-    for (const c of counts.values()) expect(c / 6000).toBeGreaterThan(0.11);
-    expect(Math.max(...counts.values()) / 6000).toBeLessThan(0.28);
+    expect(counts.size).toBe(6);
+    for (const c of counts.values()) expect(c / 6000).toBeGreaterThan(0.07);
+    expect(Math.max(...counts.values()) / 6000).toBeLessThan(0.26);
   });
 
   it('splits the four-storey commercial block about a third each over masonry, lofts and plain', () => {

@@ -1816,7 +1816,7 @@ def d_osm_residential_large_mansard_turret():
     return "d-osm", "18200 x 14450 x 32850mm (OSM residential large, mansard roof, corner turret)", p + _turret()
 
 # `iron-balconies` — wrought iron up the pitched block's street front.
-def _ironwork(rails=True):
+def _ironwork(rails=True, singles=True):
     """Balconies on the seven-storey block's street front (+y, the wall at
     y = 7000; window columns at x = -7000 + 2300k, storey i's windows centred
     at 1800 + 3200i): one across the three middle columns of the piano nobile
@@ -1824,7 +1824,9 @@ def _ironwork(rails=True):
     and 3, and one over the middle on storey 4. Each is a stone slab 1 m deep
     on two corbels behind an iron railing (a top rail, a bottom rail and
     balusters every half metre); from afar (`rails` False) the slab and a
-    railing's silhouette, no corbels."""
+    railing's silhouette, no corbels. Between bays (`singles` False) only
+    the long one and the one over the middle: the bays take the outer
+    columns."""
     y0, depth = 7000, 1000
     yf = y0 + depth
     p = []
@@ -1845,10 +1847,11 @@ def _ironwork(rails=True):
         for k in range(n + 1):
             x = xc - width / 2 + 25 + k * (width - 50) / n
             p.append((box(25, 25, 900, (x, yf - 25, zd + 560)), OSM_IND_ROOF_RIB))
-    balcony(-100, 6000, 1)
-    for storey in (2, 3):
-        for xc in (-4700, 4500):
-            balcony(xc, 1600, storey)
+    balcony(-100, 6000 if singles else 5200, 1)
+    if singles:
+        for storey in (2, 3):
+            for xc in (-4700, 4500):
+                balcony(xc, 1600, storey)
     balcony(-100, 1600, 4)
     return p
 
@@ -1867,6 +1870,22 @@ def d_osm_residential_large_hip_ironwork_lod1():
 def d_osm_residential_large_mansard_ironwork_lod1():
     _, _, p = d_osm_residential_large_mansard_lod1()
     return "d-osm", "18200 x 15225 x 29200mm (OSM residential large, mansard roof, iron balconies, LOD1)", p + _ironwork(rails=False)
+
+def d_osm_residential_large_hip_oriel_ironwork():
+    _, _, p = d_osm_residential_large_hip_oriel()
+    return "d-osm", "18800 x 15950 x 28600mm (OSM residential large, hipped roof, oriels, iron balconies)", p + _ironwork(singles=False)
+
+def d_osm_residential_large_mansard_oriel_ironwork():
+    _, _, p = d_osm_residential_large_mansard_oriel()
+    return "d-osm", "18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels, iron balconies)", p + _ironwork(singles=False)
+
+def d_osm_residential_large_hip_oriel_ironwork_lod1():
+    _, _, p = d_osm_residential_large_hip_oriel_lod1()
+    return "d-osm", "18800 x 15950 x 28600mm (OSM residential large, hipped roof, oriels, iron balconies, LOD1)", p + _ironwork(rails=False, singles=False)
+
+def d_osm_residential_large_mansard_oriel_ironwork_lod1():
+    _, _, p = d_osm_residential_large_mansard_oriel_lod1()
+    return "d-osm", "18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels, iron balconies, LOD1)", p + _ironwork(rails=False, singles=False)
 
 def d_osm_residential_large_hip_turret_lod1():
     _, _, p = d_osm_residential_large_hip_lod1()

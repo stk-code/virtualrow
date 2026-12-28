@@ -6,7 +6,9 @@
  * across the middle bays of the piano nobile, single ones over the windows
  * above. A share of those without bays draw `<id>-ironwork`
  * (scripts/scenery_kit/tier_d_osm.py): stone slabs on corbels behind iron
- * railings. A building picks by its id hash. Pure.
+ * railings. A share of those with bays (the commonest pitched block) take
+ * the piano nobile's balcony between their bays and one over the middle
+ * higher up. A building picks by its id hash. Pure.
  */
 import { hashBuildingId } from './buildingPalette';
 
@@ -20,6 +22,14 @@ export const IRONWORK_BASES: ReadonlySet<string> = new Set(['d-osm-residential-l
  */
 export const IRONWORK_SHARE = 0.25;
 
+/** The blocks with bays (`block-oriels`) with an `-ironwork` sibling: the balconies between the bays. */
+export const IRONWORK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip-oriel', 'd-osm-residential-large-mansard-oriel']);
+
+/** The share of those that take it: bays alone 16 %, bays with balconies 9 % of the pitched block. */
+export const IRONWORK_ORIEL_SHARE = 0.35;
+
+const shareFor = (assetId: string): number => (IRONWORK_BASES.has(assetId) ? IRONWORK_SHARE : IRONWORK_ORIEL_BASES.has(assetId) ? IRONWORK_ORIEL_SHARE : 0);
+
 /** The model a building of `id` draws with in place of `assetId`. */
 export const ironworkId = (assetId: string, id: number): string =>
-  IRONWORK_BASES.has(assetId) && (hashBuildingId(id ^ 0x2c6b9e57) % 1000) / 1000 < IRONWORK_SHARE ? `${assetId}-ironwork` : assetId;
+  (hashBuildingId(id ^ 0x2c6b9e57) % 1000) / 1000 < shareFor(assetId) ? `${assetId}-ironwork` : assetId;

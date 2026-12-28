@@ -693,14 +693,22 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_mansard_ironwork,
     d_osm_residential_large_hip_ironwork_lod1,
     d_osm_residential_large_mansard_ironwork_lod1,
+    d_osm_residential_large_hip_oriel_ironwork,
+    d_osm_residential_large_mansard_oriel_ironwork,
+    d_osm_residential_large_hip_oriel_ironwork_lod1,
+    d_osm_residential_large_mansard_oriel_ironwork_lod1,
 )
 MODELS.update({
     "d-osm-residential-large-hip-ironwork": d_osm_residential_large_hip_ironwork,
     "d-osm-residential-large-mansard-ironwork": d_osm_residential_large_mansard_ironwork,
+    "d-osm-residential-large-hip-oriel-ironwork": d_osm_residential_large_hip_oriel_ironwork,
+    "d-osm-residential-large-mansard-oriel-ironwork": d_osm_residential_large_mansard_oriel_ironwork,
 })
 LOD1_MODELS.update({   # from afar the slabs and the railings' silhouettes
     "d-osm-residential-large-hip-ironwork": d_osm_residential_large_hip_ironwork_lod1,
     "d-osm-residential-large-mansard-ironwork": d_osm_residential_large_mansard_ironwork_lod1,
+    "d-osm-residential-large-hip-oriel-ironwork": d_osm_residential_large_hip_oriel_ironwork_lod1,
+    "d-osm-residential-large-mansard-oriel-ironwork": d_osm_residential_large_mansard_oriel_ironwork_lod1,
 })
 
 # `triple-deckers` — New England's stacked front porches.
