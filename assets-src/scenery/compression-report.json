@@ -11905,16 +11905,16 @@
     },
     "scull-puppet-wood": {
       "path": "public/assets/boat/scull-puppet-wood.glb",
-      "bytesBefore": 1391152,
-      "bytesAfter": 300892,
-      "trianglesBefore": 54034,
-      "trianglesAfter": 41424,
+      "bytesBefore": 1460332,
+      "bytesAfter": 310644,
+      "trianglesBefore": 59026,
+      "trianglesAfter": 44283,
       "bounds": [
         -2.7561707038747914,
         -0.1850000023841846,
         -4.099999904632567,
         2.7561707038747914,
-        1.0127465724945064,
+        1.0881459712982173,
         4.133999824523924
       ],
       "simplified": true,

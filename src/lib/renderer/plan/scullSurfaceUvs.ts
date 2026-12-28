@@ -176,6 +176,26 @@ export const grainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>, 
   return out;
 };
 
+/** Timber with a quieter figure: the shader fades the grain by how far the code is from `UV_WOOD`. */
+export const UV_WOOD_FINE = UV_WOOD - 0.32;
+/** A head's grain is this much finer than a limb's: broad bands read as stripes on a face. */
+const BLOCK_GRAIN = 2.2;
+
+/**
+ * The grain of a head, metres: cut from an upright block, it runs straight up
+ * and through. Round an axis, as a limb's does, it gathered on the chin and
+ * the cheeks and read as wrinkles.
+ */
+export const blockGrainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>): Float32Array => {
+  const out = new Float32Array(positions.length);
+  worldPositions(positions, nodeWorld).forEach((p, i) => {
+    out[i * 3] = p[1];
+    out[i * 3 + 1] = BLOCK_GRAIN * (p[0] + 0.5 * p[2]);
+    out[i * 3 + 2] = UV_WOOD_FINE;
+  });
+  return out;
+};
+
 const BODY_CODE: Readonly<Record<PuppetStyle, number>> = {
   wood: UV_WOOD, neutral: UV_WOOD, female: UV_WOOD, male: UV_WOOD, felt: UV_CLOTH, vinyl: UV_VINYL,
 };
@@ -209,6 +229,7 @@ export const scullPartUvs = (part: {
   if (!nodeWorld) return undefined;
   if (puppet && nodeName !== undefined) {
     const code = puppetSurfaceCode(nodeName, puppet);
+    if (code === UV_WOOD && nodeName.startsWith('Head_')) return blockGrainUvs(positions, nodeWorld);
     if (code !== null) return code === UV_WOOD || code === UV_CLOTH ? grainUvs(positions, nodeWorld, code) : glossUvs(positions.length / 3, code);
   }
   if (slot === 'oarBlade') return pivot ? bladeUvs(positions, nodeWorld, pivot) : undefined;

@@ -86,11 +86,13 @@ describe('the clothes fit', () => {
     expect(width('wood', 'Torso_Collar_Trim')).toBeLessThan(0.13);
   });
 
-  it('the wooden figure has eyes and a skull deeper than it is wide, and no mouth', () => {
-    const b = readGlbWorldBounds(glb('wood'), (n) => n === 'Head_Wood')!;
-    expect(b.max[2]! - b.min[2]!).toBeGreaterThan(1.1 * (b.max[0]! - b.min[0]!));
-    expect(names('wood')).toContain('Head_Eyes');
-    expect(names('wood').filter((n) => n.startsWith('Head_Mouth'))).toEqual([]);
+  it('the wooden figure has a puppet\'s large carved head on a neck that shows, with nothing painted on it', () => {
+    const top = (style: string) => readGlbWorldBounds(glb(style), (n) => n === 'Head_Wood')!;
+    expect(top('wood').max[1]! - top('wood').min[1]!).toBeGreaterThan(1.1 * (top('neutral').max[1]! - top('neutral').min[1]!));
+    const collar = readGlbWorldBounds(glb('wood'), (n) => n === 'Torso_Collar_Trim')!;
+    expect(top('wood').min[1]! - collar.max[1]!).toBeGreaterThan(0.015);
+    expect(names('wood')).toContain('Neck_Wood');
+    expect(names('wood').filter((n) => /^Head_(Eyes|Mouth)/.test(n))).toEqual([]);
   });
 });
 

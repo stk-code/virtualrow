@@ -511,9 +511,9 @@ picker's slots.
 
 **Who rows** is the `figure` of the appearance preference:
 
-- `wood` (the default): an artist's lay figure with ball joints, no sex, no hair. Its head has a
-  person's skull, small ears and two dots for eyes, and no mouth
-  (`build_puppet.py --head` builds a plainer or a fuller face).
+- `wood` (the default): an artist's lay figure with ball joints, no sex, no hair. Its head
+  is a marionette's: large, cut in one piece, hollows for the eyes and a blunt
+  nose, nothing painted (`build_puppet.py --head` also cuts a plain or a sleeping one).
 - `neutral`, `female`, `male`: carved from the same timbers, with a face, hands
   with fingers and four hairstyles. They differ in build, jaw and brows only.
 

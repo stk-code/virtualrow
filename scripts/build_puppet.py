@@ -4,7 +4,7 @@ The puppet crew: a jointed figure in a properly shaped single scull.
 One rig, three ways to make a genderless figure (`--style`):
 
     wood    an artist's lay figure: turned limbs, darker ball joints, cloth kit
-            (`--head A|B|C`: how much of a face its head has, see `build_lay_head`)
+            (`--head plain|carved|asleep`: its face, see `build_lay_head`)
     felt    a stuffed felt doll: soft limbs with no visible joints, stitched seams
     vinyl   a smooth moulded figure: slim limbs, coloured joints, a visor band
 
@@ -65,7 +65,7 @@ BLADE_BOTTOM = ((0, -.016), (.06, -.06), (.15, -.12), (.26, -.16), (.40, -.17), 
 
 STYLES = {
     "wood": dict(body="#D9B07C", joint="#7A4E2D", eyes="#1A1A1A", arm=1.0, leg=1.0, joint_k=1.0, head=(.98, 1, .98),
-                 lay_head="B", jaw=.93, neck=.80, fitted=1.12),
+                 lay_head="carved", jaw=.93, neck=.80, fitted=1.12),
     "felt": dict(body="#C9C3B4", joint="#C9C3B4", eyes="#1A1A1A", arm=1.22, leg=1.16, joint_k=0.98, head=(1.16, 1.02, 1.16)),
     "vinyl": dict(body="#F2F2F0", joint="#E07A3F", eyes="#1E2A33", arm=0.94, leg=0.96, joint_k=1.06, head=(1.04, 1.0, 1.12)),
     # The carved people. `waist`, `hip`, `chest` scale the trunk; `cap` the shoulder of the shirt.
@@ -238,59 +238,83 @@ def build_face(st):
     return parts
 
 
-LAY_HEADS = ("A", "B", "C")
-# Bald, so with a round crown, and a blunter chin than the carved people's.
-LAY_SKULL = [(-.113, .020, .018, .046), (-.103, .038, .036, .038), (-.077, .0525, .057, .025), *SKULL[3:6],
-             (.055, .069, .085, 0), (.078, .056, .069, 0), (.094, .037, .046, 0), (.102, .020, .025, 0), (.105, .006, .008, 0)]
+# The lay figure's heads: (y, half width, half depth, z of its middle) from chin to crown.
+LAY_HEADS = {
+    "plain": [(-.112, 0, 0, .026), (-.108, .021, .021, .026), (-.095, .043, .043, .022), (-.070, .058, .060, .016), (-.035, .069, .074, .008),
+              (.005, .0755, .082, .002), (.042, .077, .084, 0), (.074, .068, .074, 0), (.097, .046, .050, 0), (.108, .022, .024, 0), (.112, 0, 0, 0)],
+    "carved": [(-.112, 0, 0, .030), (-.108, .021, .020, .030), (-.095, .042, .041, .026), (-.070, .056, .059, .018), (-.035, .068, .074, .009),
+               (.005, .0755, .083, .002), (.042, .077, .086, 0), (.074, .068, .075, 0), (.097, .046, .050, 0), (.108, .022, .024, 0), (.112, 0, 0, 0)],
+    "asleep": [(-.112, 0, 0, .040), (-.108, .015, .014, .040), (-.095, .031, .031, .035), (-.070, .049, .053, .025), (-.035, .066, .072, .012),
+               (.005, .078, .084, .003), (.042, .081, .089, -.002), (.074, .072, .079, -.004), (.097, .048, .053, -.004), (.108, .023, .026, -.004), (.112, 0, 0, -.004)],
+}
+LAY_SCALE = 1.13              # a puppet's head is large for its body
+LAY_C = v(0, HEAD_Y + .036, .008)
 
 
-def build_lay_head(st, variant):
+def lay_relief(kind, x, y):
+    """How far the face stands out of (or sinks into) the egg at (x, y), metres."""
+    bell = lambda q, at, wide: math.exp(-.5 * ((q - at) / wide) ** 2)
+    step = lambda q, a, b: (lambda t: t * t * (3 - 2 * t))(min(max((q - a) / (b - a), 0), 1))
+    if kind == "plain":
+        return 0.0
+    fine = kind == "asleep"
+    eyes = -(.0075 if fine else .0095) * bell(abs(x), .031, .0130) * bell(y, -.002, .0120)
+    lids = .0036 * bell(abs(x), .030, .0110) * bell(y, -.004, .0065) if fine else 0
+    # The nose grows out of the brow and ends in a short, soft undercut.
+    down = step(-y, -.022, .028)
+    nose = (.0165 if fine else .0155) * down * (1 - step(-y, .030, .043)) * bell(x, 0, (.0046 if fine else .0058) + .0018 * down)
+    mouth = .0030 * bell(x, 0, .020) * bell(y, -.060, .013) - .0022 * bell(x, 0, .017) * bell(y, -.078, .007)
+    return eyes + lids + nose + mouth
+
+
+def build_lay_head(st, kind):
     """
-    The lay figure's head: a person's skull and jaw, turned smooth, no hair.
+    The lay figure's head: carved from one block, large, with no hair and no paint.
 
-        A   a hint of brow and nose, and no more
-        B   A with small ears and two dots for eyes
-        C   B with hollows for the eyes and a faint mouth
+        plain    a turned egg, no face
+        carved   hollows for the eyes, a blunt nose, the swell of a mouth
+        asleep   a wide brow and a small chin, a fine nose, closed lids, small ears
     """
-    kx, _, kz = st["head"]
-    jaw = lambda y: 1 + (st["jaw"] - 1) * float(np.interp(y, [-.101, -.030], [1, 0]))
-    skull = [(y, w * kx * jaw(y), d * kz, z) for y, w, d, z in LAY_SKULL]
-    c = FACE_C
+    from scipy.interpolate import PchipInterpolator
+    rows = np.array(LAY_HEADS[kind])
+    run = np.concatenate([[0], np.cumsum(np.hypot(np.diff(rows[:, 0]), np.diff(rows[:, 1])))])
+    along = PchipInterpolator(run / run[-1], rows)
 
-    def at(y):
-        return (float(np.interp(y, [q[0] for q in skull], [q[i] for q in skull])) for i in (1, 2, 3))
+    def skin(t, turn, proud=0.0):
+        y, w, d, z = along(t)
+        x, front = w * math.sin(turn), math.cos(turn)
+        fade = min(max(front / .45, 0), 1)
+        return LAY_C + LAY_SCALE * v(x, y, z + d * front + lay_relief(kind, x, y) * fade * fade * (3 - 2 * fade) + proud)
 
     def face(x, y, proud=0.0):
-        w, d, z = at(y)
-        return c + v(x, y, z + d * math.sqrt(max(1 - (x / w) ** 2, 0)) + proud)
+        t = float(np.interp(y, along(np.linspace(0, 1, 400))[:, 0], np.linspace(0, 1, 400)))
+        return skin(t, math.asin(x / along(t)[1]), proud)
 
-    head = upright([(c[1] + y, w, d, c[2] + z) for y, w, d, z in skull])
-    if variant == "C":
+    # One spline skin, closed at the back of the head. More rows and columns where the face is.
+    turns = [math.pi * math.copysign(abs(q) ** 1.35, q) for q in np.linspace(1, -1, 61)]
+    grid = [[cq.Vector(*skin(t, a)) for a in turns] for t in np.linspace(.002, .998, 64)]
+    head = cq.Face.makeSplineApprox(grid, tol=1e-4, minDeg=3, maxDeg=3)
+    # Wound the other way the engine would draw the inside of the back of the head.
+    brow = face(0, .040)
+    if head.normalAt(cq.Vector(*brow)).z <= 0:
+        raise ValueError(f"the {kind} head is inside out")
+    premesh_fine(head)
+    parts = [("Head_Wood", head, st["body"])]
+    if kind == "asleep":
+        ears = [ellipsoid(.0075, .0190, .0125, LAY_C + LAY_SCALE * v(sx * .0765, -.014, -.002)) for sx in (-1, 1)]
+        parts.append(("Head_Ears_Wood", cb.compound(ears), st["body"]))
+        lids = []
         for sx in (-1, 1):
-            head = head.cut(ellipsoid(.0175, .0120, .0055, face(sx * .0290, .000, .0015)))
-    carved = [head]
-    # A light arch over each eye: one straight ridge across both reads as a frown.
-    for sx in (-1, 1):
-        arch = [face(sx * (.0150 + .029 * t), .0170 + .0065 * math.sin(math.pi * (.15 + .7 * t)), -.0012 - .0016 * abs(2 * t - 1)) for t in np.linspace(0, 1, 8)]
-        carved.append(path_loft(arch, [(.0036 * k, .0034) for k in (.5, .8, 1, 1, 1, .9, .75, .4)], (0, 1, 0)))
-    carved.append(section_loft(face(0, .018, -.0065), face(0, -.029, .003), [(0, .0062, .0065), (.55, .0070, .0080), (1, .0086, .0075)], X))
-    carved.append(ellipsoid(.0094, .0072, .0080, face(0, -.0295, .0012)))
-    if variant != "A":
-        carved += [ellipsoid(.0075, .0190, .0125, c + v(sx * .0715 * kx, -.012, -.004)) for sx in (-1, 1)]
-    parts = [("Head_Wood", cb.compound(carved), st["body"])]
-    if variant != "A":
-        flat, proud = (.0024, -.0036) if variant == "C" else (.0045, 0)
-        parts.append(("Head_Eyes", cb.compound([ellipsoid(*((.0070, .0076) if variant == "C" else (.0078, .0086)), flat, face(sx * .0290, -.001, proud)) for sx in (-1, 1)]), st["eyes"]))
-    if variant == "C":
-        line = [face(x, -.0615 + 5 * x * x, -.0010) for x in np.linspace(-.016, .016, 7)]
-        parts.append(("Head_Mouth_Joint", path_loft(line, [(.0019 * k, .0024) for k in (.4, .8, 1, 1, 1, .8, .4)], (0, 1, 0)), st["joint"]))
-    # The sweatband, worn when there is no hat.
-    band = []
-    for y in (.034, .043, .052, .060):
-        w, d, z = at(y)
-        band.append((c[1] + y, w + .0035, d + .0035, c[2] + z))
-    parts.append(("Headband_Trim", upright(band), TRIM))
+            line = [face(sx * (.0185 + .0235 * t), -.0085 - .0040 * math.sin(math.pi * t), .0002) for t in np.linspace(0, 1, 8)]
+            lids.append(path_loft(line, [(.0013 * k, .0013) for k in (.5, .9, 1, 1, 1, 1, .9, .5)], (0, 1, 0)))
+        parts.append(("Head_Lids_Joint", cb.compound(lids), st["joint"]))
     return parts
+
+
+def premesh_fine(face):
+    """The face's relief is millimetres deep: finer than a limb is meshed."""
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    BRepMesh_IncrementalMesh(face.wrapped, .0006, False, .28, True)
 
 
 # The hairline seen from the side, (z, y) from the head's centre: forehead, temple, sideburn, over the ear, nape.
@@ -324,8 +348,10 @@ def build_hats(st):
     kx, ky, kz = st["head"]
     j = dict(head=v(0, HEAD_Y + .012, 0.012), head_up=v(0, 1, 0))
     d = dict(head_k=0.95 * max(kx, 0.97))
-    if st.get("human") or st.get("lay_head"):
-        # Over the hair, or where it would be.
+    if st.get("lay_head"):
+        j, d = dict(head=LAY_C + v(0, .006, -.004), head_up=v(0, 1, 0)), dict(head_k=1.25)
+    elif st.get("human"):
+        # Over the hair.
         j, d = dict(head=FACE_C + v(0, .004, 0), head_up=v(0, 1, 0)), dict(head_k=.99 * max(kx, kz))
     out = []
     for hat, names in (("Cap", ("Crown", "Brim", "Button")), ("Visor", ("Band", "Brim")), ("Beanie", ("Dome", "Cuff"))):
@@ -370,10 +396,15 @@ def figure(name):
     add(torso, yoke, "Torso_Shoulders", TOP)
     add(torso, torso_band(profile, *((.505, .550) if human else (.555, .605)), 1.025), "Torso_Band_Trim", TRIM, coarse=True)
     # The lay figure's collar stands round its neck, clear of the shoulders; the others' lies on the shirt.
-    collar = upright([(.742, .060, .053, -.003), (.755, .049, .046, -.001), (.768, .040, .039, .001)]) if st.get("lay_head") else torso_band(profile, *(.728, .7518, 1.10) if human else (.736, .7515, 1.05))
+    ring = [v(.0475 * math.cos(a), .757, .0455 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
+    collar = path_loft(ring, [(.0085, .0065)] * len(ring), (0, 1, 0), closed=True) if st.get("lay_head") else torso_band(profile, *(.728, .7518, 1.10) if human else (.736, .7515, 1.05))
     add(torso, collar, "Torso_Collar_Trim", TRIM, coarse=not st.get("lay_head"))
     if human:
         add(torso, upright([(.735, .056 * nk, .052, -.004), (.775, .043 * nk, .042, -.002), (.835, .041 * nk, .044, .002)]), "Neck_Wood", st["body"])
+    elif st.get("lay_head"):
+        # A carved neck in a socket, as a marionette's.
+        add(torso, upright([(.735, .036, .034), (.775, .0315, .0305, .001), (.850, .0300, .0300, .004)]), "Neck_Wood", st["body"])
+        add(torso, upright([(.745, .0395, .0385), (.766, .0390, .0380), (.7715, .0365, .0355)]), "Neck_Joint", st["joint"])
     else:
         add(torso, cb.compound([sphere(.036 * jk, v(0, NECK_Y, 0)), upright([(.74, .030, .030), (.80, .028, .028, .006)])]), "Neck_Joint", st["joint"])
     for nm, shape, colour in build_face(st) if human else build_lay_head(st, st["lay_head"]) if st.get("lay_head") else build_head(st, name):
@@ -598,7 +629,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("out")
     parser.add_argument("--style", choices=(*STYLES, "all"), default="all")
-    parser.add_argument("--head", choices=LAY_HEADS, help="the wooden figure's head, in place of its own")
+    parser.add_argument("--head", choices=tuple(LAY_HEADS), help="the wooden figure's head, in place of its own")
     parser.add_argument("--joints", action="store_true", help="print the rest joints puppetRig.ts mirrors, and stop")
     args = parser.parse_args()
     if args.joints:

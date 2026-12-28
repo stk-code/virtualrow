@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decodeModelGlb } from '../../../scenery/glbDecodeWorker';
 import type { GlbPrimitive } from '../../../scenery/glbLoader';
-import { bladeUvs, carbonUvs, grainUvs, puppetSurfaceCode, scullPartUvs, UV_BLADE, UV_CARBON, UV_CLOTH, UV_GLOSS, UV_VINYL, UV_WOOD } from '../scullSurfaceUvs';
+import { bladeUvs, carbonUvs, grainUvs, puppetSurfaceCode, scullPartUvs, UV_BLADE, UV_CARBON, UV_CLOTH, UV_GLOSS, UV_VINYL, UV_WOOD, UV_WOOD_FINE } from '../scullSurfaceUvs';
 import { LAMP_GLASS_CODE } from '../../engine/sceneryMeshBuffers';
 import { classifyPaintSlot, isCrewNodeVisible, DEFAULT_CREW_PALETTE } from '../crewPalette';
 
@@ -144,10 +144,38 @@ describe('the puppet scull\u2019s surfaces', () => {
     const positions = new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 1, 0]);
     const nodeWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     const code = (nodeName: string, puppet: 'wood' | 'felt' | 'vinyl' | null) => scullPartUvs({ slot: undefined, positions, nodeWorld, nodeName, puppet })?.[2];
-    expect(code('Head_Wood', 'wood')).toBe(UV_WOOD);
+    expect(code('LeftHand_Wood', 'wood')).toBe(UV_WOOD);
+    expect(code('Head_Wood', 'wood')).toBeCloseTo(UV_WOOD_FINE, 5);
     expect(code('Head_Wood', 'felt')).toBe(UV_CLOTH);
     expect(code('Head_Wood', 'vinyl')).toBe(UV_VINYL);
     expect(code('Deck', null)).toBeUndefined();
+  });
+});
+
+describe('a head is cut from a block', () => {
+  it('law: the grain runs straight up it and never gathers to a point', () => {
+    // A sphere of points: round an axis, the grain would meet at the two poles.
+    const ball: number[] = [];
+    for (let i = 0; i <= 12; i += 1) for (let j = 0; j < 24; j += 1) {
+      const [a, b] = [(i / 12) * Math.PI, (j / 24) * 2 * Math.PI];
+      ball.push(0.1 * Math.sin(a) * Math.cos(b), 0.1 * Math.cos(a), 0.1 * Math.sin(a) * Math.sin(b));
+    }
+    const at = new Float32Array(ball);
+    const id = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const uv = scullPartUvs({ positions: at, nodeWorld: id, nodeName: 'Head_Wood', puppet: 'wood' })!;
+    let [stretch, lean] = [0, 0];
+    for (let i = 0; i < at.length; i += 3) for (let k = 0; k < at.length; k += 3) {
+      // Near points stay near in the pattern, everywhere; straight up changes only `along`.
+      const apart = Math.hypot(at[i]! - at[k]!, at[i + 1]! - at[k + 1]!, at[i + 2]! - at[k + 2]!);
+      stretch = Math.max(stretch, Math.hypot(uv[i]! - uv[k]!, uv[i + 1]! - uv[k + 1]!) - 3 * apart);
+      lean = Math.max(lean, Math.abs(uv[i]! - uv[k]! - (at[i + 1]! - at[k + 1]!)));
+    }
+    expect(stretch).toBeLessThan(1e-6);
+    expect(lean).toBeLessThan(1e-6);
+    // Still timber to the shader (-3.5 to -2.5), with a quieter figure than a limb's.
+    expect(uv[2]).toBeCloseTo(UV_WOOD_FINE, 5);
+    expect(Math.abs(UV_WOOD_FINE - UV_WOOD)).toBeLessThan(0.5);
+    expect(UV_WOOD_FINE).toBeLessThan(UV_WOOD);
   });
 });
 
