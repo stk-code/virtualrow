@@ -1176,8 +1176,8 @@ Prague 14 and on Boston 61. Half the small sheds now draw `-sawtooth` (a worksho
 north-light teeth, their glazed faces to the front) and half the medium halls `-warehouse` (a
 riverside warehouse in brick: loading doors stacked up the gable under a hoist beam, an oculus,
 punched windows in two rows, a slate roof), `scenery/industrialVariants.ts`, `tier_d_osm.py`. The
-facade shader's cladding still dresses their walls, so the warehouse reads as a clad store with
-punched windows. Prague 14: GPU p50 2.329 → 2.323 ms, triangles ±0. Pacing, flag built in, low
+warehouse's copies carry their own material code (brick under slate, without the works bit), so
+the facade shader leaves its brick bare; the shed and the sawtooth keep the cladding. Prague 14: GPU p50 2.329 → 2.323 ms, triangles ±0. Pacing, flag built in, low
 and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall 21 ms. **Ready** from `low`.
 
 #### Commercial balance (2026-12-28)
