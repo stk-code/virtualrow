@@ -54,7 +54,8 @@ import {
 } from '../plan/sceneryDrawDistance';
 import { mergeNodeGeometry } from '../plan/scullNodeMerge';
 import { scullPartUvs } from '../plan/scullSurfaceUvs';
-import { otherPuppetStyle, type PuppetStyle } from '../../scene/graphicsFeatures';
+import { otherPuppetFigure } from '../../scene/graphicsFeatures';
+import type { FigureId, RowerLook } from '../../scene/rowerAppearance';
 import {
   createGlbDecoderPool,
   type GlbDecoderPool,
@@ -222,8 +223,10 @@ export interface SceneryLoaderDeps {
   bakedAo?: boolean | undefined;
   /** `kit-textured` — the authored kit buildings sample the material atlas. */
   kitTextured?: boolean | undefined;
-  /** `puppet-rower` — the player's figure (`puppetStyleFor`); the others' too, but for a man's and a woman's mixed field. */
-  puppet?: PuppetStyle | null | undefined;
+  /** `puppet-rower` — the player's figure (`puppetFigureFor`); the others' too, but for a man's and a woman's mixed field. */
+  puppet?: FigureId | null | undefined;
+  /** Whether they are carved puppets or people: what their bodies are made of. */
+  look?: RowerLook | undefined;
   glbDecoderPool?: GlbDecoderPoolOptions | undefined;
   /** The player's palette now (the picker can change it mid-row). */
   appearance: () => CrewPalette;
@@ -269,9 +272,9 @@ export const loaderDistanceRules = (
   return { drawFor, farBand, visibleFor: (id: string): number => farBand(id)?.drawMetres ?? drawFor(id) };
 };
 
-/** The scull GLB a crew rows: with the carved man or woman aboard, each crew has its own; any other figure rows for both. */
-export const crewGlbFor = (puppet: PuppetStyle | null | undefined, crew: 'male' | 'female'): string =>
-  puppet ? `scull-puppet-${otherPuppetStyle(puppet) ? crew : puppet}.glb` : `scull-${crew}.glb`;
+/** The scull GLB a crew rows: with a man or a woman aboard, each crew has its own; the neutral build rows for both. */
+export const crewGlbFor = (puppet: FigureId | null | undefined, crew: 'male' | 'female'): string =>
+  puppet ? `scull-puppet-${otherPuppetFigure(puppet) ? crew : puppet}.glb` : `scull-${crew}.glb`;
 
 export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
   const { device, sceneryMeshPass, tierCaps } = deps;
@@ -368,7 +371,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
           nodeWorld: prim.nodeWorldMatrix,
           pivot: pivotPoint,
           nodeName: slotKey,
-          puppet: deps.puppet,
+          puppet: deps.puppet ? (deps.look ?? 'puppet') : null,
         });
         // GLB primitives today ship one scalar baseColor per primitive; the
         // engine fans each out over its own vertices in one per-vertex buffer
@@ -623,6 +626,9 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     boatScullPrimitives,
     boatScullAltPrimitives,
     loadScull,
+    /** `puppet-rower` — the coach's launch, coach aboard, for the player's build. */
+    loadCoach: (figure: FigureId) =>
+      decoderPool.decodeModel(assetUrl(`/assets/boat/coach-launch-${figure}.glb`), { preserveNodeTransforms: true }),
     loadSceneryModel,
     registerSceneryModel,
     dispose,

@@ -489,18 +489,16 @@ graduate `water-flat-strip` once art direction accepts losing the tilt.
 
 | Flag | What |
 |---|---|
-| `puppet-rower` | A jointed figure rows a cedar-decked shell; the rower chooses who (below) |
+| `puppet-rower` | A carved puppet or a person rows a wood-decked shell; the rower chooses who (below) |
 | `boat-float` | The hull lies in the water, heaves, pitches and rocks with the crew sliding in it |
 | `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
 | `ao-reach` | Ambient shading only between surfaces close in depth: a head no longer wears a dark outline against the water behind it. No GPU cost |
-| `puppet-felt`, `puppet-vinyl` | Material proposals: the same figure sewn from felt, or moulded in vinyl |
 
 `puppet-rower`, `boat-float` and `oar-water` are **ready**, from `high` like the
 rest of the overhaul; basic, low and medium keep the first crews
 (2026-12-27): frame pacing over 90 s rows is unchanged (p95 16.8 ms before and
 after at low, medium and high, two rounds each), the wooden boat draws 7.7% fewer
-triangles than the first crews', and GPU time is within 0.1%. The two material
-proposals stay experimental. The profile page offers the crew the next row will
+triangles than the first crews', and GPU time is within 0.1%. The profile page offers the crew the next row will
 draw, so it follows the quality setting too.
 
 The first crews slid 9 cm, swung the oars through 55 degrees and never
@@ -510,21 +508,44 @@ buries, lifts and feathers (`plan/oarBlade.ts`). `scripts/build_puppet.py`
 makes every figure on one skeleton, so they share the stroke, the kit and the
 picker's slots.
 
-**Who rows** is the `figure` of the appearance preference:
+**Who rows** is two choices in the appearance preference (2026-12-28), and one
+model per build serves both looks:
 
-- `wood` (the default): an artist's lay figure with ball joints, no sex, no hair. Its head
-  is a marionette's: large, cut in one piece, hollows for the eyes and a blunt
-  nose, nothing painted (`build_puppet.py --head` also cuts a plain or a sleeping one).
-- `neutral`, `female`, `male`: carved from the same timbers, with a face, hands
-  with fingers and four hairstyles. They differ in build, jaw and brows only.
+- `figure`, the build: `neutral` (the default), `female` or `male`. They differ
+  in shoulders, jaw and brows only; each has a face, four hairstyles, and a cap,
+  visor or beanie shaped on its own head.
+- `look`: a `puppet` (the default) of carved wood, with a ball at each elbow,
+  wrist and knee, or a `human` with skin and no balls. Each keeps its own tone:
+  eight woods, nine skin tones.
 
-A man or woman meets both in the fleet and among live rowers; with the wooden
-or the neutral figure everyone rows as that one. Live rowers' frames do not
-carry timber, trim or figure, so the first two are seeded from who they are.
+A first jointed figure with an egg of a head, and felt and vinyl versions, were
+tried and dropped: the carved people's heads looked better on the puppet too.
 
-**Colours**: cloth tones beside the flag colours, eight timbers with matching
-joints, a trim colour through kit and boat, and eight matching kits that set
-everything at once (`scene/appearanceKits.ts`).
+The wood is shaded procedurally: long veins that turn from honey to red-brown
+(no rings), and shallow gouge marks that catch the light. Skin is smooth and
+matt, a little red where it turns from the sun.
+
+A man or woman meets both in the fleet and among live rowers; with the neutral
+build everyone rows as that one. The others take the player's look. Live
+rowers' frames do not carry tone, trim, look or build, so tone and trim are
+seeded from who they are.
+
+**Clothes and boat**: a t-shirt or a jacket, shorts or trousers; cloth tones
+beside the flag colours; a trim colour through kit and boat; a deck in four
+woods or four paints (paint shows no grain); blades in their own colour or the
+hat's (the top's with no hat on); and eight matching kits that set every colour
+at once (`scene/appearanceKits.ts`).
+
+**The coach** of a structured workout is in the same style (2026-12-28):
+`scripts/build_coach.py` stands the crew's figure at the helm of a small open
+launch, one GLB per build, and `plan/coachCrew.ts` paints it by the crew's
+slots. The coach takes the player's look and build, the club's jacket, trim and
+deck, and wears the blades' colour as cap, life jacket, megaphone rim, hull
+stripe and pennant, so blades that match the hat carry to the launch as well.
+Grey hair, dark trousers and "COACH" on the hull tell them from a rower. The
+launch, the coach and the megaphone arm are a mesh each, fetched when a workout
+first brings the launch out. Without `puppet-rower` the kit's launch and coach
+stay.
 
 ### Phase 5: Textured kit, ongoing
 

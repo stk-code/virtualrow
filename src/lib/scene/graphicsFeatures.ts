@@ -643,17 +643,7 @@ const FEATURE_INFO = {
   'puppet-rower': {
     phase: 4,
     status: 'ready',
-    summary: 'A jointed wooden figure in rowing kit rows a cedar-decked shell: full slide, 98 degrees of oar, hands on the handles, blades that square, bury, lift and feather',
-  },
-  'puppet-felt': {
-    phase: 4,
-    status: 'experimental',
-    summary: 'Alternative to `puppet-rower`: the same figure sewn from felt',
-  },
-  'puppet-vinyl': {
-    phase: 4,
-    status: 'experimental',
-    summary: 'Alternative to `puppet-rower`: the same figure as a moulded vinyl toy with a visor',
+    summary: 'A carved puppet or a person in rowing kit rows a cedar-decked shell: full slide, 98 degrees of oar, hands on the handles, blades that square, bury, lift and feather',
   },
   'boat-float': {
     phase: 4,
@@ -778,16 +768,13 @@ export const applyGraphicsFeatureSpec = (
 export const formatGraphicsFeatureSpec = (flags: GraphicsFeatureFlags): string =>
   GRAPHICS_FEATURE_IDS.map((id) => (flags[id] ? id : `-${id}`)).join(',');
 
-/** The figures a scull can be drawn with: the rower's choice, and the material proposals. */
-export type PuppetStyle = FigureId | 'felt' | 'vinyl';
+/** The build that rows, or null for the first crews. */
+export const puppetFigureFor = (flags: GraphicsFeatureFlags | undefined, figure: FigureId = 'neutral'): FigureId | null =>
+  flags?.['puppet-rower'] ? figure : null;
 
-/** The figure that rows, or null for the first crews. A material proposal brings the puppet with it and leaves no choice. */
-export const puppetStyleFor = (flags: GraphicsFeatureFlags | undefined, figure: FigureId = 'wood'): PuppetStyle | null =>
-  flags?.['puppet-felt'] ? 'felt' : flags?.['puppet-vinyl'] ? 'vinyl' : flags?.['puppet-rower'] ? figure : null;
-
-/** The other crew's figure in a mixed field: a man and a woman row together; the rest row with their own kind. */
-export const otherPuppetStyle = (style: PuppetStyle): 'male' | 'female' | null =>
-  style === 'male' ? 'female' : style === 'female' ? 'male' : null;
+/** The other crew's build in a mixed field: a man and a woman row together; a neutral crew rows with its own kind. */
+export const otherPuppetFigure = (figure: FigureId): 'male' | 'female' | null =>
+  figure === 'male' ? 'female' : figure === 'female' ? 'male' : null;
 
 export const enabledGraphicsFeatures = (flags: GraphicsFeatureFlags): GraphicsFeature[] =>
   GRAPHICS_FEATURE_IDS.filter((id) => flags[id]);

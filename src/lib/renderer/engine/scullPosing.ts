@@ -15,7 +15,7 @@
 
 import { mat4, mat4FromRotationY, mat4Identity, type Mat4 } from '../math/mat4';
 import type { RouteCurve } from '../math/curve';
-import { puppetStyleFor, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
+import { puppetFigureFor, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
 import type { SurfacePoint } from '../plan/waterSwell';
 import type { BoatPass } from '../passes/boat';
 import { FLEET_INSTANCE_CAPACITY } from '../passes/boat';
@@ -366,7 +366,7 @@ export const createScullPosing = (deps: ScullPosingDeps) => {
     emptyRideFrame,
   } = deps;
   // `puppet-rower` — which figure rows, and `boat-float` — how its boat lies in the water.
-  const puppet = puppetStyleFor(opts.graphicsFeatures) !== null;
+  const puppet = puppetFigureFor(opts.graphicsFeatures) !== null;
   const driver = crewDriverFor(puppet);
   const floats = opts.graphicsFeatures?.['boat-float'] === true;
   const bladeWater = opts.graphicsFeatures?.['oar-water'] === true;
@@ -1051,7 +1051,7 @@ export const createScullPosing = (deps: ScullPosingDeps) => {
     const fleetMembers = fleetState.current.members;
     if (!fleetKitsFor || fleetKitsFor.members !== fleetMembers || fleetKitsFor.top !== currentAppearance.top) {
       fleetKits.length = 0;
-      for (const m of fleetMembers) fleetKits.push(fleetKitFor(m.seed, currentAppearance.top));
+      for (const m of fleetMembers) fleetKits.push(fleetKitFor(m.seed, currentAppearance.top, currentAppearance.look));
       fleetKitsFor = { members: fleetMembers, top: currentAppearance.top };
     }
     // #577 D6b — compute the "avoid this palette entry" index once per
@@ -1357,8 +1357,8 @@ export const createScullPosing = (deps: ScullPosingDeps) => {
       for (let i = 0; i < remoteFleetSlotCount; i += 1) {
         const slot = slots[i]!;
         const kit = slot.appearance
-          ? { ...crewPaletteFromPresence(slot.appearance), ...figureFor(slot.appearanceKey) }
-          : fleetKitFor(slot.appearanceKey, currentAppearance.top);
+          ? { ...crewPaletteFromPresence(slot.appearance), ...figureFor(slot.appearanceKey, currentAppearance.look) }
+          : fleetKitFor(slot.appearanceKey, currentAppearance.top, currentAppearance.look);
         remoteKits[i] = kit;
         const entry = remoteHullSlots[i]!;
         entry.playerId = slot.playerId;

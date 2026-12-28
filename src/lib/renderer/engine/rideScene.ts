@@ -35,6 +35,7 @@ import { createBoatPass } from '../passes/boat';
 // #890 FR3 — buildings pass retired: the kit-mesh pass draws every building.
 import { seasonIndex, type Season } from '../../scenery/vegetationPalette';
 import { createSceneLife } from './sceneLife';
+import { coachPalette } from '../plan/coachCrew';
 import {
   DEFAULT_WATER_STATE,
   isWaterState,
@@ -136,7 +137,7 @@ import {
 } from '../plan/conditionsLighting';
 import { createScullPosing } from './scullPosing';
 import { createSceneryLoader, createSceneryStreaming, BOAT_SCULL_ALT_PREFIX, BOAT_SCULL_PREFIX } from './assetStreaming';
-import { otherPuppetStyle, puppetStyleFor } from '../../scene/graphicsFeatures';
+import { otherPuppetFigure, puppetFigureFor } from '../../scene/graphicsFeatures';
 import { coursePlacementFeatures, hullSitFor, postFxFeatures, sceneryLoaderFeatures } from './featureOptions';
 import { framePasses, kitReflects } from './framePasses';
 import { placeCourse, raceFinishProgress } from './coursePlacement';
@@ -458,17 +459,18 @@ export const createRideScene = async (
     distanceTier: opts.distanceTier,
     instanceCountFor: (id: string) => course.sceneryInstanceMats.get(id)?.length ?? 0,
     ...sceneryLoaderFeatures(opts.graphicsFeatures, currentAppearance.figure),
+    look: currentAppearance.look,
     glbDecoderPool: opts.glbDecoderPool,
     appearance: () => currentAppearance,
     onBuildingMaterials: (kind) => { telemetry.buildings.materials = kind; },
   });
   const { loadScull, boatScullMeshIds, boatScullPrimitives, boatScullAltPrimitives } = loader;
-  // `puppet-rower` — the figure chosen in the picker says who rows; the carved man and woman have each other for company.
-  const puppet = puppetStyleFor(opts.graphicsFeatures, currentAppearance.figure);
+  // `puppet-rower` — the build chosen in the picker says who rows; a man and a woman have each other for company.
+  const puppet = puppetFigureFor(opts.graphicsFeatures, currentAppearance.figure);
   const playerCrew: 'male' | 'female' = (puppet === 'male' || puppet === 'female' ? puppet : opts.crew) === 'female' ? 'female' : 'male';
   await measureAttachAsync('crew', () => loadScull(playerCrew, BOAT_SCULL_PREFIX, boatScullPrimitives, true));
   // #713 D2a — the fleet rows both crews; the player's is already loaded.
-  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0 && (!puppet || otherPuppetStyle(puppet))) {
+  if (tierCaps.fleetCount > 0 && boatScullPrimitives.length > 0 && (!puppet || otherPuppetFigure(puppet))) {
     await loadScull(playerCrew === 'male' ? 'female' : 'male', BOAT_SCULL_ALT_PREFIX, boatScullAltPrimitives, false);
   }
   opts.onLoadPhase?.('crew', boatScullPrimitives.length > 0 ? 'done' : 'failed');
@@ -771,6 +773,7 @@ export const createRideScene = async (
     towpathForProgress: isSceneryRoute(opts.route) ? opts.route.towpathForProgress : undefined,
     rowingClubs: isSceneryRoute(opts.route) ? opts.route.rowingClubs : undefined,
     telemetry,
+    coachCrew: puppet ? { load: () => loader.loadCoach(puppet), palette: () => coachPalette(currentAppearance, puppet) } : undefined,
   });
   telemetry.route.curveLength = curveLength;
   telemetry.route.selfParallel = parallelLegs.selfParallel;
@@ -990,7 +993,8 @@ export const createRideScene = async (
         time: frame.time,
         boatS: boatPlacement.progress * totalDistanceMeters,
         direction: boatPlacement.direction === -1 ? -1 : 1,
-        structuredWorkout: !!rideFrame?.structuredWorkout,
+        structuredWorkout: !!rideFrame?.structuredWorkout || freeze?.coach === true,
+        coachPosed: freeze?.coach === true,
         finished: !!rideFrame?.finished,
       },
       sceneryMeshPass,

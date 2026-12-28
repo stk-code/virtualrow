@@ -51,7 +51,6 @@ describe('hullSitFor', () => {
     expect(hullSitFor(only())).toBeUndefined();
     const sit = hullSitFor(only('puppet-rower'));
     expect(sit).toBeGreaterThan(0);
-    expect(hullSitFor(only('puppet-felt'))).toBe(sit);
   });
 });
 

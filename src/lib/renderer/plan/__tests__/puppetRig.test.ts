@@ -12,9 +12,7 @@ import {
 } from '../puppetRig';
 import type { Mat4 } from '../../math/mat4';
 
-const FIGURES = ['wood', 'felt', 'vinyl'] as const;
-const PEOPLE = ['neutral', 'female', 'male'] as const;
-const STYLES = [...FIGURES, ...PEOPLE] as const;
+const STYLES = ['neutral', 'female', 'male'] as const;
 const glb = (style: string) => fs.readFileSync(path.join(process.cwd(), 'public/assets/boat', `scull-puppet-${style}.glb`));
 const names = (style: string): string[] =>
   ((parseGlbJson(glb(style)) as { nodes?: { name?: string }[] }).nodes ?? []).flatMap((n) => (n.name ? [n.name] : []));
@@ -39,17 +37,16 @@ describe('the puppet GLBs match the rig', () => {
       return !!b && ([0, 1, 2] as const).every((i) => p[i] >= b.min[i]! - pad && p[i] <= b.max[i]! + pad);
     };
     for (const [side, prefix, j] of [['left', 'Left', PUPPET_LEFT], ['right', 'Right', PUPPET_RIGHT]] as const) {
-      // A person's elbow, wrist and knee are carved in one with the limb.
-      const person = PEOPLE.some((p) => p === style);
-      expect(near(`${prefix}Arm_Fore_${person ? 'Wood' : 'Joint'}`, j.elbow, 0), `${side} elbow`).toBe(true);
-      expect(near(person ? `${prefix}Arm_Fore_Wood` : `${prefix}Hand_Joint`, j.wrist, 0), `${side} wrist`).toBe(true);
+      // Carved in one with the limb, and a ball over it for the puppet.
+      for (const node of [`${prefix}Arm_Fore_Wood`, `${prefix}Arm_Fore_Joint`, `${prefix}Arm_Fore_Jacket`]) expect(near(node, j.elbow, 0), node).toBe(true);
+      for (const node of [`${prefix}Arm_Fore_Wood`, `${prefix}Hand_Joint`]) expect(near(node, j.wrist, 0), node).toBe(true);
       expect(near(`${prefix}Hand_Wood`, j.grip, 0.005), `${side} grip`).toBe(true);
-      expect(near(person ? `${prefix}Shin_Wood` : `${prefix}Knee_Joint`, j.knee, 0), `${side} knee`).toBe(true);
+      for (const node of [`${prefix}Shin_Wood`, `${prefix}Knee_Joint`, `${prefix}Shin_Trouser`]) expect(near(node, j.knee, 0), node).toBe(true);
       expect(near(`${prefix}Shin_Wood`, j.ankle, 0.06), `${side} ankle`).toBe(true);
     }
   });
 
-  it.each(PEOPLE)('%s: has a face and every hairstyle, and all of it moves with the head', (style) => {
+  it.each(STYLES)('%s: has a face and every hairstyle, and all of it moves with the head', (style) => {
     const all = names(style);
     const hair = all.filter((n) => n.startsWith('Hair_') && n !== 'Hair_Brows');
     expect(new Set(hair.map((n) => n.split('_')[1]))).toEqual(new Set(['Short', 'Long', 'Buzz', 'Bun']));
@@ -59,12 +56,12 @@ describe('the puppet GLBs match the rig', () => {
     }
   });
 
-  it.each(FIGURES)('%s: is a figure, not a man or a woman, and moves every part it names', (style) => {
+  it.each(STYLES)('%s: moves every part it names, the long kit with the limb it is on', (style) => {
     const all = names(style);
-    expect(all.filter((n) => /^Hair_|Facial/.test(n))).toEqual([]);
-    for (const n of ['Seat_Pan', 'Pelvis', 'Torso_Spine', 'Head_Wood', 'LeftHand_Wood', 'RightThigh', 'LeftOar_Blade', 'RightOar_Gate']) {
+    const parts = { Seat_Pan: 'seat', Pelvis: 'pelvis', Torso_Spine: 'chest', Head_Wood: 'head', LeftHand_Wood: 'left:hand', LeftHand_Joint: 'left:fore', RightThigh: 'right:thigh', LeftArm_Upper_Jacket: 'left:upper', LeftArm_Fore_Jacket: 'left:fore', RightThigh_Trouser: 'right:thigh', RightShin_Trouser: 'right:shin', LeftOar_Blade: 'left:oar', RightOar_Gate: 'right:gate' };
+    for (const [n, part] of Object.entries(parts)) {
       expect(all, n).toContain(n);
-      expect(puppetPartOf(n), n).not.toBeNull();
+      expect(puppetPartOf(n), n).toBe(part);
     }
     for (const n of ['Hull', 'Deck', 'LeftFoot', 'LeftGate', 'RightRig_Stay1', 'FootStretcher']) expect(puppetPartOf(n), n).toBeNull();
   });
@@ -76,23 +73,23 @@ describe('the clothes fit', () => {
     return b ? b.max[0]! - b.min[0]! : NaN;
   };
 
-  it.each(['wood', 'neutral', 'male'])('%s: the cuff lies on the arm, it does not balloon off it', (style) => {
+  it.each(['neutral', 'male'])('%s: the cuff lies on the arm, it does not balloon off it', (style) => {
     for (const side of ['Left', 'Right']) {
       expect(width(style, `${side}Arm_Upper_Trim`) / width(style, `${side}Arm_Upper_Wood`), side).toBeLessThan(0.93); // the puffed sleeves: 0.97 and more
     }
   });
 
-  it('the wooden figure\'s collar goes round its neck, not its shoulders', () => {
-    expect(width('wood', 'Torso_Collar_Trim')).toBeLessThan(0.13);
-  });
-
-  it('the wooden figure has a puppet\'s large carved head on a neck that shows, with nothing painted on it', () => {
-    const top = (style: string) => readGlbWorldBounds(glb(style), (n) => n === 'Head_Wood')!;
-    expect(top('wood').max[1]! - top('wood').min[1]!).toBeGreaterThan(1.1 * (top('neutral').max[1]! - top('neutral').min[1]!));
-    const collar = readGlbWorldBounds(glb('wood'), (n) => n === 'Torso_Collar_Trim')!;
-    expect(top('wood').min[1]! - collar.max[1]!).toBeGreaterThan(0.015);
-    expect(names('wood')).toContain('Neck_Wood');
-    expect(names('wood').filter((n) => /^Head_(Eyes|Mouth)/.test(n))).toEqual([]);
+  it.each(STYLES)('%s: a puppet\u2019s balls show round the limb, and the long kit covers them', (style) => {
+    for (const side of ['Left', 'Right']) {
+      const size = (node: string): number => { const b = readGlbWorldBounds(glb(style), (n) => n === node)!; return b.max[0]! - b.min[0]!; };
+      expect(size(`${side}Knee_Joint`)).toBeGreaterThan(0.09);
+      const ball = readGlbWorldBounds(glb(style), (n) => n === `${side}Knee_Joint`)!;
+      const cloth = readGlbWorldBounds(glb(style), (n) => n === `${side}Shin_Trouser`)!;
+      for (const i of [0, 1] as const) expect(cloth.max[i]!).toBeGreaterThan(ball.max[i]!);
+      const elbow = readGlbWorldBounds(glb(style), (n) => n === `${side}Arm_Fore_Joint`)!;
+      const sleeve = readGlbWorldBounds(glb(style), (n) => n === `${side}Arm_Fore_Jacket`)!;
+      expect(sleeve.min[1]!).toBeLessThan(elbow.min[1]!);
+    }
   });
 });
 
@@ -207,5 +204,31 @@ describe('warpPuppetPhase', () => {
         expect(warpPuppetPhase(0, df)).toBe(0);
       }),
     );
+  });
+});
+
+describe('headwear fits the head it is on', () => {
+  const box = (style: string, node: string) => readGlbWorldBounds(glb(style), (n) => n === node)!;
+
+  it.each(STYLES)('%s: a brim leaves the eyes clear', (style) => {
+    const eyes = box(style, 'Head_Eyes');
+    for (const hat of ['Cap', 'Visor']) expect(box(style, `Hat_${hat}_Brim`).min[1]!, hat).toBeGreaterThan(eyes.max[1]!);
+    expect(box(style, 'Hat_Beanie_Cuff').max[1]!).toBeGreaterThan(eyes.max[1]!);
+  });
+
+  it.each(STYLES)('%s: a visor and a cuff lie on the head, they do not stand off it like a halo', (style) => {
+    const head = box(style, 'Head_Wood');
+    const deep = head.max[2]! - head.min[2]!;
+    for (const node of ['Hat_Visor_Band', 'Hat_Beanie_Cuff', 'Hat_Cap_Crown']) {
+      const hat = box(style, node);
+      expect((hat.max[2]! - hat.min[2]!) / deep, node).toBeLessThan(1.25);
+    }
+  });
+
+  it.each(STYLES)('%s: no hair stands above a cap or a beanie', (style) => {
+    for (const hair of ['Short', 'Long', 'Buzz']) {
+      const top = box(style, `Hair_${hair}_Carved`).max[1]!;
+      for (const node of ['Hat_Cap_Crown', 'Hat_Beanie_Dome']) expect(box(style, node).max[1]!, `${hair} under ${node}`).toBeGreaterThan(top);
+    }
   });
 });

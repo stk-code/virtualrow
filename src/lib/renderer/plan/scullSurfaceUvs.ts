@@ -7,8 +7,8 @@
  *   uv.z 5  a loom: (along, around) the shaft in carbon-weave cells (FR1)
  *   uv.z -2 the hull's gelcoat: glossy under `scenery-pbr` (no (u, v))
  *   uv.z -3 turned or planked wood (`puppet-rower`): (along, across) the grain, metres
- *   uv.z -4 cloth or felt: (along, across) the weave, metres
- *   uv.z -5 moulded vinyl: a satin sheen (no (u, v))
+ *   uv.z -4 cloth: (along, across) the weave, metres
+ *   uv.z -5 skin (no (u, v))
  *
  * -1 is a street lamp's glass (`markLampGlass`), which glows at dusk; the hull
  * shared it once and glowed along.
@@ -17,7 +17,7 @@
  * rule works in scull space (vertex × the node's world matrix). Pure and
  * GPU-free.
  */
-import type { PuppetStyle } from '../../scene/graphicsFeatures';
+import type { RowerLook } from '../../scene/rowerAppearance';
 
 export const UV_BLADE = 4;
 export const UV_CARBON = 5;
@@ -28,7 +28,7 @@ export const UV_CARBON = 5;
 export const UV_GLOSS = -2;
 export const UV_WOOD = -3;
 export const UV_CLOTH = -4;
-export const UV_VINYL = -5;
+export const UV_SKIN = -5;
 
 
 /** One carbon-weave cell, in metres along and around the loom. */
@@ -182,32 +182,36 @@ export const grainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>, 
  */
 export const UV_WOOD_FINE = UV_WOOD - 0.42;
 /**
- * The grain of a head, metres: cut from an upright block, it runs straight up
- * and through. Round an axis, as a limb's does, it gathered on the chin and
- * the cheeks and read as wrinkles.
+ * The grain of a head, metres: it runs straight up, and across it is the turn
+ * round an upright line inside the back of the head (it faces -z). That far back, the veins
+ * stay near parallel on the face and still cross every side; cut straight
+ * through a block, they closed into rings over the ears.
  */
 export const blockGrainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>): Float32Array => {
+  const points = worldPositions(positions, nodeWorld);
+  const span = (k: 0 | 2): [number, number] => points.reduce<[number, number]>(([lo, hi], p) => [Math.min(lo, p[k]), Math.max(hi, p[k])], [Infinity, -Infinity]);
+  const [x0, x1] = span(0);
+  const [z0, z1] = span(2);
+  const [cx, cz] = [(x0 + x1) / 2, z1 - 0.3 * (z1 - z0)];
   const out = new Float32Array(positions.length);
-  worldPositions(positions, nodeWorld).forEach((p, i) => {
+  points.forEach((p, i) => {
     out[i * 3] = p[1];
-    out[i * 3 + 1] = p[0] + 0.5 * p[2];
+    out[i * 3 + 1] = Math.atan2(p[0] - cx, cz - p[2]) * (cz - z0);
     out[i * 3 + 2] = UV_WOOD_FINE;
   });
   return out;
 };
 
-const BODY_CODE: Readonly<Record<PuppetStyle, number>> = {
-  wood: UV_WOOD_FINE, neutral: UV_WOOD_FINE, female: UV_WOOD_FINE, male: UV_WOOD_FINE, felt: UV_CLOTH, vinyl: UV_VINYL,
-};
+/** Carved hair: a deck's grain, which reads as strands. Its own code, as a painted deck loses the grain. */
+export const UV_HAIR = UV_WOOD - 0.15;
 
-/** The surface of a puppet scull's node by its name: timber, cloth, vinyl, or null for the slot's own. */
-export const puppetSurfaceCode = (nodeName: string, style: PuppetStyle): number | null => {
-  if (/_(Wood|Joint)$/.test(nodeName)) return BODY_CODE[style];
-  // Carved hair: the grain reads as its strands.
-  if (/^Hair_/.test(nodeName)) return UV_WOOD;
+/** The surface of a puppet scull's node by its name: timber, skin, cloth, or null for the slot's own. */
+export const puppetSurfaceCode = (nodeName: string, look: RowerLook): number | null => {
+  if (/_(Wood|Joint)$/.test(nodeName)) return look === 'human' ? UV_SKIN : UV_WOOD_FINE;
+  if (/^Hair_/.test(nodeName)) return UV_HAIR;
   if (/^(Deck|SlideDeck|Cockpit)$/.test(nodeName)) return UV_WOOD;
   if (/^(Sheer|Splashboard)_Trim$/.test(nodeName)) return UV_GLOSS;
-  if (/^(Torso_|Pelvis$|Hat_|(Left|Right)Thigh$)|_(Trim|Sleeve)$/.test(nodeName)) return UV_CLOTH;
+  if (/^(Torso_|Pelvis$|Hat_|(Left|Right)Thigh$)|_(Trim|Sleeve|Jacket|Trouser)$/.test(nodeName)) return UV_CLOTH;
   return null;
 };
 
@@ -221,16 +225,16 @@ export const scullPartUvs = (part: {
   positions: Float32Array;
   nodeWorld?: ArrayLike<number> | undefined;
   pivot?: Vec3 | undefined;
-  /** `puppet-rower` — the node, and what the figure is made of. */
+  /** `puppet-rower` — the node, and whether its figure is a puppet or a person. */
   nodeName?: string | undefined;
-  puppet?: PuppetStyle | null | undefined;
+  puppet?: RowerLook | null | undefined;
 }): Float32Array | undefined => {
   const { slot, positions, nodeWorld, pivot, nodeName, puppet } = part;
   if (!nodeWorld) return undefined;
   if (puppet && nodeName !== undefined) {
     const code = puppetSurfaceCode(nodeName, puppet);
     if (code === UV_WOOD_FINE && nodeName.startsWith('Head_')) return blockGrainUvs(positions, nodeWorld);
-    if (code !== null) return code === UV_WOOD || code === UV_WOOD_FINE || code === UV_CLOTH ? grainUvs(positions, nodeWorld, code) : glossUvs(positions.length / 3, code);
+    if (code !== null) return code === UV_WOOD || code === UV_WOOD_FINE || code === UV_HAIR || code === UV_CLOTH ? grainUvs(positions, nodeWorld, code) : glossUvs(positions.length / 3, code);
   }
   if (slot === 'oarBlade') return pivot ? bladeUvs(positions, nodeWorld, pivot) : undefined;
   if (slot === 'oarShaft') return pivot ? carbonUvs(positions, nodeWorld, pivot) : undefined;

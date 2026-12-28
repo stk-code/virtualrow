@@ -5,6 +5,7 @@ import {
   SHOES_PALETTE,
   HAIR_PALETTE,
   BODY_PALETTE,
+  SKIN_PALETTE,
   TRIM_PALETTE,
 } from '../lib/scene/rowerAppearance';
 import { chromaticApart, parseHexColor } from '../lib/utils/colorContrast';
@@ -27,6 +28,7 @@ const paletteCases: ReadonlyArray<[string, readonly { id: string; hex: string }[
   ['shoes', SHOES_PALETTE],
   ['hair', HAIR_PALETTE],
   ['body', BODY_PALETTE],
+  ['skin', SKIN_PALETTE],
   ['trim', TRIM_PALETTE],
 ];
 

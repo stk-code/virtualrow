@@ -29,10 +29,14 @@ test.describe('profile page', () => {
     await installMocks(page);
     await pinTier(page, 'high');
     await page.goto('./profile');
-    const neutral = page.getByRole('radio', { name: 'Neutral', exact: true });
-    await neutral.click();
+    const human = page.getByRole('radio', { name: 'Human', exact: true });
+    const female = page.getByRole('radio', { name: 'Female', exact: true });
+    await human.click();
+    await female.click();
+    const skin = page.getByRole('radiogroup', { name: 'Skin tone' }).getByRole('radio', { name: 'Brown skin' });
+    await skin.click();
     await page.reload();
-    await expect(neutral).toHaveAttribute('aria-checked', 'true');
+    for (const choice of [human, female, skin]) await expect(choice).toHaveAttribute('aria-checked', 'true');
   });
 
   test('a guest reaches it from the header and the choice persists', async ({ page }) => {

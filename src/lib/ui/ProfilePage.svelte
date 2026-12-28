@@ -12,7 +12,7 @@
   import { RowerAppearanceStore } from './useRowerAppearance.svelte';
   import RowerAppearancePicker from './RowerAppearancePicker.svelte';
   import { readGraphicsFeatures } from '../adapters/graphicsFeatureSource';
-  import { puppetStyleFor } from '../scene/graphicsFeatures';
+  import { puppetFigureFor } from '../scene/graphicsFeatures';
   import { resolvePerformanceMode } from '../scene/constants';
   import { getGraphicsStore } from './graphicsContext';
   import type { C2AuthService, C2User } from '../adapters/c2AuthService';
@@ -76,7 +76,7 @@
   const graphics = getGraphicsStore();
   const puppetRows = $derived(
     typeof window !== 'undefined' &&
-      puppetStyleFor(readGraphicsFeatures(window, graphics?.performanceMode ?? resolvePerformanceMode()).flags) !== null,
+      puppetFigureFor(readGraphicsFeatures(window, graphics?.performanceMode ?? resolvePerformanceMode()).flags) !== null,
   );
 
   const auth = getAuth();

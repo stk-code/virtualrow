@@ -51,6 +51,8 @@ export interface GfxShot {
     readonly look: readonly [number, number, number];
     readonly fov: number;
   };
+  /** The coach launch at its station, as in a structured workout. */
+  readonly coach?: boolean;
 }
 
 export type GfxSeason = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -233,6 +235,29 @@ export const GFX_SHOTS: readonly GfxShot[] = [
     time: 12.17,
     viewport: DESKTOP,
     boatCam: { eye: [0.75, 1.1, -2.1], look: [0, 0.72, 0], fov: 24 },
+  },
+  {
+    id: 'coach-close-midday',
+    focus: 'The coach in the launch, calling through the megaphone, close',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    coach: true,
+    boatCam: { eye: [-9.2, 2.3, 12.4], look: [-12.1, 1.35, 16.2], fov: 36 },
+  },
+  {
+    id: 'coach-chase-midday',
+    focus: 'The coach launch as a rower sees it, from the riding camera',
+    tier: 'high',
+    lighting: 'midday',
+    view: 'chase',
+    progress: 0.65,
+    time: 12.17,
+    viewport: DESKTOP,
+    coach: true,
   },
   {
     id: 'crew-front-golden',

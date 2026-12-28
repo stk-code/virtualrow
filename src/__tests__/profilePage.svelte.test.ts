@@ -115,7 +115,7 @@ describe('ProfilePage.svelte', () => {
       unmount();
       return radios;
     };
-    expect(labels('high')).toEqual(expect.arrayContaining(['Wooden figure', 'Neutral', 'Female', 'Male']));
+    expect(labels('high')).toEqual(expect.arrayContaining(['Puppet', 'Human', 'Neutral', 'Female', 'Male']));
     expect(labels('medium')).toEqual(expect.arrayContaining(['Auto', 'Female', 'Male']));
     expect(labels('medium')).not.toContain('Neutral');
     vi.unstubAllGlobals();

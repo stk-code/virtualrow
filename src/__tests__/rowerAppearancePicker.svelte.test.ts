@@ -6,7 +6,7 @@ import {
   DEFAULT_ROWER_APPEARANCE,
   type RowerAppearancePreference,
 } from '../lib/adapters/rowerAppearanceService';
-import { HULL_PALETTE, TOP_PALETTE } from '../lib/scene/rowerAppearance';
+import { HULL_PALETTE, SKIN_PALETTE, TOP_PALETTE } from '../lib/scene/rowerAppearance';
 import { APPEARANCE_KITS } from '../lib/scene/appearanceKits';
 
 // #542 P1 Row screen: RowerAppearancePicker ported to Svelte, same DOM/testid.
@@ -132,29 +132,51 @@ describe('RowerAppearancePicker.svelte', () => {
     expect(onCrewChange).toHaveBeenCalledWith('male');
   });
 
-  it('with the puppet crew: a timber and a trim to choose, and no hair on the wooden figure', () => {
-    const { container, queryByRole } = render(RowerAppearancePicker, {
-      appearance: DEFAULT_ROWER_APPEARANCE, onChange: vi.fn(), crew: 'female', onCrewChange: vi.fn(), puppet: true, onKit: vi.fn(),
-    });
-    const rower = container.querySelector('details[data-testid="rower-appearance"]')!;
-    const labels = Array.from(rower.querySelectorAll('.rower-appearance-label')).map((n) => n.textContent);
-    expect(labels).toEqual(['Timber', 'Top', 'Shorts', 'Shoes', 'Trim', 'Hat']);
-    // The figure decides, not the first crews' Auto / Female / Male.
-    expect(queryByRole('radio', { name: 'Auto' })).toBeNull();
-  });
+  const labelsIn = (root: ParentNode): (string | null)[] => Array.from(root.querySelectorAll('.rower-appearance-label')).map((n) => n.textContent);
+  const chips = (group: HTMLElement): (string | undefined)[] => Array.from(group.querySelectorAll('[role=radio]')).map((n) => n.textContent?.trim());
 
-  it('with the puppet crew: a wooden, neutral, female or male rower, and hair for the last three', async () => {
+  it('with the puppet crew: a style, a build and a tone first, then clothes and hat', async () => {
     const onChange = vi.fn();
-    const { container, getByRole } = render(RowerAppearancePicker, {
-      appearance: { ...DEFAULT_ROWER_APPEARANCE, figure: 'neutral' }, onChange, puppet: true,
+    const { container, getByRole, queryByRole } = render(RowerAppearancePicker, {
+      appearance: DEFAULT_ROWER_APPEARANCE, onChange, crew: 'female', onCrewChange: vi.fn(), puppet: true, onKit: vi.fn(),
     });
-    const rowers = getByRole('radiogroup', { name: 'Rower' });
-    expect(Array.from(rowers.querySelectorAll('[role=radio]')).map((n) => n.textContent?.trim())).toEqual(['Wooden figure', 'Neutral', 'Female', 'Male']);
-    expect(getByRole('radio', { name: 'Neutral' }).getAttribute('aria-checked')).toBe('true');
-    const labels = Array.from(container.querySelectorAll('details[data-testid="rower-appearance"] .rower-appearance-label')).map((n) => n.textContent);
-    expect(labels).toEqual(expect.arrayContaining(['Hair', 'Hairstyle']));
+    expect(chips(getByRole('radiogroup', { name: 'Style' }))).toEqual(['Puppet', 'Human']);
+    expect(chips(getByRole('radiogroup', { name: 'Build' }))).toEqual(['Neutral', 'Female', 'Male']);
+    expect(labelsIn(container).slice(0, 3)).toEqual(['Style', 'Build', 'Wood']);
+    const rower = container.querySelector('details[data-testid="rower-appearance"]')!;
+    expect(labelsIn(rower)).toEqual(['Hat', 'Top', 'Top colour', 'Legs', 'Legs colour', 'Hair', 'Hairstyle', 'Shoes', 'Trim']);
+    // The build decides, not the first crews' Auto / Female / Male.
+    expect(queryByRole('radio', { name: 'Auto' })).toBeNull();
+    await fireEvent.click(getByRole('radio', { name: 'Human' }));
+    expect(onChange).toHaveBeenCalledWith('look', 'human');
     await fireEvent.click(getByRole('radio', { name: 'Female' }));
     expect(onChange).toHaveBeenCalledWith('figure', 'female');
+    await fireEvent.click(getByRole('radio', { name: 'Trousers' }));
+    expect(onChange).toHaveBeenCalledWith('legs', 'trousers');
+    await fireEvent.click(getByRole('radio', { name: 'Jacket' }));
+    expect(onChange).toHaveBeenCalledWith('sleeves', 'long');
+  });
+
+  it('a human has skin tones where the puppet has woods', async () => {
+    const onChange = vi.fn();
+    const { getByRole, queryByRole } = render(RowerAppearancePicker, { appearance: { ...DEFAULT_ROWER_APPEARANCE, look: 'human' }, onChange, puppet: true });
+    expect(queryByRole('radiogroup', { name: 'Wood' })).toBeNull();
+    const skin = getByRole('radiogroup', { name: 'Skin tone' });
+    expect(skin.querySelectorAll('[role=radio]')).toHaveLength(SKIN_PALETTE.length);
+    await fireEvent.click(skin.querySelectorAll('[role=radio]')[0]!);
+    expect(onChange).toHaveBeenCalledWith('skin', SKIN_PALETTE[0]!.id);
+  });
+
+  it('the boat has a deck, and blades that can match the hat', async () => {
+    const onChange = vi.fn();
+    const { container, getByRole, rerender } = render(RowerAppearancePicker, { appearance: DEFAULT_ROWER_APPEARANCE, onChange, puppet: true });
+    const boat = container.querySelector('details[data-testid="boat-appearance"]')!;
+    expect(labelsIn(boat).slice(0, 4)).toEqual(['Hull', 'Deck', 'Blades', 'Oar blades']);
+    await fireEvent.click(getByRole('radio', { name: 'Match hat' }));
+    expect(onChange).toHaveBeenCalledWith('bladeMatch', 'hat');
+    await rerender({ appearance: { ...DEFAULT_ROWER_APPEARANCE, bladeMatch: 'hat', hat: 'cap', hatColor: 'red' }, onChange, puppet: true });
+    expect(labelsIn(boat)).not.toContain('Oar blades');
+    expect(boat.querySelector('[data-testid="blade-preview"] rect')?.getAttribute('fill')).toBe('#C8102E');
   });
 
   it('a matching kit sets every colour in one change, and shows which is worn', async () => {

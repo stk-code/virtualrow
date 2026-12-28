@@ -128,7 +128,13 @@ describe('appearance storage v2 (#650 FR3, D7-a, AC2)', () => {
       bladeAccent: 'white',
       body: 'beech',
       trim: 'white',
-      figure: 'wood',
+      figure: 'neutral',
+      look: 'puppet',
+      skin: 'medium',
+      sleeves: 'short',
+      legs: 'shorts',
+      deck: 'cedar',
+      bladeMatch: 'own',
     });
     expect(localStorage.getItem(ROWER_APPEARANCE_V1_STORAGE_KEY)).toBeNull();
     expect(JSON.parse(localStorage.getItem(ROWER_APPEARANCE_STORAGE_KEY)!)).toEqual(read);

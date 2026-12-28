@@ -32,6 +32,9 @@ import {
   type HairstyleId,
   type HatId,
   type FigureId,
+  type LegsId,
+  type RowerLook,
+  type SleevesId,
   OAR_BLADE_PALETTE,
 } from '../../scene/rowerAppearance';
 import type { RowerAppearancePreference } from '../../adapters/rowerAppearanceService';
@@ -71,16 +74,20 @@ export interface CrewPalette {
    * the blade's vertex colour.
    */
   readonly bladePaint?: readonly [number, number, number, number];
-  /** `puppet-rower` — who rows; absent is the wooden figure. Read once, when the crew loads. */
+  /** `puppet-rower` — the build and the look; absent is the neutral puppet. Read once, when the crew loads. */
   readonly figure?: FigureId;
+  readonly look?: RowerLook;
+  readonly sleeves?: SleevesId;
+  readonly legs?: LegsId;
   /** `puppet-rower` — the figure's own material, its joints, and the kit's second colour; linear. */
   readonly body?: readonly [number, number, number, number];
   readonly joints?: readonly [number, number, number, number];
   readonly trim?: readonly [number, number, number, number];
+  readonly deck?: readonly [number, number, number, number];
 }
 
 /** `puppet-rower` — what only the puppet has. */
-export type PuppetSlot = 'body' | 'joints' | 'trim';
+export type PuppetSlot = 'body' | 'joints' | 'trim' | 'deck';
 
 /** A primitive the palette recolours: a crew slot (#578), a boat slot (#650) or a puppet's own. */
 export type PaintSlot = CrewSlot | BoatSlot | PuppetSlot;
@@ -90,8 +97,9 @@ export const classifyPuppetSlot = (nodeName: string): PaintSlot | undefined => {
   if (nodeName.endsWith('_Wood')) return 'body';
   if (nodeName.endsWith('_Joint')) return 'joints';
   if (nodeName.endsWith('_Trim')) return 'trim';
-  if (nodeName.endsWith('Arm_Upper_Sleeve')) return 'top';
-  return nodeName === 'Pelvis' ? 'shorts' : undefined;
+  if (/(Arm_Upper_Sleeve|_Jacket)$/.test(nodeName)) return 'top';
+  if (/^(Slide)?Deck$/.test(nodeName)) return 'deck';
+  return nodeName === 'Pelvis' || nodeName.endsWith('_Trouser') ? 'shorts' : undefined;
 };
 
 /**
@@ -354,12 +362,17 @@ export const paletteFromPreference = (
     body: boatHexToRgba(figure.body),
     joints: boatHexToRgba(figure.joints),
     trim: boatHexToRgba(figure.trim),
+    deck: boatHexToRgba(figure.deck),
     figure: preference.figure,
+    look: preference.look,
+    sleeves: preference.sleeves,
+    legs: preference.legs,
   };
 };
 
 const HAIR_NODE = /^Hair_(Short|Long|Buzz|Bun)(_|$)/;
 const HAT_NODE = /^Hat_(Cap|Visor|Beanie)(_|$)/;
+const LONG_KIT = /_(?:(Jacket)|Trouser)$/;
 
 /**
  * Whether a crew GLB primitive is drawn under this palette (#672).
@@ -372,8 +385,12 @@ export const isCrewNodeVisible = (nodeName: string | undefined, palette: CrewPal
   if (!nodeName) return true;
   const hair = HAIR_NODE.exec(nodeName);
   if (hair) return hair[1]!.toLowerCase() === (palette.hairstyle ?? 'short');
-  // The puppet's sweatband is worn when no hat is.
-  if (nodeName === 'Headband_Trim') return (palette.hatStyle ?? 'none') === 'none';
+  // `puppet-rower` — balls on the puppet's joints only; the long kit covers the short one's cuffs and socks.
+  if (nodeName.endsWith('_Joint')) return palette.look !== 'human';
+  const long = LONG_KIT.exec(nodeName);
+  if (long) return long[1] ? palette.sleeves === 'long' : palette.legs === 'trousers';
+  if (/Arm_Upper_Trim$/.test(nodeName)) return palette.sleeves !== 'long';
+  if (/Shin_Trim$/.test(nodeName)) return palette.legs !== 'trousers';
   const hat = HAT_NODE.exec(nodeName);
   if (hat) return hat[1]!.toLowerCase() === (palette.hatStyle ?? 'none');
   return true;

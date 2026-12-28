@@ -4,7 +4,7 @@
  * only wires them (#1141).
  */
 
-import { puppetStyleFor, type GraphicsFeature, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
+import { puppetFigureFor, type GraphicsFeature, type GraphicsFeatureFlags } from '../../scene/graphicsFeatures';
 import type { FigureId } from '../../scene/rowerAppearance';
 import type { SceneryLoaderDeps } from './assetStreaming';
 import type { CoursePlacementInput } from './coursePlacement';
@@ -48,7 +48,7 @@ export type SceneryLoaderFeatureOptions = Pick<
 >;
 
 /** The puppet's hull lies in the water to its painted waterline; the first hull rests on it. */
-export const hullSitFor = (flags: Flags): number | undefined => (puppetStyleFor(flags) === null ? undefined : -PUPPET_WATERLINE_Y);
+export const hullSitFor = (flags: Flags): number | undefined => (puppetFigureFor(flags) === null ? undefined : -PUPPET_WATERLINE_Y);
 
 /** What the scenery GLB loader (`assetStreaming.ts`) takes from the flags. */
 export const sceneryLoaderFeatures = (flags: Flags, figure?: FigureId): SceneryLoaderFeatureOptions => ({
@@ -77,7 +77,7 @@ export const sceneryLoaderFeatures = (flags: Flags, figure?: FigureId): SceneryL
   lifeLod: on(flags, 'life-lod'),
   buildingFar: on(flags, 'building-far'),
   kitTextured: on(flags, 'kit-textured'),
-  puppet: puppetStyleFor(flags, figure),
+  puppet: puppetFigureFor(flags, figure),
 });
 
 export type CoursePlacementFeatureOptions = Pick<
