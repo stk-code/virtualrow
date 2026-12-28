@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### commercial-lofts (2026-12-28, graduated)
+
+The four-storey commercial block (`d-osm-commercial-medium`) was the glass-band office or, with
+`masonry-commercial`, a punched-window masonry block; three glass-band ones side by side on Boston
+61 read as one building printed thrice. Half of those still glass-band now draw `-loft`
+(`scenery/commercialLofts.ts`, `tier_d_osm.py`): an old warehouse loft with piers proud of the
+wall between five bays, a wide three-light window per bay and floor, a sill under each, a shopfront
+band under a fascia and a stepped cornice, its wall in the region's colour. The block now splits
+about a quarter glass band, half masonry, a quarter loft. Boston 61: GPU p50 2.019 → 1.934 ms
+(the glass bands it replaces cost more), triangles +0.6 %. Pacing, flag built in, low and high,
+quiet machine: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 21 ms. **Ready** from `low`.
+
 #### shop-variants (2026-12-28, graduated)
 
 `d-osm-commercial-small`, the small shop, is Boston 61's commonest building (some 70 in one view)

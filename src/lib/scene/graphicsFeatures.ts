@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'commercial-lofts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Half the four-storey glass-band commercial blocks become brick lofts: piers between five bays, wide three-light windows, a shopfront band and a stepped cornice',
   },
   'shop-variants': {
