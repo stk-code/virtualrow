@@ -2086,7 +2086,7 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod1.glb",
-        "bytes": 8008,
+        "bytes": 8084,
         "triangles": 88
       },
       "lod0_hq": {
@@ -2214,7 +2214,7 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod1.glb",
-        "bytes": 8568,
+        "bytes": 8644,
         "triangles": 124
       },
       "lod0_hq": {
@@ -2342,7 +2342,7 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.lod1.glb",
-        "bytes": 4572,
+        "bytes": 4608,
         "triangles": 48
       },
       "lod0_hq": {
