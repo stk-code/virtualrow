@@ -1169,6 +1169,12 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Industrial sheds' gable ends (2026-12-28)
+
+The three industrial sheds' gable ends (the front over the roller door included) are clad in the
+wall's colour under a strip of roof verge too, with no window (`_gable_skin`). 3 kit models.
+Prague 14 (22 sheds in reach): GPU p50 2.359 → 2.357 ms, triangles unchanged at this precision.
+
 #### Medium houses' and gable blocks' gable ends (2026-12-28)
 
 The same roof-coloured gable on the larger homes: `d-osm-house-medium`'s front gable and the
