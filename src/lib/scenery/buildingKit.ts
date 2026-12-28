@@ -487,7 +487,7 @@ export const buildingSpecToKitInstances = (
           buildingIdFor(spec),
         )
       : null;
-  const row = narrow ? { count: 1, rows: 1, turn: narrow.turn } : terraceRow;
+  const row = narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
   const fp = narrow ? narrowFp : kitFp;
   const halfAlong = row.turn ? spec.halfDepth : spec.halfWidth;
   const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
@@ -502,7 +502,7 @@ export const buildingSpecToKitInstances = (
         : null
       : regionForm;
   const roofedId = narrow
-    ? narrow.id
+    ? narrow
     : built && !single
       ? form
         ? roofedTerraceId(key.assetId, row.count, row.rows, form)
