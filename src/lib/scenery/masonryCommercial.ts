@@ -5,12 +5,14 @@
  * windows. A share of them now draw `<id>-masonry`
  * (scripts/scenery_kit/tier_d_osm.py): punched windows front and back, a
  * glazed ground floor, a cornice and parapet, walls in the region's brick or
- * render. A building picks by its id hash. Pure.
+ * render. The eight-storey block has its own, with a tall shop floor
+ * under a string course and its plant on the roof. A building picks by
+ * its id hash. Pure.
  */
 import { hashBuildingId } from './buildingPalette';
 
 /** The kit models with a `-masonry` sibling. */
-export const MASONRY_COMMERCIAL_BASES: ReadonlySet<string> = new Set(['d-osm-commercial-medium']);
+export const MASONRY_COMMERCIAL_BASES: ReadonlySet<string> = new Set(['d-osm-commercial-medium', 'd-osm-commercial-large']);
 
 /** The share of those that take it. */
 export const MASONRY_COMMERCIAL_SHARE = 0.5;

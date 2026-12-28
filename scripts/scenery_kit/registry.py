@@ -611,6 +611,12 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `masonry-commercial` — the eight-storey commercial block in masonry too.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_large_masonry,
+)
+MODELS.update({"d-osm-commercial-large-masonry": d_osm_commercial_large_masonry})
+
 # `house-porches` — a gabled entrance portico on the small homes.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_small_porch,

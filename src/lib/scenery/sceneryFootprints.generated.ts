@@ -75,6 +75,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-church-medium': { minX: -7.85, maxX: 8.06, minZ: -3.84, maxZ: 3.5, extentX: 15.91, extentZ: 7.3399, radius: 7.955, centreX: 0.105, centreZ: -0.17 },
   'd-osm-church-small': { minX: -4.06, maxX: 4.06, minZ: -2.65, maxZ: 2.4998, extentX: 8.12, extentZ: 5.1499, radius: 4.06, centreX: 0, centreZ: -0.0751 },
   'd-osm-commercial-large': { minX: -12.7, maxX: 12.7, minZ: -11.3, maxZ: 9.2005, extentX: 25.4, extentZ: 20.5005, radius: 12.7, centreX: 0, centreZ: -1.0497 },
+  'd-osm-commercial-large-masonry': { minX: -12.85, maxX: 12.85, minZ: -9.3499, maxZ: 9.3499, extentX: 25.7, extentZ: 18.6999, radius: 12.85, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium': { minX: -10.2, maxX: 10.2, minZ: -8.9, maxZ: 7.2001, extentX: 20.4, extentZ: 16.1001, radius: 10.2, centreX: 0, centreZ: -0.8499 },
   'd-osm-commercial-medium-loft': { minX: -10.45, maxX: 10.45, minZ: -7.4506, maxZ: 7.4506, extentX: 20.9, extentZ: 14.9011, radius: 10.45, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium-masonry': { minX: -10.3, maxX: 10.3, minZ: -7.2996, maxZ: 7.2996, extentX: 20.6, extentZ: 14.5992, radius: 10.3, centreX: 0, centreZ: 0 },

@@ -1468,3 +1468,32 @@ def d_osm_house_small_gambrel_porch():
 def d_osm_house_small_steep_porch():
     _, _, p = d_osm_house_small_steep()
     return "d-osm", "7000 x 8075 x 7100mm (OSM house small, steep roof, porch)", p + _porch(6000, OSM_HOUSE_ROOF)
+
+
+# `masonry-commercial` — the eight-storey commercial block in masonry too.
+def d_osm_commercial_large_masonry():  # 25 x 18 x 28
+    """The eight-storey commercial block as the inter-war city builds it: a
+    masonry wall with punched windows front and back, a tall glazed ground
+    floor between piers under a string course, a cornice and a parapet, the
+    plant on the roof; the walls' colour comes from the region."""
+    w, d, wall = 25000, 18000, 27000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    for ys in (1, -1):
+        for xo in (-9000, -3000, 3000, 9000):
+            p.append((pane(xo, ys, 2000, 5000, 3200), OSM_COM_GLAZE))                  # ground-floor glass
+        for i in range(1, 8):
+            for xo in range(-10000, 10001, 2500):
+                p.append((pane(xo, ys, 1800 + i * 3200 + 300, 1300, 2000), OSM_COM_GLAZE))
+        p.append((box(w + 200, 200, 400, (0, ys * (d / 2 + 100), 4200)), OSM_RES_TRIM))  # string course
+    p.append((box(w + 700, d + 700, 600, (0, 0, wall - 200)), OSM_RES_TRIM))          # cornice
+    p.append((box(w, d, 1000, (0, 0, wall + 600)), OSM_RES_WALL))                      # parapet
+    p.append((box(w + 200, d + 200, 150, (0, 0, wall + 1175)), OSM_RES_TRIM))         # coping
+    p.append((box(12000, 8000, 2200, (0, 0, wall + 1100 + 1100)), FRAME_STL))        # roof plant
+    return "d-osm", "25700 x 18700 x 30300mm (OSM commercial large, masonry)", p
+
+d_osm_commercial_large_masonry = _with_facades(d_osm_commercial_large_masonry,
+    facade_windows(25000, 18000, [1800 + i * 3200 + 300 for i in range(1, 8)], 1300, 2000, 2500, faces="s"))

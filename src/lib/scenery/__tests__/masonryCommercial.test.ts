@@ -15,7 +15,11 @@ describe('masonryCommercialId', () => {
   });
 
   it('leaves every other model as it is', () => {
-    fc.assert(fc.property(fc.constantFrom('d-osm-commercial-small', 'd-osm-commercial-large', 'd-osm-residential-medium'), fc.nat(), (base, id) => masonryCommercialId(base, id) === base));
+    fc.assert(fc.property(fc.constantFrom('d-osm-commercial-small', 'd-osm-apartments-large', 'd-osm-residential-medium'), fc.nat(), (base, id) => masonryCommercialId(base, id) === base));
+  });
+
+  it('builds the four- and the eight-storey commercial blocks in masonry', () => {
+    expect([...MASONRY_COMMERCIAL_BASES].sort()).toEqual(['d-osm-commercial-large', 'd-osm-commercial-medium']);
   });
 
   it('names models the kit ships', () => {
