@@ -1657,3 +1657,51 @@ def d_osm_industrial_medium_warehouse():  # 30 x 15 x 12
     p.append((box(w + 200, 300, 400, (0, d / 2 + 100, 200)), OSM_IND_ROOF_RIB))         # plinth course
     return "d-osm", "30000 x 15000 x 12000mm (OSM industrial medium, brick warehouse)", p
 
+
+# `half-timber` — the gabled three-storey block framed in oak above the ground floor.
+OAK = OSM_HOUSE_DOOR   # the door's dark brown, already in the kit's palette
+
+def _beam_y(x0, z0, x1, z1, y, width=180, proud=60):
+    """A timber on a wall facing +-y (its face at `y`), from (x0, z0) to
+    (x1, z1) in the wall's plane: a flat box, turned for a brace."""
+    L = math.hypot(x1 - x0, z1 - z0)
+    ang = math.degrees(math.atan2(z1 - z0, x1 - x0))
+    b = cq.Workplane("XY").box(L + width, proud, width).val().rotate((0, 0, 0), (0, 1, 0), -ang)
+    return b.translate(((x0 + x1) / 2, y, (z0 + z1) / 2))
+
+def _half_timber(w=14000, d=10000, wall=10000, base=3800, wins=(-5000, -1700, 1700, 5000),
+                 storeys=((3800, 7000, 4700), (7000, 10000, 7900)), win_w=900):
+    """Oak frame over the upper storeys, front and back (windows at `wins`),
+    and rails and posts on the gable ends."""
+    out = []
+    for ys in (1, -1):
+        y = ys * (d / 2 + 30)
+        for z in (base, 7000, wall - 90):
+            out.append((box(w + 60, 60, 180, (0, y, z)), OAK))                            # sill, storey and eave rails
+        posts = sorted({-w / 2 + 90, w / 2 - 90, 0.0, -3350.0, 3350.0} | {x + s * (win_w / 2 + 200) for x in wins for s in (-1, 1)})
+        for z0, z1, sill in storeys:
+            out.append((box(w, 60, 160, (0, y, sill - 120)), OAK))                         # rail under the windows
+            for x in posts:
+                out.append((box(180, 60, z1 - z0, (x, y, (z0 + z1) / 2)), OAK))
+            for sx in (-1, 1):                                                             # K-braces between the window pairs
+                a, b = sx * (1700 + win_w / 2 + 200), sx * 3350
+                out.append((_beam_y(a, z0 + 100, b, z1 - 100, y), OAK))
+                out.append((_beam_y(sx * (5000 - win_w / 2 - 200), z0 + 100, b, z1 - 100, y), OAK))
+            out.append((_beam_y(-1000, sill - 200, 1000, z0 + 100, y), OAK))                # St Andrew's cross under the centre
+            out.append((_beam_y(1000, sill - 200, -1000, z0 + 100, y), OAK))
+    for sx in (-1, 1):
+        x = sx * (w / 2 + 30)
+        for z in (base, 7000, wall - 90):
+            out.append((box(60, d + 60, 180, (x, 0, z)), OAK))
+        for yo in (-d / 2 + 90, -1650, 1650, d / 2 - 90):
+            out.append((box(60, 180, wall - base, (x, yo, (base + wall) / 2)), OAK))
+    return out
+
+def d_osm_residential_medium_gable_timber():
+    """The gabled three-storey block with its upper storeys framed in oak
+    over cream infill; the ground floor keeps the region's wall."""
+    _, _, p = d_osm_residential_medium_gable()
+    p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]                    # cream infill, the gables too
+    p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))                     # the ground floor in the region's wall
+    return "d-osm", "14600 x 10600 x 14900mm (OSM residential medium, gable roof, half-timbered)", p + _half_timber()
+

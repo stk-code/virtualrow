@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'half-timber': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In central and north-west Europe half the plain gabled three-storey blocks frame their upper storeys in dark oak over cream infill',
+  },
   'industrial-variants': {
     minTier: 'low',
     phase: 3,

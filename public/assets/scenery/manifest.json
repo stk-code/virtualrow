@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11258452,
+  "totalBytes": 11286500,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2596,6 +2596,33 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-shop.far.glb",
         "bytes": 2784,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-gable-timber": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-timber.glb",
+      "bytes": 28048,
+      "triangles": 1488,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.37,
+        "maxX": 7.37,
+        "minZ": -5.3001,
+        "maxZ": 5.3001,
+        "extentX": 14.74,
+        "extentZ": 10.6001,
+        "radius": 7.37,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-timber.lod0_hq.glb",
+        "bytes": 50452,
+        "triangles": 3336
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-timber.far.glb",
+        "bytes": 2776,
         "triangles": 18
       }
     },

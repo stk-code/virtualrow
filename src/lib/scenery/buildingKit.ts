@@ -53,6 +53,7 @@ import { housePorchId } from './housePorches';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
+import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -240,6 +241,8 @@ export interface BuildingKitOptions {
   houseShutters?: boolean;
   /** `industrial-variants` — sawtooth workshops and brick warehouses among the sheds. */
   industrialVariants?: boolean;
+  /** `half-timber` — oak-framed upper storeys on some gabled blocks (the caller gates it by climate). */
+  halfTimber?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -290,6 +293,7 @@ export const buildingSpecToKitInstance = (
     houseShops: options.houseShops === true,
     houseShutters: options.houseShutters === true,
     industrialVariants: options.industrialVariants === true,
+    halfTimber: options.halfTimber === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -358,7 +362,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-shutters` — some of those still plain hang shutters.
   const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
   // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
-  return options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
+  const works = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
+  // `half-timber` — some gabled blocks still plain framed in oak.
+  return options.halfTimber === true ? halfTimberId(works, id) : works;
 };
 
 export const buildingSpecToKitInstances = (
@@ -493,7 +499,7 @@ export const buildingSpecToKitInstances = (
         scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         // `industrial-variants` — a warehouse in brick, not the works cladding.
-        materialCode: industrialMaterialCode(ownVariant) ?? materialCode,
+        materialCode: industrialMaterialCode(ownVariant) ?? halfTimberMaterialCode(ownVariant) ?? materialCode,
         ...(ownPaint ? { regionPaint: ownPaint } : {}),
         ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });

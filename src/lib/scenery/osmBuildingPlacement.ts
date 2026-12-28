@@ -6,6 +6,7 @@
  * layout (`src/lib/ui/sceneryRoute.ts`) as one stage with its own inputs.
  */
 
+import { HALF_TIMBER_CLIMATES } from './halfTimber';
 import type { ScenePoint } from '../adapters/landscapeService';
 import { ROUTE_SEGMENT_LENGTH_METERS } from '../adapters/routeEnrichmentService';
 import type { SceneryGlbGroup } from '../ui/sceneryRoute';
@@ -42,6 +43,7 @@ export interface OsmBuildingOptions {
   readonly houseShops?: boolean | undefined;
   readonly houseShutters?: boolean | undefined;
   readonly industrialVariants?: boolean | undefined;
+  readonly halfTimber?: boolean | undefined;
   readonly blockOriels?: boolean | undefined;
   readonly houseDormers?: boolean | undefined;
   readonly storeyFit?: boolean | undefined;
@@ -104,6 +106,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     houseShops: options.houseShops === true,
     houseShutters: options.houseShutters === true,
     industrialVariants: options.industrialVariants === true,
+    halfTimber: options.halfTimber === true && HALF_TIMBER_CLIMATES.has(climate),
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,

@@ -533,6 +533,8 @@ export interface EngineRouteOptions {
   houseShutters?: boolean;
   /** `industrial-variants` — sawtooth workshops and brick warehouses (`scenery/industrialVariants.ts`). */
   industrialVariants?: boolean;
+  /** `half-timber` — oak-framed upper storeys in central and north-west Europe (`scenery/halfTimber.ts`). */
+  halfTimber?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

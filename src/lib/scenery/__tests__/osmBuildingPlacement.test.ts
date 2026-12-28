@@ -99,6 +99,21 @@ describe('placeOsmBuildings', () => {
     for (const c of codes('d-osm-industrial-medium')) expect(c & KIT_INDUSTRIAL_BIT).toBe(KIT_INDUSTRIAL_BIT);
   });
 
+  it('frames some gabled blocks with `half-timber`, only in central and north-west Europe', () => {
+    const timbered = (climate: 'continental' | 'mediterranean'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 7, halfDepth: 5, height: 14, tagKind: 'residential', roofShape: 'gabled', id: 12000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, halfTimber: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-timber'));
+    expect(timbered('continental')).toBe(true);
+    expect(timbered('mediterranean')).toBe(false);
+  });
+
   it('gives some small homes a porch with `house-porches`', () => {
     const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
     const homeIds = (options: OsmBuildingOptions): string[] =>

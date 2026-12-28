@@ -623,6 +623,14 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `half-timber` — the gabled three-storey block framed in oak.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_timber,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-timber": d_osm_residential_medium_gable_timber,
+})
+
 # `industrial-variants` — a sawtooth workshop and a brick warehouse.
 from .tier_d_osm import (  # noqa: E402
     d_osm_industrial_small_sawtooth,
