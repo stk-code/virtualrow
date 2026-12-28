@@ -1194,6 +1194,17 @@ concrete, gravel and earth, the road lines, the lamps and the cars. The tables a
   windows between pillars, bumpers, lamps, plates, mirrors), about 980 triangles, with an authored
   far form under 300. New: SUV, pickup, city car. The rebuild itself is not behind a flag.
 
+Found on the way: no lamp had ever lit at dusk. The decoder marked the glass, and the stream then
+dropped the marks of any model without window panes (`rungKeepsUvs`). A quay's promenade is paved
+in the region's stone too: it is the paving a rower sees best.
+
+`ready` since 2026-12-28 (streets from basic, lamps and cars from low). The surfaces cost 0.11 ms on
+Boston at first; the ground is now painted from the top down and stops where it is covered, which
+brought all three flags to 2.912 → 2.913 ms on Boston, 2.795 → 2.805 on Prague (both with other load
+on the machine) and 3.360 → 3.364 on the demo course. Frame pacing on low, medium and high: p95
+16.8 ms, longest stall 21 ms. From mid-river the joints are far too fine to see; lamps, cars and the
+tone of the ground carry the difference.
+
 #### Bay fronts glazed (2026-12-28, fix)
 
 Lab front views (`GFX_FRONT`) of Prague's mansard block showed its bays blind from the street,

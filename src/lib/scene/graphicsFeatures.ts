@@ -915,19 +915,19 @@ const FEATURE_INFO = {
   'regional-streets': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Streets by region: setts, slabs, brick or concrete from the map or the region, pavements with kerbs, road lines, local stone and earth colours',
   },
   'regional-lamps': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The region\'s lamps: lanterns, flat-hat path lights, twin globes, acorn globes, slim masts and cobra heads',
   },
   'regional-cars': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The cars people park there: city cars round the Mediterranean, pickups and SUVs in America, estates in central Europe',
   },
   'flat-roofs': {
