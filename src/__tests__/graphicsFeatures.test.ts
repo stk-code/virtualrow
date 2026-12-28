@@ -233,7 +233,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // half-timber from low (standing go-ahead, 2026-12-28).
     // triple-deckers from low (standing go-ahead, 2026-12-28).
     // corner-turrets from low (standing go-ahead, 2026-12-28).
-    expect(ready.length).toBe(153);
+    // rusticated-bases from low (standing go-ahead, 2026-12-28).
+    expect(ready.length).toBe(154);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

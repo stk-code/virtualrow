@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'rusticated-bases': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some plain three-storey mansard and gabled houses in central Europe stand on a rusticated ground floor under a cornice, with pediments over the first-floor windows',
   },
   'corner-turrets': {

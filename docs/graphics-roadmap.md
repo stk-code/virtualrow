@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### rusticated-bases (2026-12-28, graduated)
+
+With the blocks balanced, the plain three-storey mansard house led Prague 14 (31 of 884), its street
+front a flat grid of windows. Half of the plain mansard and gabled houses in `continental` and
+`oceanic` climates now draw `-rustic` (`scenery/rusticBases.ts`, `tier_d_osm.py` `_rustic`): banded
+rustication on the ground floor's piers over a plinth, a lintel band and cornice, long-and-short
+quoins up the upper floors' corners, a pediment over each first-floor window, all within 200 mm of
+the wall so the bounds and labels hold. 22 in Prague's chase view; the commonest model fell to
+3.3 % over 75 models. GPU +0.9 %, triangles +0.5 %. Pacing, flag built in, low and high: p50
+16.7 ms, p99 16.9 ms, longest stall 20–22 ms. **Ready** from `low`. Open: the focus camera did not
+land on a rustic street front in four tries; the kit preview shows the dressing.
+
 #### Prague's house and block balance (2026-12-28)
 
 After the flat block's bow fronts Prague 14's chase view had them as its commonest model (40 of
