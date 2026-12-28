@@ -16,6 +16,7 @@ import { lod1Wanted } from '../plan/lifeLod';
 import { BUILDING_FAR_PATHS } from '../../scenery/buildingFarPaths.generated';
 import { TREELINE_MODEL_ID, treelineBaseId } from '../../scenery/treelinePlan';
 import { SCENERY_FOOTPRINTS } from '../../scenery/sceneryFootprints.generated';
+import { LAMP_GLASS_CODE } from './sceneryMeshBuffers';
 import { LOD1_REFERENCE_RADIUS_M, lodBySizeInput } from '../plan/sceneryLod';
 import { loadBuildingAtlas, type BuildingAtlas } from './buildingAtlasLoader';
 import { kitModelMaterial } from '../../scenery/buildingMaterials';
@@ -160,17 +161,17 @@ export type DecodedScenery = Awaited<ReturnType<GlbDecoderPool['decode']>>;
  * card rung draws its cards as solid squares. Pure.
  */
 export const rungKeepsUvs = (id: string, rung: Partial<Pick<DecodedScenery, 'albedo' | 'uvs'>>): boolean =>
-  !!rung.albedo || sceneryFolderFor(id) === 'tier-e' || (rung.uvs !== undefined && carriesPaneMarks(rung.uvs));
+  !!rung.albedo || sceneryFolderFor(id) === 'tier-e' || (rung.uvs !== undefined && carriesGlassMarks(rung.uvs));
 
 /**
  * `glass-variety` / `window-detail` — a flat rung (no texture) whose decoder
  * marked window panes (`markWindowPanes`: a pane's flat vertex, uv.z 0, has
  * its id and (u, v) in uv.xy). Without its UVs every pane reads the zero
- * buffer: one id, no frame, no room.
+ * buffer: one id, no frame, no room; and a lamp's glass (`markLampGlass`) never lights.
  */
-const carriesPaneMarks = (uvs: Float32Array): boolean => {
+const carriesGlassMarks = (uvs: Float32Array): boolean => {
   for (let i = 0; i + 2 < uvs.length; i += 3) {
-    if (uvs[i + 2] === 0 && (uvs[i] !== 0 || uvs[i + 1] !== 0)) return true;
+    if (uvs[i + 2] === LAMP_GLASS_CODE || (uvs[i + 2] === 0 && (uvs[i] !== 0 || uvs[i + 1] !== 0))) return true;
   }
   return false;
 };
