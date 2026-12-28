@@ -1895,7 +1895,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium-warehouse.lod0_hq.glb",
-        "bytes": 76020,
+        "bytes": 76008,
         "triangles": 5856
       },
       "far": {

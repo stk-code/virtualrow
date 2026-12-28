@@ -1652,7 +1652,7 @@ def d_osm_industrial_medium_warehouse():  # 30 x 15 x 12
                 p.append((pane(xo, ys, z, 1300, 1900), OSM_COM_GLAZE))
         p.append((pane(0, ys, 9600, 1200, 1200), OSM_COM_GLAZE))                     # the gable's oculus
     for z in (1300, 4300, 7000):
-        p.append((box(1800, 160, 2200 if z > 1300 else 2600, (0, d / 2 + 60, z)), OSM_HOUSE_DOOR))   # loading doors
+        p.append((box(1800, 160, 2200 if z > 1300 else 2600, (0, d / 2 + 60, z)), OSM_IND_ROOF_RIB))   # loading doors, steel grey against the brick
     p.append((box(300, 1400, 300, (0, d / 2 + 700, 10400)), OSM_HOUSE_DOOR))            # hoist beam
     p.append((box(w + 200, 300, 400, (0, d / 2 + 100, 200)), OSM_IND_ROOF_RIB))         # plinth course
     return "d-osm", "30000 x 15000 x 12000mm (OSM industrial medium, brick warehouse)", p
