@@ -247,6 +247,14 @@ export const composeCourseExtras = (
   return { composed, composedFurniture, crossings: routeCrossings };
 };
 
+/**
+ * An instance's footprint reach: the model's radius times its larger
+ * horizontal scale, by size (`mirror-variety` draws a building mirrored with
+ * a negative x scale).
+ */
+export const instanceReach = (radius: number, inst: { scale: number; scaleXZ?: [number, number] | undefined }): number =>
+  radius * Math.max(Math.abs(inst.scaleXZ?.[0] ?? inst.scale), Math.abs(inst.scaleXZ?.[1] ?? inst.scale));
+
 export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   const {
     opts,
@@ -446,7 +454,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
       const [cx, cz, rampMargin] = inst.anchorAt ?? [
         inst.position[0],
         inst.position[2],
-        ((SCENERY_FOOTPRINTS[group.id]?.radius ?? 0) * Math.max(inst.scaleXZ?.[0] ?? inst.scale, inst.scaleXZ?.[1] ?? inst.scale)) / ASSET_SCALE,
+        instanceReach(SCENERY_FOOTPRINTS[group.id]?.radius ?? 0, inst) / ASSET_SCALE,
       ];
       if (!onWaterByDesign && input.drawnLake && inDrawnLake(input.drawnLake, group.id, cx, cz, rampMargin)) {
         rejectedOnWater += 1;

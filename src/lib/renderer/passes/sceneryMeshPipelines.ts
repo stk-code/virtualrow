@@ -21,6 +21,16 @@ export interface SceneryMeshPipelines {
  * edge as coverage (alpha-to-coverage) instead of a hard cut: soft leaf
  * edges and far less shimmer in motion, at no extra fragment cost.
  */
+/**
+ * The lit scenery passes' triangles: back faces culled, both drawn under
+ * `mirror-variety`, whose mirrored buildings (a negative x scale) turn their
+ * one-sided window panes over.
+ */
+export const sceneryTriangles = (graphics: GraphicsFeatureFlags | undefined): GPUPrimitiveState => ({
+  topology: 'triangle-list',
+  cullMode: graphics?.['mirror-variety'] === true ? 'none' : 'back',
+});
+
 export const cardAlphaToCoverage = (graphics: GraphicsFeatureFlags | undefined, sampleCount: number): boolean =>
   graphics?.['foliage-cards'] === true && sampleCount > 1;
 
@@ -83,7 +93,7 @@ export const createSceneryMeshPipelines = (
     { arrayStride: 4, attributes: [{ shaderLocation: 4, offset: 0, format: 'float32' }] },
   ];
   const vertex: GPUVertexState = { module, entryPoint: 'vs_main', buffers: vertexBuffers };
-  const triangles: GPUPrimitiveState = { topology: 'triangle-list', cullMode: 'back' };
+  const triangles = sceneryTriangles(graphics);
   const sampleCount = sceneMultisample(device).count ?? 1;
   // `foliage-cards` pre-pass — explicit layouts: a layout taken from an
   // `auto` pipeline binds only that pipeline's bind groups.

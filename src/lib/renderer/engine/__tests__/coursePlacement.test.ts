@@ -8,7 +8,7 @@ import fc from 'fast-check';
 import { RouteCurve } from '../../math/curve';
 import { vec3 } from '../../math/vec3';
 import type { RoutePlacementsRegistry } from '../../../scenery/routePlacements';
-import { COURSE_FURNITURE_MODELS, placeCourse, raceFinishProgress, type CoursePlacementInput } from '../coursePlacement';
+import { COURSE_FURNITURE_MODELS, placeCourse, raceFinishProgress, type CoursePlacementInput, instanceReach } from '../coursePlacement';
 import { createTelemetry, releaseTelemetry } from '../telemetry';
 
 const EMPTY_REGISTRY: RoutePlacementsRegistry = { $schemaVersion: 2, placements: {} };
@@ -534,5 +534,13 @@ describe('placeCourse', () => {
       }),
     );
     releaseTelemetry();
+  });
+});
+
+describe('instanceReach', () => {
+  it('reaches as far for a mirrored building (negative x scale) as for its unmirrored twin', () => {
+    expect(instanceReach(10, { scale: 1, scaleXZ: [-1.2, 0.8] })).toBeCloseTo(12, 6);
+    expect(instanceReach(10, { scale: 1, scaleXZ: [1.2, 0.8] })).toBeCloseTo(12, 6);
+    expect(instanceReach(10, { scale: 0.5 })).toBeCloseTo(5, 6);
   });
 });
