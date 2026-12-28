@@ -900,12 +900,6 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
-  'eave-shadow': {
-    minTier: 'medium',
-    phase: 3,
-    status: 'experimental',
-    summary: 'The top of a building\'s wall lies in the soft shade of its roof\'s overhang',
-  },
   'sash-rails': {
     minTier: 'medium',
     phase: 3,
