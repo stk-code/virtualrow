@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'low-bow-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some two-storey houses carry two glazed bows up their street front to the eave, the bow fronts of Boston\'s row houses under their mansards',
   },
   'dormer-balconies': {

@@ -1183,6 +1183,17 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### low-bow-fronts (2026-12-28, graduated)
+
+Boston's commonest model was the two-storey mansard house (`storey-fit`), 31 of 1,053, and no
+two-storey house took bays, though the South End's and Back Bay's row houses are bow fronts under a
+mansard. 30 % of the two-storey houses, hip, gable and mansard (`scenery/lowBowFronts.ts`, first in
+their chain, so a bowed house takes no balconies or dormers), draw `<id>-oriel`: the three-storey
+block's two bows (`oriel-fronts`, `_oriels` now taking the window rows), glazed at both floors, up to
+the eave. 220 / 300 / 616 triangles. Boston on today's defaults: 61 bowed, the commonest model 2.9 % →
+2.8 %, 110 → 113 models, GPU −0.2 %, triangles −0.2 %. Pacing, flag built in, two rounds: low p99
+16.85 ms, high 16.8 ms, stalls 21 ms. **Ready** from `low`.
+
 #### dormer-balconies (2026-12-28, graduated)
 
 After the continuous balconies, the three-storey hip block with dormers (`house-dormers`) led Prague
