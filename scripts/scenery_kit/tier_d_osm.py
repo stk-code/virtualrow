@@ -1746,3 +1746,17 @@ def d_osm_residential_medium_gable_low_decker():
     _, _, p = d_osm_residential_medium_gable_low()
     return "d-osm", "14600 x 12400 x 11700mm (OSM residential medium, gable roof, two storeys, decker)", p + _decker_porches(6800, (600, 3800))
 
+def d_osm_residential_medium_timber():
+    """The hipped three-storey block with its upper storeys framed in oak."""
+    _, _, p = d_osm_residential_medium()
+    p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
+    p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
+    return "d-osm", "14000 x 10000 x 13000mm (OSM residential medium, half-timbered)", p + _half_timber()
+
+def d_osm_residential_medium_low_timber():
+    """The hipped two-storey block with its upper storey framed in oak."""
+    _, _, p = d_osm_residential_medium_low()
+    p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
+    p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
+    return "d-osm", "14800 x 10800 x 9950mm (OSM residential medium, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
+

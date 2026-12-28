@@ -641,10 +641,14 @@ MODELS.update({
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable_timber,
     d_osm_residential_medium_gable_low_timber,
+    d_osm_residential_medium_timber,
+    d_osm_residential_medium_low_timber,
 )
 MODELS.update({
     "d-osm-residential-medium-gable-timber": d_osm_residential_medium_gable_timber,
     "d-osm-residential-medium-gable-low-timber": d_osm_residential_medium_gable_low_timber,
+    "d-osm-residential-medium-timber": d_osm_residential_medium_timber,
+    "d-osm-residential-medium-low-timber": d_osm_residential_medium_low_timber,
 })
 
 # `industrial-variants` — a sawtooth workshop and a brick warehouse.

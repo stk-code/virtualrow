@@ -12,8 +12,13 @@ describe('half-timber', () => {
     }
   });
 
-  it('frames the two-storey gabled block too', () => {
-    expect([...HALF_TIMBER_BASES].sort()).toEqual(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-low']);
+  it('frames the gabled and hipped blocks, three storeys and two', () => {
+    expect([...HALF_TIMBER_BASES].sort()).toEqual([
+      'd-osm-residential-medium',
+      'd-osm-residential-medium-gable',
+      'd-osm-residential-medium-gable-low',
+      'd-osm-residential-medium-low',
+    ]);
   });
 
   it('only in central and north-west Europe', () => {
@@ -24,7 +29,7 @@ describe('half-timber', () => {
     fc.assert(
       fc.property(fc.nat(), (id) => {
         expect(halfTimberId('d-osm-residential-medium-gable-shop', id)).toBe('d-osm-residential-medium-gable-shop');
-        expect(halfTimberId('d-osm-residential-medium', id)).toBe('d-osm-residential-medium');
+        expect(halfTimberId('d-osm-residential-medium-mansard', id)).toBe('d-osm-residential-medium-mansard');
         expect(halfTimberId('d-osm-residential-medium-gable', id)).toBe(halfTimberId('d-osm-residential-medium-gable', id));
       }),
     );
