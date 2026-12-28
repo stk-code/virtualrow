@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'house-porches': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Two in five small homes (gable, hip, gambrel, steep) take a gabled entrance portico on two posts over a deck and a step',
   },
   'commercial-lofts': {

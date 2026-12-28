@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-porches (2026-12-28, graduated)
+
+The small single home is the commonest building on suburban courses (Boston 61), and every one
+of a roof form had the same bare front, a door between two windows. Two in five of the gable,
+hip, gambrel and steep small homes (`d-osm-residential-small*`, `d-osm-house-small*`) now draw
+`-porch` (`scenery/housePorches.ts`, `tier_d_osm.py`): a portico in front of the door, a deck and a
+step, two posts and a beam, a small gable roof with its pediment to the street. Eight kit models.
+A porched home is still a garden home (`isGardenHome`). Boston 61: GPU p50 2.324 → 2.328 ms,
+triangles +0.5 %. Pacing, flag built in, low and high, quiet machine: p50 16.7 ms, p99 16.8–16.9
+ms, longest stall about 21 ms. **Ready** from `low`.
+
 #### commercial-lofts (2026-12-28, graduated)
 
 The four-storey commercial block (`d-osm-commercial-medium`) was the glass-band office or, with
