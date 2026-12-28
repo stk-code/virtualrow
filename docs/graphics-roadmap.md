@@ -1254,7 +1254,11 @@ street front four times: the focus spot did not say which way a model faces. It 
 nearest instance's `front`, and `GFX_FRONT=1` stands the aimed camera before it; the gabled rustic
 house's front then shows quoins, pediments and banded piers in game. Open: in Prague's narrow
 streets a wider aim stands inside the house opposite, and Boston's bowed flat block has no clear
-in-game view yet.
+in-game view yet. Later the same day: a building is stretched to its OSM footprint, so a deep
+block's front wall can stand further from the spot than the aim's distance, and the camera stood
+inside the building. The spot now also carries `frontM` (the model's extent toward its front times
+the instance's stretch), and with `GFX_FRONT` the distance counts from that wall. In Prague, an aim
+of 10–14 m with the eye at 4–5 m stands in the street and frames a front (the iron balconies).
 
 #### Prague's house and block balance (2026-12-28)
 

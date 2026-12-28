@@ -181,6 +181,10 @@ describe('HQ rung requests (#870 FR4)', () => {
     // And which way its front faces: a kit model's street front is its local
     // -z once upright, so an unrotated one faces -z.
     expect(focus?.front).toEqual([0, -1]);
+    // And how far that front stands from the spot: the model's extent toward
+    // it, times the instance's stretch, so the lab can stand clear of a deep
+    // footprint's wall rather than inside the building.
+    expect(focus?.frontM).toBeCloseTo(0.9992, 3);
   });
 });
 

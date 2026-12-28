@@ -93,6 +93,7 @@ const FOCUS = process.env.GFX_FOCUS?.trim() || null;
  * GFX_FRONT=1 (with GFX_AIM): stand before the model's own street front (its
  * focus spot's `front`) in place of the boat's side; the turn then walks
  * round from the front. For a building whose front faces away from the water.
+ * The distance then counts from the front wall (`frontM`), not the centre.
  */
 const FRONT = process.env.GFX_FRONT === '1';
 const AIM = (() => {
@@ -107,6 +108,7 @@ interface FocusSpot {
   x?: number;
   z?: number;
   front?: [number, number];
+  frontM?: number;
 }
 /** One spot per route and model: the probe load is as slow as a shot. */
 const focusSpots = new Map<string, FocusSpot>();
@@ -262,7 +264,9 @@ for (const variant of VARIANTS) {
       if (AIM !== null && focusSpot?.x !== undefined && focusSpot.z !== undefined) {
         const aim = {
           at: [focusSpot.x, AIM.lookY, focusSpot.z],
-          distanceM: AIM.distanceM,
+          // With GFX_FRONT the distance counts from the front wall, not the
+          // footprint's centre: a deep block's wall stands further out.
+          distanceM: AIM.distanceM + (FRONT && focusSpot.front ? (focusSpot.frontM ?? 0) : 0),
           eyeY: AIM.eyeY,
           turnDeg: AIM.turnDeg,
           ...(FRONT && focusSpot.front ? { from: focusSpot.front } : {}),

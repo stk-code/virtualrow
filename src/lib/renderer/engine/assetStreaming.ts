@@ -712,7 +712,10 @@ export const createSceneryStreaming = (deps: SceneryStreamingDeps) => {
   // Where the boat passes closest to each model: the gfx lab frames one there.
   // `front` is the way that instance's street front faces: a kit model's front
   // is its local -z once upright, so the lab can stand the camera before it.
-  const focus: Record<string, { progress: number; lateralM: number; x?: number; z?: number; count?: number; front?: [number, number] }> = {};
+  // `frontM` is how far that front stands from the spot (the model's extent
+  // toward -z times the instance's stretch): a deep footprint's wall can lie
+  // further out than the lab's distance, which put the camera inside it.
+  const focus: Record<string, { progress: number; lateralM: number; x?: number; z?: number; count?: number; front?: [number, number]; frontM?: number }> = {};
   for (const entry of sceneryPlan) {
     const along = entry.nearestLateralAlongMeters;
     const lateral = entry.nearestLateralMeters;
@@ -722,11 +725,14 @@ export const createSceneryStreaming = (deps: SceneryStreamingDeps) => {
     const fx = -(mat?.[8] ?? 0);
     const fz = -(mat?.[10] ?? 0);
     const fl = Math.hypot(fx, fz);
+    const minZ = SCENERY_FOOTPRINTS[entry.id]?.minZ;
+    const frontM = mat && minZ !== undefined ? -minZ * Math.hypot(mat[8] ?? 0, mat[9] ?? 0, mat[10] ?? 0) : undefined;
     focus[entry.id] = {
       progress: Math.min(1, along / totalDistanceMeters),
       lateralM: lateral,
       ...(at ? { x: at[0], z: at[1] } : {}),
       ...(fl > 1e-6 ? { front: [fx / fl + 0, fz / fl + 0] as [number, number] } : {}),
+      ...(frontM !== undefined && frontM > 0 ? { frontM } : {}),
       count: entry.instanceDistances?.length ?? 0,
     };
   }
