@@ -1237,7 +1237,8 @@ def _house_balconies(w, d, wall, zs=(5400, 8600)):
             p.append((box(2200, 50, 900, (xo, y0 + 875, floor + 530)), FRAME_STL))               # railing front
             for sx in (-1, 1):
                 p.append((box(50, 850, 900, (xo + sx * 1075, y0 + 450, floor + 530)), FRAME_STL))  # railing side
-            p.append((box(900, 80, 2200, (xo, y0 + 20, z - 250)), OSM_COM_GLAZE))                 # balcony door
+            # balcony door, from the slab to the window head (it stood 0.45 m below the slab)
+            p.append((box(900, 80, z + 700 - floor - 80, (xo, y0 + 20, (z + 700 + floor + 80) / 2)), OSM_COM_GLAZE))
     return p
 
 def d_osm_residential_medium_balconies():
@@ -1264,7 +1265,7 @@ def _balcon_filant(w=14000, d=10000, z=5400, rails=True):
     p.append((box(length, depth, 160, (0, y0 + depth / 2, floor)), OSM_RES_TRIM))         # slab
     p.append((box(length, 80, 120, (0, y0 + depth - 40, floor - 130)), OSM_RES_TRIM))      # its moulded edge
     for xc in (-4950, -1650, 1650, 4950):
-        p.append((box(900, 80, 2200, (xc, y0 + 20, z - 250)), OSM_COM_GLAZE))              # door
+        p.append((box(900, 80, z + 700 - floor - 80, (xc, y0 + 20, (z + 700 + floor + 80) / 2)), OSM_COM_GLAZE))   # door, slab to window head
         if rails:
             p.append((box(160, 450, 320, (xc, y0 + 225, floor - 240)), OSM_RES_TRIM))      # bracket
     ry, top = y0 + depth - 30, floor + 80 + 950
