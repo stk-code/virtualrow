@@ -1186,6 +1186,10 @@ unchanged.
 Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 22 ms.
 **Ready** from `low`.
 
+Later the same day `storey-fit`'s two-storey gabled block (`-gable-low`) took it too, its upper
+storey framed (`lowVariant`'s chain ends in it): 15 framed houses in Prague 14's chase view
+(8 three-storey, 7 two-storey), GPU −0.1 %, triangles ±0.
+
 #### industrial-variants (2026-12-28, graduated)
 
 Every works was the same steel-clad shed in three sizes; the small one stood a dozen times on
