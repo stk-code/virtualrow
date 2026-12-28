@@ -1176,7 +1176,7 @@ of a roof form had the same bare front, a door between two windows. Two in five 
 hip, gambrel and steep small homes (`d-osm-residential-small*`, `d-osm-house-small*`) now draw
 `-porch` (`scenery/housePorches.ts`, `tier_d_osm.py`): a portico in front of the door, a deck and a
 step, two posts and a beam, a small gable roof with its pediment to the street. Eight kit models.
-A porched home is still a garden home (`isGardenHome`). Boston 61: GPU p50 2.324 → 2.328 ms,
+A porched home is still a garden home (`isGardenHome`). The rows of those homes (`-x2` … `-x3-d2`, gable, hip, steep, gambrel) pick a porch the same way, and then each house of the front row has one before its door: forty row models. With the rows, Boston 61 shows 74 building models where it showed 59, the commonest at 3.8 % of the 1,053 buildings in view (the plain small home was 6.5 % before the porches); the rows cost GPU +0.1 %, triangles +0.5 %. Boston 61: GPU p50 2.324 → 2.328 ms,
 triangles +0.5 %. Pacing, flag built in, low and high, quiet machine: p50 16.7 ms, p99 16.8–16.9
 ms, longest stall about 21 ms. **Ready** from `low`.
 
