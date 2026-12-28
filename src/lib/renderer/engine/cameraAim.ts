@@ -9,7 +9,10 @@
 //
 // and the camera stands `distanceM` from `at`, on the boat's side of it, at
 // height `eyeY`, looking at `at`; a negative `distanceM` stands as far on
-// the other side (a building's street front). Never read without `testSeamsEnabled`.
+// the other side (a building's street front). An optional `turnDeg` walks the
+// eye round the model by that angle, from +x toward +z, keeping its distance:
+// a front that faces neither the boat nor away from it. Never read without
+// `testSeamsEnabled`.
 // ============================================================================
 
 import { testSeamsEnabled } from '../../deployEnv';
@@ -19,6 +22,8 @@ export interface CameraAim {
   at: [number, number, number];
   distanceM: number;
   eyeY: number;
+  /** Degrees to walk the eye round the model from the boat's side (+x toward +z); 0 when unset. */
+  turnDeg?: number;
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -29,10 +34,12 @@ export const readCameraAim = (host: unknown): CameraAim | null => {
   const raw: unknown = host.__ROWER3D_CAMERA_AIM;
   if (typeof raw !== 'object' || raw === null || !('at' in raw) || !('distanceM' in raw) || !('eyeY' in raw)) return null;
   const { at, distanceM, eyeY } = raw;
+  const turnDeg: unknown = 'turnDeg' in raw ? raw.turnDeg : undefined;
   if (!Array.isArray(at) || at.length !== 3) return null;
   const [x, y, z]: unknown[] = at;
   if (!finite(x) || !finite(y) || !finite(z) || !finite(distanceM) || distanceM === 0 || !finite(eyeY)) return null;
-  return { at: [x, y, z], distanceM, eyeY };
+  if (turnDeg !== undefined && !finite(turnDeg)) return null;
+  return turnDeg === undefined ? { at: [x, y, z], distanceM, eyeY } : { at: [x, y, z], distanceM, eyeY, turnDeg };
 };
 
 /** Re-aim the applied camera at the lab's target, when one is set. */
@@ -53,6 +60,12 @@ export const aimCamera = (
   } else {
     dx = 1;
     dz = 0;
+  }
+  if (aim.turnDeg !== undefined && aim.turnDeg !== 0) {
+    const t = (aim.turnDeg * Math.PI) / 180;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
   }
   applied.position[0] = x + dx * aim.distanceM;
   applied.position[1] = aim.eyeY;

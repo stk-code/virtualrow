@@ -86,13 +86,15 @@ const FOCUS = process.env.GFX_FOCUS?.trim() || null;
  * GFX_AIM=150,30,2 (with GFX_FOCUS): the camera stands 150 m from the focus
  * model's nearest instance, on the boat's side, 2 m above the water, and
  * looks at it 30 m up (`cameraAim.ts`). For a landmark hundreds of metres
- * inland, which the rig's views leave at the frame's edge.
+ * inland, which the rig's views leave at the frame's edge. A fourth value
+ * (GFX_AIM=30,5,3,90) walks the eye that many degrees round the model, to
+ * face a front that looks along the bank.
  */
 const AIM = (() => {
   const raw = process.env.GFX_AIM?.trim();
   if (!raw) return null;
-  const [distanceM = 150, lookY = 20, eyeY = 2] = raw.split(',').map(Number);
-  return { distanceM, lookY, eyeY };
+  const [distanceM = 150, lookY = 20, eyeY = 2, turnDeg = 0] = raw.split(',').map(Number);
+  return { distanceM, lookY, eyeY, turnDeg };
 })();
 interface FocusSpot {
   progress: number;
@@ -252,7 +254,7 @@ for (const variant of VARIANTS) {
       const canvas = page.locator('.rower3d-canvas-container canvas').first();
       await expect(canvas).toBeVisible({ timeout: 20_000 });
       if (AIM !== null && focusSpot?.x !== undefined && focusSpot.z !== undefined) {
-        const aim = { at: [focusSpot.x, AIM.lookY, focusSpot.z], distanceM: AIM.distanceM, eyeY: AIM.eyeY };
+        const aim = { at: [focusSpot.x, AIM.lookY, focusSpot.z], distanceM: AIM.distanceM, eyeY: AIM.eyeY, turnDeg: AIM.turnDeg };
         await page.evaluate((a) => {
           (window as unknown as { __ROWER3D_CAMERA_AIM?: unknown }).__ROWER3D_CAMERA_AIM = a;
         }, aim);
