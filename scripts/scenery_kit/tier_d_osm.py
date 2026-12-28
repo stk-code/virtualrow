@@ -1045,7 +1045,8 @@ def d_osm_residential_narrow():
     """Gable to the street: the steep roof's ridge runs back from the front."""
     w, d, wall, rise = NARROW_W, NARROW_D, NARROW_WALL, 4800
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
-    p.append((gable(w + 400, d + 400, wall - 150, wall + rise, 0, 0, 0), OSM_RES_ROOF))
+    # Eaves over the sides only: a roof overhanging the gable hid its clad face.
+    p.append((gable(w + 400, d, wall - 150, wall + rise, 0, 0, 0), OSM_RES_ROOF))
     p += _gable_skin(w, d, wall, rise, OSM_RES_WALL) + _gable_attic(d, wall, rise, 900, 1100)
     p += _narrow_front(w, wall, (-1600, 1600))
     p.append((box(700, 700, 3600, (-1900, -2500, wall + 2600)), CHIM))
