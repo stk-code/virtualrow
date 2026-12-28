@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'porch-shutters': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
   'low-bow-fronts': {

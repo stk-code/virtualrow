@@ -1183,6 +1183,21 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### porch-shutters (2026-12-28, graduated)
+
+With the bow fronts in, the small home with a porch shared Boston's top spot (29 of 1,053), its
+front windows bare beside the portico. 40 % of the single homes with a porch, in all four roof forms
+(`scenery/porchShutters.ts`), draw `<base>-porch-shutters`: the portico and `house-shutters`' boards
+together. Boston on today's defaults: 34 so drawn, the small home with a porch out of the top four,
+113 → 117 models, GPU +0.6 %, triangles +0.1 %. Pacing, two rounds: low p99 16.9 ms, high 16.85 ms.
+**Ready** from `low`.
+
+The close-up showed stone string courses across the shutters, posts and door, on the older
+`-shutters` homes too: `markWallEaves` took each flat vertical face for a wall, and the boards, the
+window frames and the door, all a few centimetres proud, shared one plane across the facade. It now
+joins the faces into connected pieces and leaves a piece under 1.2 m wide and 3 m tall unmarked (in
+the mesh's units: the kit decodes in millimetres). The median facade loses 1.2 % of its marked area.
+
 #### low-bow-fronts (2026-12-28, graduated)
 
 Boston's commonest model was the two-storey mansard house (`storey-fit`), 31 of 1,053, and no

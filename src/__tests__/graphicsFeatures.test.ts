@@ -242,7 +242,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // balcon-filant from low (2026-12-28).
     // dormer-balconies from low (2026-12-28).
     // low-bow-fronts from low (2026-12-28).
-    expect(ready.length).toBe(162);
+    // porch-shutters from low (2026-12-28).
+    expect(ready.length).toBe(163);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
