@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### OSM church naves (2026-12-28)
+
+`gable()` runs its ridge along y, across the churches' footprints, so `d-osm-church-small`,
+`-medium` and `-large` had their naves roofed crosswise and read squat; the chapel's ridge belfry
+stood in the air beside the ridge. `_nave_roof` now runs the ridge down the nave, clads the east
+gable (and the chapel's west one, where no tower stands) in the wall's stone with a lancet, and the
+large church's aisles take lean-to roofs against the nave. 3 kit models, bounds unchanged. **Not
+seen in a render:** none of the test routes (Prague 14, Boston 61, rural 179 and 13) places these
+models (Boston's two church-tagged buildings draw as the landmark church), so the change is
+checked by the kit tests only.
+
 #### Industrial sheds' gable ends (2026-12-28)
 
 The three industrial sheds' gable ends (the front over the roller door included) are clad in the
