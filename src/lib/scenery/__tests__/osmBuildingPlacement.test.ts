@@ -192,6 +192,21 @@ describe('placeOsmBuildings', () => {
     expect(ironwork(true)).toBe(true);
   });
 
+  it('passes `balcon-filant` on to the kit', () => {
+    const filant = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 120 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 7, halfDepth: 5, height: 12, tagKind: 'residential', roofShape: 'gabled', id: 25000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'continental',
+        options: { regionalRoofs: true, houseBalconies: true, balconFilant: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-filant'));
+    expect(filant(false)).toBe(false);
+    expect(filant(true)).toBe(true);
+  });
+
   it('passes `roof-gardens` on to the kit', () => {
     const gardens = (on: boolean): boolean =>
       placeOsmBuildings({

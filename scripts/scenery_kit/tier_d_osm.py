@@ -1249,6 +1249,53 @@ def d_osm_residential_medium_gable_balconies():
 def d_osm_residential_medium_mansard_balconies():
     return "d-osm","14200 x 10900 x 14300mm (OSM residential medium, mansard roof, balconies)",_residential_medium("mansard") + _house_balconies(14000, 10000, 10000)
 
+def _balcon_filant(w=14000, d=10000, z=5400, rails=True):
+    """`balcon-filant` — one balcony across the whole street front of the
+    three-storey block's second storey (Paris's and Vienna's balcon filant):
+    a 0.6 m stone slab from end to end on a bracket under each window column,
+    a wrought-iron railing (top and bottom rail, balusters every half metre,
+    returned at the ends), a door in every bay; the top floor keeps the two
+    short balconies over the middle. `rails` False (LOD1) keeps the slab and a
+    flat panel for the railing's silhouette."""
+    p = []
+    y0 = d / 2
+    floor = z - 900
+    length, depth = w - 400, 600
+    p.append((box(length, depth, 160, (0, y0 + depth / 2, floor)), OSM_RES_TRIM))         # slab
+    p.append((box(length, 80, 120, (0, y0 + depth - 40, floor - 130)), OSM_RES_TRIM))      # its moulded edge
+    for xc in (-4950, -1650, 1650, 4950):
+        p.append((box(900, 80, 2200, (xc, y0 + 20, z - 250)), OSM_COM_GLAZE))              # door
+        if rails:
+            p.append((box(160, 450, 320, (xc, y0 + 225, floor - 240)), OSM_RES_TRIM))      # bracket
+    ry, top = y0 + depth - 30, floor + 80 + 950
+    if rails:
+        p.append((box(length, 50, 50, (0, ry, top)), OSM_IND_ROOF_RIB))                     # top rail
+        p.append((box(length, 40, 40, (0, ry, floor + 180)), OSM_IND_ROOF_RIB))             # bottom rail
+        n = int(length // 500)
+        for i in range(n + 1):
+            p.append((box(24, 24, 850, (-length / 2 + i * length / n, ry, floor + 605)), OSM_IND_ROOF_RIB))
+        for sx in (-1, 1):                                                                   # returned ends
+            p.append((box(40, depth, 50, (sx * (length / 2 - 20), y0 + depth / 2, top)), OSM_IND_ROOF_RIB))
+    else:
+        p.append((box(length, 40, 950, (0, ry, floor + 555)), OSM_IND_ROOF_RIB))
+    return p + _house_balconies(w, d, 10000, zs=(8600,))
+
+def d_osm_residential_medium_filant():
+    return "d-osm","14000 x 10900 x 13000mm (OSM residential medium, balcon filant)",d_osm_residential_medium()[2] + _balcon_filant()
+
+def d_osm_residential_medium_gable_filant():
+    return "d-osm","14600 x 10900 x 14900mm (OSM residential medium, gable roof, balcon filant)",_residential_medium("gable") + _balcon_filant()
+
+def d_osm_residential_medium_mansard_filant():
+    return "d-osm","14200 x 10900 x 14300mm (OSM residential medium, mansard roof, balcon filant)",_residential_medium("mansard") + _balcon_filant()
+
+d_osm_residential_medium_filant = _with_facades(d_osm_residential_medium_filant,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_gable_filant = _with_facades(d_osm_residential_medium_gable_filant,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_mansard_filant = _with_facades(d_osm_residential_medium_mansard_filant,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+
 d_osm_residential_medium_balconies = _with_facades(d_osm_residential_medium_balconies,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_gable_balconies = _with_facades(d_osm_residential_medium_gable_balconies,

@@ -47,6 +47,7 @@ import { setbackId } from './blockSetbacks';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
+import { filantId } from './balconFilant';
 import { shopVariantId } from './shopVariants';
 import { commercialLoftId } from './commercialLofts';
 import { housePorchId } from './housePorches';
@@ -236,6 +237,8 @@ export interface BuildingKitOptions {
   ribbons?: boolean;
   /** `house-balconies` — some plain three-storey blocks with balconies on the front. */
   houseBalconies?: boolean;
+  /** `balcon-filant` — one balcony across the front of some balconied three-storey blocks. */
+  balconFilant?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -308,6 +311,7 @@ export const buildingSpecToKitInstance = (
     balconies: options.balconies === true,
     ribbons: options.ribbons === true,
     houseBalconies: options.houseBalconies === true,
+    balconFilant: options.balconFilant === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -363,7 +367,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-crossgables` — some of those without bays take a cross-gable.
   const crossed = options.crossGables === true ? crossGableId(orielled, id) : orielled;
   // `house-balconies` — some of those still plain take balconies.
-  const balconied = options.houseBalconies === true ? houseBalconyId(crossed, id) : crossed;
+  const paired = options.houseBalconies === true ? houseBalconyId(crossed, id) : crossed;
+  // `balcon-filant` — some of those run one balcony across the front.
+  const balconied = options.balconFilant === true ? filantId(paired, id) : paired;
   // `block-oriels` — some pitched seven-storey blocks take bay windows.
   const blockOriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
   // `iron-balconies` — some of those without bays take wrought-iron balconies.

@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'balcon-filant': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some three-storey blocks with balconies run one across the whole front of the second storey instead, a narrow stone slab under a wrought-iron railing with a door in every bay, and two short ones over the middle above',
+  },
   'roof-gardens': {
     minTier: 'low',
     phase: 3,

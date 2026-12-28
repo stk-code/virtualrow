@@ -882,10 +882,16 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_balconies,
     d_osm_residential_medium_gable_balconies,
     d_osm_residential_medium_mansard_balconies,
+    d_osm_residential_medium_filant,
+    d_osm_residential_medium_gable_filant,
+    d_osm_residential_medium_mansard_filant,
 )
 MODELS.update({
     "d-osm-residential-medium-balconies": d_osm_residential_medium_balconies,
     "d-osm-residential-medium-gable-balconies": d_osm_residential_medium_gable_balconies,
+    "d-osm-residential-medium-filant": d_osm_residential_medium_filant,
+    "d-osm-residential-medium-gable-filant": d_osm_residential_medium_gable_filant,
+    "d-osm-residential-medium-mansard-filant": d_osm_residential_medium_mansard_filant,
     "d-osm-residential-medium-mansard-balconies": d_osm_residential_medium_mansard_balconies,
 })
 
