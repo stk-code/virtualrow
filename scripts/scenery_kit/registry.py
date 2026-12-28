@@ -612,7 +612,9 @@ MODELS.update({
 })
 
 # `commercial-lofts` — the four-storey commercial block as a brick loft.
-from .tier_d_osm import d_osm_commercial_medium_loft  # noqa: E402
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_medium_loft,
+)
 MODELS.update({"d-osm-commercial-medium-loft": d_osm_commercial_medium_loft})
 
 # `shop-variants` — the small shop's cornice front and awning.
