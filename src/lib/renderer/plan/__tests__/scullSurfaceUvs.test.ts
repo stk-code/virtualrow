@@ -192,3 +192,13 @@ describe('the carved people', () => {
     }
   });
 });
+
+describe('the shader tells carving timber from a varnished deck', () => {
+  it('by the codes this module writes', () => {
+    const wgsl = readFileSync(join(process.cwd(), 'src/lib/renderer/passes/sceneryMesh.wgsl'), 'utf8');
+    const split = Number(/let carved = timber && in\.uv\.z < (-[\d.]+);/.exec(wgsl)?.[1]);
+    expect(UV_WOOD).toBeGreaterThan(split);
+    expect(UV_WOOD_FINE).toBeLessThan(split);
+    expect(UV_WOOD_FINE).toBeGreaterThan(-3.5);
+  });
+});

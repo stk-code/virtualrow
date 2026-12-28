@@ -177,9 +177,8 @@ export const grainUvs = (positions: Float32Array, nodeWorld: ArrayLike<number>, 
 };
 
 /**
- * Pale carving timber, limewood or beech: the shader fades the grain by how
- * far the code is from `UV_WOOD`. The figure is made of it; a deck's full
- * grain drew rings and stripes on a face and arms.
+ * Pale carving timber, matt, with short fibres and no rings: the figure is
+ * made of it. A deck's grain (`UV_WOOD`) striped its face and arms.
  */
 export const UV_WOOD_FINE = UV_WOOD - 0.42;
 /**

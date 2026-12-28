@@ -296,9 +296,17 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       let ring = crewNoise(vec2<f32>(in.uv.x * 3.0, in.uv.y * 55.0));
       let vein = crewNoise(vec2<f32>(in.uv.x * 9.0 + 31.0, in.uv.y * 170.0));
       let figure = ring * 0.65 + vein * 0.35;
-      // The figure's code lies below -3 (UV_WOOD_FINE): pale carving timber, its grain barely there.
-      let quiet = 1.0 - 2.0 * clamp(-3.0 - in.uv.z, 0.0, 0.5);
-      albedo = albedo * mix(vec3<f32>(1.0), mix(vec3<f32>(0.70, 0.62, 0.54), vec3<f32>(1.14, 1.12, 1.08), figure), near * quiet);
+      if (in.uv.z > -3.2) {
+        albedo = albedo * mix(vec3<f32>(1.0), mix(vec3<f32>(0.70, 0.62, 0.54), vec3<f32>(1.14, 1.12, 1.08), figure), near);
+      } else {
+        // The figure (UV_WOOD_FINE): limewood has no rings to see. Its tone
+        // drifts softly, and close up it is short fibres and tool marks.
+        let tone = crewNoise(in.uv.xy * vec2<f32>(7.0, 19.0) + 11.0) * 0.6 + crewNoise(in.uv.xy * vec2<f32>(17.0, 43.0)) * 0.4;
+        let fibre = crewNoise(in.uv.xy * vec2<f32>(85.0, 620.0)) * 0.6 + crewNoise(in.uv.xy * vec2<f32>(210.0, 1100.0)) * 0.4;
+        let closeUp = 1.0 - smoothstep(2.0, 6.0, in.worldDist);
+        let warm = vec3<f32>(0.8, 1.0, 1.35);
+        albedo = albedo * (1.0 + (near * 0.26 * (tone - 0.5) + closeUp * 0.30 * (fibre - 0.5)) * warm);
+      }
     } else {
       let fold = crewNoise(in.uv.xy * vec2<f32>(9.0, 26.0));
       let thread = crewNoise(in.uv.xy * 420.0);
@@ -490,6 +498,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   let satin = in.uv.z < -4.5;
   let cloth = in.uv.z < -3.5 && !satin;
   let timber = in.uv.z < -2.5 && in.uv.z > -3.5;
+  // Oiled, not varnished: a gloss made the figure read as plastic.
+  let carved = timber && in.uv.z < -3.2;
   if (SCENERY_PBR && gloss) {
     let r = reflect(-v, n);
     let env = select(skyColourToward(r), GLOSS_WATER, r.y < 0.0) * lighting.ambient.rgb;
@@ -570,7 +580,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(select(select(0.7, 0.92, cloth), 0.42, timber || satin), 0.08, isWindow), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(select(select(0.7, 0.92, cloth || carved), 0.42, (timber && !carved) || satin), 0.08, isWindow), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;
