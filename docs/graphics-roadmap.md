@@ -1169,6 +1169,14 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Medium houses' and gable blocks' gable ends (2026-12-28)
+
+The same roof-coloured gable on the larger homes: `d-osm-house-medium`'s front gable and the
+three-storey gable block's two end gables (`_residential_medium("gable")`, which its balcony,
+dormer, oriel, cross-gable and two-storey variants follow). Each is now clad in the wall's colour
+under the roof's 300 mm verge, with a trimmed attic window. 9 kit models. Prague 14: GPU p50
+2.358 → 2.360 ms, triangles +0.3 %.
+
 #### Small houses' gable ends (2026-12-28)
 
 The gable, steep and gambrel small houses (about a quarter of Boston's buildings, with their rows)
