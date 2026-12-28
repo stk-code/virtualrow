@@ -2276,8 +2276,10 @@ holds keeps its full scale.
 
 #### house-grounds, mapped-ways, field-trails, way-furniture (2026-12-28)
 
-All four **experimental** (`house-grounds`, `mapped-ways`, `field-trails` from `basic`, `way-furniture`
-from `low`). Houses stood straight in the grass. `scenery/groundPlan.ts` now plans the ground between
+All four **ready** (`house-grounds`, `mapped-ways`, `field-trails` from `basic`, `way-furniture`
+from `low`). GPU on the Boston course: 2.569 ms without, 2.568 ms with; 2.666 and 2.681 ms after
+paths were widened far off, on a busy machine. Triangles fall by 3 to 7 %, for the plants cleared off
+the ways. 90 s rows at low, medium and high: p95 16.8 ms with and without, longest stall 20.6 ms. Houses stood straight in the grass. `scenery/groundPlan.ts` now plans the ground between
 the river and the buildings:
 
 - **house-grounds**: a home gets a planted bed, a terrace ring and a deeper terrace to the water; a

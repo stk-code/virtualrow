@@ -891,25 +891,25 @@ const FEATURE_INFO = {
   'house-grounds': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Every house has a terrace, a planted bed and a way to it: drives, shared lanes, and car parks by big buildings',
   },
   'mapped-ways': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The map\'s paths, streets, tracks and car parks drawn on the ground where they run',
   },
   'field-trails': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Trodden trails and anglers\' spots on natural banks where people walk and no path was built',
   },
   'way-furniture': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Parked cars on drives and in car parks; benches, bins, lamps, fingerposts, road signs and poles along the ways',
   },
   'flat-roofs': {

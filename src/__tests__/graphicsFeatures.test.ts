@@ -238,7 +238,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // rusticated-bases from low (standing go-ahead, 2026-12-28).
     // fire-escapes from low (standing go-ahead, 2026-12-28).
     // courtyard-galleries from low (standing go-ahead, 2026-12-28).
-    expect(ready.length).toBe(169);
+    expect(ready.length).toBe(173);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

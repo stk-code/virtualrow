@@ -70,27 +70,39 @@ def _car(paint, body, cabin, wheels, width, roof_width, nose, tail):
 def _hatch(paint):
     body = [(-1980, 260), (1980, 260), (2000, 620), (1880, 790), (1000, 930), (-1960, 960), (-2000, 620)]
     cabin = [(1080, 920), (330, 1480), (-1500, 1480), (-1930, 920)]
-    return "s", "4000 x 1760 x 1480mm (parked hatchback)", _car(paint, body, cabin, (1270, -1230), 1760, 1230, 2000, -2000)
+    return _car(paint, body, cabin, (1270, -1230), 1760, 1230, 2000, -2000)
 
 
 def _estate(paint):
     body = [(-2330, 260), (2330, 260), (2350, 640), (2230, 790), (1230, 930), (-2310, 970), (-2350, 640)]
     cabin = [(1260, 920), (480, 1470), (-1960, 1470), (-2260, 920)]
-    return "s", "4700 x 1820 x 1470mm (parked estate car)", _car(paint, body, cabin, (1450, -1370), 1820, 1270, 2350, -2350)
+    return _car(paint, body, cabin, (1450, -1370), 1820, 1270, 2350, -2350)
 
 
 def _saloon(paint):
     body = [(-2330, 260), (2330, 260), (2350, 630), (2230, 780), (1180, 920), (-1500, 940), (-2300, 910), (-2350, 640)]
     cabin = [(1160, 910), (330, 1440), (-900, 1440), (-1690, 910)]
-    return "s", "4700 x 1820 x 1440mm (parked saloon)", _car(paint, body, cabin, (1450, -1370), 1820, 1240, 2350, -2350)
+    return _car(paint, body, cabin, (1450, -1370), 1820, 1240, 2350, -2350)
 
 
-def s01_hatch_silver(): return _hatch("#B8BCC0")
-def s02_hatch_red(): return _hatch("#7E2320")
-def s03_estate_grey(): return _estate("#4A4E52")
-def s04_estate_blue(): return _estate("#27466B")
-def s05_saloon_black(): return _saloon("#26282B")
-def s06_saloon_white(): return _saloon("#E2E2DE")
+def s01_hatch_silver():
+    return "s", "4000 x 1760 x 1480mm (parked hatchback)", _hatch("#B8BCC0")
+
+def s02_hatch_red():
+    return "s", "4000 x 1760 x 1480mm (parked hatchback)", _hatch("#7E2320")
+
+def s03_estate_grey():
+    return "s", "4700 x 1820 x 1470mm (parked estate car)", _estate("#4A4E52")
+
+def s04_estate_blue():
+    return "s", "4700 x 1820 x 1470mm (parked estate car)", _estate("#27466B")
+
+def s05_saloon_black():
+    return "s", "4700 x 1820 x 1440mm (parked saloon)", _saloon("#26282B")
+
+def s06_saloon_white():
+    return "s", "4700 x 1820 x 1440mm (parked saloon)", _saloon("#E2E2DE")
+
 
 
 def s07_van():
@@ -159,12 +171,18 @@ def _parasol_set(canopy, valance):
             for sy in (-1, 1):
                 seat = seat.fuse(box(40, 40, 430, (sx * 190, sy * 190, 215)))
         p.append((seat.translate((900, 0, 0)).rotate((0, 0, 0), (0, 0, 1), math.degrees(a)), FINGER_WOOD))
-    return "s", "3100 x 3100 x 2560mm (parasol, table and chairs)", p
+    return p
 
 
-def s11_parasol_cream(): return _parasol_set("#E6DCC0", "#D8C48A")
-def s12_parasol_red(): return _parasol_set("#A8201E", "#7E2320")
-def s13_parasol_green(): return _parasol_set("#3E6B4A", "#2E5A3E")
+def s11_parasol_cream():
+    return "s", "3100 x 3100 x 2560mm (parasol, table and chairs)", _parasol_set("#E6DCC0", "#D8C48A")
+
+def s12_parasol_red():
+    return "s", "3100 x 3100 x 2560mm (parasol, table and chairs)", _parasol_set("#A8201E", "#7E2320")
+
+def s13_parasol_green():
+    return "s", "3100 x 3100 x 2560mm (parasol, table and chairs)", _parasol_set("#3E6B4A", "#2E5A3E")
+
 
 
 def s14_terrace_deck():
