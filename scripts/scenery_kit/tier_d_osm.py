@@ -1396,6 +1396,17 @@ def d_osm_residential_medium_dormers():
 def d_osm_residential_medium_gable_dormers():
     return "d-osm","14600 x 10600 x 14900mm (OSM residential medium, gable roof, dormers)",_residential_medium("gable") + _house_dormers(14000, 10000, 10000)
 
+def d_osm_residential_medium_dormers_balconies():
+    return "d-osm","14800 x 10900 x 13150mm (OSM residential medium, dormers, balconies)",d_osm_residential_medium()[2] + _house_dormers(14000, 10000, 10000) + _house_balconies(14000, 10000, 10000)
+
+def d_osm_residential_medium_gable_dormers_balconies():
+    return "d-osm","14600 x 10900 x 14900mm (OSM residential medium, gable roof, dormers, balconies)",_residential_medium("gable") + _house_dormers(14000, 10000, 10000) + _house_balconies(14000, 10000, 10000)
+
+d_osm_residential_medium_dormers_balconies = _with_facades(d_osm_residential_medium_dormers_balconies,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+d_osm_residential_medium_gable_dormers_balconies = _with_facades(d_osm_residential_medium_gable_dormers_balconies,
+    facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
+
 d_osm_residential_medium_dormers = _with_facades(d_osm_residential_medium_dormers,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
 d_osm_residential_medium_gable_dormers = _with_facades(d_osm_residential_medium_gable_dormers,

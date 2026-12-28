@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11975032,
+  "totalBytes": 12013148,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2700,6 +2700,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-dormers-balconies": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.glb",
+      "bytes": 17564,
+      "triangles": 624,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.4,
+        "maxX": 7.4,
+        "minZ": -5.9,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 11.2998,
+        "radius": 7.4,
+        "centreX": 0,
+        "centreZ": -0.2501
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.lod0_hq.glb",
+        "bytes": 63956,
+        "triangles": 4784
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.far.glb",
+        "bytes": 2888,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-dormers": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers.glb",
       "bytes": 16068,
@@ -2855,6 +2882,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-decker.lod0_hq.glb",
         "bytes": 62152,
         "triangles": 4272
+      }
+    },
+    "d-osm-residential-medium-gable-dormers-balconies": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.glb",
+      "bytes": 20552,
+      "triangles": 700,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.37,
+        "maxX": 7.37,
+        "minZ": -5.9,
+        "maxZ": 5.3001,
+        "extentX": 14.74,
+        "extentZ": 11.2001,
+        "radius": 7.37,
+        "centreX": 0,
+        "centreZ": -0.3
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.lod0_hq.glb",
+        "bytes": 69172,
+        "triangles": 4888
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.far.glb",
+        "bytes": 2776,
+        "triangles": 18
       }
     },
     "d-osm-residential-medium-gable-dormers": {

@@ -543,6 +543,8 @@ export interface EngineRouteOptions {
   ironBalconies?: boolean;
   /** `balcon-filant` — one balcony across the front of some balconied three-storey blocks (`scenery/balconFilant.ts`). */
   balconFilant?: boolean;
+  /** `dormer-balconies` — balconies under the dormers of some three-storey blocks (`scenery/dormerBalconies.ts`). */
+  dormerBalconies?: boolean;
   /** `roof-gardens` — planters and a pergola on some set-back blocks' terraces (`scenery/roofGardens.ts`). */
   roofGardens?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */

@@ -875,10 +875,14 @@ MODELS.update({
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_dormers,
     d_osm_residential_medium_gable_dormers,
+    d_osm_residential_medium_dormers_balconies,
+    d_osm_residential_medium_gable_dormers_balconies,
 )
 MODELS.update({
     "d-osm-residential-medium-dormers": d_osm_residential_medium_dormers,
     "d-osm-residential-medium-gable-dormers": d_osm_residential_medium_gable_dormers,
+    "d-osm-residential-medium-dormers-balconies": d_osm_residential_medium_dormers_balconies,
+    "d-osm-residential-medium-gable-dormers-balconies": d_osm_residential_medium_gable_dormers_balconies,
 })
 
 # `house-balconies` — the three-storey block with balconies on its front.

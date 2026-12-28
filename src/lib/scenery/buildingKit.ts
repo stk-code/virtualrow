@@ -62,6 +62,7 @@ import { roofGardenId } from './roofGardens';
 import { rusticId } from './rusticBases';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
+import { dormerBalconyId } from './dormerBalconies';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
@@ -239,6 +240,8 @@ export interface BuildingKitOptions {
   houseBalconies?: boolean;
   /** `balcon-filant` — one balcony across the front of some balconied three-storey blocks. */
   balconFilant?: boolean;
+  /** `dormer-balconies` — balconies under the dormers of some three-storey blocks. */
+  dormerBalconies?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -312,6 +315,7 @@ export const buildingSpecToKitInstance = (
     ribbons: options.ribbons === true,
     houseBalconies: options.houseBalconies === true,
     balconFilant: options.balconFilant === true,
+    dormerBalconies: options.dormerBalconies === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -375,7 +379,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `iron-balconies` — some of those without bays take wrought-iron balconies.
   const ironwork = options.ironBalconies === true ? ironworkId(blockOriel, id) : blockOriel;
   // `house-dormers` — some hip or gable houses still plain take dormers.
-  const dormer = options.houseDormers === true ? houseDormerId(ironwork, id) : ironwork;
+  const dormered = options.houseDormers === true ? houseDormerId(ironwork, id) : ironwork;
+  // `dormer-balconies` — some of those hang balconies under their dormers.
+  const dormer = options.dormerBalconies === true ? dormerBalconyId(dormered, id) : dormered;
   // `house-shops` — some of those still plain keep a shop on the ground floor.
   const oriel = options.houseShops === true ? houseShopId(dormer, id) : dormer;
   // `masonry-commercial` — half the commercial blocks in masonry.
