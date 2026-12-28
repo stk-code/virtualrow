@@ -78,6 +78,6 @@ describe('postFxFeatures', () => {
     expect(trueFields(off)).toEqual([]);
     expect(postFxFeatures(only('taa-sharpen')).sharpen).toBe(0);
     expect(postFxFeatures(only('taa', 'taa-sharpen')).sharpen).toBeGreaterThan(0);
-    expect(trueFields(postFxFeatures(only('bloom-quarter', 'highlight-hue')))).toEqual(['bloomQuarter', 'highlightHue']);
+    expect(trueFields(postFxFeatures(only('bloom-quarter', 'highlight-hue', 'ao-reach')))).toEqual(['bloomQuarter', 'highlightHue', 'aoReach']);
   });
 });

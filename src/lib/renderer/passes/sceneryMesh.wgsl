@@ -296,7 +296,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       let ring = crewNoise(vec2<f32>(in.uv.x * 3.0, in.uv.y * 55.0));
       let vein = crewNoise(vec2<f32>(in.uv.x * 9.0 + 31.0, in.uv.y * 170.0));
       let figure = ring * 0.65 + vein * 0.35;
-      // A head's code lies a little below -3 (UV_WOOD_FINE): a full grain stripes a face.
+      // The figure's code lies below -3 (UV_WOOD_FINE): pale carving timber, its grain barely there.
       let quiet = 1.0 - 2.0 * clamp(-3.0 - in.uv.z, 0.0, 0.5);
       albedo = albedo * mix(vec3<f32>(1.0), mix(vec3<f32>(0.70, 0.62, 0.54), vec3<f32>(1.14, 1.12, 1.08), figure), near * quiet);
     } else {

@@ -110,7 +110,7 @@ describe('the puppet scull\u2019s surfaces', () => {
   });
 
   it('body, joints and clothes read as what they are made of', () => {
-    expect(puppetSurfaceCode('Head_Wood', 'wood')).toBe(UV_WOOD);
+    expect(puppetSurfaceCode('Head_Wood', 'wood')).toBe(UV_WOOD_FINE);
     expect(puppetSurfaceCode('LeftKnee_Joint', 'felt')).toBe(UV_CLOTH);
     expect(puppetSurfaceCode('LeftHand_Wood', 'vinyl')).toBe(UV_VINYL);
     expect(puppetSurfaceCode('Torso_Spine', 'wood')).toBe(UV_CLOTH);
@@ -144,7 +144,8 @@ describe('the puppet scull\u2019s surfaces', () => {
     const positions = new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 1, 0]);
     const nodeWorld = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     const code = (nodeName: string, puppet: 'wood' | 'felt' | 'vinyl' | null) => scullPartUvs({ slot: undefined, positions, nodeWorld, nodeName, puppet })?.[2];
-    expect(code('LeftHand_Wood', 'wood')).toBe(UV_WOOD);
+    expect(code('LeftHand_Wood', 'wood')).toBeCloseTo(UV_WOOD_FINE, 5);
+    expect(code('Deck', 'wood')).toBe(UV_WOOD);
     expect(code('Head_Wood', 'wood')).toBeCloseTo(UV_WOOD_FINE, 5);
     expect(code('Head_Wood', 'felt')).toBe(UV_CLOTH);
     expect(code('Head_Wood', 'vinyl')).toBe(UV_VINYL);
@@ -183,7 +184,9 @@ describe('the carved people', () => {
   it('are of the same timber as the wooden figure, hair and all, in the same cloth', () => {
     for (const person of ['neutral', 'female', 'male'] as const) {
       const timber = puppetSurfaceCode('Head_Wood', 'wood');
-      for (const node of ['Head_Wood', 'LeftHand_Wood', 'Neck_Wood', 'Hair_Long_Carved', 'Hair_Brows']) expect(puppetSurfaceCode(node, person), node).toBe(timber);
+      for (const node of ['Head_Wood', 'LeftHand_Wood', 'Neck_Wood']) expect(puppetSurfaceCode(node, person), node).toBe(timber);
+      // Hair keeps the full grain, which reads as its strands.
+      for (const node of ['Hair_Long_Carved', 'Hair_Brows']) expect(puppetSurfaceCode(node, person), node).toBe(UV_WOOD);
       expect(puppetSurfaceCode('Torso_Spine', person)).toBe(puppetSurfaceCode('Torso_Spine', 'wood'));
       expect(puppetSurfaceCode('Head_Eyes', person)).toBeNull();
     }

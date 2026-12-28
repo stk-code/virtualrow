@@ -660,6 +660,11 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'The hull heaves, pitches and rocks with the crew sliding in it, and rocks gently at rest',
   },
+  'ao-reach': {
+    phase: 4,
+    status: 'experimental',
+    summary: 'Ambient shading only where surfaces are close in depth: no dark outline round a head, an oar or a tree with water or sky behind it',
+  },
   'oar-water': {
     phase: 4,
     status: 'ready',
