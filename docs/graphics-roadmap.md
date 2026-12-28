@@ -1183,6 +1183,20 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### balcon-filant (2026-12-28, graduated)
+
+With the set-back blocks planted, the three-storey block with balconies (`house-balconies`) shared
+Prague's top spot, gable and hip each 26 of 884, two pairs of balconies the same on every one. Paris's
+and Vienna's town houses as often run one balcony across the whole second storey. 40 % of the
+balconied three-storey blocks (`scenery/balconFilant.ts`, straight after the balconies; not the
+two-storey houses) draw `<base>-filant`: a 0.6 m stone slab with a moulded edge from end to end on a
+bracket under each window column, a wrought-iron railing (top and bottom rail, balusters every half
+metre, returned at the ends), a door in every bay, and the two short balconies over the middle on the
+top floor. 868 / 948 / 1,264 triangles, under the LOD1 line. Prague on today's defaults: balconies 34
+paired, 24 continuous, 85 → 88 models, GPU −0.1 %, triangles +0.3 %; the top model is now the large
+block with bays at 2.9 %. Pacing, flag built in, two rounds: low p99 16.95 ms, stall 21 ms; high p99
+17.35 ms, stall 22 ms; no frame over 50 ms. **Ready** from `low`.
+
 #### roof-gardens (2026-12-28, graduated)
 
 With the pitched blocks split five ways, the flat block with its top storey stepped back

@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'balcon-filant': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some three-storey blocks with balconies run one across the whole front of the second storey instead, a narrow stone slab under a wrought-iron railing with a door in every bay, and two short ones over the middle above',
   },
   'roof-gardens': {
