@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'shop-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some small shops take a twin shopfront with a door between, or a stepped false front with a name panel',
   },
   'timber-trim': {

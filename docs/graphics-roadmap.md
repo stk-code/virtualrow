@@ -1183,6 +1183,16 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### shop-fronts (2026-12-28, graduated)
+
+With the homes varied, the small shop's three looks (`shop-variants`) each held about 2.8 % of
+Boston's buildings, its commonest models. 40 % of every one (`scenery/shopFronts.ts`) now draw one of
+two more fronts: `-twin`, two shopfronts on stall risers with a street door between, signs in red and
+green, four windows upstairs under a dentil course (552 triangles); `-false-front`, a parapet stepped
+up to a name panel over the shop door, two tall hooded windows (264). Boston on today's defaults: the
+cornice shop 2.8 % → 1.5 %, the commonest model now 2.6 %, 117 → 119 models, GPU −0.1 %. Pacing, two
+rounds: low p99 17.05 ms, high 16.85 ms, stalls under 23 ms. **Ready** from `low`.
+
 #### timber-trim (2026-12-28, graduated)
 
 `storey-bands` and `eave-cornices` are meant for masonry, but drew in the building's stone on every
