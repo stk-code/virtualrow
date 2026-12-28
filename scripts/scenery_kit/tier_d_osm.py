@@ -1714,18 +1714,19 @@ def d_osm_residential_medium_gable_low_timber():
 # `triple-deckers` — New England's stacked front porches.
 def _decker_porches(wall, floors, d=10000, pw=7000, pd=1800):
     """A stack of open porches across the front (+y) of a block `wall`
-    high: a deck at each height in `floors`, a solid rail round it, four
-    posts up to the next deck and a flat porch roof at the eave. White."""
+    high: a deck at each height in `floors`, an open handrail round it,
+    four posts up to the next deck and a flat porch roof at the eave. White."""
     out = []
     y0 = d / 2 + pd / 2
     tops = list(floors[1:]) + [wall - 550]
     for z, top in zip(floors, tops):
         out.append((box(pw, pd, 200, (0, y0, z)), OSM_RES_TRIM))                              # deck
-        out.append((box(pw, 80, 900, (0, d / 2 + pd - 40, z + 550)), OSM_RES_TRIM))           # front rail
+        # Open rails (a handrail, the porch's shadow behind it), so it reads as a porch, not a band.
+        out.append((box(pw, 120, 140, (0, d / 2 + pd - 60, z + 1000)), OSM_RES_TRIM))         # front handrail
         for sx in (-1, 1):
-            out.append((box(80, pd, 900, (sx * (pw / 2 - 40), y0, z + 550)), OSM_RES_TRIM))  # side rails
-        for x in (-pw / 2 + 100, -pw / 6, pw / 6, pw / 2 - 100):
-            out.append((box(160, 160, top - z, (x, d / 2 + pd - 100, (z + top) / 2)), OSM_RES_TRIM))   # posts
+            out.append((box(120, pd, 140, (sx * (pw / 2 - 60), y0, z + 1000)), OSM_RES_TRIM))  # side handrails
+        for x in (-pw / 2 + 130, -pw / 6, pw / 6, pw / 2 - 130):
+            out.append((box(260, 260, top - z, (x, d / 2 + pd - 130, (z + top) / 2)), OSM_RES_TRIM))   # posts
     out.append((box(pw + 300, pd + 300, 200, (0, y0 + 150, wall - 450)), OSM_RES_TRIM))       # porch roof, under the eave
     return out
 

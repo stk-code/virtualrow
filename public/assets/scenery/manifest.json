@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11396308,
+  "totalBytes": 11398560,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2304,7 +2304,7 @@
     },
     "d-osm-residential-medium-decker": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-decker.glb",
-      "bytes": 28512,
+      "bytes": 29856,
       "triangles": 496,
       "compressed": true,
       "footprint": {
@@ -2320,7 +2320,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-decker.lod0_hq.glb",
-        "bytes": 57564,
+        "bytes": 57836,
         "triangles": 4168
       },
       "far": {
@@ -2439,7 +2439,7 @@
     },
     "d-osm-residential-medium-gable-decker": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-decker.glb",
-      "bytes": 16860,
+      "bytes": 16992,
       "triangles": 576,
       "compressed": true,
       "footprint": {
@@ -2455,7 +2455,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-decker.lod0_hq.glb",
-        "bytes": 61964,
+        "bytes": 62152,
         "triangles": 4272
       }
     },
@@ -2515,7 +2515,7 @@
     },
     "d-osm-residential-medium-gable-low-decker": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-decker.glb",
-      "bytes": 30596,
+      "bytes": 30784,
       "triangles": 432,
       "compressed": true,
       "footprint": {
@@ -2531,7 +2531,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-decker.lod0_hq.glb",
-        "bytes": 46228,
+        "bytes": 46332,
         "triangles": 2964
       }
     },
@@ -2780,7 +2780,7 @@
     },
     "d-osm-residential-medium-low-decker": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-decker.glb",
-      "bytes": 23736,
+      "bytes": 24324,
       "triangles": 352,
       "compressed": true,
       "footprint": {
@@ -2796,7 +2796,7 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-decker.lod0_hq.glb",
-        "bytes": 42072,
+        "bytes": 42176,
         "triangles": 2860
       },
       "far": {
