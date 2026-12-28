@@ -575,6 +575,23 @@ describe('markWallEaves', () => {
     expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
   });
 
+  // Shutters, frames and a door all stand the same few centimetres proud:
+  // one plane spanning the facade, but each board is its own small piece.
+  it('tells a board by its own piece, not by the plane it shares with others across the facade', () => {
+    const board = (x: number) =>
+      prim({
+        positions: new Float32Array([x, 1.4, 0.07, x + 0.42, 1.4, 0.07, x + 0.42, 2.65, 0.07, x, 2.65, 0.07]),
+        normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+        indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+        baseColor: WALL,
+      });
+    const merged = mergeSceneryPrimitives([side, board(0.2), board(5.3), pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3]).toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[8 * 3]).not.toBe(WALL_EAVE_MARK);
+  });
+
   it('marks nothing on a model with no glass (a bridge, a bench)', () => {
     const merged = mergeSceneryPrimitives([side, roof]);
     markWallEaves(merged);

@@ -476,6 +476,21 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   const roofs: number[] = [];
   const walls = new Map<string, Wall>();
   const wallOf = new Array<Wall | undefined>(count);
+  // The connected pieces of the wall faces (vertices joined by a triangle):
+  // a board is told by its own piece, not by the plane it may share with
+  // the frames and shutters across the facade.
+  const parent = new Int32Array(count).map((_, i) => i);
+  const root = (v: number): number => {
+    let r = v;
+    while (parent[r]! !== r) r = parent[r]!;
+    let c = v;
+    while (parent[c]! !== r) {
+      const next = parent[c]!;
+      parent[c] = r;
+      c = next;
+    }
+    return r;
+  };
   for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
     const a = mesh.indices[t]!;
     const b = mesh.indices[t + 1]!;
@@ -501,6 +516,8 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       w = { hx: uz, hz: -ux, ux, uz, off: ux * pos[a * 3]! + uz * pos[a * 3 + 2]!, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity, low: Infinity, curb: Infinity };
       walls.set(key, w);
     }
+    parent[root(b)] = root(a);
+    parent[root(c)] = root(a);
     for (const v of [a, b, c]) {
       wallOf[v] = w;
       const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
@@ -543,10 +560,29 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   // bay's side, as narrow but storeys tall, does. The kit is authored in
   // millimetres (a mesh in metres is never 300 units across).
   const metre = hi - lo > 300 ? 1000 : 1;
-  const board = (w: Wall): boolean => w.max - w.min < 1.2 * metre && Math.max(w.topMin, w.topMax) - w.low < 3 * metre;
+  // Per piece: its span along its wall and its height.
+  const span = new Map<number, [number, number, number, number]>();
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
-    if (!w || board(w)) continue;
+    if (!w) continue;
+    const r = root(v);
+    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const y = pos[v * 3 + 1]!;
+    const s = span.get(r);
+    if (s) {
+      s[0] = Math.min(s[0], h);
+      s[1] = Math.max(s[1], h);
+      s[2] = Math.min(s[2], y);
+      s[3] = Math.max(s[3], y);
+    } else span.set(r, [h, h, y, y]);
+  }
+  const board = (v: number): boolean => {
+    const s = span.get(root(v))!;
+    return s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre;
+  };
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w || board(v)) continue;
     mesh.uvs[v * 3] = WALL_EAVE_MARK;
     mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - pos[v * 3 + 1]!;
   }
