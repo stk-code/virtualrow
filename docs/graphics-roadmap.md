@@ -1183,6 +1183,18 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### large-perimeter (2026-12-29, graduated)
+
+A large block (a slab, a seven-storey city block) stands at most two by two in its footprint
+(`REPEAT_MAX_LARGE`, for cost). On Boston's city-block and campus footprints, 60 to 90 m a side,
+its copies were stretched four or five times wider than tall: a 1.4 m window drawn 6 m wide. It now
+stands up to four a side, only round the edge (`scenery/largePerimeter.ts`): a perimeter block about
+an open courtyard, twelve copies at most, each with `row-variety`'s own colours and variant, so a
+stretched slab reads as a row of separate buildings. Large-model instances on the Boston course
+111 -> 215, triangles +4 % in the chase view; GPU +2.1 % over three Boston shots (+3.7 % on the
+bridge). Pacing, two rounds: medium p99 16.85 ms, high 16.8 ms, longest stall 22 ms. **Ready** from
+`high` only: the cost is real for a phone, the gain local to big footprints.
+
 #### narrow-fronts (2026-12-28, graduated)
 
 A six- or seven-metre town plot took the 14 m three-storey block squeezed to its width: near the
