@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### shop-variants (2026-12-28, graduated)
+
+`d-osm-commercial-small`, the small shop, is Boston 61's commonest building (some 70 in one view)
+and had one look. A third now draw `-cornice`, a main-street front with a heavy cornice on
+corbels, corner pilasters and window hoods and sills; a third `-awning`, a canvas awning over the
+shopfront with a valance and a blade sign (`scenery/shopVariants.ts`, `tier_d_osm.py`). Both stay
+under the base's parapet top, so the height fit is unchanged. A row's copies pick their own.
+Boston 61: GPU p50 2.323 → 2.323 ms, triangles +0.1 %. Pacing, flag built in, low and high, quiet
+machine: p50 16.7 ms, p99 16.9 ms, longest stall about 21 ms. **Ready** from `low`.
+
 #### Central Europe's roof mix (2026-12-28)
 
 `regional-roofs`' continental weights put the steep form first (`steep 4, gable 3, hip 2`), and

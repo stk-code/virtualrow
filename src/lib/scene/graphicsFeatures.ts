@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'shop-variants': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The small shop is no longer one building: a third take a main-street cornice front (corbels, pilasters, window hoods), a third a canvas awning over the shopfront',
   },
   'house-balconies': {
