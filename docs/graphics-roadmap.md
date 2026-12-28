@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Variant balance (2026-12-28)
+
+The three- and seven-storey blocks' variants apply one after the other, each to the buildings
+still plain, so the first in the chain took most: a gabled three-storey block drew bay windows
+40 %, a cross-gable 21 %, balconies 14 %, dormers 10 %, a shop 5 %, and the pitched seven-storey
+block bay windows 40 %. The shares now rise down the chain (`ORIEL_SHARE` 0.18, `CROSS_SHARE`
+0.22, `HOUSE_BALCONY_SHARE` 0.27, `HOUSE_DORMER_SHARE` 0.33, `HOUSE_SHOP_SHARE` 0.45,
+`BLOCK_ORIEL_SHARE` 0.33), so each variant ends near an even share
+(`__tests__/variantBalance.test.ts` holds it). Prague 14: the commonest model 5.3 % → 4.3 % of
+the 884 buildings in view, the top four now 4.0–4.3 %; GPU p50 2.341 → 2.335 ms, triangles −0.4 %.
+
 #### Session catalogue (2026-12-28)
 
 All eleven catalogue shots, today's defaults against the session's start (storey-fit, two-storey
