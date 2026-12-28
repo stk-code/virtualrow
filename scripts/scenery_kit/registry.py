@@ -623,6 +623,24 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `house-shops` on the seven-storey perimeter block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_shop,
+    d_osm_residential_large_mansard_shop,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-shop": d_osm_residential_large_hip_shop,
+    "d-osm-residential-large-mansard-shop": d_osm_residential_large_mansard_shop,
+})
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_lod1,
+    d_osm_residential_large_mansard_lod1,
+)
+LOD1_MODELS.update({   # from afar a shop is the block's plain wall
+    "d-osm-residential-large-hip-shop": d_osm_residential_large_hip_lod1,
+    "d-osm-residential-large-mansard-shop": d_osm_residential_large_mansard_lod1,
+})
+
 # `masonry-commercial` — the eight-storey commercial block in masonry too.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_large_masonry,

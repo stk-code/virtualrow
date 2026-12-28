@@ -5,7 +5,9 @@
  * still plain (no bay windows, cross-gable, balconies or dormers) now draw
  * `<id>-shop` (scripts/scenery_kit/tier_d_osm.py): a shopfront each side of
  * the door on a stall riser between pilasters, and a sign band across the
- * front. A building, or a repeated row's copy, picks by its id hash. Pure.
+ * front. The pitched seven-storey blocks, a city's perimeter blocks, take
+ * shops each side of their entrance the same way. A building, or a
+ * repeated row's copy, picks by its id hash. Pure.
  */
 import { hashBuildingId } from './buildingPalette';
 
@@ -14,6 +16,9 @@ export const HOUSE_SHOP_BASES: ReadonlySet<string> = new Set([
   'd-osm-residential-medium',
   'd-osm-residential-medium-gable',
   'd-osm-residential-medium-mansard',
+  // The seven-storey perimeter blocks of Prague, Vienna and Hamburg.
+  'd-osm-residential-large-hip',
+  'd-osm-residential-large-mansard',
 ]);
 
 /** The share of those that take it. */

@@ -10,6 +10,12 @@ describe('house-shops', () => {
     }
   });
 
+  it('covers the pitched seven-storey blocks, not the flat slab or a block with bay windows', () => {
+    expect(HOUSE_SHOP_BASES.has('d-osm-residential-large-mansard')).toBe(true);
+    expect(HOUSE_SHOP_BASES.has('d-osm-residential-large')).toBe(false);
+    expect(HOUSE_SHOP_BASES.has('d-osm-residential-large-hip-oriel')).toBe(false);
+  });
+
   it('leaves a varied block, a two-storey house or another model alone', () => {
     fc.assert(
       fc.property(fc.constantFrom('d-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-balconies', 'd-osm-residential-medium-low', 'd-osm-commercial-small'), fc.nat(), (other, id) => {

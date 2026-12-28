@@ -1523,3 +1523,26 @@ def d_osm_residential_medium_gable_shop():
 def d_osm_residential_medium_mansard_shop():
     _, _, p = d_osm_residential_medium_mansard()
     return "d-osm", "14200 x 10450 x 14300mm (OSM residential medium, mansard roof, shop)", p + _house_shop()
+
+
+# `house-shops` on the seven-storey perimeter block's ground floor.
+def _block_shop():
+    """Shop windows each side of the block's entrance (front at +y = 7000),
+    over its ground-floor windows, between pilasters on a stall riser, and a
+    sign band under the first floor band."""
+    p = []
+    for sx in (-1, 1):
+        p.append((box(6800, 60, 2400, (sx * 4850, 7140, 1500)), OSM_COM_GLAZE))        # shop window
+        p.append((box(7000, 160, 300, (sx * 4850, 7140, 150)), OSM_COM_FASCIA))        # stall riser
+        for xo in (1350, 4850, 8350):
+            p.append((box(180, 200, 2850, (sx * xo, 7150, 1425)), OSM_COM_FASCIA))     # pilaster
+    p.append((box(18200, 300, 500, (0, 7200, 2950)), OSM_COM_FASCIA))                  # sign band
+    return p
+
+def d_osm_residential_large_hip_shop():
+    _, _, p = d_osm_residential_large_hip()
+    return "d-osm", "18800 x 14800 x 28600mm (OSM residential large, hipped roof, shops)", p + _block_shop()
+
+def d_osm_residential_large_mansard_shop():
+    _, _, p = d_osm_residential_large_mansard()
+    return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, shops)", p + _block_shop()
