@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'stone-trim': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'experimental',
+    summary: 'The stone trim of the kit houses (cornices, string courses, bays, surrounds) stays stone on a regionally coloured wall instead of taking the wall\'s pink, ochre or brick',
+  },
   'courtyard-galleries': {
     minTier: 'low',
     phase: 3,

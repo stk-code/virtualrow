@@ -179,7 +179,11 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
     let ny = out.worldNormal.y;
     let lane = select(pp.z, pp.y, ny > 0.6);
     let base = c * select(vec3<f32>(1.0), unpackRegionalMul(lane), lane > 0.5);
-    if (!glazingV && !industrialV) {
+    // `stone-trim` — cornices, bands, bays and surrounds in the kit's stone
+    // (`OSM_RES_TRIM`, linear 0.89 0.84 0.72: no wall in a recoloured profile
+    // is lighter than 0.58 on a channel) stay stone, not the wall's brick.
+    let trimV = STONE_TRIM && min(c.r, min(c.g, c.b)) > STONE_TRIM_MIN;
+    if (!glazingV && !industrialV && !trimV) {
       // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
       if (MASONRY_PALETTE && abs(ny) < 0.25) {
         out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
@@ -562,7 +566,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let upR = normalize(in.worldNormal).y > 0.6;
     let glazingR = in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R;
     let lane = select(paint.z, paint.y, upR);
-    if (!glazingR && lane > 0.5) {
+    // `stone-trim` — the kit's stone keeps its colour on a pink or ochre wall.
+    let trimR = STONE_TRIM && min(in.color.r, min(in.color.g, in.color.b)) > STONE_TRIM_MIN;
+    if (!glazingR && !trimR && lane > 0.5) {
       albedo = albedo * unpackRegionalMul(lane);
     }
   }
