@@ -62,6 +62,7 @@ export interface OsmBuildingOptions {
   readonly buildingVariety?: boolean | undefined;
   readonly bankFooting?: boolean | undefined;
   readonly gardenBoundaries?: boolean | undefined;
+  readonly houseGrounds?: boolean | undefined;
 }
 
 export interface OsmBuildingPlacementInput {
@@ -171,7 +172,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
       return g.instances.map((i) => ({ x: i.position[0], z: i.position[2], reach: radius * Math.max(...(i.scaleXZ ?? [1, 1])) }));
     });
   // On the drawn bank (`bankFootingAt`), as the bank props stand.
-  const gardens = planGardenBoundaries({ homes, course, halfWidthAt: input.halfWidthAt, climate }).map((b) => ({
+  const gardens = planGardenBoundaries({ homes, course, halfWidthAt: input.halfWidthAt, climate, enclose: options.houseGrounds === true }).map((b) => ({
     ...b,
     y: footing ? footing(b.x, b.z) : 0,
   }));

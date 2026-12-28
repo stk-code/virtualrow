@@ -144,3 +144,34 @@ def s10_sign_parking():
     for w, h, x, z in ((70, 380, -85, 2200), (190, 65, 20, 2358), (190, 65, 20, 2190), (65, 190, 95, 2274)):
         p.append((box(w, 12, h, (x, 56, z)), SIGN_WHITE))
     return "s", "560 x 90 x 2500mm (parking sign)", p
+
+
+def _parasol_set(canopy, valance):
+    """A parasol open over a round table and four chairs."""
+    p = [(cyl(300, 60, (0, 0, 0)), CAR_SILL), (cyl(24, 2450, (0, 0, 0)), FINGER_WOOD), (cyl(520, 40, (0, 0, 700)), FINGER_WOOD)]
+    ring = lambda r, z: cq.Wire.makePolygon([cq.Vector(r * math.cos(k * math.pi / 4), r * math.sin(k * math.pi / 4), z) for k in range(8)], close=True)
+    p.append((cq.Solid.makeLoft([ring(1550, 2080), ring(60, 2560)], True), canopy))
+    p.append((cq.Solid.makeLoft([ring(1550, 1950), ring(1550, 2080)], True), valance))
+    for k in range(4):
+        a = k * math.pi / 2 + 0.5
+        seat = box(430, 430, 45, (0, 0, 440)).fuse(box(45, 430, 480, (200, 0, 660)))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                seat = seat.fuse(box(40, 40, 430, (sx * 190, sy * 190, 215)))
+        p.append((seat.translate((900, 0, 0)).rotate((0, 0, 0), (0, 0, 1), math.degrees(a)), FINGER_WOOD))
+    return "s", "3100 x 3100 x 2560mm (parasol, table and chairs)", p
+
+
+def s11_parasol_cream(): return _parasol_set("#E6DCC0", "#D8C48A")
+def s12_parasol_red(): return _parasol_set("#A8201E", "#7E2320")
+def s13_parasol_green(): return _parasol_set("#3E6B4A", "#2E5A3E")
+
+
+def s14_terrace_deck():
+    """A raised garden terrace, 4 x 3 m, stretched to its house: a stone edge with a pale coping, its deck 0.35 m up."""
+    stone, coping, deck = "#8A8272", "#C8BCA4", "#A89E8E"
+    p = [(box(3900, 2900, 700, (0, 0, -40)), stone), (box(3640, 2640, 30, (0, 0, 325)), deck)]
+    for s in (-1, 1):
+        p.append((box(4000, 200, 70, (0, s * 1400, 325)), coping))
+        p.append((box(200, 2600, 70, (s * 1900, 0, 325)), coping))
+    return "s", "4000 x 3000 x 360mm (raised terrace)", p

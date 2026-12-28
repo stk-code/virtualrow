@@ -124,6 +124,23 @@ describe('house-grounds', () => {
     for (const c of cars) expect(boxDistance(lot, c.x, c.z)).toBeLessThan(-1.2);
   });
 
+  it('raises a terrace to the water at some homes, off the bank, with a parasol on its deck at some of those', () => {
+    const homes = Array.from({ length: 40 }, (_, i) => home(60 + i * 45, 50));
+    const { props } = plan({ houses: homes });
+    const decks = props.filter((p) => p.what === 'terrace');
+    expect(decks.length).toBeGreaterThan(20);
+    expect(decks.length).toBeLessThan(38);
+    for (const d of decks) {
+      // On the river's side of the house, clear of the bank.
+      expect(d.z).toBeLessThan(46);
+      expect(d.z).toBeGreaterThan(HALF + BANK_CLEAR_M);
+    }
+    const parasols = props.filter((p) => p.what === 'parasol');
+    expect(parasols.length).toBeGreaterThan(3);
+    for (const p of parasols) expect(p.lift === 0 || decks.some((d) => d.x === p.x && d.z === p.z)).toBe(true);
+    expect(plan({ houses: homes.map((h) => ({ ...h, z: 28 })) }).props.some((p) => p.what === 'terrace')).toBe(false);
+  });
+
   it('leaves a box where a line from its centre meets the wall', () => {
     expect(wallPoint({ x: 0, z: 0, yaw: 0, halfAlong: 5, halfAcross: 3 }, [0, 1])).toEqual([0, 3]);
   });
@@ -144,6 +161,17 @@ describe('mapped-ways', () => {
     expect(at(patches, 500, 0)).toEqual([]);
     expect(at(patches, 500, 40)).toContain('path');
     expect(at(patches, 500, -40)).toContain('path');
+  });
+
+  it('leaves a bridge\'s approach to its ramp, and draws the same road where no bridge is', () => {
+    const road = { kind: 'road' as const, hard: true, d: packWay([[500, 25], [500, 120]]) };
+    expect(at(plan({ ways: [road] }).patches, 500, 40)).toContain('road');
+    const { patches } = plan({ ways: [road], crossings: [500] });
+    expect(at(patches, 500, 40)).toEqual([]);
+    expect(at(patches, 500, 110)).toContain('road');
+    // A riverside street passes under it.
+    const along = { kind: 'road' as const, hard: true, d: packWay([[400, 40], [600, 40]]) };
+    expect(at(plan({ ways: [along], crossings: [500] }).patches, 500, 40)).toContain('road');
   });
 
   it('draws none with the option off', () => {
@@ -209,6 +237,8 @@ describe('way-furniture', () => {
     expect(propModel({ what: 'car', pick: 1 })).toBe(CAR_IDS[CAR_IDS.length - 1]);
     expect(propModel({ what: 'car', pick: 0 })).toBe(CAR_IDS[0]);
     expect(propModel({ what: 'bench', pick: 0.4 })).toBe('f37-park-bench');
+    expect(propModel({ what: 'parasol', pick: 1 })).toBe('s12-parasol-red');
+    expect(propModel({ what: 'terrace', pick: 0 })).toBe('s14-terrace-deck');
   });
 });
 

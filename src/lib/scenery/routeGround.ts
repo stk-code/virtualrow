@@ -78,11 +78,23 @@ export const CAR_IDS = [
   's04-car-estate-blue', 's03-car-estate-grey', 's02-car-hatch-red', 's07-van-white', 's05-car-saloon-black',
 ] as const;
 
-const PROP_MODELS: Readonly<Record<Exclude<GroundProp['what'], 'car'>, string>> = {
+export const PARASOL_IDS = ['s11-parasol-cream', 's13-parasol-green', 's11-parasol-cream', 's12-parasol-red'] as const;
+
+const oneOf = <T>(list: readonly [T, ...T[]], pick: number): T => list[Math.min(list.length - 1, Math.floor(pick * list.length))] ?? list[0];
+
+const PROP_MODELS: Readonly<Record<Exclude<GroundProp['what'], 'car' | 'parasol'>, string>> = {
   bench: 'f37-park-bench', lamp: 'f38-lamp-post', bin: 'f39-litter-bin', pole: 'f41-telegraph-pole',
-  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking',
+  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck',
 };
 
 /** The kit model a thing on the plan is drawn from. */
-export const propModel = (p: Pick<GroundProp, 'what' | 'pick'>): string =>
-  p.what === 'car' ? CAR_IDS[Math.min(CAR_IDS.length - 1, Math.floor(p.pick * CAR_IDS.length))] ?? CAR_IDS[0] : PROP_MODELS[p.what];
+export const propModel = (p: Pick<GroundProp, 'what' | 'pick'>): string => {
+  if (p.what === 'car') return oneOf(CAR_IDS, p.pick);
+  return p.what === 'parasol' ? oneOf(PARASOL_IDS, p.pick) : PROP_MODELS[p.what];
+};
+
+/** A hedge, fence or wall tile, which gives way where a path or a drive goes through it. */
+export const isGardenBoundary = (id: string): boolean => /^f5[1-4]-garden-/.test(id);
+
+/** Whether a thing on the plan is part of a home's terrace. */
+export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => p.what === 'terrace' || p.what === 'parasol';

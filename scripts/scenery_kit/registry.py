@@ -983,6 +983,10 @@ from .tier_s import (  # noqa: E402
     s08_fingerpost,
     s09_sign_limit,
     s10_sign_parking,
+    s11_parasol_cream,
+    s12_parasol_red,
+    s13_parasol_green,
+    s14_terrace_deck,
 )
 MODELS.update({
     "s01-car-hatch-silver": s01_hatch_silver,
@@ -995,4 +999,8 @@ MODELS.update({
     "s08-fingerpost": s08_fingerpost,
     "s09-sign-limit": s09_sign_limit,
     "s10-sign-parking": s10_sign_parking,
+    "s11-parasol-cream": s11_parasol_cream,
+    "s12-parasol-red": s12_parasol_red,
+    "s13-parasol-green": s13_parasol_green,
+    "s14-terrace-deck": s14_terrace_deck,
 })

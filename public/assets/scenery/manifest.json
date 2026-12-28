@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11867520,
+  "totalBytes": 11947160,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -11499,6 +11499,74 @@
         "radius": 0.28,
         "centreX": 0,
         "centreZ": -0.015
+      }
+    },
+    "s11-parasol-cream": {
+      "path": "assets/scenery/tier-s/s11-parasol-cream.glb",
+      "bytes": 24148,
+      "triangles": 1149,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.55,
+        "maxX": 1.55,
+        "minZ": -1.55,
+        "maxZ": 1.55,
+        "extentX": 3.1,
+        "extentZ": 3.1,
+        "radius": 1.55,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s12-parasol-red": {
+      "path": "assets/scenery/tier-s/s12-parasol-red.glb",
+      "bytes": 24160,
+      "triangles": 1149,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.55,
+        "maxX": 1.55,
+        "minZ": -1.55,
+        "maxZ": 1.55,
+        "extentX": 3.1,
+        "extentZ": 3.1,
+        "radius": 1.55,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s13-parasol-green": {
+      "path": "assets/scenery/tier-s/s13-parasol-green.glb",
+      "bytes": 24160,
+      "triangles": 1149,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.55,
+        "maxX": 1.55,
+        "minZ": -1.55,
+        "maxZ": 1.55,
+        "extentX": 3.1,
+        "extentZ": 3.1,
+        "radius": 1.55,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s14-terrace-deck": {
+      "path": "assets/scenery/tier-s/s14-terrace-deck.glb",
+      "bytes": 7172,
+      "triangles": 72,
+      "compressed": true,
+      "footprint": {
+        "minX": -2,
+        "maxX": 2,
+        "minZ": -1.5001,
+        "maxZ": 1.5001,
+        "extentX": 4,
+        "extentZ": 3.0002,
+        "radius": 2,
+        "centreX": 0,
+        "centreZ": 0
       }
     },
     "w01-mallard-duck": {

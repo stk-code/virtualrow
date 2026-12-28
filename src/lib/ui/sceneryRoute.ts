@@ -41,7 +41,7 @@ import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type Wa
 import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
 import type { GroundPatch } from '../scenery/groundPatches';
 import { planGround } from '../scenery/groundPlan';
-import { housesOfModels, housesOfSpecs, isGroundPlant, keptClear, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
+import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, keptClear, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
 import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
@@ -1259,6 +1259,7 @@ export function* engineRouteSteps(
           ...housesOfModels(sceneryGlbsResult.flatMap((g) => g.instances.map((i) => ({ id: g.id, x: i.position[0], z: i.position[2], rotationY: i.rotationY, scale: i.scale / ASSET_SCALE })))),
         ],
         ways: groundWays,
+        crossings: (crossings ?? []).map((c) => c.progress * courseLengthM),
         bankAt: (along, side) => ({
           kind: waterfront?.(along / courseLengthM, side).kind ?? 'soft',
           land: fronts && frontMetres > 0 ? waterfrontLandAt(fronts, side, (along / courseLengthM) * frontMetres) : 'unknown',
@@ -1270,12 +1271,14 @@ export function* engineRouteSteps(
     // Nothing grows through a path or a car park.
     const kept = keptClear(ground.patches);
     sceneryGlbsResult = sceneryGlbsResult
-      .map((g) => (isGroundPlant(g.id) ? { ...g, instances: g.instances.filter((i) => !kept(i.position[0], i.position[2], PLANT_WAY_CLEAR_M)) } : g))
+      .map((g) => (isGroundPlant(g.id) || isGardenBoundary(g.id) ? { ...g, instances: g.instances.filter((i) => !kept(i.position[0], i.position[2], PLANT_WAY_CLEAR_M)) } : g))
       .filter((g) => g.instances.length > 0);
   }
-  if (ground && options.wayFurniture === true) {
+  // The terraces belong to the houses' grounds, the rest is `way-furniture`.
+  const props = (ground?.props ?? []).filter((p) => (isTerrace(p) ? options.houseGrounds === true : options.wayFurniture === true));
+  if (props.length > 0) {
     const footing = bankFootingAt({ course: reliefClearance.course, lengthM: courseLengthM, halfWidthAt: waterHalfWidthAt, reliefAt: (p) => getTerrainReliefForProgress(routeTerrain, p) });
-    for (const p of ground.props) addKit(propModel(p), kitInstanceInModelUnits({ position: [p.x, footing(p.x, p.z), p.z], rotationY: p.yaw, scale: 1 }));
+    for (const p of props) addKit(propModel(p), kitInstanceInModelUnits({ position: [p.x, footing(p.x, p.z) + (p.lift ?? 0), p.z], rotationY: p.yaw, scale: 1, ...(p.stretch ? { scaleXZ: [p.stretch[0], p.stretch[1]] as [number, number] } : {}) }));
   }
   const frontNear = (x: number, z: number) => {
     const { along, side, distance } = nearestAlongCourse(reliefClearance.course, x, z);

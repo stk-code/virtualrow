@@ -69,7 +69,7 @@ biome but tier-e goes past 24. Counts after the first snap:
 | `tier-l` | Fleet decals, lane markers | 18 | 8 | — |
 | `tier-m` | Mountains | 54 | 21 | — |
 | `tier-r` | Route-specific landmarks | 1534 | 24 | 6.3 |
-| `tier-s` | Parked cars, road signs, fingerpost | 14 | 14 | — |
+| `tier-s` | Parked cars, road signs, fingerpost, garden terraces | 20 | 20 | — |
 | `tier-w` | Waterside furniture | 48 | 19 | — |
 
 ✦ Tier-e keeps its per-species leaf and bark colours, which the

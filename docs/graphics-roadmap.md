@@ -2285,6 +2285,8 @@ the river and the buildings:
   other house blocks (60 m at most); homes without one share a lane laid behind them, which leaves
   inland; a home alone has a gravel drive. About two thirds of the buildings over 260 m² get a car
   park on a free side.
+  Homes have a raised stone terrace to the water, some with a parasol and table, and their
+  `garden-boundaries` hedge or fence turns the corners and leaves a gate.
 - **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
   (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank
   where the drawn water covers them and ended where they cross the river. Replaces the `bank-paths`

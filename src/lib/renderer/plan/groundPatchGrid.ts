@@ -157,13 +157,13 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
     case PATCH_TRAIL: {
       // Bare earth down the middle, thinning into the grass at its edges.
       let bare = smoothstep(0.1, 0.55, inner / max(half, 0.1) + 0.7 * (fine - 0.4));
-      return vec4<f32>(vec3<f32>(0.235, 0.18, 0.115) * (0.78 + 0.3 * grit + 0.18 * worn), 0.85 * mix(0.75, bare, mid));
+      return vec4<f32>(vec3<f32>(0.19, 0.142, 0.088) * (0.78 + 0.3 * grit + 0.18 * worn), 0.85 * mix(0.75, bare, mid));
     }
     case PATCH_GRAVEL: {
       // Rolled stone, paler in the wheel lines, weeds along the middle.
       let wheel = mix(0.5, smoothstep(0.55, 0.15, abs(abs(uv.y) - 0.75)), step(1.2, half));
       let weed = smoothstep(0.45, 0.75, fine) * (1.0 - wheel) * 0.5 * step(1.2, half);
-      let c = vec3<f32>(0.33, 0.295, 0.24) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
+      let c = vec3<f32>(0.225, 0.195, 0.15) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
       return vec4<f32>(mix(c, vec3<f32>(0.12, 0.15, 0.06), weed), 1.0);
     }
     case PATCH_PAVING: {
@@ -172,18 +172,18 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
       let tone = mix(1.0, 0.86 + 0.28 * hash12(vec2<f32>(floor(su) + 7.0, row)), mid);
       let gaps = max(joint(toLine(uv.y, 0.6), 0.012, px), joint(toLine(su, 1.0) * 0.6, 0.012, px));
       let kerb = 1.0 - smoothstep(0.12, 0.12 + max(px, 0.02), inner);
-      let c = vec3<f32>(0.315, 0.295, 0.26) * tone * (0.88 + 0.22 * worn) * (1.0 - 0.45 * gaps);
-      return vec4<f32>(mix(c, vec3<f32>(0.39, 0.375, 0.34), kerb * 0.7), 1.0);
+      let c = vec3<f32>(0.215, 0.2, 0.175) * tone * (0.88 + 0.22 * worn) * (1.0 - 0.45 * gaps);
+      return vec4<f32>(mix(c, vec3<f32>(0.28, 0.265, 0.24), kerb * 0.7), 1.0);
     }
     case PATCH_PATH: {
       // Old asphalt, sanded pale by feet, grass creeping in from the edges.
       let creep = (1.0 - smoothstep(0.0, 0.3, inner - 0.22 * fine)) * mid;
-      return vec4<f32>(vec3<f32>(0.225, 0.215, 0.195) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+      return vec4<f32>(vec3<f32>(0.15, 0.143, 0.13) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
     }
     default: {
       // Asphalt: patched, darker where it was relaid.
       let relaid = smoothstep(0.58, 0.62, valueNoise(floor(xz / 2.6) * 0.37 + vec2<f32>(4.0, 1.0)));
-      var c = vec3<f32>(0.128, 0.128, 0.13) * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
+      var c = vec3<f32>(0.092, 0.093, 0.097) * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
       let paint = vec3<f32>(0.52, 0.52, 0.49) * (0.8 + 0.2 * fine);
       if (kind == PATCH_LOT) {
         // Bays down each long side, from the end the cars are counted from.

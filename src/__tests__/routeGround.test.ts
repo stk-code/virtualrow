@@ -33,8 +33,8 @@ describe('the ground plan on the engine route', () => {
 
   it('stands furniture and cars only with way-furniture', () => {
     const ids = (options: EngineRouteOptions) => (scene(options).sceneryGlbs ?? []).map((g) => String(g.id));
-    expect(ids({ mappedWays: true, houseGrounds: true }).some((id) => /^s\d\d-/.test(id))).toBe(false);
-    expect(ids({ mappedWays: true, houseGrounds: true, wayFurniture: true }).some((id) => /^(s\d\d|f41)-/.test(id))).toBe(true);
+    expect(ids({ mappedWays: true, houseGrounds: true }).some((id) => /^s(0\d|10)-/.test(id))).toBe(false);
+    expect(ids({ mappedWays: true, houseGrounds: true, wayFurniture: true }).some((id) => /^(s0\d|f41)-/.test(id))).toBe(true);
   });
 });
 

@@ -51,6 +51,13 @@ describe('groundPatchWgsl', () => {
     expect(groundPatchWgsl(true)).toContain('@group(3) @binding(1)');
   });
 
+  it('keeps laid ground no brighter than worn stone beside the grass, so a path does not glare', () => {
+    // `groundPatchGrid`'s base colours: "let c = vec3(...)" and "var c = vec3(...)".
+    const bases = [...groundPatchWgsl(true).matchAll(/(?:let|var) c = vec3<f32>\(([\d.]+), ([\d.]+), ([\d.]+)\)/g)];
+    expect(bases.length).toBeGreaterThanOrEqual(3);
+    for (const [, r, g, b] of bases) expect(0.2126 * Number(r) + 0.7152 * Number(g) + 0.0722 * Number(b)).toBeLessThan(0.22);
+  });
+
   it('knows every kind by its painting order', () => {
     PATCH_KINDS.forEach((k, i) => expect(groundPatchWgsl(true)).toContain(`const PATCH_${k.toUpperCase()}: u32 = ${i}u;`));
   });

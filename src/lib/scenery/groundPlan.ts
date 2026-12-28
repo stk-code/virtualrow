@@ -40,13 +40,17 @@ export interface GroundHouse extends Box {
 
 /** Something standing on the plan: a model, where, and which way it faces. */
 export interface GroundProp {
-  readonly what: 'car' | 'bench' | 'lamp' | 'bin' | 'fingerpost' | 'sign-limit' | 'sign-parking' | 'pole';
+  readonly what: 'car' | 'bench' | 'lamp' | 'bin' | 'fingerpost' | 'sign-limit' | 'sign-parking' | 'pole' | 'terrace' | 'parasol';
   readonly x: number;
   readonly z: number;
   /** About +Y; the model's +X maps to (cos yaw, 0, -sin yaw). */
   readonly yaw: number;
   /** 0..1, to pick a variant or a colour. */
   readonly pick: number;
+  /** Stretch along the model's own X and Z; 1 when omitted. */
+  readonly stretch?: readonly [number, number];
+  /** Metres it stands over the ground; 0 when omitted. */
+  readonly lift?: number;
 }
 
 export interface GroundPlan {
@@ -65,6 +69,8 @@ export interface GroundPlanInput {
   readonly landSide?: Side | undefined;
   readonly houses: readonly GroundHouse[];
   readonly ways: readonly GroundWay[];
+  /** Where bridges cross, metres along: their ramps carry the road over the bank. */
+  readonly crossings?: readonly number[] | undefined;
   readonly bankAt: (along: number, side: Side) => { readonly kind: WaterfrontKind; readonly land: WaterfrontLand };
   readonly options: { readonly grounds: boolean; readonly ways: boolean; readonly trails: boolean; readonly furniture?: boolean };
 }
@@ -82,6 +88,9 @@ export const LANE_GAP_M = 90;
 /** A building with this much ground under it may have a car park, m². */
 export const LOT_MIN_AREA_M2 = 260;
 export const LOT_CHANCE = 0.65;
+/** A bridge's ramp runs this far inland, and its road lies within this of where it crosses, metres. */
+export const RAMP_M = 75;
+export const RAMP_REACH_M = 22;
 export const BAY_M = 2.5;
 export const BAY_DEPTH_M = 5;
 export const AISLE_M = 6;
@@ -272,8 +281,20 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
         });
         run = [];
       };
-      for (const [x, z] of bendable(points, 12)) {
+      const fine = bendable(points, 12);
+      for (const [i, [x, z]] of fine.entries()) {
         const s = shoreOf(x, z);
+        // The approach to a bridge lies on the bridge's ramp, not on the lawn beside it.
+        if (way.kind === 'road' || way.kind === 'lane') {
+          const next = fine[i + 1] ?? fine[i - 1];
+          const { down } = beside(s.along, s.side, 0);
+          const len = next ? Math.hypot(next[0] - x, next[1] - z) || 1 : 1;
+          const across = next ? Math.abs((next[0] - x) * -down[1] + (next[1] - z) * down[0]) / len : 0;
+          if (across > 0.6 && s.fromWater < RAMP_M && input.crossings?.some((c) => Math.abs(c - s.along) < RAMP_REACH_M)) {
+            flush();
+            continue;
+          }
+        }
         // A way the drawn shore covers a little is moved back onto the bank;
         // one further out crosses the water, and ends at it.
         const back = BANK_CLEAR_M + half - s.fromWater;
@@ -345,6 +366,7 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
       const { inland } = beside(s.along, s.side, 0);
       const room = s.fromWater - extentAlong(h, ...inland) - BANK_CLEAR_M;
       patches.push(...standingGround(h, inland, room, roll));
+      props.push(...terraceOf(h, inland, room, roll));
       const lot = h.use !== 'home' && 4 * h.halfAlong * h.halfAcross >= LOT_MIN_AREA_M2 && roll(h.x, h.z, 51) < LOT_CHANCE
         ? lotBeside(h, inland, (x, z) => !houseIndex.hit(x, z, 1) && shoreOf(x, z).fromWater > 9 && !segments.hit(x, z, 2.5) && !lotIndex.hit(x, z, 1))
         : null;
@@ -629,15 +651,35 @@ export const wallPoint = (box: Box, n: Point): Point => {
 const grown = (box: Box, by: number): Box => ({ ...box, halfAlong: box.halfAlong + by, halfAcross: box.halfAcross + by });
 
 /** What a building stands on. `room` is the metres between its wall and the bank. */
-const standingGround = (h: GroundHouse, inland: Point, room: number, roll: (x: number, z: number, salt: number) => number): GroundPatch[] => {
+const standingGround = (h: GroundHouse, inland: Point, room: number, roll: Roll): GroundPatch[] => {
   const give = (want: number): number => Math.max(0.4, Math.min(want, room));
   if (h.use === 'works') return [boxPatch('asphalt', grown(h, give(5)))];
   if (h.use === 'block') return [boxPatch('paving', grown(h, give(2.6)))];
   if (h.use === 'other') return [boxPatch('gravel', grown(h, give(2)))];
   const out: GroundPatch[] = [boxPatch('bed', grown(h, give(1.9))), boxPatch(roll(h.x, h.z, 21) < 0.6 ? 'paving' : 'gravel', grown(h, 0.85))];
-  // The terrace to sit on, on whichever wall looks most at the water.
+  const box = terraceBox(h, inland, room, roll);
+  if (box) {
+    out.push(boxPatch(roll(h.x, h.z, 25) < 0.75 ? 'paving' : 'gravel', grown(box, 0.35)));
+    // A path from it to the garden's gate, towards the river.
+    if (room > GATE_ROOM_M && roll(h.x, h.z, 26) < 0.7) {
+      const reach = Math.min(room, GATE_PATH_M);
+      const from = wallPoint(h, [-inland[0], -inland[1]]);
+      out.push(...linePatches('gravel', [from, [from[0] - inland[0] * reach, from[1] - inland[1] * reach]], 0.6));
+    }
+  }
+  return out;
+};
+
+/** The room a home needs before the bank for a gate and the path to it, and that path's length, metres. */
+const GATE_ROOM_M = 8;
+const GATE_PATH_M = 7.5;
+
+type Roll = (x: number, z: number, salt: number) => number;
+
+/** The terrace to sit on, against whichever wall looks most at the water; null without the room. */
+export const terraceBox = (h: GroundHouse, inland: Point, room: number, roll: Roll): Box | null => {
   const deep = 2.4 + roll(h.x, h.z, 22) * 2.2;
-  if (room < deep + 1) return out;
+  if (h.use !== 'home' || room < deep + 1) return null;
   const c = Math.cos(h.yaw);
   const s = Math.sin(h.yaw);
   const u = -(inland[0] * c + inland[1] * s);
@@ -648,15 +690,30 @@ const standingGround = (h: GroundHouse, inland: Point, room: number, roll: (x: n
   const slide = ((long ? h.halfAlong : h.halfAcross) - half) * (roll(h.x, h.z, 24) * 2 - 1);
   const du = long ? slide : off * Math.sign(u);
   const dv = long ? off * Math.sign(v) : slide;
-  out.push(boxPatch(roll(h.x, h.z, 25) < 0.75 ? 'paving' : 'gravel', {
+  return {
     x: h.x + c * du - s * dv,
     z: h.z + s * du + c * dv,
     yaw: h.yaw,
     halfAlong: long ? half : deep / 2,
     halfAcross: long ? deep / 2 : half,
-  }));
+  };
+};
+
+/** The raised deck of a home's terrace, and the parasol some have on it. */
+const terraceOf = (h: GroundHouse, inland: Point, room: number, roll: Roll): GroundProp[] => {
+  const box = terraceBox(h, inland, room, roll);
+  if (!box) return [];
+  const out: GroundProp[] = [];
+  const raised = roll(h.x, h.z, 27) < 0.7;
+  if (raised) out.push({ what: 'terrace', x: box.x, z: box.z, yaw: -box.yaw, pick: 0, stretch: [box.halfAlong / 2, box.halfAcross / 1.5] });
+  if (Math.min(box.halfAlong, box.halfAcross) > 1.4 && roll(h.x, h.z, 28) < 0.45) {
+    out.push({ what: 'parasol', x: box.x, z: box.z, yaw: roll(h.x, h.z, 29) * Math.PI, pick: roll(h.x, h.z, 30), lift: raised ? TERRACE_DECK_M : 0 });
+  }
   return out;
 };
+
+/** The raised terrace's deck over the ground, metres (`s14-terrace-deck`). */
+const TERRACE_DECK_M = 0.34;
 
 /** A car park on the first side of `h` with room for one, the side away from the water first. */
 const lotBeside = (h: GroundHouse, inland: Point, free: (x: number, z: number) => boolean): Box | null => {
