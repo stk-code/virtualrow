@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### triple-deckers (2026-12-28, graduated)
+
+Boston's two- and three-storey blocks stood as plain boxes, though New England builds its two- and
+three-family houses as deckers. In the `na-east` climate (the placement gates it) half of
+`residential-medium`, `-gable`, `-low` and `-gable-low` still plain after the other variants (both
+`variantFor` and `lowVariant` end in it) now draw `-decker` (`scenery/tripleDeckers.ts`,
+`tier_d_osm.py` `_decker_porches`): an open porch across the front on every floor, a deck, a
+handrail round it, four posts up to the next deck and a porch roof under the eave. Solid rails
+first hid each porch's depth and the stack read as bands on the wall; open handrails and thicker
+posts let its shadow show. The facade shader still tints the trim in the wall's clapboard. 30
+deckers in Boston 61's chase view; GPU −0.2 %, triangles +0.1 %. Pacing, flag built in, low and
+high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 22 ms. **Ready** from `low`.
+
 #### half-timber (2026-12-28, graduated)
 
 The gabled three-storey block stood in Prague or an English market town in the same plain render

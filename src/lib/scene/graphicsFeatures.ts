@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'triple-deckers': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In New England half the plain two- and three-storey blocks become deckers, with a stack of white wooden porches up the front',
   },
   'half-timber': {
