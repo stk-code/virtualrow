@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-shops (2026-12-28, graduated)
+
+The three-storey block (`d-osm-residential-medium`) is a European town's commonest building, the
+leader on Prague 14 at about 5 %, and in a town's streets many keep a shop on the ground floor.
+About a third of the hip, gable and mansard blocks still plain (no bay windows, cross-gable,
+balconies or dormers) now draw `-shop` (`scenery/houseShops.ts`, `tier_d_osm.py`): a shop window
+each side of the door between pilasters, on a stall riser, under a sign band across the front.
+Three kit models; a repeated row's copies pick their own. Prague 14: GPU p50 2.328 → 2.325 ms,
+triangles +0.2 %. Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall about 20 ms. **Ready** from `low`.
+
 #### masonry-commercial on the eight-storey block (2026-12-28)
 
 `masonry-commercial` covered only the four-storey commercial block; the eight-storey one

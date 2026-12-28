@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'house-shops': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'About a third of the plain three-storey blocks keep a shop on the ground floor: shop windows each side of the door between pilasters, a stall riser and a sign band',
   },
   'house-porches': {
