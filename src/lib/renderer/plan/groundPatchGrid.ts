@@ -168,11 +168,11 @@ fn laidSurface(surface: u32, uv: vec2<f32>, xz: vec2<f32>, half: f32, px: f32, g
       let bow = abs(toLine(uv.y, 1.3)) / 0.65;
       let row = (uv.x + 0.42 * bow * bow) / 0.11;
       let stone = hash12(vec2<f32>(floor(row), floor(uv.y / 0.11 + 0.5 * fract(floor(row) * 0.5) * 2.0)));
-      let gaps = max(joint(toLine(row, 1.0) * 0.11, 0.008, px), joint(toLine(uv.y + 0.055 * floor(row), 0.11), 0.008, px));
-      let bands = 0.93 + 0.14 * smoothstep(0.35, 0.65, valueNoise(vec2<f32>(row * 0.24, floor(uv.y / 1.3) * 5.3)));
+      let gaps = max(joint(toLine(row, 1.0) * 0.11, 0.006, px), joint(toLine(uv.y + 0.055 * floor(row), 0.11), 0.006, px));
+      let bands = 0.94 + 0.12 * valueNoise(xz / 0.35);
       let relaid = smoothstep(0.5, 0.6, valueNoise(xz / 2.3 + vec2<f32>(11.0, 5.0)));
-      let tone = mix(1.0, 0.72 + 0.56 * stone, close) * mix(1.0, bands * (1.04 - 0.16 * bow * bow), mid) * (1.06 - 0.16 * relaid * mid);
-      return STREET_SETTS * tone * (0.88 + 0.24 * worn) * (1.0 - 0.5 * gaps);
+      let tone = mix(1.0, 0.8 + 0.44 * stone, close) * mix(1.0, bands * (1.06 - 0.16 * bow * bow), mid) * (1.05 - 0.12 * relaid * mid);
+      return STREET_SETTS * tone * (0.92 + 0.2 * worn) * (1.0 - 0.38 * gaps);
     }
     case LAID_BRICK: {
       // Clinker on edge, across the way, every other row shifted half a brick.
