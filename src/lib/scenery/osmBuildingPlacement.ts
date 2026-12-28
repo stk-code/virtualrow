@@ -44,6 +44,7 @@ export interface OsmBuildingOptions {
   readonly balconFilant?: boolean | undefined;
   readonly dormerBalconies?: boolean | undefined;
   readonly lowBowFronts?: boolean | undefined;
+  readonly narrowFronts?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -120,6 +121,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     balconFilant: options.balconFilant === true,
     dormerBalconies: options.dormerBalconies === true,
     lowBowFronts: options.lowBowFronts === true,
+    narrowFronts: options.narrowFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

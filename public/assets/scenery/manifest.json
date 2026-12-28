@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12369032,
+  "totalBytes": 12409784,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -4061,6 +4061,60 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium.far.glb",
         "bytes": 2756,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-narrow-eaves": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-eaves.glb",
+      "bytes": 22812,
+      "triangles": 308,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.615,
+        "maxX": 3.615,
+        "minZ": -5.3,
+        "maxZ": 5.3,
+        "extentX": 7.2301,
+        "extentZ": 10.6,
+        "radius": 5.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-eaves.lod0_hq.glb",
+        "bytes": 46112,
+        "triangles": 2900
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-eaves.far.glb",
+        "bytes": 2752,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-narrow": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow.glb",
+      "bytes": 17940,
+      "triangles": 252,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.6998,
+        "maxX": 3.6998,
+        "minZ": -5.29,
+        "maxZ": 5.2,
+        "extentX": 7.3997,
+        "extentZ": 10.49,
+        "radius": 5.245,
+        "centreX": 0,
+        "centreZ": -0.045
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow.lod0_hq.glb",
+        "bytes": 41268,
+        "triangles": 2544
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow.far.glb",
+        "bytes": 2800,
         "triangles": 18
       }
     },

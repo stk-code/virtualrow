@@ -180,6 +180,8 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-medium-oriel': { minX: -7.4, maxX: 7.4, minZ: -5.95, maxZ: 5.3998, extentX: 14.8, extentZ: 11.3498, radius: 7.4, centreX: 0, centreZ: -0.2751 },
   'd-osm-residential-medium-shop': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-timber': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },
+  'd-osm-residential-narrow': { minX: -3.6998, maxX: 3.6998, minZ: -5.29, maxZ: 5.2, extentX: 7.3997, extentZ: 10.49, radius: 5.245, centreX: 0, centreZ: -0.045 },
+  'd-osm-residential-narrow-eaves': { minX: -3.615, maxX: 3.615, minZ: -5.3, maxZ: 5.3, extentX: 7.2301, extentZ: 10.6, radius: 5.3, centreX: 0, centreZ: 0 },
   'd-osm-residential-small': { minX: -4, maxX: 4, minZ: -3.65, maxZ: 3.57, extentX: 8, extentZ: 7.22, radius: 4, centreX: 0, centreZ: -0.04 },
   'd-osm-residential-small-gambrel': { minX: -4, maxX: 4, minZ: -3.65, maxZ: 3.57, extentX: 8, extentZ: 7.22, radius: 4, centreX: 0, centreZ: -0.04 },
   'd-osm-residential-small-gambrel-porch': { minX: -4, maxX: 4, minZ: -5.5, maxZ: 3.57, extentX: 8, extentZ: 9.07, radius: 4.535, centreX: 0, centreZ: -0.965 },

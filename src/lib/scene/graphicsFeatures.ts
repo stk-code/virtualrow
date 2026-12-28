@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'narrow-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A narrow town plot takes a narrow three-storey town house, its gable or its eaves to the street, instead of the wide block squeezed to its width with slot windows',
+  },
   'low-bow-fronts': {
     minTier: 'low',
     phase: 3,

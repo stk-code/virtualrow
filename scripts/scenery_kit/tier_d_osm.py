@@ -1014,6 +1014,56 @@ def d_osm_residential_medium_flat():
 def d_osm_residential_medium_mansard():
     return "d-osm","14200 x 10450 x 14300mm (OSM residential medium, mansard roof)",_residential_medium("mansard")
 
+# --- the narrow town house (`narrow-fronts`) -------------------------------
+# A town plot of six or seven metres took the 14 m block squeezed to half its
+# width, its windows drawn as 0.45 m slots. The narrow house is the plot's own
+# building: three storeys, two windows a floor, its gable or its eaves to the
+# street (a Hamburg or Prague Buergerhaus, a Dutch canal house).
+NARROW_W, NARROW_D, NARROW_WALL = 7000, 10000, 10000
+
+def _narrow_front(w, wall, xs):
+    """Windows on three floors and a door on the ground floor's last bay, front and back."""
+    p = []
+    for yo, back in ((NARROW_D / 2 + 20, False), (-NARROW_D / 2 - 20, True)):
+        for i, z in enumerate((2200, 5400, 8600)):
+            for j, xo in enumerate(xs):
+                if i == 0 and j == len(xs) - 1 and not back:
+                    continue
+                p.append((box(1000, 80, 1500, (xo, yo, z)), OSM_COM_GLAZE))
+    door_x = xs[-1]
+    p.append((box(1500, 300, 2700, (door_x, NARROW_D / 2 + 100, 1350)), OSM_RES_TRIM))
+    p.append((box(1100, 200, 2300, (door_x, NARROW_D / 2 + 190, 1150)), OSM_HOUSE_DOOR))
+    return p
+
+def d_osm_residential_narrow():
+    """Gable to the street: the steep roof's ridge runs back from the front."""
+    w, d, wall, rise = NARROW_W, NARROW_D, NARROW_WALL, 4800
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    p.append((gable(w + 400, d + 400, wall - 150, wall + rise, 0, 0, 0), OSM_RES_ROOF))
+    p += _gable_skin(w, d, wall, rise, OSM_RES_WALL) + _gable_attic(d, wall, rise, 900, 1100)
+    p += _narrow_front(w, wall, (-1600, 1600))
+    p.append((box(700, 700, 3600, (-1900, -2500, wall + 2600)), CHIM))
+    return "d-osm","7400 x 10400 x 14800mm (OSM narrow town house, gable front)",p
+
+def d_osm_residential_narrow_eaves():
+    """Eaves to the street: the ridge along the front, the gables on the party walls."""
+    w, d, wall = NARROW_W, NARROW_D, NARROW_WALL
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    p.append((_block_profile([(-d / 2 - 300, wall - 240), (0, wall + 3800), (d / 2 + 300, wall - 240)], w + 200), OSM_RES_ROOF))
+    hy, slope = d / 2 - 250, 4040 / (d / 2 + 300)
+    skin = cq.Workplane("YZ").polyline([(-hy, wall), (0, wall + hy * slope), (hy, wall)]).close().extrude(15).val()
+    for sx in (-1, 1):
+        xe = sx * (w / 2 + 100)
+        p.append((skin.translate((xe if sx > 0 else xe - 15, 0, 0)), OSM_RES_WALL))
+    p += _narrow_front(w, wall, (-2200, 0, 2200))
+    # A dormer in the front slope, over the middle bay.
+    dz = wall + 3800 * (1 - 2600 / (d / 2 + 300))
+    p.append((box(1600, 1800, 1500, (0, 2300, dz + 400)), OSM_RES_WALL))
+    p.append((_block_profile([(-1100, dz + 1100), (0, dz + 1800), (1100, dz + 1100)], 1900, 2300), OSM_RES_ROOF))
+    p.append((box(1000, 80, 1000, (0, 3220, dz + 500)), OSM_COM_GLAZE))
+    p.append((box(700, 700, 4200, (w / 2 - 600, 0, wall + 2500)), CHIM))
+    return "d-osm","7200 x 10600 x 13800mm (OSM narrow town house, eaves front)",p
+
 # The block's window (width, height, mm): the flat post-war slab's near-square
 # one; the pitched perimeter block's tall one, as Prague's and Vienna's.
 LARGE_WINDOW = {"flat": (1400, 1600), "hip": (1200, 2000), "mansard": (1200, 2000)}

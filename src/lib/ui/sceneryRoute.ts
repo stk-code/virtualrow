@@ -547,6 +547,8 @@ export interface EngineRouteOptions {
   dormerBalconies?: boolean;
   /** `low-bow-fronts` — two bows up the front of some two-storey houses (`scenery/lowBowFronts.ts`). */
   lowBowFronts?: boolean;
+  /** `narrow-fronts` — a narrow plot's three-storey block as the narrow town house (`scenery/narrowFronts.ts`). */
+  narrowFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

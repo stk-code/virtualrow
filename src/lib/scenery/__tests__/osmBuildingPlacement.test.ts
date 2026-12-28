@@ -252,6 +252,22 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `narrow-fronts` on to the kit', () => {
+    const narrow = (on: boolean): boolean =>
+      placeOsmBuildings({
+        // Seven-metre plots ten deep, three storeys: the 14 m block at half its width.
+        buildings: Array.from({ length: 20 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 3.4, halfDepth: 5, height: 13, tagKind: 'residential', id: 31000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options: { narrowFronts: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.startsWith('d-osm-residential-narrow'));
+    expect(narrow(false)).toBe(false);
+    expect(narrow(true)).toBe(true);
+  });
+
   it('passes `dormer-balconies` on to the kit', () => {
     const both = (on: boolean): boolean =>
       placeOsmBuildings({

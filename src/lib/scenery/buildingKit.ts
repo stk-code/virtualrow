@@ -64,6 +64,7 @@ import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
+import { NARROW_BASE, NARROW_IDS, narrowFrontFor } from './narrowFronts';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
 import { blockShopId } from './blockShops';
@@ -248,6 +249,8 @@ export interface BuildingKitOptions {
   dormerBalconies?: boolean;
   /** `low-bow-fronts` — two bows up the front of some two-storey houses. */
   lowBowFronts?: boolean;
+  /** `narrow-fronts` — a narrow plot's three-storey block as the narrow town house. */
+  narrowFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -329,6 +332,7 @@ export const buildingSpecToKitInstance = (
     balconFilant: options.balconFilant === true,
     dormerBalconies: options.dormerBalconies === true,
     lowBowFronts: options.lowBowFronts === true,
+    narrowFronts: options.narrowFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -442,7 +446,7 @@ export const buildingSpecToKitInstances = (
   options: BuildingKitOptions & { repeat?: boolean } = {},
 ): { assetId: string; instances: BuildingKitInstance[]; roofs: KitExtra[] } => {
   const key = buildingKitKeyForSpec(spec);
-  const fp = lookup(key.assetId);
+  const kitFp = lookup(key.assetId);
   const authoredH = AUTHORED_HEIGHT_FOR_BAND[key.sizeBand];
   // `building-variety` — a second hash of the building, apart from the
   // palette's and the region's: one bit turns it end for end, eight bits
@@ -459,15 +463,32 @@ export const buildingSpecToKitInstances = (
   // whether the row runs along its depth (the model a quarter turned).
   const built = TERRACE_KIT_IDS.has(key.assetId);
   const repeated = options.repeat !== false && REPEATED_KIT_IDS.has(key.assetId);
-  const row =
-    options.terraces === true && fp && (built || repeated)
+  const terraceRow =
+    options.terraces === true && kitFp && (built || repeated)
       ? chooseTerrace(
-          spec.halfWidth / AUTHORED_HALF_X(fp) / scaleY,
-          spec.halfDepth / AUTHORED_HALF_Z(fp) / scaleY,
+          spec.halfWidth / AUTHORED_HALF_X(kitFp) / scaleY,
+          spec.halfDepth / AUTHORED_HALF_Z(kitFp) / scaleY,
           built ? 3 : key.sizeBand === 'large' ? REPEAT_MAX_LARGE : REPEAT_MAX_COUNT,
           built ? 2 : key.sizeBand === 'large' ? REPEAT_MAX_LARGE : REPEAT_MAX_ROWS,
         )
       : { count: 1, rows: 1, turn: false };
+  // `narrow-fronts` — a narrow plot's three-storey block (not the two-storey
+  // one `storey-fit` draws) as the narrow town house, where it fits clearly better.
+  const narrowFp = options.narrowFronts === true && key.assetId === NARROW_BASE ? lookup(NARROW_IDS[0]) : undefined;
+  const narrow =
+    narrowFp && kitFp && (options.storeyFit !== true || storeyLowId(key.assetId, spec.height, true) === null)
+      ? narrowFrontFor(
+          Math.max(
+            Math.abs(Math.log((terraceRow.turn ? spec.halfDepth : spec.halfWidth) / (AUTHORED_HALF_X(kitFp) * terraceRow.count) / scaleY)),
+            Math.abs(Math.log((terraceRow.turn ? spec.halfWidth : spec.halfDepth) / (AUTHORED_HALF_Z(kitFp) * terraceRow.rows) / scaleY)),
+          ),
+          spec.halfWidth / AUTHORED_HALF_X(narrowFp) / scaleY,
+          spec.halfDepth / AUTHORED_HALF_Z(narrowFp) / scaleY,
+          buildingIdFor(spec),
+        )
+      : null;
+  const row = narrow ? { count: 1, rows: 1, turn: narrow.turn } : terraceRow;
+  const fp = narrow ? narrowFp : kitFp;
   const halfAlong = row.turn ? spec.halfDepth : spec.halfWidth;
   const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
   const single = row.count * row.rows === 1;
@@ -480,8 +501,9 @@ export const buildingSpecToKitInstances = (
         ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
         : null
       : regionForm;
-  const roofedId =
-    built && !single
+  const roofedId = narrow
+    ? narrow.id
+    : built && !single
       ? form
         ? roofedTerraceId(key.assetId, row.count, row.rows, form)
         : terraceId(key.assetId, row.count, row.rows)

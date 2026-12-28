@@ -566,11 +566,15 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable,
     d_osm_residential_medium_flat,
     d_osm_residential_medium_mansard,
+    d_osm_residential_narrow,
+    d_osm_residential_narrow_eaves,
 )
 MODELS.update({
     "d-osm-residential-medium-gable": d_osm_residential_medium_gable,
     "d-osm-residential-medium-flat": d_osm_residential_medium_flat,
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
+    "d-osm-residential-narrow": d_osm_residential_narrow,
+    "d-osm-residential-narrow-eaves": d_osm_residential_narrow_eaves,
 })
 
 # `block-ribbons` — the flat seven-storey block as a ribbon-window slab.
