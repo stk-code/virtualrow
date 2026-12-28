@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'stone-trim': {
     minTier: 'basic',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The stone trim of the kit houses (cornices, string courses, bays, surrounds) stays stone on a regionally coloured wall instead of taking the wall\'s pink, ochre or brick',
   },
   'courtyard-galleries': {

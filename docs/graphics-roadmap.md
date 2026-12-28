@@ -1169,6 +1169,19 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### stone-trim (2026-12-28, graduated)
+
+The glazed bays still read as wall: on a pink Prague block they were pale pink. The regional
+colours (`regional-buildings`, fragment) and `masonry-palette` (vertex) multiplied every surface of
+a kit house that was not glass, so its stone (`OSM_RES_TRIM`: cornices, string courses, bays,
+surrounds, dormer cheeks) took the wall's pink, ochre or brick. Behind `stone-trim` a surface whose
+authored colour is lighter than 0.66 on every linear channel keeps its colour: the kit's stone is
+0.89 0.84 0.72, and no wall of a recoloured profile passes 0.58. Prague, off against on: GPU −0.3 %
+in the chase view, +0.2 % head-on, triangles ±0; the bays and bands stand out stone against the
+wall, as stucco trim does on a Prague or Vienna facade. Pacing, flag built in, two rounds (the lab
+busy with other builds): low p99 17.15 ms, stall 22 ms; high p99 16.9 ms, stall 31 ms; no frame
+over 50 ms. **Ready** from `basic`.
+
 #### Bay fronts glazed (2026-12-28, fix)
 
 Lab front views (`GFX_FRONT`) of Prague's mansard block showed its bays blind from the street,
