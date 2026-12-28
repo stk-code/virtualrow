@@ -1169,6 +1169,15 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Session catalogue (2026-12-28)
+
+All eleven catalogue shots, today's defaults against the session's start (storey-fit, two-storey
+dormers and balconies, the church tower, trees-clear-buildings, gable ends, church naves, the
+roof mix, shop-variants, commercial-lofts, house-porches and their rows, tall windows,
+eight-storey masonry and house-shops): GPU p50 +1.0 % (per shot +0.3 % to +2.4 %; phone-chase-low
+1.44 → 1.47 ms), triangles +2.8 %. On Boston 61 the commonest building model fell from 6.5 % to
+3.8 % of the buildings in view and the models in view rose from 55 to 74.
+
 #### house-shops (2026-12-28, graduated)
 
 The three-storey block (`d-osm-residential-medium`) is a European town's commonest building, the
