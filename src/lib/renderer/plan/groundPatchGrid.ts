@@ -18,8 +18,16 @@ export const BLOCK_CELLS = 16;
 const BLOCK_M = CELL_M * BLOCK_CELLS;
 /** Most patches a cell paints; past it the ones painted first (beds, trails) give way. */
 export const CELL_MAX = 15;
-/** A patch is filed this far past its edge, for its soft and ragged border, metres. */
-const EDGE_M = 0.6;
+/**
+ * A trail, a gravel way or a path is drawn wider far off, by this share of
+ * the metres a pixel covers, up to so many metres a side. From the boat the
+ * ground is edge-on: at its true share of a pixel a path 2 m wide was gone
+ * a hundred metres out.
+ */
+export const WAY_WIDEN_SHARE = 0.4;
+export const WAY_WIDEN_MAX_M = 1.4;
+/** A patch is filed this far past its edge, for that and its ragged border, metres. */
+const EDGE_M = WAY_WIDEN_MAX_M + 0.2;
 /** Floats a patch takes: its axis's ends, then half width, kind and two spare. */
 const PATCH_FLOATS = 8;
 
@@ -178,7 +186,7 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
     case PATCH_PATH: {
       // Old asphalt, sanded pale by feet, grass creeping in from the edges.
       let creep = (1.0 - smoothstep(0.0, 0.3, inner - 0.22 * fine)) * mid;
-      return vec4<f32>(vec3<f32>(0.232, 0.216, 0.186) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+      return vec4<f32>(vec3<f32>(0.275, 0.252, 0.212) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
     }
     default: {
       // Asphalt: patched, darker where it was relaid.
@@ -255,7 +263,9 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
     let soft = select(0.0, 1.0, kind <= PATCH_GRAVEL);
     let px = vec2<f32>(abs(dot(dx, t)) + abs(dot(dy, t)), abs(dot(dx, n)) + abs(dot(dy, n))) * 0.75 + vec2<f32>(0.015 + 0.16 * soft);
     let wander = ragged * soft * 0.35;
-    let share = bandCover(q.x - len * 0.5, max(len * 0.5 + wander, 0.05), px.x) * bandCover(q.y, max(more.x + wander, 0.05), px.y);
+    let way = kind == PATCH_TRAIL || kind == PATCH_GRAVEL || kind == PATCH_PATH;
+    let widen = select(0.0, min(px.y * ${WAY_WIDEN_SHARE.toFixed(2)}, ${WAY_WIDEN_MAX_M.toFixed(2)}), way);
+    let share = bandCover(q.x - len * 0.5, max(len * 0.5 + wander, 0.05), px.x) * bandCover(q.y, max(more.x + wander + widen, 0.05), px.y);
     let depth = min(more.x - abs(q.y), len * 0.5 - abs(q.x - len * 0.5));
     cover = max(cover, share);
     if (depth > inner) {

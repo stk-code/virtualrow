@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../lib/scenery/groundPatches';
-import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt } from '../lib/renderer/plan/groundPatchGrid';
+import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt, WAY_WIDEN_MAX_M } from '../lib/renderer/plan/groundPatchGrid';
 
 const coordinate = fc.double({ min: -900, max: 900, noNaN: true });
 const step = fc.double({ min: -70, max: 70, noNaN: true });
@@ -63,6 +63,13 @@ describe('groundPatchWgsl', () => {
     const asphalt = /var c = vec3<f32>\(([\d.]+)/.exec(groundPatchWgsl(true));
     expect(Number(path?.[2])).toBeGreaterThan(0.18);
     expect(Number(path?.[2])).toBeGreaterThan(2 * Number(asphalt?.[1]));
+  });
+
+  it('files a way as far past its edge as the shader widens it far off', () => {
+    // Its edge is at z = 10.7; the next cell starts at 12.
+    const near = packGroundPatches([{ kind: 'path', ax: 3, az: 9.7, bx: 9, bz: 9.7, half: 1 }])!;
+    expect(patchesAt(near, 6, 10.7 + WAY_WIDEN_MAX_M - 0.01)).toHaveLength(1);
+    expect(groundPatchWgsl(true)).toContain(`${WAY_WIDEN_MAX_M.toFixed(2)}), way)`);
   });
 
   it('knows every kind by its painting order', () => {
