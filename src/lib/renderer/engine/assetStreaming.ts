@@ -710,16 +710,23 @@ export const createSceneryStreaming = (deps: SceneryStreamingDeps) => {
   const entryById = new Map<string, SceneryStreamEntry>();
   for (const entry of sceneryPlan) entryById.set(entry.id, entry);
   // Where the boat passes closest to each model: the gfx lab frames one there.
-  const focus: Record<string, { progress: number; lateralM: number; x?: number; z?: number; count?: number }> = {};
+  // `front` is the way that instance's street front faces: a kit model's front
+  // is its local -z once upright, so the lab can stand the camera before it.
+  const focus: Record<string, { progress: number; lateralM: number; x?: number; z?: number; count?: number; front?: [number, number] }> = {};
   for (const entry of sceneryPlan) {
     const along = entry.nearestLateralAlongMeters;
     const lateral = entry.nearestLateralMeters;
     if (along === undefined || lateral === undefined || !Number.isFinite(along) || totalDistanceMeters <= 0) continue;
     const at = entry.nearestXZ;
+    const mat = at ? sceneryInstanceMats.get(entry.id)?.find((m) => m[12] === at[0] && m[14] === at[1]) : undefined;
+    const fx = -(mat?.[8] ?? 0);
+    const fz = -(mat?.[10] ?? 0);
+    const fl = Math.hypot(fx, fz);
     focus[entry.id] = {
       progress: Math.min(1, along / totalDistanceMeters),
       lateralM: lateral,
       ...(at ? { x: at[0], z: at[1] } : {}),
+      ...(fl > 1e-6 ? { front: [fx / fl + 0, fz / fl + 0] as [number, number] } : {}),
       count: entry.instanceDistances?.length ?? 0,
     };
   }

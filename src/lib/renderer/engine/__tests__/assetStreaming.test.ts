@@ -178,6 +178,9 @@ describe('HQ rung requests (#870 FR4)', () => {
     expect(focus?.lateralM).toBeCloseTo(15, 3);
     // And how many there are: the lab's variety count.
     expect(focus?.count).toBe(2);
+    // And which way its front faces: a kit model's street front is its local
+    // -z once upright, so an unrotated one faces -z.
+    expect(focus?.front).toEqual([0, -1]);
   });
 });
 

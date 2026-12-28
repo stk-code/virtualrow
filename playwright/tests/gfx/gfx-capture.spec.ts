@@ -89,7 +89,12 @@ const FOCUS = process.env.GFX_FOCUS?.trim() || null;
  * inland, which the rig's views leave at the frame's edge. A fourth value
  * (GFX_AIM=30,5,3,90) walks the eye that many degrees round the model, to
  * face a front that looks along the bank.
+ *
+ * GFX_FRONT=1 (with GFX_AIM): stand before the model's own street front (its
+ * focus spot's `front`) in place of the boat's side; the turn then walks
+ * round from the front. For a building whose front faces away from the water.
  */
+const FRONT = process.env.GFX_FRONT === '1';
 const AIM = (() => {
   const raw = process.env.GFX_AIM?.trim();
   if (!raw) return null;
@@ -101,6 +106,7 @@ interface FocusSpot {
   lateralM: number;
   x?: number;
   z?: number;
+  front?: [number, number];
 }
 /** One spot per route and model: the probe load is as slow as a shot. */
 const focusSpots = new Map<string, FocusSpot>();
@@ -254,7 +260,13 @@ for (const variant of VARIANTS) {
       const canvas = page.locator('.rower3d-canvas-container canvas').first();
       await expect(canvas).toBeVisible({ timeout: 20_000 });
       if (AIM !== null && focusSpot?.x !== undefined && focusSpot.z !== undefined) {
-        const aim = { at: [focusSpot.x, AIM.lookY, focusSpot.z], distanceM: AIM.distanceM, eyeY: AIM.eyeY, turnDeg: AIM.turnDeg };
+        const aim = {
+          at: [focusSpot.x, AIM.lookY, focusSpot.z],
+          distanceM: AIM.distanceM,
+          eyeY: AIM.eyeY,
+          turnDeg: AIM.turnDeg,
+          ...(FRONT && focusSpot.front ? { from: focusSpot.front } : {}),
+        };
         await page.evaluate((a) => {
           (window as unknown as { __ROWER3D_CAMERA_AIM?: unknown }).__ROWER3D_CAMERA_AIM = a;
         }, aim);

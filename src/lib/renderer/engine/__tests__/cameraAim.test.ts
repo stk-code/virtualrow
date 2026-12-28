@@ -73,5 +73,12 @@ describe('aimCamera', () => {
     expect(at(180)).toEqual([-20, 3, 0]);
     expect(readCameraAim(host({ at: [0, 0, 0], distanceM: 5, eyeY: 1, turnDeg: Number.NaN }))).toBeNull();
   });
+
+  it('stands the eye on the side `from` names in place of the boat\'s, to face a model\'s front', () => {
+    const r = rig();
+    aimCamera(r, vec3(100, 0, 0), host({ at: [0, 5, 0], distanceM: 20, eyeY: 3, from: [0, -1] }));
+    expect([...r.position].map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([0, 3, -20]);
+    expect(readCameraAim(host({ at: [0, 0, 0], distanceM: 5, eyeY: 1, from: [Number.NaN, 0] }))).toBeNull();
+  });
 });
 
