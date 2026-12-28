@@ -245,7 +245,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // porch-shutters from low (2026-12-28).
     // timber-trim from medium (2026-12-28).
     // shop-fronts from low (2026-12-28).
-    expect(ready.length).toBe(165);
+    // block-shops from low (2026-12-28).
+    expect(ready.length).toBe(166);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

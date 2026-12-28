@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'block-shops': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some flat seven-storey blocks, plain or with balconies, open shops each side of their entrance',
   },
   'shop-fronts': {

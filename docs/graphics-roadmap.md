@@ -1183,6 +1183,16 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### block-shops (2026-12-28, graduated)
+
+The flat seven-storey block with balcony stacks was Prague's commonest model (24 of 884), the plain
+one close behind, both with the same windows on the ground floor as on every floor above. 40 % of
+those (`scenery/blockShops.ts`) draw `<id>-shop`: the pitched blocks' `_block_shop`, shop windows each
+side of the entrance between pilasters on a stall riser, under a sign band (1,440 and 1,036
+triangles). Prague on today's defaults: 20 so drawn, the commonest model 2.7 % → 2.6 %, 94 → 96
+models, GPU −0.3 %, triangles +0.1 %. Pacing, two rounds: low p99 16.9 ms, high 16.95 ms. **Ready**
+from `low`.
+
 #### shop-fronts (2026-12-28, graduated)
 
 With the homes varied, the small shop's three looks (`shop-variants`) each held about 2.8 % of
