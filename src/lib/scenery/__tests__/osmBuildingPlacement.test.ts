@@ -129,6 +129,22 @@ describe('placeOsmBuildings', () => {
     expect(deckers('continental')).toBe(false);
   });
 
+  it('hangs `courtyard-galleries` on the pitched town houses in central Europe only', () => {
+    const galleries = (on: boolean, climate: 'continental' | 'na-east'): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', roofShape: 'hipped', id: 27000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, courtyardGalleries: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-pavlac-medium')?.instances.length ?? 0;
+    expect(galleries(false, 'continental')).toBe(0);
+    expect(galleries(true, 'continental')).toBeGreaterThan(10);
+    expect(galleries(true, 'na-east')).toBe(0);
+  });
+
   it('hangs `fire-escapes` on the flat blocks in New England only', () => {
     const escapes = (on: boolean, climate: 'continental' | 'na-east'): number =>
       placeOsmBuildings({

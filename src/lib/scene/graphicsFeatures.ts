@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'courtyard-galleries': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some pitched town houses and blocks in central Europe carry an open gallery (pavlač) along their back wall on every upper floor, on iron brackets behind an iron railing',
+  },
   'fire-escapes': {
     minTier: 'low',
     phase: 3,

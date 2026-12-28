@@ -543,6 +543,8 @@ export interface EngineRouteOptions {
   rusticBases?: boolean;
   /** `fire-escapes` — cast-iron fire escapes on New England's flat blocks (`scenery/fireEscapes.ts`). */
   fireEscapes?: boolean;
+  /** `courtyard-galleries` — the pavlač along the back of central Europe's town houses (`scenery/courtyardGalleries.ts`). */
+  courtyardGalleries?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

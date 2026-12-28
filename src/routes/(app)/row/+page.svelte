@@ -380,6 +380,7 @@
     cornerTurrets: graphicsFlags()['corner-turrets'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
+    courtyardGalleries: graphicsFlags()['courtyard-galleries'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],

@@ -1907,3 +1907,30 @@ def d_osm_fire_escape():
         p.append((box(390, 30, 30, (2275, -900, z)), iron))
     return "d-osm", "5200 x 1150 x 20975mm (OSM fire escape)", p
 
+
+# `courtyard-galleries` — the pavlač along the back of the central European town house.
+def _pavlac(length, levels):
+    """Against a wall at y = 0, standing out toward -y (the building's back):
+    at each level a stone walkway 1.3 m deep along the wall on iron
+    brackets, behind an iron railing (a top rail, a post every 2.6 m),
+    and a downpipe from the ground at one end."""
+    iron, stone, p = OSM_IND_ROOF_RIB, OSM_RES_TRIM, []
+    n = max(2, round(length / 2600))
+    for z in levels:
+        p.append((box(length, 1300, 150, (0, -650, z)), stone))                    # walkway
+        p.append((box(length, 50, 50, (0, -1270, z + 1000)), iron))                # top rail
+        for sx in (-1, 1):
+            p.append((box(50, 1300, 50, (sx * (length / 2 - 25), -650, z + 1000)), iron))
+        for i in range(n + 1):
+            x = -length / 2 + 25 + i * (length - 50) / n
+            p.append((box(50, 50, 1000, (x, -1270, z + 500)), iron))               # posts
+            p.append((box(100, 900, 220, (x, -450, z - 185)), iron))               # brackets
+    p.append((box(120, 120, levels[-1] + 1000, (length / 2 - 300, -160, (levels[-1] + 1000) / 2)), iron))   # downpipe
+    return p
+
+def d_osm_pavlac_medium():
+    return "d-osm", "13000 x 1300 x 8650mm (OSM courtyard gallery, three storeys)", _pavlac(13000, (4400, 7600))
+
+def d_osm_pavlac_large():
+    return "d-osm", "17000 x 1300 x 21050mm (OSM courtyard gallery, seven storeys)", _pavlac(17000, [800 + 3200 * i for i in range(1, 7)])
+

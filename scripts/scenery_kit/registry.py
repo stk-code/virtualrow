@@ -623,6 +623,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `courtyard-galleries` — the pavlač along the back of the central European town house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_pavlac_medium,
+    d_osm_pavlac_large,
+)
+MODELS.update({
+    "d-osm-pavlac-medium": d_osm_pavlac_medium,
+    "d-osm-pavlac-large": d_osm_pavlac_large,
+})
+
 # `fire-escapes` — the cast-iron fire escape on the back of the flat block.
 from .tier_d_osm import (  # noqa: E402
     d_osm_fire_escape,

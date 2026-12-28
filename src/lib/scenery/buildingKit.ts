@@ -62,6 +62,7 @@ import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
+import { galleryFor } from './courtyardGalleries';
 import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
@@ -255,6 +256,8 @@ export interface BuildingKitOptions {
   rusticBases?: boolean;
   /** `fire-escapes` — a cast-iron fire escape on the back of some flat seven-storey blocks. */
   fireEscapes?: boolean;
+  /** `courtyard-galleries` — the pavlač along the back of some pitched town houses and blocks. */
+  courtyardGalleries?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -560,6 +563,19 @@ export const buildingSpecToKitInstances = (
             scaleXZ: [1, 1],
             scaleY: esc.scaleY,
           },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
+      // `courtyard-galleries` — along the back wall, stretched with the copy.
+      const copyX = scaleX * (along > 1 ? REPEAT_OVERLAP : 1);
+      const copyZ = scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1);
+      const gal = options.courtyardGalleries === true && r === deep - 1 ? galleryFor(ownVariant, own ?? id, copyX, copyZ, copyY) : null;
+      if (gal) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        roofs.push({
+          assetId: gal.assetId,
+          instance: { position: [cx + gal.across * s, 0, cz + gal.across * c], rotationY, scale: 1, scaleXZ: [gal.scaleX, 1], scaleY: gal.scaleY },
           anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
         });
       }
