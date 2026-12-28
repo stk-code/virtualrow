@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11947160,
+  "totalBytes": 11967568,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -11566,6 +11566,23 @@
         "extentZ": 3.0002,
         "radius": 2,
         "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s15-shrub-border": {
+      "path": "assets/scenery/tier-s/s15-shrub-border.glb",
+      "bytes": 20408,
+      "triangles": 172,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.5028,
+        "maxX": 1.5687,
+        "minZ": -0.4499,
+        "maxZ": 0.4499,
+        "extentX": 3.0715,
+        "extentZ": 0.8999,
+        "radius": 1.5358,
+        "centreX": 0.033,
         "centreZ": 0
       }
     },

@@ -987,6 +987,7 @@ from .tier_s import (  # noqa: E402
     s12_parasol_red,
     s13_parasol_green,
     s14_terrace_deck,
+    s15_shrub_border,
 )
 MODELS.update({
     "s01-car-hatch-silver": s01_hatch_silver,
@@ -1003,4 +1004,5 @@ MODELS.update({
     "s12-parasol-red": s12_parasol_red,
     "s13-parasol-green": s13_parasol_green,
     "s14-terrace-deck": s14_terrace_deck,
+    "s15-shrub-border": s15_shrub_border,
 })

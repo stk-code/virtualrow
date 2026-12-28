@@ -88,7 +88,7 @@ const oneOf = <T>(list: readonly [T, ...T[]], pick: number): T => list[Math.min(
 
 const PROP_MODELS: Readonly<Record<Exclude<GroundProp['what'], 'car' | 'parasol'>, string>> = {
   bench: 'f37-park-bench', lamp: 'f38-lamp-post', bin: 'f39-litter-bin', pole: 'f41-telegraph-pole',
-  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck',
+  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck', shrubs: 's15-shrub-border',
 };
 
 /** The kit model a thing on the plan is drawn from. */
@@ -100,8 +100,8 @@ export const propModel = (p: Pick<GroundProp, 'what' | 'pick'>): string => {
 /** A hedge, fence or wall tile, which gives way where a path or a drive goes through it. */
 export const isGardenBoundary = (id: string): boolean => /^f5[1-4]-garden-/.test(id);
 
-/** Whether a thing on the plan is part of a home's terrace. */
-export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => p.what === 'terrace' || p.what === 'parasol';
+/** Whether a thing on the plan is part of a building's own ground: its terrace, parasols and shrubs. */
+export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => p.what === 'terrace' || p.what === 'parasol' || p.what === 'shrubs';
 
 /** Tall grass, reeds, fern and scrub: what a mown verge does not have. Trees are not among them. */
 export const isTallVerge = (id: string): boolean => /^(e11|f03|f18|f19|f20|f25|f26|f48)-/.test(id);

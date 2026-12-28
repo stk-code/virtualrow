@@ -175,3 +175,15 @@ def s14_terrace_deck():
         p.append((box(4000, 200, 70, (0, s * 1400, 325)), coping))
         p.append((box(200, 2600, 70, (s * 1900, 0, 325)), coping))
     return "s", "4000 x 3000 x 360mm (raised terrace)", p
+
+
+def s15_shrub_border():
+    """A 3 m run of low rounded shrubs, as planted along the foot of a house wall."""
+    greens = ("#3E6B4A", "#2E5A3E", "#5E8A46")
+    p = [(box(3000, 900, 120, (0, 0, 20)), CAR_SILL)]
+    ring = lambda x, y, r, z, turn: cq.Wire.makePolygon([cq.Vector(x + r * math.cos(k * math.pi * 0.4 + turn), y + r * 0.9 * math.sin(k * math.pi * 0.4 + turn), z) for k in range(5)], close=True)
+    for i, (x, y, r, h) in enumerate(((-1180, 20, 380, 720), (-560, -60, 340, 540), (20, 60, 430, 950), (640, -40, 330, 600), (1170, 30, 390, 800))):
+        a, b, c = ring(x, y, r * 0.85, 40, i), ring(x, y, r * 1.05, h * 0.55, i), ring(x, y, r * 0.5, h, i)
+        for lo, hi in ((a, b), (b, c)):
+            p.append((cq.Solid.makeLoft([lo, hi], True), greens[i % 3]))
+    return "s", "3000 x 900 x 950mm (shrub border, tiles)", p

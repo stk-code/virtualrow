@@ -2285,7 +2285,8 @@ the river and the buildings:
   other house blocks (60 m at most); homes without one share a lane laid behind them, which leaves
   inland; a home alone has a gravel drive. About two thirds of the buildings over 260 m² get a car
   park on a free side.
-  Homes have a raised stone terrace to the water, some with a parasol and table, and their
+  Shrub borders run along the walls the river sees, some riverside blocks have a café terrace, homes
+  a raised stone terrace to the water, some with a parasol and table, and their
   `garden-boundaries` hedge or fence turns the corners and leaves a gate.
 - **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
   (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank
@@ -2295,6 +2296,7 @@ the river and the buildings:
 - **field-trails**: a trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
   most often, then verge, meadow, wood), with spurs to anglers' spots; none in towns, by built edges,
   within 24 m of a mapped way or 14 m of a house.
+  Tall planting is left out in stretches of the verge beside a path and before every bench.
 - **way-furniture**: parked cars, benches facing the river, bins, lamps in towns and parks,
   fingerposts where paths meet, road signs, poles along country lanes. Cars, signs and the fingerpost
   are a new kit tier, `tier-s` (`scripts/scenery_kit/tier_s.py`).

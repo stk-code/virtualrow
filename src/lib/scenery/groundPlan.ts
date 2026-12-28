@@ -27,7 +27,7 @@ import type { ScenePoint } from '../adapters/landscapeService';
 import type { WaterfrontKind, WaterfrontLand } from '../utils/waterfronts';
 import { wayPoints, type GroundWay } from '../utils/groundWays';
 import { fitFootprint } from './footprintFit';
-import { boxIndex, boxPatch, linePatches, patchBox, type Box, type GroundPatch, type PatchKind, type Point } from './groundPatches';
+import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type Box, type GroundPatch, type PatchKind, type Point } from './groundPatches';
 import { nearestAlongCourse } from './horizonRelief';
 import { cellHash } from './seededRandom';
 
@@ -40,7 +40,7 @@ export interface GroundHouse extends Box {
 
 /** Something standing on the plan: a model, where, and which way it faces. */
 export interface GroundProp {
-  readonly what: 'car' | 'bench' | 'lamp' | 'bin' | 'fingerpost' | 'sign-limit' | 'sign-parking' | 'pole' | 'terrace' | 'parasol';
+  readonly what: 'car' | 'bench' | 'lamp' | 'bin' | 'fingerpost' | 'sign-limit' | 'sign-parking' | 'pole' | 'terrace' | 'parasol' | 'shrubs';
   readonly x: number;
   readonly z: number;
   /** About +Y; the model's +X maps to (cos yaw, 0, -sin yaw). */
@@ -350,7 +350,9 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
   };
 
   /** A drive from `from` to `to`, with a car on it more often than not. */
+  const doors = new Map<GroundHouse, Point[]>();
   const drive = (h: GroundHouse, from: Point, to: Point, kind: PatchKind, half: number): void => {
+    doors.set(h, [...(doors.get(h) ?? []), from]);
     patches.push(...linePatches(kind, [from, to], half));
     const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
     if (h.use !== 'home' || half < 1.2 || len < 6.5 || roll(h.x, h.z, 31) > 0.62) return;
@@ -456,6 +458,16 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
     }
   }
 
+  if (options.grounds) {
+    // Last, when every drive is laid.
+    for (const h of houses) {
+      const s = shoreOf(h.x, h.z);
+      const { inland } = beside(s.along, s.side, 0);
+      const room = s.fromWater - extentAlong(h, ...inland) - BANK_CLEAR_M;
+      if (room > SHRUB_REACH_M) continue;
+      props.push(...shrubsOf(h, inland, room, doors.get(h) ?? [], roll).filter((p) => !houseIndex.hit(p.x, p.z, 0.3, h) && !segments.hit(p.x, p.z, 1.6) && !lotIndex.hit(p.x, p.z, 0.8)));
+    }
+  }
   for (const lot of lots) {
     patches.push(boxPatch('lot', lot));
     props.push(...parkedCars(lot, roll));
@@ -654,9 +666,9 @@ const grown = (box: Box, by: number): Box => ({ ...box, halfAlong: box.halfAlong
 const standingGround = (h: GroundHouse, inland: Point, room: number, roll: Roll): GroundPatch[] => {
   const give = (want: number): number => Math.max(0.4, Math.min(want, room));
   if (h.use === 'works') return [boxPatch('asphalt', grown(h, give(5)))];
-  if (h.use === 'block') return [boxPatch('paving', grown(h, give(2.6)))];
+  if (h.use === 'block') return [boxPatch('paving', grown(h, give(3.4)))];
   if (h.use === 'other') return [boxPatch('gravel', grown(h, give(2)))];
-  const out: GroundPatch[] = [boxPatch('bed', grown(h, give(1.9))), boxPatch(roll(h.x, h.z, 21) < 0.6 ? 'paving' : 'gravel', grown(h, 0.85))];
+  const out: GroundPatch[] = [boxPatch('bed', grown(h, give(2.4))), boxPatch(roll(h.x, h.z, 21) < 0.6 ? 'paving' : 'gravel', grown(h, Math.min(1.3, give(2.4))))];
   const box = terraceBox(h, inland, room, roll);
   if (box) {
     out.push(boxPatch(roll(h.x, h.z, 25) < 0.75 ? 'paving' : 'gravel', grown(box, 0.35)));
@@ -670,6 +682,9 @@ const standingGround = (h: GroundHouse, inland: Point, room: number, roll: Roll)
   return out;
 };
 
+/** Blocks this near the bank may have a terrace with tables, and this share of them has, metres. */
+const CAFE_REACH_M = 45;
+const CAFE_CHANCE = 0.4;
 /** The room a home needs before the bank for a gate and the path to it, and that path's length, metres. */
 const GATE_ROOM_M = 8;
 const GATE_PATH_M = 7.5;
@@ -678,8 +693,11 @@ type Roll = (x: number, z: number, salt: number) => number;
 
 /** The terrace to sit on, against whichever wall looks most at the water; null without the room. */
 export const terraceBox = (h: GroundHouse, inland: Point, room: number, roll: Roll): Box | null => {
-  const deep = 2.4 + roll(h.x, h.z, 22) * 2.2;
-  if (h.use !== 'home' || room < deep + 1) return null;
+  // A café or a restaurant has a deeper one, at some of the blocks by the water.
+  const cafe = h.use === 'block' && room < CAFE_REACH_M && roll(h.x, h.z, 20) < CAFE_CHANCE;
+  if (h.use !== 'home' && !cafe) return null;
+  const deep = (cafe ? 4.4 : 2.4) + roll(h.x, h.z, 22) * 2.2;
+  if (room < deep + 1) return null;
   const c = Math.cos(h.yaw);
   const s = Math.sin(h.yaw);
   const u = -(inland[0] * c + inland[1] * s);
@@ -706,10 +724,59 @@ const terraceOf = (h: GroundHouse, inland: Point, room: number, roll: Roll): Gro
   const out: GroundProp[] = [];
   const raised = roll(h.x, h.z, 27) < 0.7;
   if (raised) out.push({ what: 'terrace', x: box.x, z: box.z, yaw: -box.yaw, pick: 0, stretch: [box.halfAlong / 2, box.halfAcross / 1.5] });
+  if (h.use === 'block') {
+    // Tables under parasols of one colour, the length of it.
+    const long = box.halfAlong >= box.halfAcross;
+    const run = Math.max(box.halfAlong, box.halfAcross);
+    const n = Math.max(1, Math.min(6, Math.floor((2 * run) / 4.2)));
+    const c = Math.cos(box.yaw);
+    const s = Math.sin(box.yaw);
+    for (let k = 0; k < n; k += 1) {
+      const t = ((k + 0.5) / n) * 2 * run - run;
+      const [u, v] = long ? [t, 0] : [0, t];
+      out.push({ what: 'parasol', x: box.x + c * u - s * v, z: box.z + s * u + c * v, yaw: k, pick: roll(h.x, h.z, 30), lift: raised ? TERRACE_DECK_M : 0 });
+    }
+    return out;
+  }
   if (Math.min(box.halfAlong, box.halfAcross) > 1.4 && roll(h.x, h.z, 28) < 0.45) {
     out.push({ what: 'parasol', x: box.x, z: box.z, yaw: roll(h.x, h.z, 29) * Math.PI, pick: roll(h.x, h.z, 30), lift: raised ? TERRACE_DECK_M : 0 });
   }
   return out;
+};
+
+/** Shrubs are planted at buildings this near the shore, where their foot can be seen, metres. */
+export const SHRUB_REACH_M = 80;
+const SHRUB_TILE_M = 3;
+const SHRUB_OFF_M = 0.62;
+
+/**
+ * Shrub borders along the walls the river sees, with gaps, clear of the
+ * terrace and of `doors`, where a drive or a path leaves the wall.
+ */
+export const shrubsOf = (h: GroundHouse, inland: Point, room: number, doors: readonly Point[], roll: Roll): GroundProp[] => {
+  if (h.use === 'works' || room < 1.5) return [];
+  const terrace = terraceBox(h, inland, room, roll);
+  const c = Math.cos(h.yaw);
+  const s = Math.sin(h.yaw);
+  const walls: readonly { readonly n: Point; readonly off: number; readonly half: number }[] = [
+    { n: [c, s], off: h.halfAlong, half: h.halfAcross },
+    { n: [-c, -s], off: h.halfAlong, half: h.halfAcross },
+    { n: [-s, c], off: h.halfAcross, half: h.halfAlong },
+    { n: [s, -c], off: h.halfAcross, half: h.halfAlong },
+  ];
+  const share = h.use === 'home' ? 0.72 : 0.5;
+  return walls.flatMap(({ n, off, half }): GroundProp[] => {
+    if (n[0] * inland[0] + n[1] * inland[1] > 0.35) return [];
+    const tiles = Math.floor((2 * half) / SHRUB_TILE_M);
+    return Array.from({ length: tiles }, (_, k): GroundProp => {
+      const along = (k + 0.5 - tiles / 2) * SHRUB_TILE_M;
+      const x = h.x + n[0] * (off + SHRUB_OFF_M) - n[1] * along;
+      const z = h.z + n[1] * (off + SHRUB_OFF_M) + n[0] * along;
+      return { what: 'shrubs', x, z, yaw: yawAlong(-n[1], n[0]) + (roll(x, z, 35) < 0.5 ? Math.PI : 0), pick: roll(x, z, 34) };
+    }).filter((p) => p.pick < share
+      && (terrace === null || boxDistance(terrace, p.x, p.z) > 1.4)
+      && doors.every((d) => Math.hypot(d[0] - p.x, d[1] - p.z) > 2.6));
+  });
 };
 
 /** The raised terrace's deck over the ground, metres (`s14-terrace-deck`). */

@@ -141,6 +141,30 @@ describe('house-grounds', () => {
     expect(plan({ houses: homes.map((h) => ({ ...h, z: 28 })) }).props.some((p) => p.what === 'terrace')).toBe(false);
   });
 
+  it('plants shrubs along the walls the river sees, clear of doors and terraces, none behind or at a works', () => {
+    const homes = Array.from({ length: 20 }, (_, i) => home(60 + i * 60, 50));
+    const shrubs = (use: GroundHouse['use']) => plan({ houses: homes.map((h) => ({ ...h, use })) }).props.filter((p) => p.what === 'shrubs');
+    const at0 = shrubs('home');
+    expect(at0.length).toBeGreaterThan(20);
+    for (const p of at0) {
+      const h = homes.find((q) => Math.abs(q.x - p.x) < 10)!;
+      // Against the wall, outside it.
+      expect(boxDistance(h, p.x, p.z)).toBeGreaterThan(0.4);
+      expect(boxDistance(h, p.x, p.z)).toBeLessThan(0.8);
+      expect(p.z).toBeLessThan(h.z + h.halfAcross);
+    }
+    expect(shrubs('works')).toEqual([]);
+  });
+
+  it('sets tables under parasols of one colour before some of the blocks by the water', () => {
+    const blocks = Array.from({ length: 12 }, (_, i) => home(100 + i * 150, 50, { use: 'block', halfAlong: 14, halfAcross: 8 }));
+    const parasols = plan({ houses: blocks }).props.filter((p) => p.what === 'parasol');
+    const cafes = blocks.map((b) => parasols.filter((p) => Math.abs(p.x - b.x) < 20)).filter((c) => c.length > 0);
+    expect(cafes.length).toBeGreaterThan(1);
+    expect(cafes.length).toBeLessThan(10);
+    for (const c of cafes) expect(new Set(c.map((p) => p.pick)).size).toBe(1);
+  });
+
   it('leaves a box where a line from its centre meets the wall', () => {
     expect(wallPoint({ x: 0, z: 0, yaw: 0, halfAlong: 5, halfAcross: 3 }, [0, 1])).toEqual([0, 3]);
   });

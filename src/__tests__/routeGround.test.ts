@@ -56,7 +56,7 @@ describe('placeOsmBuildings', () => {
 
 describe('the street kit (tier-s)', () => {
   it('is served from its own folder and fades out as ground detail does', () => {
-    for (const id of [...CAR_IDS, 's08-fingerpost', 's10-sign-parking']) {
+    for (const id of [...CAR_IDS, 's08-fingerpost', 's10-sign-parking', 's15-shrub-border']) {
       expect(sceneryFolderFor(id)).toBe('tier-s');
       expect(sceneryDrawDistanceFor(id)).toBe(DETAIL_DRAW_METRES);
     }

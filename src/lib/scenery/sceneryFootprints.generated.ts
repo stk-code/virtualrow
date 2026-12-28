@@ -449,6 +449,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   's12-parasol-red': { minX: -1.55, maxX: 1.55, minZ: -1.55, maxZ: 1.55, extentX: 3.1, extentZ: 3.1, radius: 1.55, centreX: 0, centreZ: 0 },
   's13-parasol-green': { minX: -1.55, maxX: 1.55, minZ: -1.55, maxZ: 1.55, extentX: 3.1, extentZ: 3.1, radius: 1.55, centreX: 0, centreZ: 0 },
   's14-terrace-deck': { minX: -2, maxX: 2, minZ: -1.5001, maxZ: 1.5001, extentX: 4, extentZ: 3.0002, radius: 2, centreX: 0, centreZ: 0 },
+  's15-shrub-border': { minX: -1.5028, maxX: 1.5687, minZ: -0.4499, maxZ: 0.4499, extentX: 3.0715, extentZ: 0.8999, radius: 1.5358, centreX: 0.033, centreZ: 0 },
   'scull': { minX: -0.0028, maxX: 0.0028, minZ: -0.004, maxZ: 0.0041, extentX: 0.0055, extentZ: 0.008, radius: 0.004, centreX: 0, centreZ: 0 },
   'scull-female': { minX: -0.0028, maxX: 0.0028, minZ: -0.004, maxZ: 0.0041, extentX: 0.0055, extentZ: 0.008, radius: 0.004, centreX: 0, centreZ: 0 },
   'scull-male': { minX: -0.0028, maxX: 0.0028, minZ: -0.004, maxZ: 0.0041, extentX: 0.0055, extentZ: 0.008, radius: 0.004, centreX: 0, centreZ: 0 },
