@@ -17,6 +17,16 @@ export const BLOCK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residentia
 // pitched block splits about a third each: oriels, shops, plain.
 export const BLOCK_ORIEL_SHARE = 0.33;
 
+/**
+ * The flat block's share. Bays come first in the chain, so at the pitched
+ * blocks' third they took 40 of Prague's 110 flat blocks and left setbacks,
+ * balconies, ribbons and the plain block some 20 each; at a fifth the five
+ * forms come out about even.
+ */
+export const FLAT_ORIEL_SHARE = 0.2;
+
+const shareOf = (assetId: string): number => (assetId === 'd-osm-residential-large' ? FLAT_ORIEL_SHARE : BLOCK_ORIEL_SHARE);
+
 /** The model a building of `id` draws with in place of `assetId`. */
 export const blockOrielId = (assetId: string, id: number): string =>
-  BLOCK_ORIEL_BASES.has(assetId) && (hashBuildingId(id ^ 0x1f6b3c59) % 1000) / 1000 < BLOCK_ORIEL_SHARE ? `${assetId}-oriel` : assetId;
+  BLOCK_ORIEL_BASES.has(assetId) && (hashBuildingId(id ^ 0x1f6b3c59) % 1000) / 1000 < shareOf(assetId) ? `${assetId}-oriel` : assetId;
