@@ -1202,6 +1202,8 @@ Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest st
 Later the same day `storey-fit`'s two-storey gabled block (`-gable-low`) took it too, its upper
 storey framed (`lowVariant`'s chain ends in it): 15 framed houses in Prague 14's chase view
 (8 three-storey, 7 two-storey), GPU −0.1 %, triangles ±0.
+Then the plain hipped blocks (`residential-medium`, `-low`, same window bays) too: 37 framed houses
+in that view, GPU +0.7 %, triangles +0.3 %.
 
 #### industrial-variants (2026-12-28, graduated)
 
