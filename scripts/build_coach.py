@@ -38,7 +38,7 @@ SOLE_Y = ANKLE_Y - .083
 MOUTH = FACE_C + v(0, -.0615, .094)
 # The megaphone's grip, under its body.
 GRIP = v(0, MOUTH[1] - .106, .236)
-# What the unseen half of the crew's kit is called: the coach wears a jacket, trousers and a sun hat.
+# What the unseen half of the crew's kit is called: the coach wears a jacket, trousers and a boonie.
 UNSEEN = ("Arm_Upper_Trim", "Shin_Trim", "Arm_Upper_Wood", "Thigh_Wood", "Shin_Wood", "Arm_Fore_Joint", "Knee_Joint")
 HAIR = {"neutral": "Short", "male": "Short", "female": "Long"}
 
@@ -207,10 +207,14 @@ def coach(style):
             continue
         if name.startswith("Hat_"):
             continue
-        root.add(node.obj, name=name, color=node.color)
+        shape = node.obj
+        if name.startswith("Hair_") and "Brows" not in name:
+            # A ponytail comes out from under the brim, not through it.
+            shape = premesh(shape.cut(box(.4, .4, .3, (0, FACE_C[1] - .003 + .2, FACE_C[2] - .085 - .15))))
+        root.add(shape, name=name, color=node.color)
     # Only the coach has this hat.
-    for shape, nm, colour in zip(fitted_hat("Sun", st), ("Crown", "Brim", "Band_Trim"), (ACCENT, ACCENT, TRIM)):
-        add(root, shape, f"Hat_Sun_{nm}", colour)
+    for shape, nm, colour in zip(fitted_hat("Boonie", st), ("Crown", "Brim", "Belt_Accent", "Patch_Trim"), (WHITE, WHITE, ACCENT, TRIM)):
+        add(root, shape, f"Hat_Boonie_{nm}", colour)
     for name, shape, colour in [*life_jacket(st), *megaphone()]:
         add(root, shape, name, colour)
     return root

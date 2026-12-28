@@ -32,6 +32,11 @@ from pathlib import Path
 import cadquery as cq
 import numpy as np
 
+from OCP.BRep import BRep_Builder
+from OCP.gp import gp_Dir, gp_Pnt
+from OCP.Poly import Poly_Triangle, Poly_Triangulation
+from OCP.TopoDS import TopoDS_Face
+
 import crew_body as cb
 from crew_body import col, ellipsoid, path_loft, premesh, section_loft, sphere, two_bone
 
@@ -200,8 +205,32 @@ def build_hair(style, skull):
     return cb.compound(out)
 
 
+def ring_mesh(p):
+    """A smooth face through closed rings of points, `p[ring][around]`, with exactly these triangles:
+    the kernel's own mesher spends 68,000 on a wavy brim."""
+    m, n, _ = p.shape
+    along = np.gradient(p, axis=0)
+    around = np.roll(p, -1, 1) - np.roll(p, 1, 1)
+    normal = np.cross(along, around)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    mesh = Poly_Triangulation(m * n, 2 * (m - 1) * n, False)
+    mesh.AddNormals()
+    at = lambda i, k: i * n + k % n + 1
+    for i in range(m):
+        for k in range(n):
+            mesh.SetNode(at(i, k), gp_Pnt(*map(float, p[i, k])))
+            mesh.SetNormal(at(i, k), gp_Dir(*map(float, normal[i, k])))
+    quads = [(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)) for i in range(m - 1) for k in range(n)]
+    for q, (a, b, c, d) in enumerate(quads):
+        mesh.SetTriangle(2 * q + 1, Poly_Triangle(a, b, c))
+        mesh.SetTriangle(2 * q + 2, Poly_Triangle(a, c, d))
+    face = TopoDS_Face()
+    BRep_Builder().MakeFace(face, mesh)
+    return cq.Face(face)
+
+
 def fitted_hat(kind, st):
-    """A cap, visor, beanie or (the coach's) sun hat shaped over the figure's own head: high on the forehead, low at the nape."""
+    """A cap, visor, beanie or (the coach's) boonie shaped over the figure's own head: high on the forehead, low at the nape."""
     # Room for the hair, and the top of it.
     c, room, top = FACE_C, .0135, .122
     kx, _, kz = st["head"]
@@ -234,14 +263,43 @@ def fitted_hat(kind, st):
 
     if kind == "Cap":
         return [between(shell(room, top), .046, .004, .3), brim(.046, .050), ellipsoid(.0065, .0045, .0065, c + v(0, top, at(widest)[2]))]
-    if kind == "Sun":
-        # A brim all the way round, sloping down, tilted like the crown's edge: up at the brow.
+    if kind == "Boonie":
+        # A field hat: a boxy crown in two panels, a soft brim all round, a belt sewn down into loops, a patch.
         w, d, z = at(.026)
-        ring = lambda lift, y: [(y0 + y, w + room + lift + q, d + room + lift + q) for y0, q in ((.004, -.004), (-.006, .014), (-.020, .036), (-.034, .054))]
-        disc = lambda rows_: upright([(c[1] + .026 + y, a, b, c[2] + z) for y, a, b in reversed(rows_)])
-        brim_ = disc(ring(.0, 0)).cut(disc(ring(-.0035, -.003)))
-        tilt = lambda q: q.rotate(cq.Vector(0, c[1] + .026, c[2] + z), cq.Vector(1, c[1] + .026, c[2] + z), -11.3)
-        return [between(shell(room, top - .002), .046, .006, .3), tilt(brim_), between(shell(room + .0022, top + .03), .047, .007, .020)]
+        w, d, up = w + room, d + room, .026
+        rise = lambda sin_: .020 * sin_       # worn like the caps: up at the brow
+
+        def turned(profile, wave, n):
+            """A soft ring round the head: `profile` is (out, up) from its base; `wave(angle, out)` moves it (out, up)."""
+            rows_ = []
+            for q, y in profile:
+                row = []
+                for t in np.linspace(0, 2 * math.pi, n, endpoint=False):
+                    dq, dy = wave(t, q)
+                    row.append((math.cos(t) * (w + q + dq), c[1] + up + rise(math.sin(t)) + y + dy, c[2] + z + math.sin(t) * (d + q + dq)))
+                rows_.append(row)
+            return ring_mesh(np.array(rows_))
+
+        # The brim droops at the sides and lifts a little at the brow and nape, unevenly, as cloth does.
+        droop = lambda t, q: (0, max(q, 0) / .058 * (.0055 * math.sin(3 * t + .8) - .0125 * math.cos(2 * t + .25)))
+        brim_ = turned([(-.006, .0045), (.014, 0), (.038, -.010), (.0565, -.0195), (.0585, -.0225), (.0550, -.0235), (.036, -.0135), (.012, -.0040), (-.006, .001)], droop, 40)
+        # Twelve tacks: between them the webbing stands off the crown.
+        loop = lambda t, q: (.0045 * (.5 - .5 * math.cos(12 * t)) if q > 0 else 0, 0)
+        belt = turned([(-.004, .008), (.0030, .008), (.0038, .010), (.0040, .018), (.0038, .027), (.0030, .029), (-.004, .029)], loop, 72)
+
+        def boxy(lift, crown):
+            out = []
+            for y in [*np.linspace(-.060, widest, 6), *(widest + (crown - widest) * np.array([.25, .5, .7, .84, .93, .98, .999]))]:
+                a, b, m = at(min(y, widest))
+                k = (1 - (max(y - widest, 0) / (crown - widest)) ** 3.4) ** (1 / 3.4)
+                out.append((c[1] + y, (a + lift) * k, (b + lift) * k, c[2] + m))
+            return upright(out)
+
+        side = between(boxy(room + .0018, top + .016), .040, .006, .050)
+        crown = cb.compound([between(boxy(room, top + .003), .046, .006, .3), side])
+        slab = cq.Solid.makeBox(.046, .029, .2, cq.Vector(-.023, c[1] + .070, 0)).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 38)
+        patch = boxy(room + .0036, top + .018).intersect(slab.translate(cq.Vector(0, 0, c[2] + z)))
+        return [crown, brim_, belt, patch]
     if kind == "Visor":
         return [between(shell(room - .001, top + .02), .042, .022, .026), brim(.044, .052)]
     return [between(shell(room + .001, top + .012), .050, -.004, .3), between(shell(room + .0065, top + .03), .040, -.014, .034)]

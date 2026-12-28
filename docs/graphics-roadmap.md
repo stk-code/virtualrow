@@ -542,8 +542,9 @@ launch, one GLB per build, and `plan/coachCrew.ts` paints it by the crew's
 slots. The coach takes the player's look and build but is no second rower: the
 kit is turned over (the rower's trousers colour as jacket, the shirt's as
 trousers, collar and chest band; a one-colour kit gives its trim to the
-jacket), the hair is grey, and the sun hat is the coach's alone. The blades'
-colour marks hat, life jacket, megaphone rim, hull stripe and pennant, so blades
+jacket), the hair is grey, and the hat is the coach's alone: a white boonie,
+charcoal where the blades are white. The blades' colour marks the hat's belt,
+life jacket, megaphone rim, hull stripe and pennant, so blades
 that match the rower's hat carry to the launch as well. The hull says "COACH". The
 launch, the coach and the megaphone arm are a mesh each, fetched when a workout
 first brings the launch out. Without `puppet-rower` the kit's launch and coach
