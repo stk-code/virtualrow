@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'courtyard-galleries': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some pitched town houses and blocks in central Europe carry an open gallery (pavlač) along their back wall on every upper floor, on iron brackets behind an iron railing',
   },
   'fire-escapes': {

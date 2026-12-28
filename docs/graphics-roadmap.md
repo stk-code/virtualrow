@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### courtyard-galleries (2026-12-28, graduated)
+
+The Prague counterpart of the fire escape: the courtyard side of Prague's and Vienna's town houses
+is the pavlač, an open gallery along the back on every upper floor. In `continental` climates a
+quarter of the pitched three-storey houses and seven-storey blocks, in any street-front variant, get
+`d-osm-pavlac-medium` or `-large` (`scenery/courtyardGalleries.ts`): a stone walkway 1.3 m deep on
+iron brackets behind an iron railing, a downpipe at one end, against the back wall and stretched
+with the copy along and up. At 40 % Prague's chase view drew 164 (GPU +1.8 %, triangles +6 %);
+at 25 % and brackets under every other post, 100: GPU +0.7 %, triangles +2.8 %. Pacing, flag built
+in: low p99 16.9 ms, stall 20 ms; high first showed one 70 ms frame, two rounds again held p99
+16.95 ms, stall 20 ms. **Ready** from `low`.
+
 #### fire-escapes (2026-12-28, graduated)
 
 What the rower sees of a town is mostly backs and sides, and Boston 61's flat seven-storey brick
