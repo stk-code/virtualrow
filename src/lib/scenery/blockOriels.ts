@@ -13,9 +13,11 @@ import { hashBuildingId } from './buildingPalette';
 export const BLOCK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard', 'd-osm-residential-large']);
 
 /** The share of those that take it. */
-// `variant-balance`: with `house-shops` (0.45 of those left) after it, the
-// pitched block splits about a third each: oriels, shops, plain.
-export const BLOCK_ORIEL_SHARE = 0.33;
+// `variant-balance`: with `house-shops` (0.45 of those left) and
+// `corner-turrets` (0.6 of what remains) after it, the pitched block splits
+// about 25 % oriels, 34 % shops, 25 % turrets, 16 % plain. At a third the
+// oriel block was Prague's commonest model (36 of 87).
+export const BLOCK_ORIEL_SHARE = 0.25;
 
 /**
  * The flat block's share. Bays come first in the chain, so at the pitched

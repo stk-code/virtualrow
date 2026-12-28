@@ -12,8 +12,8 @@ import { hashBuildingId } from './buildingPalette';
 /** The kit models with a `-turret` sibling. */
 export const TURRET_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
 
-/** The share of those still plain that take it. */
-export const TURRET_SHARE = 0.4;
+/** The share of those still plain that take it: 0.6, so oriels, shops and turrets split the block about evenly. */
+export const TURRET_SHARE = 0.6;
 
 /** The model a building of `id` draws with in place of `assetId`. */
 export const turretId = (assetId: string, id: number): string =>

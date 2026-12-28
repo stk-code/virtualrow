@@ -3,6 +3,10 @@ import fc from 'fast-check';
 import { TURRET_BASES, TURRET_SHARE, turretId } from '../cornerTurrets';
 
 describe('corner-turrets', () => {
+  it('crowns 60 % of what the oriels and shops leave, so the pitched block splits about evenly', () => {
+    expect(TURRET_SHARE).toBe(0.6);
+  });
+
   it('raises a turret on about its share of the plain pitched seven-storey blocks', () => {
     expect([...TURRET_BASES].sort()).toEqual(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
     for (const base of TURRET_BASES) {

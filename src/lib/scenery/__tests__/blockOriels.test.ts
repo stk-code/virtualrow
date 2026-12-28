@@ -14,6 +14,10 @@ describe('blockOrielId', () => {
     }
   });
 
+  it('bays a quarter of the pitched blocks, so oriels, shops and turrets split them about evenly', () => {
+    expect(BLOCK_ORIEL_SHARE).toBe(0.25);
+  });
+
   it('bays the flat block only a fifth, so its setbacks, balconies and ribbons keep their turn', () => {
     const ids = Array.from({ length: 4000 }, (_, id) => blockOrielId('d-osm-residential-large', id));
     expect(FLAT_ORIEL_SHARE).toBe(0.2);
