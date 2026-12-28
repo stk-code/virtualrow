@@ -1710,3 +1710,38 @@ def d_osm_residential_medium_gable_low_timber():
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
     return "d-osm", "14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
 
+
+# `triple-deckers` — New England's stacked front porches.
+def _decker_porches(wall, floors, d=10000, pw=7000, pd=1800):
+    """A stack of open porches across the front (+y) of a block `wall`
+    high: a deck at each height in `floors`, a solid rail round it, four
+    posts up to the next deck and a flat porch roof at the eave. White."""
+    out = []
+    y0 = d / 2 + pd / 2
+    tops = list(floors[1:]) + [wall - 550]
+    for z, top in zip(floors, tops):
+        out.append((box(pw, pd, 200, (0, y0, z)), OSM_RES_TRIM))                              # deck
+        out.append((box(pw, 80, 900, (0, d / 2 + pd - 40, z + 550)), OSM_RES_TRIM))           # front rail
+        for sx in (-1, 1):
+            out.append((box(80, pd, 900, (sx * (pw / 2 - 40), y0, z + 550)), OSM_RES_TRIM))  # side rails
+        for x in (-pw / 2 + 100, -pw / 6, pw / 6, pw / 2 - 100):
+            out.append((box(160, 160, top - z, (x, d / 2 + pd - 100, (z + top) / 2)), OSM_RES_TRIM))   # posts
+    out.append((box(pw + 300, pd + 300, 200, (0, y0 + 150, wall - 450)), OSM_RES_TRIM))       # porch roof, under the eave
+    return out
+
+def d_osm_residential_medium_decker():
+    _, _, p = d_osm_residential_medium()
+    return "d-osm", "14000 x 12100 x 13000mm (OSM residential medium, decker)", p + _decker_porches(10000, (600, 3800, 7000))
+
+def d_osm_residential_medium_gable_decker():
+    _, _, p = d_osm_residential_medium_gable()
+    return "d-osm", "14600 x 12400 x 14900mm (OSM residential medium, gable roof, decker)", p + _decker_porches(10000, (600, 3800, 7000))
+
+def d_osm_residential_medium_low_decker():
+    _, _, p = d_osm_residential_medium_low()
+    return "d-osm", "14800 x 12500 x 9950mm (OSM residential medium, two storeys, decker)", p + _decker_porches(6800, (600, 3800))
+
+def d_osm_residential_medium_gable_low_decker():
+    _, _, p = d_osm_residential_medium_gable_low()
+    return "d-osm", "14600 x 12400 x 11700mm (OSM residential medium, gable roof, two storeys, decker)", p + _decker_porches(6800, (600, 3800))
+

@@ -376,6 +376,7 @@
     houseShutters: graphicsFlags()['house-shutters'],
     industrialVariants: graphicsFlags()['industrial-variants'],
     halfTimber: graphicsFlags()['half-timber'],
+    tripleDeckers: graphicsFlags()['triple-deckers'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],

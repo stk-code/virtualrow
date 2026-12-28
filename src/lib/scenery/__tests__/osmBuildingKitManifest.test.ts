@@ -9,6 +9,7 @@ import { HOUSE_SHOP_BASES } from '../houseShops';
 import { HOUSE_SHUTTER_BASES } from '../houseShutters';
 import { INDUSTRIAL_VARIANTS } from '../industrialVariants';
 import { HALF_TIMBER_BASES } from '../halfTimber';
+import { DECKER_BASES } from '../tripleDeckers';
 import { describe, expect, it } from 'vitest';
 import { APRON_ID } from '../townAprons';
 import { ROOF_PLANTS } from '../roofClutter';
@@ -66,7 +67,7 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const lofts = [...COMMERCIAL_LOFT_BASES].map((base) => `${base}-loft`);
     const shops = [...SHOP_VARIANT_BASES].flatMap((base) => SHOP_VARIANTS.map((v) => `${base}-${v}`));
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...ROOF_PLANTS, APRON_ID].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...ROOF_PLANTS, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

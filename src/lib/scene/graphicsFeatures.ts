@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'triple-deckers': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In New England half the plain two- and three-storey blocks become deckers, with a stack of white wooden porches up the front',
+  },
   'half-timber': {
     minTier: 'low',
     phase: 3,

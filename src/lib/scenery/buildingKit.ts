@@ -54,6 +54,7 @@ import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
 import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
+import { deckerId } from './tripleDeckers';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -243,6 +244,8 @@ export interface BuildingKitOptions {
   industrialVariants?: boolean;
   /** `half-timber` — oak-framed upper storeys on some gabled blocks (the caller gates it by climate). */
   halfTimber?: boolean;
+  /** `triple-deckers` — stacked front porches on some blocks (the caller gates it by climate). */
+  tripleDeckers?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -294,6 +297,7 @@ export const buildingSpecToKitInstance = (
     houseShutters: options.houseShutters === true,
     industrialVariants: options.industrialVariants === true,
     halfTimber: options.halfTimber === true,
+    tripleDeckers: options.tripleDeckers === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -364,7 +368,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
   const works = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
   // `half-timber` — some gabled blocks still plain framed in oak.
-  return options.halfTimber === true ? halfTimberId(works, id) : works;
+  const framed = options.halfTimber === true ? halfTimberId(works, id) : works;
+  // `triple-deckers` — some blocks still plain stack porches up the front.
+  return options.tripleDeckers === true ? deckerId(framed, id) : framed;
 };
 
 export const buildingSpecToKitInstances = (
@@ -428,7 +434,9 @@ export const buildingSpecToKitInstances = (
     const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
     const shop = options.houseShops === true ? houseShopId(dormered, vid) : dormered;
     // `half-timber` — the two-storey gabled house framed too (the caller gates it by climate).
-    return options.halfTimber === true ? halfTimberId(shop, vid) : shop;
+    const framed = options.halfTimber === true ? halfTimberId(shop, vid) : shop;
+    // `triple-deckers` — the two-storey blocks as two-deckers too.
+    return options.tripleDeckers === true ? deckerId(framed, vid) : framed;
   };
   const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
   const fitY =

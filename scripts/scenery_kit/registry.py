@@ -623,6 +623,20 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `triple-deckers` — New England's stacked front porches.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_decker,
+    d_osm_residential_medium_gable_decker,
+    d_osm_residential_medium_low_decker,
+    d_osm_residential_medium_gable_low_decker,
+)
+MODELS.update({
+    "d-osm-residential-medium-decker": d_osm_residential_medium_decker,
+    "d-osm-residential-medium-gable-decker": d_osm_residential_medium_gable_decker,
+    "d-osm-residential-medium-low-decker": d_osm_residential_medium_low_decker,
+    "d-osm-residential-medium-gable-low-decker": d_osm_residential_medium_gable_low_decker,
+})
+
 # `half-timber` — the gabled three-storey block framed in oak.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable_timber,
