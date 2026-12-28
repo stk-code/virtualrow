@@ -129,6 +129,22 @@ describe('placeOsmBuildings', () => {
     expect(deckers('continental')).toBe(false);
   });
 
+  it('hangs `fire-escapes` on the flat blocks in New England only', () => {
+    const escapes = (on: boolean, climate: 'continental' | 'na-east'): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 25, tagKind: 'residential', id: 24000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { fireEscapes: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-fire-escape')?.instances.length ?? 0;
+    expect(escapes(false, 'na-east')).toBe(0);
+    expect(escapes(true, 'na-east')).toBeGreaterThan(20);
+    expect(escapes(true, 'continental')).toBe(0);
+  });
+
   it('passes `rusticated-bases` on to the kit in central Europe only', () => {
     const rustic = (on: boolean, climate: 'continental' | 'na-east'): boolean =>
       placeOsmBuildings({

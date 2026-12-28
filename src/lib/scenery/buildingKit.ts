@@ -61,6 +61,7 @@ import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
+import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
 import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
@@ -252,6 +253,8 @@ export interface BuildingKitOptions {
   cornerTurrets?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses. */
   rusticBases?: boolean;
+  /** `fire-escapes` — a cast-iron fire escape on the back of some flat seven-storey blocks. */
+  fireEscapes?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -539,6 +542,23 @@ export const buildingSpecToKitInstances = (
             scale: 1,
             scaleXZ: [1, 1],
             scaleY: 1,
+          },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
+      // `fire-escapes` — on the back wall, where a copy's back is the row's.
+      const esc = options.fireEscapes === true && r === deep - 1 ? fireEscapeFor(ownVariant, own ?? id, halfAlong / along, halfAcross / deep, copyY) : null;
+      if (esc) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        roofs.push({
+          assetId: FIRE_ESCAPE_ID,
+          instance: {
+            position: [cx + esc.along * c + esc.across * s, 0, cz - esc.along * s + esc.across * c],
+            rotationY,
+            scale: 1,
+            scaleXZ: [1, 1],
+            scaleY: esc.scaleY,
           },
           anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
         });

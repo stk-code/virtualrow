@@ -623,6 +623,12 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `fire-escapes` — the cast-iron fire escape on the back of the flat block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_fire_escape,
+)
+MODELS.update({"d-osm-fire-escape": d_osm_fire_escape})
+
 # `rusticated-bases` — the Gründerzeit base on the plain three-storey house.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable_rustic,

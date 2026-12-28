@@ -541,6 +541,8 @@ export interface EngineRouteOptions {
   cornerTurrets?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */
   rusticBases?: boolean;
+  /** `fire-escapes` — cast-iron fire escapes on New England's flat blocks (`scenery/fireEscapes.ts`). */
+  fireEscapes?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'fire-escapes': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some flat seven-storey blocks in New England carry a cast-iron fire escape up their back wall, landings and stairs from the second floor',
+  },
   'rusticated-bases': {
     minTier: 'low',
     phase: 3,

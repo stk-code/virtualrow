@@ -1874,3 +1874,36 @@ def d_osm_residential_medium_mansard_rustic():
     _, _, p = d_osm_residential_medium_mansard()
     return "d-osm", "14200 x 10450 x 14300mm (OSM residential medium, mansard roof, rusticated base)", p + _rustic()
 
+
+# `fire-escapes` — the cast-iron fire escape on the back of the flat block.
+def d_osm_fire_escape():
+    """Against a wall at y = 0, standing out toward -y (the block's back):
+    a landing with a railing at each floor of the seven-storey block from the
+    second up (its floors 3.2 m apart from 0.8 m), a stair flight between
+    each pair, turning back and forth, and a drop ladder from the lowest to
+    the ground. Black iron, in the palette's darkest rib grey."""
+    iron, p = OSM_IND_ROOF_RIB, []
+    levels = [800 + 3200 * i for i in range(1, 7)]
+    for z in levels:
+        p.append((box(5200, 1150, 80, (0, -575, z)), iron))                       # the grating
+        p.append((box(5200, 50, 50, (0, -1125, z + 950)), iron))                  # top rail
+        p.append((box(5200, 30, 30, (0, -1125, z + 480)), iron))                  # mid rail
+        for sx in (-1, 1):
+            p.append((box(50, 1150, 50, (sx * 2575, -575, z + 950)), iron))       # end rails
+        for x in (-2575, 0, 2575):
+            p.append((box(50, 50, 950, (x, -1125, z + 475)), iron))               # posts
+    for i in range(len(levels) - 1):                                             # the flights
+        z0, z1 = levels[i], levels[i + 1]
+        x0, x1 = (-1900, 1500) if i % 2 == 0 else (1900, -1500)
+        run, rise = x1 - x0, z1 - z0
+        length = (run * run + rise * rise) ** 0.5
+        ang = math.degrees(math.atan2(rise, run))
+        flight = (cq.Workplane("XY").box(length, 600, 100).val()
+                  .rotate((0, 0, 0), (0, 1, 0), -ang).translate(((x0 + x1) / 2, -650, (z0 + z1) / 2)))
+        p.append((flight, iron))
+    for x in (2100, 2450):                                                        # drop ladder
+        p.append((box(40, 40, levels[0], (x, -900, levels[0] / 2)), iron))
+    for z in range(300, levels[0], 300):
+        p.append((box(390, 30, 30, (2275, -900, z)), iron))
+    return "d-osm", "5200 x 1150 x 20975mm (OSM fire escape)", p
+

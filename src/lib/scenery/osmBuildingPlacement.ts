@@ -8,6 +8,7 @@
 
 import { HALF_TIMBER_CLIMATES } from './halfTimber';
 import { RUSTIC_CLIMATES } from './rusticBases';
+import { FIRE_ESCAPE_CLIMATES } from './fireEscapes';
 import { DECKER_CLIMATES } from './tripleDeckers';
 import type { ScenePoint } from '../adapters/landscapeService';
 import { ROUTE_SEGMENT_LENGTH_METERS } from '../adapters/routeEnrichmentService';
@@ -49,6 +50,7 @@ export interface OsmBuildingOptions {
   readonly tripleDeckers?: boolean | undefined;
   readonly cornerTurrets?: boolean | undefined;
   readonly rusticBases?: boolean | undefined;
+  readonly fireEscapes?: boolean | undefined;
   readonly blockOriels?: boolean | undefined;
   readonly houseDormers?: boolean | undefined;
   readonly storeyFit?: boolean | undefined;
@@ -115,6 +117,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
     cornerTurrets: options.cornerTurrets === true,
     rusticBases: options.rusticBases === true && RUSTIC_CLIMATES.has(climate),
+    fireEscapes: options.fireEscapes === true && FIRE_ESCAPE_CLIMATES.has(climate),
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,

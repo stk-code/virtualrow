@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11636756,
+  "totalBytes": 11648076,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1461,6 +1461,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-commercial-small.far.glb",
         "bytes": 2360,
         "triangles": 10
+      }
+    },
+    "d-osm-fire-escape": {
+      "path": "assets/scenery/tier-d-osm/d-osm-fire-escape.glb",
+      "bytes": 11320,
+      "triangles": 816,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.6002,
+        "maxX": 2.6002,
+        "minZ": 0.0002,
+        "maxZ": 1.1498,
+        "extentX": 5.2004,
+        "extentZ": 1.1497,
+        "radius": 2.6002,
+        "centreX": 0,
+        "centreZ": 0.575
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-fire-escape.lod0_hq.glb",
+        "bytes": 11320,
+        "triangles": 816
       }
     },
     "d-osm-house-large": {
