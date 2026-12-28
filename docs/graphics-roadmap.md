@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### corner-turrets (2026-12-28, graduated)
+
+The pitched seven-storey block (Prague's and Vienna's perimeter block, among Prague 14's commonest
+families) stood with its corners square, though the Gründerzeit city crowns many of its corner
+houses. 40 % of the plain `residential-large-hip` and `-mansard` blocks now draw `-turret`
+(`scenery/cornerTurrets.ts`, `tier_d_osm.py` `_turret`): an octagonal bay half into the front
+corner from the second floor up 3 m past the eave, a corbel and cornice, an eight-sided spire, a
+pane on each outer face every floor. The turret first stood three-quarters outside the corner and
+read as a detached tower. The LOD1 is authored (`assets-src/scenery/lod1/<id>.glb`, the block's
+plain walls plus the turret without panes), so the turret does not pop at the switch;
+`build-scenery-lod.mjs` bakes its occlusion. 20 turret blocks in Prague 14's chase view; GPU ±0,
+triangles +0.1 %. Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall 20–26 ms (one run). **Ready** from `low`.
+
 #### triple-deckers (2026-12-28, graduated)
 
 Boston's two- and three-storey blocks stood as plain boxes, though New England builds its two- and

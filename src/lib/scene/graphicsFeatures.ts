@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'corner-turrets': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some plain pitched seven-storey blocks crown their front corner with an octagonal turret under a spire, glazed on every floor',
   },
   'triple-deckers': {
