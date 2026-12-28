@@ -1178,8 +1178,12 @@ rustication on the ground floor's piers over a plinth, a lintel band and cornice
 quoins up the upper floors' corners, a pediment over each first-floor window, all within 200 mm of
 the wall so the bounds and labels hold. 22 in Prague's chase view; the commonest model fell to
 3.3 % over 75 models. GPU +0.9 %, triangles +0.5 %. Pacing, flag built in, low and high: p50
-16.7 ms, p99 16.9 ms, longest stall 20–22 ms. **Ready** from `low`. Open: the focus camera did not
-land on a rustic street front in four tries; the kit preview shows the dressing.
+16.7 ms, p99 16.9 ms, longest stall 20–22 ms. **Ready** from `low`. The focus camera first missed the
+street front four times: the focus spot did not say which way a model faces. It now carries the
+nearest instance's `front`, and `GFX_FRONT=1` stands the aimed camera before it; the gabled rustic
+house's front then shows quoins, pediments and banded piers in game. Open: in Prague's narrow
+streets a wider aim stands inside the house opposite, and Boston's bowed flat block has no clear
+in-game view yet.
 
 #### Prague's house and block balance (2026-12-28)
 
