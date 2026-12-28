@@ -2286,7 +2286,7 @@ the river and the buildings:
   inland; a home alone has a gravel drive. About two thirds of the buildings over 260 m² get a car
   park on a free side.
   Shrub borders run along the walls the river sees, some riverside blocks have a café terrace, homes
-  a raised stone terrace to the water, some with a parasol and table, and their
+  a raised stone terrace to the water, planted along its edge, some with a parasol and table, and their
   `garden-boundaries` hedge or fence turns the corners and leaves a gate.
 - **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
   (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank

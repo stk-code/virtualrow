@@ -143,7 +143,7 @@ describe('house-grounds', () => {
 
   it('plants shrubs along the walls the river sees, clear of doors and terraces, none behind or at a works', () => {
     const homes = Array.from({ length: 20 }, (_, i) => home(60 + i * 60, 50));
-    const shrubs = (use: GroundHouse['use']) => plan({ houses: homes.map((h) => ({ ...h, use })) }).props.filter((p) => p.what === 'shrubs');
+    const shrubs = (use: GroundHouse['use']) => plan({ houses: homes.map((h) => ({ ...h, use })) }).props.filter((p) => p.what === 'shrubs' && p.lift === undefined);
     const at0 = shrubs('home');
     expect(at0.length).toBeGreaterThan(20);
     for (const p of at0) {
@@ -154,6 +154,22 @@ describe('house-grounds', () => {
       expect(p.z).toBeLessThan(h.z + h.halfAcross);
     }
     expect(shrubs('works')).toEqual([]);
+  });
+
+  it('plants the river edge of a terrace, on it, with a gap for the steps', () => {
+    const homes = Array.from({ length: 20 }, (_, i) => home(60 + i * 60, 50, { halfAlong: 9 }));
+    const onDeck = plan({ houses: homes }).props.filter((p) => p.what === 'shrubs' && p.lift !== undefined);
+    const planted = homes.filter((h) => onDeck.some((p) => Math.abs(p.x - h.x) < 12));
+    expect(planted.length).toBeGreaterThan(10);
+    for (const h of planted) {
+      const own = onDeck.filter((p) => Math.abs(p.x - h.x) < 12);
+      // Out at the edge, not at the wall, on the river's side.
+      for (const p of own) {
+        expect(boxDistance(h, p.x, p.z)).toBeGreaterThan(1.2);
+        expect(p.z).toBeLessThan(h.z - h.halfAcross);
+      }
+      expect(own.length * 3).toBeLessThanOrEqual(2 * h.halfAlong - 3);
+    }
   });
 
   it('sets tables under parasols of one colour before some of the blocks by the water', () => {

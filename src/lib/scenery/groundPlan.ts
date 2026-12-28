@@ -717,6 +717,31 @@ export const terraceBox = (h: GroundHouse, inland: Point, room: number, roll: Ro
   };
 };
 
+/**
+ * Planting along a terrace's edge to the river, on the deck, one tile left
+ * open for the steps. From the boat a deck is edge-on: a house with only a
+ * deck before it seems to stand on bare lawn.
+ */
+const terraceEdge = (h: GroundHouse, box: Box, lift: number, roll: Roll): GroundProp[] => {
+  const c = Math.cos(box.yaw);
+  const s = Math.sin(box.yaw);
+  const du = (box.x - h.x) * c + (box.z - h.z) * s;
+  const dv = -(box.x - h.x) * s + (box.z - h.z) * c;
+  // Which of the house's walls the terrace lies along: the one it is wholly outside of.
+  const front = Math.abs(dv) > h.halfAcross;
+  const [run, deep] = front ? [box.halfAlong, box.halfAcross] : [box.halfAcross, box.halfAlong];
+  const out = (deep - SHRUB_OFF_M) * Math.sign(front ? dv : du);
+  const tiles = Math.floor((2 * run) / SHRUB_TILE_M);
+  const steps = Math.floor(roll(h.x, h.z, 36) * tiles);
+  return Array.from({ length: tiles }, (_, k) => k).filter((k) => k !== steps).map((k): GroundProp => {
+    const along = (k + 0.5 - tiles / 2) * SHRUB_TILE_M;
+    const [u, v] = front ? [along, out] : [out, along];
+    const x = box.x + c * u - s * v;
+    const z = box.z + s * u + c * v;
+    return { what: 'shrubs', x, z, yaw: (front ? yawAlong(c, s) : yawAlong(-s, c)) + (roll(x, z, 35) < 0.5 ? Math.PI : 0), pick: roll(x, z, 34), lift };
+  });
+};
+
 /** The raised deck of a home's terrace, and the parasol some have on it. */
 const terraceOf = (h: GroundHouse, inland: Point, room: number, roll: Roll): GroundProp[] => {
   const box = terraceBox(h, inland, room, roll);
@@ -724,6 +749,7 @@ const terraceOf = (h: GroundHouse, inland: Point, room: number, roll: Roll): Gro
   const out: GroundProp[] = [];
   const raised = roll(h.x, h.z, 27) < 0.7;
   if (raised) out.push({ what: 'terrace', x: box.x, z: box.z, yaw: -box.yaw, pick: 0, stretch: [box.halfAlong / 2, box.halfAcross / 1.5] });
+  out.push(...terraceEdge(h, box, raised ? TERRACE_DECK_M : 0, roll));
   if (h.use === 'block') {
     // Tables under parasols of one colour, the length of it.
     const long = box.halfAlong >= box.halfAcross;
