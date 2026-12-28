@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'iron-balconies': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
   'stone-trim': {

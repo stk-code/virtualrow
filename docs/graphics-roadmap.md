@@ -1169,6 +1169,20 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### iron-balconies (2026-12-28, graduated)
+
+The pitched seven-storey block split over bays, shops, turrets and plain, the shop front the largest
+share (34 %). Prague's, Vienna's and Paris's period blocks as often carry wrought-iron balconies.
+A quarter of those without bays (`scenery/ironBalconies.ts`, before the shops) draw `<id>-ironwork`:
+a 6 m balcony across the three middle columns of the piano nobile, single 1.6 m ones over the second
+column from each end on the two storeys above and one over the middle on the fourth, each a stone
+slab on two corbels behind an iron railing (top and bottom rail, balusters every half metre). Bays
+25 %, balconies 19 %, shops 25 %, turrets 19 %, plain 12 %. 2,620 / 2,992 triangles near, authored
+LOD1s of 208 / 244 (slabs and the railings' silhouettes). Prague: 28 in the chase view, 82 models
+over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16.95 ms, stall 22 ms;
+high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
+`low`.
+
 #### stone-trim (2026-12-28, graduated)
 
 The glazed bays still read as wall: on a pink Prague block they were pale pink. The regional
