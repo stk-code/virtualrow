@@ -1183,6 +1183,20 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### roof-gardens (2026-12-28, graduated)
+
+With the pitched blocks split five ways, the flat block with its top storey stepped back
+(`block-setbacks`) was Prague's commonest model: 27 of 884, every terrace bare behind its rail.
+45 % of them (`scenery/roofGardens.ts`, straight after the setbacks) draw `<id>-garden`: shrubs in
+concrete planters inside the rail, front and back, standing up to 0.65 m over it so the green reads
+from the street, two potted ones and a timber pergola over the front terrace's left half, posts on
+the rail line, slats back to the top storey's wall. All of it stays below the top storey's roof edge,
+so the stretch to the OSM height leaves the storeys' scale alone. The generic blocks take one leaf
+green (`OSM_PLANT`), their 24th colour. 1,020 triangles, under the LOD1 line. Prague, on today's
+defaults: set-backs 16 plain and 11 planted, the commonest model 3.1 % → 2.9 %, 85 models, GPU
++0.1 %, triangles +0.4 %. Pacing, flag built in, two rounds: low p99 16.9 ms, stall 20 ms; high p99
+16.95 ms, stall 29 ms; no frame over 50 ms. **Ready** from `low`.
+
 #### stone-trim (2026-12-28, graduated)
 
 The glazed bays still read as wall: on a pink Prague block they were pale pink. The regional

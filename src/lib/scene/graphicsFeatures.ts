@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'roof-gardens': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some flat blocks with a set-back top storey plant their terrace: shrubs in planters along the rail, green over it from the street, and a timber pergola over half the front terrace',
   },
   'stone-trim': {

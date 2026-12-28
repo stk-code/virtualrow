@@ -238,7 +238,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // courtyard-galleries from low (standing go-ahead, 2026-12-28).
     // stone-trim from basic (2026-12-28).
     // iron-balconies from low (2026-12-28).
-    expect(ready.length).toBe(158);
+    // roof-gardens from low (2026-12-28).
+    expect(ready.length).toBe(159);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
