@@ -27,6 +27,7 @@ import { CURTAIN_WALL_WGSL } from '../../scenery/curtainWall';
 import { STOREY_BANDS_WGSL } from '../../scenery/storeyBands';
 import { MASONRY_PALETTE_WGSL } from '../../scenery/masonryPalette';
 import { WALL_VARIETY_WGSL } from '../../scenery/wallVariety';
+import { EAVE_SHADOW_WGSL } from '../../scenery/eaveShadow';
 import { WINDOW_DETAIL_WGSL } from '../../scenery/windowDetail';
 import { SEASONAL_GROUND_WGSL, VEGETATION_WGSL } from '../../scenery/vegetationPalette';
 import { BLADE_PATTERN_WGSL } from '../../domain/bladePattern';
@@ -654,6 +655,7 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const ROOF_GARDENS: bool = ${graphics?.['roof-gardens'] === true};\nconst PLANT_G_OVER_R: f32 = 1.5;\nconst PLANT_G_OVER_B: f32 = 2;\n` +
   `const STOREY_BANDS: bool = ${graphics?.['storey-bands'] === true};\n` +
   `const EAVE_CORNICES: bool = ${graphics?.['eave-cornices'] === true};\n` +
+  `const EAVE_SHADOW: bool = ${graphics?.['eave-shadow'] === true};\n` +
   // `timber-trim` — a clapboard wall's cornice and bands in white or cream paint.
   `const TIMBER_TRIM: bool = ${graphics?.['timber-trim'] === true};\nconst TIMBER_CODE: u32 = ${1 + MATERIAL_ATLAS_TILE.timber}u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\n` +
   `const WINDOW_SURROUNDS: bool = ${graphics?.['window-surrounds'] === true && graphics['window-detail'] === true};\n` +
@@ -721,7 +723,7 @@ export const createSceneryMeshPass = async ({
   const module = device.createShaderModule({
     label: 'sceneryMesh',
     // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
-    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
+    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + EAVE_SHADOW_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
   });
   const { pipeline, cutoutPipeline, cardsLitPipeline, translucentPipeline } = await createSceneryMeshPipelines(
     device,

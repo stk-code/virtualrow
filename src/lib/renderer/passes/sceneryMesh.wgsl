@@ -542,7 +542,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // a cornice of the building's stone under the eave with its shadow and,
       // on some, a frieze; string courses on the kit's floor lines and a
       // plinth (none under a shopfront `ground-shops` painted).
-      if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+      if ((EAVE_CORNICES || STOREY_BANDS || EAVE_SHADOW) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
         let mD = in.uv.y * length(instances[in.instance].model[1].xyz);
         let mFp = max(length(dWx), length(dWy));
         // `timber-trim` — on clapboard the cornice and bands are painted
@@ -558,6 +558,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
           var sb = storeyBands(sbY, mD, mFp, bSeed);
           sb.x = select(sb.x, 0.0, sbY < 0.7 && icAffine.w < 0.999);
           albedo = mix(albedo, mStone * 0.9, sb.x * 0.85) * (1.0 - 0.45 * sb.y);
+        }
+        // `eave-shadow` — the shade under the roof's overhang.
+        if (EAVE_SHADOW) {
+          albedo = albedo * (1.0 - eaveShadow(mD));
         }
       }
     }
