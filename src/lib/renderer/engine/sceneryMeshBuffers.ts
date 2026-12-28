@@ -504,7 +504,9 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
     const len = Math.hypot(nx, ny, nz);
     if (len === 0) continue;
     if (Math.abs(ny) > 0.3 * len) {
-      roofs.push(t);
+      // A flat face (a hood's or sill's top or underside, a flat roof) is no
+      // mansard slope: only a sloped face may be a curb.
+      if (Math.abs(ny) < 0.95 * len) roofs.push(t);
       continue;
     }
     const hl = Math.hypot(nx, nz);

@@ -524,6 +524,20 @@ describe('markWallEaves', () => {
     expect(merged.uvs[2 * 3 + 1]).toBeCloseTo(-2.5, 6);
   });
 
+  // A window hood high on the wall: its flat underside touches the wall in
+  // its upper third, but it is no roof, and the eave stays at the top.
+  it('takes no window hood\'s flat underside for a mansard\'s curb', () => {
+    const hood = prim({
+      positions: new Float32Array([1, 4, 0, 2, 4, 0, 2, 4, 0.2, 1, 4, 0.2]),
+      normals: new Float32Array([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0]),
+      indices: new Uint16Array([0, 2, 1, 0, 3, 2]),
+      baseColor: WALL,
+    });
+    const merged = mergeSceneryPrimitives([side, hood, pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3 + 1]).toBeCloseTo(5, 6);
+  });
+
   // A porch roof against the wall halfway up is not the eave.
   it('keeps the eave at the top when a low roof leans on the wall', () => {
     const porch = prim({
