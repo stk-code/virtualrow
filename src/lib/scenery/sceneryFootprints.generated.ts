@@ -131,7 +131,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-medium-decker': { minX: -7.4, maxX: 7.4, minZ: -7.0999, maxZ: 5.3998, extentX: 14.8, extentZ: 12.4996, radius: 7.4, centreX: 0, centreZ: -0.8501 },
   'd-osm-residential-medium-dormers': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-dormers-balconies': { minX: -7.4, maxX: 7.4, minZ: -5.9, maxZ: 5.3998, extentX: 14.8, extentZ: 11.2998, radius: 7.4, centreX: 0, centreZ: -0.2501 },
-  'd-osm-residential-medium-filant': { minX: -7.4, maxX: 7.4, minZ: -5.9, maxZ: 5.3998, extentX: 14.8, extentZ: 11.2998, radius: 7.4, centreX: 0, centreZ: -0.2501 },
+  'd-osm-residential-medium-filant': { minX: -7.4, maxX: 7.4, minZ: -5.8999, maxZ: 5.3998, extentX: 14.8, extentZ: 11.2996, radius: 7.4, centreX: 0, centreZ: -0.2501 },
   'd-osm-residential-medium-flat': { minX: -7.2001, maxX: 7.2001, minZ: -6.2, maxZ: 5.2003, extentX: 14.4003, extentZ: 11.4003, radius: 7.2001, centreX: 0, centreZ: -0.4998 },
   'd-osm-residential-medium-gable': { minX: -7.37, maxX: 7.37, minZ: -5.3001, maxZ: 5.3001, extentX: 14.74, extentZ: 10.6001, radius: 7.37, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-gable-balconies': { minX: -7.37, maxX: 7.37, minZ: -5.9, maxZ: 5.3001, extentX: 14.74, extentZ: 11.2001, radius: 7.37, centreX: 0, centreZ: -0.3 },

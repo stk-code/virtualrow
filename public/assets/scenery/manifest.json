@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12013148,
+  "totalBytes": 12018016,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2626,8 +2626,8 @@
     },
     "d-osm-residential-medium-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.glb",
-      "bytes": 16488,
-      "triangles": 532,
+      "bytes": 18900,
+      "triangles": 772,
       "compressed": true,
       "footprint": {
         "minX": -7.4,
@@ -2642,8 +2642,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.lod0_hq.glb",
-        "bytes": 60652,
-        "triangles": 4360
+        "bytes": 62964,
+        "triangles": 4600
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-balconies.far.glb",
@@ -2702,8 +2702,8 @@
     },
     "d-osm-residential-medium-dormers-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.glb",
-      "bytes": 17564,
-      "triangles": 624,
+      "bytes": 19972,
+      "triangles": 864,
       "compressed": true,
       "footprint": {
         "minX": -7.4,
@@ -2718,8 +2718,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.lod0_hq.glb",
-        "bytes": 63956,
-        "triangles": 4784
+        "bytes": 66300,
+        "triangles": 5024
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-dormers-balconies.far.glb",
@@ -2756,24 +2756,24 @@
     },
     "d-osm-residential-medium-filant": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-filant.glb",
-      "bytes": 21344,
-      "triangles": 868,
+      "bytes": 20572,
+      "triangles": 988,
       "compressed": true,
       "footprint": {
         "minX": -7.4,
         "maxX": 7.4,
-        "minZ": -5.9,
+        "minZ": -5.8999,
         "maxZ": 5.3998,
         "extentX": 14.8,
-        "extentZ": 11.2998,
+        "extentZ": 11.2996,
         "radius": 7.4,
         "centreX": 0,
         "centreZ": -0.2501
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-filant.lod0_hq.glb",
-        "bytes": 67344,
-        "triangles": 4816
+        "bytes": 66596,
+        "triangles": 4936
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-filant.far.glb",
@@ -2810,8 +2810,8 @@
     },
     "d-osm-residential-medium-gable-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-balconies.glb",
-      "bytes": 19456,
-      "triangles": 612,
+      "bytes": 21900,
+      "triangles": 852,
       "compressed": true,
       "footprint": {
         "minX": -7.37,
@@ -2826,8 +2826,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-balconies.lod0_hq.glb",
-        "bytes": 65600,
-        "triangles": 4464
+        "bytes": 68092,
+        "triangles": 4704
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-balconies.far.glb",
@@ -2886,8 +2886,8 @@
     },
     "d-osm-residential-medium-gable-dormers-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.glb",
-      "bytes": 20552,
-      "triangles": 700,
+      "bytes": 22976,
+      "triangles": 940,
       "compressed": true,
       "footprint": {
         "minX": -7.37,
@@ -2902,8 +2902,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.lod0_hq.glb",
-        "bytes": 69172,
-        "triangles": 4888
+        "bytes": 71496,
+        "triangles": 5128
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-dormers-balconies.far.glb",
@@ -2940,8 +2940,8 @@
     },
     "d-osm-residential-medium-gable-filant": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-filant.glb",
-      "bytes": 24484,
-      "triangles": 948,
+      "bytes": 23692,
+      "triangles": 1068,
       "compressed": true,
       "footprint": {
         "minX": -7.37,
@@ -2956,8 +2956,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-filant.lod0_hq.glb",
-        "bytes": 72376,
-        "triangles": 4920
+        "bytes": 71636,
+        "triangles": 5040
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-filant.far.glb",
@@ -2967,8 +2967,8 @@
     },
     "d-osm-residential-medium-gable-low-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-balconies.glb",
-      "bytes": 27036,
-      "triangles": 396,
+      "bytes": 18060,
+      "triangles": 516,
       "compressed": true,
       "footprint": {
         "minX": -7.37,
@@ -2983,8 +2983,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-balconies.lod0_hq.glb",
-        "bytes": 47604,
-        "triangles": 2964
+        "bytes": 48796,
+        "triangles": 3084
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-balconies.far.glb",
@@ -3259,8 +3259,8 @@
     },
     "d-osm-residential-medium-low-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-balconies.glb",
-      "bytes": 20112,
-      "triangles": 316,
+      "bytes": 22948,
+      "triangles": 436,
       "compressed": true,
       "footprint": {
         "minX": -7.4,
@@ -3275,8 +3275,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-balconies.lod0_hq.glb",
-        "bytes": 42860,
-        "triangles": 2860
+        "bytes": 43984,
+        "triangles": 2980
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-balconies.far.glb",
@@ -3421,8 +3421,8 @@
     },
     "d-osm-residential-medium-mansard-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-balconies.glb",
-      "bytes": 22972,
-      "triangles": 928,
+      "bytes": 25436,
+      "triangles": 1168,
       "compressed": true,
       "footprint": {
         "minX": -7.1,
@@ -3437,8 +3437,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-balconies.lod0_hq.glb",
-        "bytes": 75872,
-        "triangles": 5908
+        "bytes": 78324,
+        "triangles": 6148
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-balconies.far.glb",
@@ -3475,8 +3475,8 @@
     },
     "d-osm-residential-medium-mansard-filant": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-filant.glb",
-      "bytes": 27956,
-      "triangles": 1264,
+      "bytes": 27144,
+      "triangles": 1384,
       "compressed": true,
       "footprint": {
         "minX": -7.1,
@@ -3491,8 +3491,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-filant.lod0_hq.glb",
-        "bytes": 82788,
-        "triangles": 6364
+        "bytes": 82032,
+        "triangles": 6484
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-filant.far.glb",
@@ -3502,8 +3502,8 @@
     },
     "d-osm-residential-medium-mansard-low-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-balconies.glb",
-      "bytes": 20316,
-      "triangles": 712,
+      "bytes": 21548,
+      "triangles": 832,
       "compressed": true,
       "footprint": {
         "minX": -7.1,
@@ -3518,8 +3518,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-balconies.lod0_hq.glb",
-        "bytes": 58272,
-        "triangles": 4408
+        "bytes": 59408,
+        "triangles": 4528
       },
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-balconies.far.glb",

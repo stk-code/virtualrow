@@ -18,6 +18,9 @@ const DIRS = ['scenery/tier-d-osm', 'buildings/facades'].map((dir) => path.join(
 /** `OSM_COM_GLAZE` (#2048A8) and `OSM_RES_TRIM` (#F2ECDC) in linear light, as the GLB stores them. */
 const GLAZE = [0.0144, 0.0648, 0.3916];
 const TRIM = [0.8879, 0.8388, 0.7157];
+/** `FRAME_STL` (#5A6068): the closed railing panel the balconies once had, drawn as a blue box in the city's light. */
+const FRAME_STL = [0.1022, 0.117, 0.1413];
+const BALCONIED = /^d-osm-residential-medium.*-(balconies|filant)\.(lod0_hq\.)?glb$/;
 
 type V = [number, number, number];
 type Slab = { y: number; x0: number; x1: number; z0: number; z1: number };
@@ -76,14 +79,28 @@ describe('the balconied blocks\' doors', () => {
     const hanging: string[] = [];
     let checked = 0;
     for (const dir of DIRS) {
-      for (const name of fs.readdirSync(dir).filter((f) => /^d-osm-residential-medium.*-(balconies|filant)\.(lod0_hq\.)?glb$/.test(f))) {
+      for (const name of fs.readdirSync(dir).filter((f) => BALCONIED.test(f))) {
         checked += 1;
         const { glass, slabs, span: scale } = read(await io.read(path.join(dir, name)));
         const under = glass.filter((v) => slabs.some((s) => v[0] > s.x0 && v[0] < s.x1 && v[2] > s.z0 && v[2] < s.z1 && v[1] < s.y - 50 / scale && v[1] > s.y - 600 / scale));
         if (under.length > 0) hanging.push(`${path.basename(dir)}/${name}: ${under.length}`);
       }
     }
-    expect(checked).toBeGreaterThanOrEqual(36);
+    expect(checked).toBeGreaterThanOrEqual(40);
     expect(hanging).toEqual([]);
+  });
+
+  it('stand behind open iron railings, not a closed panel', { timeout: 300_000 }, async () => {
+    await MeshoptDecoder.ready;
+    const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+    const panelled: string[] = [];
+    for (const dir of DIRS) {
+      for (const name of fs.readdirSync(dir).filter((f) => BALCONIED.test(f))) {
+        const doc = await io.read(path.join(dir, name));
+        const panel = doc.getRoot().listMaterials().some((m) => FRAME_STL.every((v, i) => Math.abs(v - (m.getBaseColorFactor()[i] ?? 0)) < 0.01));
+        if (panel) panelled.push(`${path.basename(dir)}/${name}`);
+      }
+    }
+    expect(panelled).toEqual([]);
   });
 });

@@ -1234,9 +1234,15 @@ def _house_balconies(w, d, wall, zs=(5400, 8600)):
             p.append((box(2200, 900, 160, (xo, y0 + 450, floor)), OSM_RES_TRIM))                 # slab
             for bx in (-800, 800):
                 p.append((box(160, 600, 300, (xo + bx, y0 + 300, floor - 230)), OSM_RES_TRIM))   # bracket
-            p.append((box(2200, 50, 900, (xo, y0 + 875, floor + 530)), FRAME_STL))               # railing front
+            # An open iron railing (it was a closed panel, which drew as a blue box):
+            # top and bottom rail, four balusters at the front, a rail down each side.
+            top = floor + 80 + 900
+            p.append((box(2200, 50, 50, (xo, y0 + 875, top)), OSM_IND_ROOF_RIB))
+            p.append((box(2200, 40, 40, (xo, y0 + 875, floor + 180)), OSM_IND_ROOF_RIB))
+            for bx in (-1050, -350, 350, 1050):
+                p.append((box(30, 30, 800, (xo + bx, y0 + 875, floor + 580)), OSM_IND_ROOF_RIB))
             for sx in (-1, 1):
-                p.append((box(50, 850, 900, (xo + sx * 1075, y0 + 450, floor + 530)), FRAME_STL))  # railing side
+                p.append((box(40, 850, 50, (xo + sx * 1075, y0 + 450, top)), OSM_IND_ROOF_RIB))
             # balcony door, from the slab to the window head (it stood 0.45 m below the slab)
             p.append((box(900, 80, z + 700 - floor - 80, (xo, y0 + 20, (z + 700 + floor + 80) / 2)), OSM_COM_GLAZE))
     return p
