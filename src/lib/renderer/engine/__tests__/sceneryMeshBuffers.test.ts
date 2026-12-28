@@ -560,6 +560,21 @@ describe('markWallEaves', () => {
     expect(merged.uvs[8 * 3]).toBe(WALL_EAVE_MARK);
   });
 
+  // The kit's GLBs are in millimetres: the board is told apart there too.
+  it('leaves a shutter unmarked on a model in millimetres', () => {
+    const mm = (q: ReturnType<typeof prim>) => prim({ ...q, positions: q.positions.map((c) => c * 1000) });
+    const shutter = prim({
+      positions: new Float32Array([1000, 1400, 70, 1420, 1400, 70, 1420, 2650, 70, 1000, 2650, 70]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const merged = mergeSceneryPrimitives([mm(side), shutter, mm(pane)]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3]).toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
+  });
+
   it('marks nothing on a model with no glass (a bridge, a bench)', () => {
     const merged = mergeSceneryPrimitives([side, roof]);
     markWallEaves(merged);

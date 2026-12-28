@@ -540,8 +540,10 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   }
   // A small board standing proud of the wall (a shutter, a porch post, a
   // door) is no wall: under 1.2 m wide and 3 m tall, it keeps no bands. A
-  // bay's side, as narrow but storeys tall, does (metres, the mesh's units).
-  const board = (w: Wall): boolean => w.max - w.min < 1.2 && Math.max(w.topMin, w.topMax) - w.low < 3;
+  // bay's side, as narrow but storeys tall, does. The kit is authored in
+  // millimetres (a mesh in metres is never 300 units across).
+  const metre = hi - lo > 300 ? 1000 : 1;
+  const board = (w: Wall): boolean => w.max - w.min < 1.2 * metre && Math.max(w.topMin, w.topMax) - w.low < 3 * metre;
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
     if (!w || board(w)) continue;
