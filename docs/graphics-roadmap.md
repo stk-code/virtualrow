@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Prague's house and block balance (2026-12-28)
+
+After the flat block's bow fronts Prague 14's chase view had them as its commonest model (40 of
+110 flat blocks): bays come first in the chain. Three changes: the flat block takes bays at a fifth
+(`FLAT_ORIEL_SHARE`), so its five forms run 21–27; the hipped three-storey house
+(`d-osm-residential-medium`) joins `ORIEL_BASES` and `CROSS_BASES` (`-oriel`, `-cross`, a
+Zwerchhaus out of the hipped roof's front slope), so its family splits seven ways, 9–26 each; and
+the pitched seven-storey block takes bays at a quarter and turrets at 0.6 of what the shops leave,
+about 25 / 34 / 25 / 16 % oriels, shops, turrets, plain. Prague's commonest model went from 4.3 %
+to 3.5 % (`residential-medium-mansard`), 73 models over 884 buildings; GPU and triangles within
+±1 % at each step.
+
 #### block-oriels on the flat block (2026-12-28)
 
 Boston 61's commonest building was the flat-roofed seven-storey block (`residential-large-setback`
