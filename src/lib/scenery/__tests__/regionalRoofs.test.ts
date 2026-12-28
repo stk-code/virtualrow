@@ -13,7 +13,9 @@ const share = (climate: Parameters<typeof roofFormFor>[0], form: string) =>
 describe('roofFormFor', () => {
   it('follows each climate\'s weights', () => {
     expect(share('mediterranean', 'low')).toBeCloseTo(6 / 8, 1);
-    expect(share('continental', 'steep')).toBeCloseTo(4 / 9, 1);
+    // Central Europe: gables and hips first, the mansard (steep) a third at most.
+    expect(share('continental', 'steep')).toBeCloseTo(3 / 10, 1);
+    expect(share('continental', 'gable')).toBeCloseTo(4 / 10, 1);
     expect(share('australia', 'hip')).toBeCloseTo(5 / 11, 1);
     expect(share('mediterranean', 'gambrel')).toBe(0);
     expect(share('australia', 'veranda')).toBeCloseTo(4 / 11, 1);

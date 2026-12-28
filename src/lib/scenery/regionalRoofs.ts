@@ -88,7 +88,9 @@ type Weights = Readonly<Partial<Record<RoofForm, number>>>;
 /** Each climate's roof forms, by weight. */
 export const REGIONAL_ROOF_WEIGHTS: Readonly<Record<TreeClimate, Weights>> = {
   oceanic: { gable: 5, hip: 2, steep: 1, gambrel: 1 },
-  continental: { steep: 4, gable: 3, hip: 2 },
+  // Gables and hips first: with the steep form (the blocks' mansard) on top,
+  // Prague's three-storey homes were mansards nearly one in two.
+  continental: { gable: 4, hip: 3, steep: 3 },
   boreal: { gable: 4, steep: 3, gambrel: 1 },
   mediterranean: { low: 6, hip: 2 },
   'na-east': { gable: 4, gambrel: 2, hip: 2, steep: 1 },
