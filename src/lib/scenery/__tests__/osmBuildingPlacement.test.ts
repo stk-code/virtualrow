@@ -55,6 +55,12 @@ describe('placeOsmBuildings', () => {
     expect(shopIds({})).toEqual(new Set(['d-osm-commercial-small']));
   });
 
+  it('puts a shop in some plain gabled blocks with `house-shops`, never in a balconied one', () => {
+    expect(ids({ regionalRoofs: true, houseShops: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-shop']));
+    const all = ids({ regionalRoofs: true, houseBalconies: true, houseShops: true });
+    expect([...all].some((id) => id.includes('balconies-shop'))).toBe(false);
+  });
+
   it('gives some small homes a porch with `house-porches`', () => {
     const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
     const homeIds = (options: OsmBuildingOptions): string[] =>

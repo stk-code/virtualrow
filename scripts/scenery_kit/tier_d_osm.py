@@ -1497,3 +1497,29 @@ def d_osm_commercial_large_masonry():  # 25 x 18 x 28
 
 d_osm_commercial_large_masonry = _with_facades(d_osm_commercial_large_masonry,
     facade_windows(25000, 18000, [1800 + i * 3200 + 300 for i in range(1, 8)], 1300, 2000, 2500, faces="s"))
+
+
+# `house-shops` — the three-storey block with a shop on its ground floor.
+def _house_shop():
+    """A shopfront each side of the door, over the ground-floor windows, on a
+    stall riser, and a sign band across the front above them."""
+    p = []
+    for xo in (-3500, 3500):
+        p.append((box(4600, 60, 2600, (xo, 5110, 1650)), OSM_COM_GLAZE))           # shop window
+        p.append((box(4800, 160, 350, (xo, 5110, 175)), OSM_COM_FASCIA))           # stall riser
+        for mx in (-2350, 2350):
+            p.append((box(150, 180, 2950, (xo + mx, 5120, 1475)), OSM_COM_FASCIA)) # pilaster
+    p.append((box(14200, 300, 600, (0, 5160, 3250)), OSM_COM_FASCIA))              # sign band
+    return p
+
+def d_osm_residential_medium_shop():
+    _, _, p = d_osm_residential_medium()
+    return "d-osm", "14000 x 10320 x 13000mm (OSM residential medium, shop)", p + _house_shop()
+
+def d_osm_residential_medium_gable_shop():
+    _, _, p = d_osm_residential_medium_gable()
+    return "d-osm", "14600 x 10600 x 14900mm (OSM residential medium, gable roof, shop)", p + _house_shop()
+
+def d_osm_residential_medium_mansard_shop():
+    _, _, p = d_osm_residential_medium_mansard()
+    return "d-osm", "14200 x 10450 x 14300mm (OSM residential medium, mansard roof, shop)", p + _house_shop()

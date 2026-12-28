@@ -611,6 +611,18 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `house-shops` — the three-storey block with a shop on its ground floor.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_shop,
+    d_osm_residential_medium_gable_shop,
+    d_osm_residential_medium_mansard_shop,
+)
+MODELS.update({
+    "d-osm-residential-medium-shop": d_osm_residential_medium_shop,
+    "d-osm-residential-medium-gable-shop": d_osm_residential_medium_gable_shop,
+    "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
+})
+
 # `masonry-commercial` — the eight-storey commercial block in masonry too.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_large_masonry,

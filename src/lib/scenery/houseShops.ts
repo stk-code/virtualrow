@@ -1,0 +1,24 @@
+/**
+ * `house-shops` (docs/graphics-roadmap.md) — the three-storey block is the
+ * commonest building of a European town, and in its streets many keep a
+ * shop on the ground floor. A share of the hip, gable and mansard blocks
+ * still plain (no bay windows, cross-gable, balconies or dormers) now draw
+ * `<id>-shop` (scripts/scenery_kit/tier_d_osm.py): a shopfront each side of
+ * the door on a stall riser between pilasters, and a sign band across the
+ * front. A building, or a repeated row's copy, picks by its id hash. Pure.
+ */
+import { hashBuildingId } from './buildingPalette';
+
+/** The kit models with a `-shop` sibling. */
+export const HOUSE_SHOP_BASES: ReadonlySet<string> = new Set([
+  'd-osm-residential-medium',
+  'd-osm-residential-medium-gable',
+  'd-osm-residential-medium-mansard',
+]);
+
+/** The share of those that take it. */
+export const HOUSE_SHOP_SHARE = 0.35;
+
+/** The model a building of `id` draws with in place of `assetId`. */
+export const houseShopId = (assetId: string, id: number): string =>
+  HOUSE_SHOP_BASES.has(assetId) && (hashBuildingId(id ^ 0x6c3e9b41) % 1000) / 1000 < HOUSE_SHOP_SHARE ? `${assetId}-shop` : assetId;

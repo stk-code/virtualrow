@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'house-shops': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'About a third of the plain three-storey blocks keep a shop on the ground floor: shop windows each side of the door between pilasters, a stall riser and a sign band',
+  },
   'house-porches': {
     minTier: 'low',
     phase: 3,

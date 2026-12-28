@@ -372,6 +372,7 @@
     shopVariants: graphicsFlags()['shop-variants'],
     commercialLofts: graphicsFlags()['commercial-lofts'],
     housePorches: graphicsFlags()['house-porches'],
+    houseShops: graphicsFlags()['house-shops'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],

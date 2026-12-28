@@ -50,6 +50,7 @@ import { houseBalconyId } from './houseBalconies';
 import { shopVariantId } from './shopVariants';
 import { commercialLoftId } from './commercialLofts';
 import { housePorchId } from './housePorches';
+import { houseShopId } from './houseShops';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -231,6 +232,8 @@ export interface BuildingKitOptions {
   commercialLofts?: boolean;
   /** `house-porches` — some small homes with a gabled entrance portico. */
   housePorches?: boolean;
+  /** `house-shops` — some plain three-storey blocks with a shop on the ground floor. */
+  houseShops?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -278,6 +281,7 @@ export const buildingSpecToKitInstance = (
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
+    houseShops: options.houseShops === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -326,7 +330,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `block-oriels` — some pitched seven-storey blocks take bay windows.
   const blockOriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
   // `house-dormers` — some hip or gable houses still plain take dormers.
-  const oriel = options.houseDormers === true ? houseDormerId(blockOriel, id) : blockOriel;
+  const dormer = options.houseDormers === true ? houseDormerId(blockOriel, id) : blockOriel;
+  // `house-shops` — some of those still plain keep a shop on the ground floor.
+  const oriel = options.houseShops === true ? houseShopId(dormer, id) : dormer;
   // `masonry-commercial` — half the commercial blocks in masonry.
   const mason = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
   // `commercial-lofts` — half of those still glass-band as brick lofts.
