@@ -328,6 +328,13 @@ describe('route enrichment helpers', () => {
     expect(query).toContain('way["bridge"]');
   });
 
+  it('asks for the streets, tracks and car parks by the bank, for the ground round the houses', () => {
+    const query = buildOverpassSceneryQuery(routeFixture.coordinates);
+
+    expect(query).toMatch(/way\["highway"~"\^\([^"]*residential[^"]*track[^"]*\)\$"\]\(around:/);
+    expect(query).toContain('way["amenity"="parking"](around:');
+  });
+
   it('asks for the roads and railways joined to each bridge deck, for its approach ramps (#1323)', () => {
     const query = buildOverpassQuery(routeFixture.coordinates);
 

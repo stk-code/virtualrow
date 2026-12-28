@@ -702,7 +702,6 @@ export const buildOverpassSceneryQuery = (coordinates: Coordinate[]) => {
   way(bn.bridgeNodes)["railway"];
   // Towpaths beside the route, for the bank-side figures (#1146 FR3).
   way["highway"~"^(footway|path|cycleway)$"](${towpathCorridor});
-  // The streets, tracks and car parks behind the bank, for the ground round the houses.
   way["highway"~"^(residential|service|living_street|unclassified|track|pedestrian|steps|tertiary|secondary|primary)$"](${towpathCorridor});
   way["amenity"="parking"](${towpathCorridor});
   // Rowing clubs by the water, named on the ride and alive at the start (#1146 FR6, FR7).
