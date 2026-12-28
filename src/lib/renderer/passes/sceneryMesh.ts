@@ -15,6 +15,19 @@ import sceneryMeshWgsl from './sceneryMesh.wgsl?raw';
 import { KIT_MATERIAL_WGSL } from '../../scenery/buildingMaterials';
 import { REGIONAL_MULTIPLIER_WGSL } from '../../scenery/regionalBuildings';
 import { KIT_WEATHERING_WGSL } from '../../scenery/kitWeathering';
+import { INDUSTRIAL_CLADDING_WGSL } from '../../scenery/industrialCladding';
+import { TERRACE_UNITS_WGSL } from '../../scenery/terraceUnits';
+import { WINDOW_SURROUNDS_WGSL } from '../../scenery/windowSurrounds';
+import { EAVE_CORNICE_WGSL } from '../../scenery/eaveCornice';
+import { GROUND_SHOPS_WGSL } from '../../scenery/groundShops';
+import { FLAT_ROOFS_WGSL, FLAT_ROOF_MIN_NY } from '../../scenery/flatRoofs';
+import { WINDOW_CURTAINS_WGSL } from '../../scenery/windowCurtains';
+import { STREET_DOORS_WGSL } from '../../scenery/streetDoors';
+import { CURTAIN_WALL_WGSL } from '../../scenery/curtainWall';
+import { STOREY_BANDS_WGSL } from '../../scenery/storeyBands';
+import { MASONRY_PALETTE_WGSL } from '../../scenery/masonryPalette';
+import { WALL_VARIETY_WGSL } from '../../scenery/wallVariety';
+import { WINDOW_DETAIL_WGSL } from '../../scenery/windowDetail';
 import { SEASONAL_GROUND_WGSL, VEGETATION_WGSL } from '../../scenery/vegetationPalette';
 import { BLADE_PATTERN_WGSL } from '../../domain/bladePattern';
 import type { ShadowResources } from './bank';
@@ -38,6 +51,7 @@ import { cardAlphaToCoverage, createSceneryMeshPipelines } from './sceneryMeshPi
 
 export { cardsDepthPrepass } from './sceneryMeshPipelines';
 import { sceneMultisample } from '../engine/msaa';
+import { WALL_EAVE_MARK } from '../engine/sceneryMeshBuffers';
 
 /**
  * #1146 FR1 — bytes of a mesh's uniform at group 1 binding 2: the #726
@@ -614,7 +628,36 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `taa` — the fade dither moves with the jitter (`ditherNoise`).
   `const TEMPORAL_DITHER: bool = ${graphics?.taa === true};\n` +
   `const GLASS_VARIETY: bool = ${graphics?.['glass-variety'] === true};\n` +
+  // `window-detail` — frames, glazing bars and the room behind each pane.
+  `const WINDOW_DETAIL: bool = ${graphics?.['window-detail'] === true};\n` +
   `const KIT_WEATHERING: bool = ${graphics?.['kit-weathering'] === true};\n` +
+  // `wall-variety` — each building its own shade, plinth, courses and grime.
+  `const WALL_VARIETY: bool = ${graphics?.['wall-variety'] === true};\n` +
+  // `industrial-cladding` — bays, ribbed panels, clerestory and doors on a works' walls.
+  `const INDUSTRIAL_CLADDING: bool = ${graphics?.['industrial-cladding'] === true};\n` +
+  // `terrace-units` — each house of a terrace its own seed.
+  `const TERRACE_UNITS: bool = ${graphics?.['terrace-units'] === true};\n` +
+  // `window-surrounds` — stone sills, lintels, architraves round historic windows.
+  // `eave-cornices` — a cornice, its shadow and a frieze under a building's eaves.
+  // `ground-shops` — a shop storey (pilasters, shopfronts, doors, fascias) on town buildings.
+  `const GROUND_SHOPS: bool = ${graphics?.['ground-shops'] === true};\n` +
+  // `storey-bands` — string courses on the floor lines and a plinth.
+  // `masonry-palette` — another colour of the wall's material for a share of buildings.
+  `const MASONRY_PALETTE: bool = ${graphics?.['masonry-palette'] === true};\n` +
+  // `glass-occlusion` — level reflections see the street, not open sky.
+  `const GLASS_OCCLUSION: bool = ${graphics?.['glass-occlusion'] === true};\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\n` +
+  // `shop-glass` — shopfronts reflect the sky over a lit interior.
+  `const FLAT_ROOFS: bool = ${graphics?.['flat-roofs'] === true};\nconst FLAT_ROOF_MIN_NY: f32 = ${FLAT_ROOF_MIN_NY};\nconst WINDOW_CURTAINS: bool = ${graphics?.['window-curtains'] === true};\nconst BRICK_TONES: bool = ${graphics?.['brick-tones'] === true};\nconst STREET_DOORS: bool = ${graphics?.['street-doors'] === true};\nconst CURTAIN_WALL: bool = ${graphics?.['curtain-wall'] === true};\n` +
+  `const SURROUND_FIT: bool = ${graphics?.['surround-fit'] === true};\n` +
+  `const SHOP_FIT: bool = ${graphics?.['shop-fit'] === true};\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\n` +
+  `const SHOP_GLASS: bool = ${graphics?.['shop-glass'] === true};\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\n` +
+  // `wall-bounce` — street and facade bounce light on a kit wall in shade.
+  `const WALL_BOUNCE: bool = ${graphics?.['wall-bounce'] === true};\nconst WALL_BOUNCE_K: f32 = 0.24;\n` +
+  // `roof-palette` — another tile or slate for a share of roofs.
+  `const ROOF_PALETTE: bool = ${graphics?.['roof-palette'] === true};\n` +
+  `const STOREY_BANDS: bool = ${graphics?.['storey-bands'] === true};\n` +
+  `const EAVE_CORNICES: bool = ${graphics?.['eave-cornices'] === true};\n` +
+  `const WINDOW_SURROUNDS: bool = ${graphics?.['window-surrounds'] === true && graphics['window-detail'] === true};\n` +
   `const GROUND_CLIMATE: bool = ${graphics?.['ground-climate'] === true};\n` +
   // `canopy-depth` — leaves square their baked AO: the crown's shell stays lit, its inside goes into shade.
   `const CANOPY_DEPTH: bool = ${graphics?.['canopy-depth'] === true};\n` +
@@ -684,7 +727,7 @@ export const createSceneryMeshPass = async ({
   const module = device.createShaderModule({
     label: 'sceneryMesh',
     // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
-    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + KIT_GRASS_WGSL + grassHueWgsl(graphics?.['grass-hue'] === true) + sceneryMeshWgsl,
+    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + grassHueWgsl(graphics?.['grass-hue'] === true) + sceneryMeshWgsl,
   });
   const { pipeline, cutoutPipeline, cardsLitPipeline, translucentPipeline } = await createSceneryMeshPipelines(
     device,

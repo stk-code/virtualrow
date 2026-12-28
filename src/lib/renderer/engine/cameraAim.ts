@@ -8,7 +8,13 @@
 //   window.__ROWER3D_CAMERA_AIM = { at: [x, y, z], distanceM: 150, eyeY: 2 }
 //
 // and the camera stands `distanceM` from `at`, on the boat's side of it, at
-// height `eyeY`, looking at `at`. Never read without `testSeamsEnabled`.
+// height `eyeY`, looking at `at`; a negative `distanceM` stands as far on
+// the other side (a building's street front). An optional `turnDeg` walks the
+// eye round the model by that angle, from +x toward +z, keeping its distance:
+// a front that faces neither the boat nor away from it. An optional `from`,
+// a unit direction in x-z (a focus spot's `front`), names the side to stand
+// on in place of the boat's: the model's own street front. Never read without
+// `testSeamsEnabled`.
 // ============================================================================
 
 import { testSeamsEnabled } from '../../deployEnv';
@@ -18,6 +24,10 @@ export interface CameraAim {
   at: [number, number, number];
   distanceM: number;
   eyeY: number;
+  /** Degrees to walk the eye round the model from the boat's side (+x toward +z); 0 when unset. */
+  turnDeg?: number;
+  /** The x-z direction from `at` to stand along in place of the boat's side. */
+  from?: [number, number];
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -28,10 +38,26 @@ export const readCameraAim = (host: unknown): CameraAim | null => {
   const raw: unknown = host.__ROWER3D_CAMERA_AIM;
   if (typeof raw !== 'object' || raw === null || !('at' in raw) || !('distanceM' in raw) || !('eyeY' in raw)) return null;
   const { at, distanceM, eyeY } = raw;
+  const turnDeg: unknown = 'turnDeg' in raw ? raw.turnDeg : undefined;
+  const from: unknown = 'from' in raw ? raw.from : undefined;
   if (!Array.isArray(at) || at.length !== 3) return null;
   const [x, y, z]: unknown[] = at;
-  if (!finite(x) || !finite(y) || !finite(z) || !finite(distanceM) || !(distanceM > 0) || !finite(eyeY)) return null;
-  return { at: [x, y, z], distanceM, eyeY };
+  if (!finite(x) || !finite(y) || !finite(z) || !finite(distanceM) || distanceM === 0 || !finite(eyeY)) return null;
+  if (turnDeg !== undefined && !finite(turnDeg)) return null;
+  let side: [number, number] | undefined;
+  if (from !== undefined) {
+    if (!Array.isArray(from) || from.length !== 2) return null;
+    const [fx, fz]: unknown[] = from;
+    if (!finite(fx) || !finite(fz) || Math.hypot(fx, fz) < 1e-6) return null;
+    side = [fx, fz];
+  }
+  return {
+    at: [x, y, z],
+    distanceM,
+    eyeY,
+    ...(turnDeg === undefined ? {} : { turnDeg }),
+    ...(side === undefined ? {} : { from: side }),
+  };
 };
 
 /** Re-aim the applied camera at the lab's target, when one is set. */
@@ -43,8 +69,8 @@ export const aimCamera = (
   const aim = readCameraAim(host);
   if (aim === null) return;
   const [x, y, z] = aim.at;
-  let dx = boat[0]! - x;
-  let dz = boat[2]! - z;
+  let dx = aim.from ? aim.from[0] : boat[0]! - x;
+  let dz = aim.from ? aim.from[1] : boat[2]! - z;
   const d = Math.hypot(dx, dz);
   if (d > 1e-6) {
     dx /= d;
@@ -52,6 +78,12 @@ export const aimCamera = (
   } else {
     dx = 1;
     dz = 0;
+  }
+  if (aim.turnDeg !== undefined && aim.turnDeg !== 0) {
+    const t = (aim.turnDeg * Math.PI) / 180;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
   }
   applied.position[0] = x + dx * aim.distanceM;
   applied.position[1] = aim.eyeY;

@@ -29,6 +29,53 @@ const VARIANTS: Readonly<Record<string, Readonly<Partial<Record<RoofForm, string
   'd-osm-house-small': HOME_VARIANTS,
   'd-osm-residential-small': HOME_VARIANTS,
   'd-osm-residential-medium': { gable: 'gable', low: 'flat', steep: 'mansard', gambrel: 'mansard' },
+  // The seven-storey block: a hip with dormers, or a mansard with lucarnes;
+  // its base is the flat roof behind a parapet (`largeBlockForm` decides).
+  'd-osm-residential-large': { gable: 'hip', hip: 'hip', veranda: 'hip', steep: 'mansard', gambrel: 'mansard' },
+};
+
+/** The kit's seven-storey residential block. */
+export const LARGE_BLOCK = 'd-osm-residential-large';
+
+/**
+ * Where the seven-storey block takes a pitched roof: the perimeter blocks of
+ * north and central European cities (Hamburg, Prague, Vienna) stand under
+ * hips and mansards, but a share of them are post-war slabs, and North
+ * America's, the south's and Asia's large blocks are flat. A tower over
+ * `maxHeightM` keeps its flat roof everywhere.
+ */
+export const LARGE_BLOCK_PITCHED = {
+  climates: new Set<TreeClimate>(['oceanic', 'continental', 'boreal']),
+  share: 0.6,
+  maxHeightM: 32,
+} as const;
+
+/** OSM `roof:shape` values that name a pitched roof. */
+const PITCHED_SHAPES = new Set(['gabled', 'hipped', 'half_hipped', 'pyramidal', 'gambrel', 'mansard']);
+
+/**
+ * The roof form the seven-storey block wears, or null for its flat roof.
+ * `form` is the region's pick (`roofFormFor`); a tag wins either way; a row
+ * of the block (`inRow`) takes the mansard, whose slopes read as one roof,
+ * where hips side by side would make a sawtooth.
+ */
+export const largeBlockForm = (
+  climate: TreeClimate,
+  form: RoofForm,
+  id: number,
+  roofShape: string | undefined,
+  heightM: number,
+  inRow: boolean,
+): RoofForm | null => {
+  const shape = roofShape?.toLowerCase();
+  if (shape === 'flat') return null;
+  const tagged = shape !== undefined && PITCHED_SHAPES.has(shape);
+  if (!tagged) {
+    if (!LARGE_BLOCK_PITCHED.climates.has(climate) || heightM > LARGE_BLOCK_PITCHED.maxHeightM) return null;
+    if ((hashBuildingId(id ^ 0x2c1b3a95) % 1000) / 1000 >= LARGE_BLOCK_PITCHED.share) return null;
+  }
+  if (inRow) return 'steep';
+  return VARIANTS[LARGE_BLOCK]?.[form] ? form : 'hip';
 };
 
 /** The kit models that have roof variants. */
@@ -41,7 +88,9 @@ type Weights = Readonly<Partial<Record<RoofForm, number>>>;
 /** Each climate's roof forms, by weight. */
 export const REGIONAL_ROOF_WEIGHTS: Readonly<Record<TreeClimate, Weights>> = {
   oceanic: { gable: 5, hip: 2, steep: 1, gambrel: 1 },
-  continental: { steep: 4, gable: 3, hip: 2 },
+  // Gables and hips first: with the steep form (the blocks' mansard) on top,
+  // Prague's three-storey homes were mansards nearly one in two.
+  continental: { gable: 4, hip: 3, steep: 3 },
   boreal: { gable: 4, steep: 3, gambrel: 1 },
   mediterranean: { low: 6, hip: 2 },
   'na-east': { gable: 4, gambrel: 2, hip: 2, steep: 1 },

@@ -989,6 +989,1119 @@ town as peaks. They now keep the kit's envelope (`f46` 250 × 27 m, `f10`
 `src/__tests__/ridgeBuildEnvelope.test.ts`: no rung taller than its kit
 model, none under 90 % of its width. GPU unchanged.
 
+#### `window-detail` (2026-12-26, **experimental**, from `low`)
+
+Close up (`GFX_FOCUS=d-osm-residential-medium GFX_AIM=55,6,2`), a kit
+window was a flat blue-grey rectangle: no frame, no glazing bars, nothing
+behind the glass, and every building's alike. Now, with no extra triangle:
+
+- **Pane coordinates.** `markWindowPanes` writes each pane's (u, v) from
+  its own plane (u along the wall, v up it, the id in v's integer part,
+  `scenery/windowDetail.ts`). The shader takes the pane's size in metres
+  from the screen derivatives of (u, v) against the world position, exact
+  on a flat quad whatever the kit's units or the instance's OSM stretch.
+- **Frame and bars** in a style per building (plain, casement mullion,
+  mullion + transom, sash panes; a pane wider than 2.4 m takes ribbon
+  mullions every 1.35 m), painted white, dark grey, stained wood, cream or
+  green per building. Each band fades to its average share once it shrinks
+  below a pixel, so far facades do not shimmer.
+- **Interior mapping.** A ray from the glass into a room box (wall colour,
+  floor, ceiling, a low piece of furniture and sometimes a picture, all by
+  a hash of the pane), darker with depth; curtains in three rooms in ten, a
+  roller blind part way down where `glass-variety` drew a pale pane; the
+  reveal shades the head and jambs. The dusk glow takes the room's colour.
+
+Found on the way: `rungKeepsUvs` dropped the UVs of every flat building
+rung, so the panes read the zero buffer and `glass-variety` (ready) never
+varied a kit building (fixed, b76af374).
+
+Cost (laptop, Radeon VII, wd2-wd6): typical shots within the run noise
+(-0.07 to +0.04 ms, phone shots included); glass-filled desktop close-ups
++0.10 to +0.15 ms. That is registers, not arithmetic (bisected with
+temporary switches in wdx: each part alone was +0.13 ms, all three +0.05).
+Solving the pane and the room where the derivatives are taken took the
+worst close-up from +0.24 to +0.15 ms (wd4, wd5).
+
+#### `wall-variety` (2026-12-26, **experimental**, from `low`)
+
+`regional-buildings` picks a home's wall and roof from its region, but
+shops, works, churches and most flats keep the kit's colour, and two houses
+of one palette entry matched exactly. `scenery/wallVariety.ts`, keyed by
+the building's seed and its height above its own foot: a ±12 % lightness
+and a warm/cool shift per building (the roof its own), a darker plinth
+(0.6-1.2 m) on a third of them and a ground storey of its own tone on a
+quarter, string courses at each floor on three in ten, grime rising 2.2 m
+from the foot, and lichen patches on roofs. Bands fade to their average
+below a pixel. Buildings only: a roof code, or a d-osm block's palette tint
+(#942); a bridge has neither. Buildings sit 0.2-0.5 m into the bank, which
+is why the plinth is taller than a real one.
+
+Cost (wv4, wv5): +0.01 to +0.03 ms on the catalogue and phone shots, +0.09
+ms on a close-up whose walls fill 40 % of the frame. One call with its
+arguments picked by `select` instead of an if/else saved 0.01 ms.
+
+Gotcha: a `let patch` compiled every parse-only test and failed the whole
+scenery pipeline on the GPU ("'patch' is a reserved keyword"); no ride
+could start. `src/lib/scenery/__tests__/wgslReserved.test.ts` now checks the
+building snippets' names against WGSL's reserved words.
+
+#### `industrial-cladding` (2026-12-26, experimental, minTier low)
+
+A mapped works was one huge blank tan box from the water (Boston side survey). An industrial
+kit building now carries `KIT_INDUSTRIAL_BIT` (1024) on its material code, and its walls show
+a column at every 5-7.5 m bay, ribbed sheet panels of slightly different tones, a concrete base
+course (70 % of works), a clerestory band of dark glass with mullions (65 %) and roller doors
+in about a fifth of the bays. Every band fades to its average below a pixel. The shader works
+it out at the top of the fragment as an affine map of the wall colour (`icAffine`, wall · w + rgb):
+in the kit block itself it cost 0.26 ms in registers. Cost (Radeon VII): within noise on the
+typical and phone shots; +0.15 ms on a close-up filled with a works' wall (reports/gfx/ic2, ic3).
+Module: `src/lib/scenery/industrialCladding.ts`.
+
+#### `terrace-units` (2026-12-26, experimental, minTier low)
+
+A terrace GLB (`-x2`, `-x3`, `-d2`) is two or three kit houses in one mesh, so one instance and
+one seed: every house of a row wore the same shade, window style and frame paint. A built
+terrace now packs its houses into the material code (`TERRACE_UNIT_BIT` 2048 and up: count,
+back row, pitch in tenths of a model unit; exact in an f32), and the shader finds the house
+a point falls in from its position in the model's frame (`buildingSeed`). The walls, windows
+and frames use that house's seed; the roof, one piece down the row, keeps the row's. The
+industrial class became a bit test, not a threshold. Cost: +0.01-0.02 ms (reports/gfx/tu5).
+Checked with a temporary unit-index paint on Boston (61): the brick blocks there are separate
+OSM buildings, not one terrace — their sameness is wall-variety's narrow shade range.
+Module: `src/lib/scenery/terraceUnits.ts`.
+
+`wall-variety` tones (same flag, 2026-12-26): each building also takes one of four tones
+(orange-red, purple-brown, neutral, cool) at a strength of its own, so pale render ranges from
+cream to grey and brick from orange to purple-brown; the hue spread across buildings went from
+1.21 to over 1.4 (`wallVariety.test.ts`). Small on deep red brick, clear on pale walls
+(reports/gfx/tone1-prague). Roofs take a milder tone of their own (fresh terracotta, brown, as
+laid, greyed; roof hue spread 1.0 -> over 1.2), so a town's roofs are not one red
+(reports/gfx/roof1-prague).
+
+#### `window-surrounds` (2026-12-26, experimental, minTier low, needs `window-detail`)
+
+Historic masonry sets its windows in dressed stone; the kit's panes were bare holes, so old
+town rows read as one modern block repeated. Half the buildings (not a works, not a ribbon
+pane over 2.4 m) now draw stone on each pane's outer band: a sill and lintel, an architrave
+all round with a sill, or a sill and lintel with a keystone, in sandstone, white, grey or red
+sandstone. The frame sits inside the stone; its glazing bars are counted on the whole pane
+(`windowFrame`'s `cW`, `cH`), so a 1 m sash window in an architrave keeps its bars. Stone is
+opaque to the dusk glow and rough to the specular. Cost: +0.00-0.02 ms typical, +0.02-0.03 ms
+on a flats close-up (reports/gfx/ws3, ws3c). Module: `src/lib/scenery/windowSurrounds.ts`.
+
+#### `relief-clears-buildings` (2026-12-26, experimental, minTier low)
+
+On Prague (rownative 14) a meadow dome from the horizon relief stood over a riverside terrace,
+only its roof ridge showing: `planHorizonRelief` kept landforms off the water but never off
+buildings, which stand at the bank footing or 0. With the flag, a candidate whose dome stands
+more than `RELIEF_BUILDING_CLEAR_M` (0.5 m) over a building's middle (the layout's buildings
+and the bundle's footprints) steps back along its bearing as from the water, or is dropped.
+Prague's relief went from 16 placements to 10, the far ridges unchanged (reports/gfx/rcb1-prague).
+No frame cost; planning +4 ms once with 3,000 buildings.
+
+#### `eave-cornices` (2026-12-26, experimental, minTier low)
+
+An old building's walls end in a cornice under the eaves or parapet; the kit's ran plain into
+the roof. The decoder now marks each wall vertex of a building (a model with kit glass) with its
+depth below its wall's eave (`markWallEaves`: `uv.x` -7, a value no GLB texcoord takes, and `uv.y` in model units). A wall is the
+flat sideways faces of one plane, so an office facade's strips between window rows share one
+eave (found with a temporary depth paint on Boston: per-strip grouping had drawn a band at every
+floor), and a gable reads its eaves, not its ridge. Half the buildings (not a works) draw a
+cornice in their window-surround stone, its shadow line under it, and on some a frieze. On
+mansard models the wall runs up behind the roof's curb, so the band hides behind the roof.
+Cost: +0.00-0.02 ms typical, +0.03-0.07 ms on close-ups (reports/gfx/ec2, ec2t).
+Module: `src/lib/scenery/eaveCornice.ts`.
+
+#### `ground-shops` (2026-12-26, experimental, minTier low)
+
+A town building's ground storey was the same wall as the floors above. Commercial, apartment and
+larger residential kit buildings now carry `KIT_SHOPS_BIT` (2^22) in their material code, and
+about half of them open a shop storey: pilasters between 4.5-6.5 m bays, shopfront glass with a
+mullion over a stall riser, a door in some bays, and a fascia sign over each shop in its own
+colour with a line of lettering, under a ledge. It is an affine map of the wall's albedo
+(`wall · w + rgb`) worked out at the top of the fragment in the slot `industrial-cladding` uses
+(a works has no shops). The first version chose between the two with a WGSL `select`, which
+runs both: +0.22 ms on a close-up; an `if`, and skipping walls above the storey, brought it to
++0.09 ms. Cost: +0.01-0.03 ms typical, +0.09 ms (2.2%) on a wall-filled close-up (reports/gfx/gs2,
+gs2t). An office whose ground floor is a glass band shows no change: shops paint the wall only.
+Module: `src/lib/scenery/groundShops.ts`.
+The residential kit profile takes every OSM tag the kit does not know, so a tall barn, farmhouse
+or school was eligible; farm, outbuilding and civic tags now never keep shops (`NO_SHOP_TAGS` in
+`buildingKit.ts`), while `yes` and `residential`, which most town houses carry, still do.
+
+#### `storey-bands` (2026-12-26, experimental, minTier low)
+
+Masonry fronts mark their floors. Six in ten buildings now draw a stone string course (on every
+floor line, or only over the ground floor) with a thin shadow under it, and stand on a plinth
+(none under a shopfront). The kit lays a wall's windows on storeys of about 3.1 m from its foot
+(`round(height / 3.1)`, `scripts/scenery_kit/core.py`), so the floor lines come from the wall's
+height: the point's height plus its depth below the eave from `markWallEaves`, both in metres
+through the instance matrix. A depth paint showed the decoded mesh's units are not metres
+(Prague's walls read depths over 30, Boston's under 1); the first version read floors in model
+units and put its bands nowhere near the floors. The same paint showed walls with leftover GLB
+texcoords passing the old `uv.x > 0.5` mark test, so the mark is now `-7`
+(`WALL_EAVE_MARK`), which also keeps `eave-cornices` off unmarked walls.
+Cost: +0.01-0.06 ms typical, +0.04 ms close-up (reports/gfx/sb3, sb3t).
+Module: `src/lib/scenery/storeyBands.ts`.
+
+`ground-shops` fix (same day): the kit's own ground-floor windows were drawn over the shopfront,
+white frames floating in the shop glass. In a shop storey the kit glass now takes the shopfront
+paint, its wall parts in the building's stone, and is no longer treated as a window.
+
+#### `masonry-palette` (2026-12-26, experimental, minTier low)
+
+A street of one kit model wore one brick: `wall-variety`'s tones move it by about 10%, which
+hardly shows on a dark red. Half the buildings now take another colour of their own material
+from a muted palette: brick (red well over green and blue, dark) from brown, orange-red, buff,
+brownstone and plum; anything else from cream, ochre, dusty pink, grey and pale green render. Half
+of the texel's brightness against the palette colour is kept. The hue of a kit wall comes from
+`regional-buildings`' multiplier (paint.z), applied late in the shader, so the first version, which
+recoloured the authored colour, judged nearly every wall as render and changed little (seen with
+a debug paint). The recolour now judges the final wall colour and applies early, as a factor on
+the wall alone, so stone, cornices and shopfronts painted later keep their colours.
+Cost: +0.01-0.03 ms (reports/gfx/mp2, mp2t). Module: `src/lib/scenery/masonryPalette.ts`.
+Walls only (`abs(normal.y) < 0.25`): a mansard's steep slate faces sideways enough to pass the
+shader's `!up` test, and took a brick colour in Boston (reports/gfx/mp2-boston vs mp3-boston).
+
+#### `roof-palette` (2026-12-26, experimental, minTier low)
+
+A district's roofs were one terracotta (or one slate), `wall-variety`'s roof tones moving them by
+about 10%. Half the roofs now take another colour of their own material: tile (red over blue)
+another tile (deep red, brown, orange, weathered), slate another slate (blue-grey, anthracite,
+green-grey, pale). The material is kept, because `regional-buildings` already chooses it per
+region (Prague is mostly red tile, and stays tile). Judged on the final roof colour (its regional
+lane: a roof's paint.y, a mansard's steep slope the wall's paint.z, as the shader does) and
+applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Both palettes now
+run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
+crosses several houses within one triangle, and its houses part only per pixel.
+
+#### Bay fronts glazed (2026-12-28, fix)
+
+Lab front views (`GFX_FRONT`) of Prague's mansard block showed its bays blind from the street,
+glass only on the slanted sides. The bow's front pane (`_oriels`, `_block_oriels`) and the
+cross gable's attic windows (`_cross_gable`) are single faces (`_pane`), and they were wound into
+the building (+z; the street is −z), so the renderer culled them, on every `-oriel` and `-cross`
+model since `oriel-fronts` shipped. Rewound; `sceneryStreetPanes.test.ts` holds those models to
+it. Prague: GPU +0.3 % (noise), triangles ±0. The large blocks' bows are also dressed stone
+under a dark metal cap now, not the wall's own colour (no triangles added).
+
+#### house-shutters on the rows (2026-12-28)
+
+Once the single homes varied, Boston 61's commonest models were the New England home's rows
+(`residential-small-x2` 34, `-x3-d2` 33), which took porches but never shutters. `hasShutterVariant`
+now takes them too (x2, x3, x1-d2, x2-d2, x3-d2, under gable, hip, steep and gambrel; not the
+`house-small` rows), and the terrace recipe's `shutters` hangs boards beside each front window of
+the front row: twenty models in `buildings/terraces/`. Boston against the commit before: GPU
+−0.3 %, triangles +0.1 %; 78 shuttered rows in the chase view, 104 models over 1053 buildings, the
+commonest now 2.9 % (`residential-medium-mansard-low`), the two rows out of the top five.
+
+#### courtyard-galleries (2026-12-28, graduated)
+
+The Prague counterpart of the fire escape: the courtyard side of Prague's and Vienna's town houses
+is the pavlač, an open gallery along the back on every upper floor. In `continental` climates a
+quarter of the pitched three-storey houses and seven-storey blocks, in any street-front variant, get
+`d-osm-pavlac-medium` or `-large` (`scenery/courtyardGalleries.ts`): a stone walkway 1.3 m deep on
+iron brackets behind an iron railing, a downpipe at one end, against the back wall and stretched
+with the copy along and up. At 40 % Prague's chase view drew 164 (GPU +1.8 %, triangles +6 %);
+at 25 % and brackets under every other post, 100: GPU +0.7 %, triangles +2.8 %. Pacing, flag built
+in: low p99 16.9 ms, stall 20 ms; high first showed one 70 ms frame, two rounds again held p99
+16.95 ms, stall 20 ms. **Ready** from `low`.
+
+#### fire-escapes (2026-12-28, graduated)
+
+What the rower sees of a town is mostly backs and sides, and Boston 61's flat seven-storey brick
+blocks showed the river a back wall of windows and nothing else. In `na-east` 60 % of the flat block
+and its balcony, ribbon and oriel variants (not the setback) get the kit piece `d-osm-fire-escape`
+(`scenery/fireEscapes.ts`, placed in `buildingKit.ts` like the roof clutter): against the back
+wall (the model's local +z) at a spot along it the hash picks, stretched with the block so its six
+landings meet the floors; railings, flights turning back and forth, a drop ladder, in the palette's
+darkest grey. One piece serves every variant, so the model count does not grow; a row copy takes one
+only where its back is the row's. 18 in Boston's chase view; GPU ±0, triangles +0.6 %. Pacing, flag
+built in, low and high: p50 16.7 ms, p99 16.9 ms, longest stall 20–21 ms. **Ready** from `low`.
+
+#### rusticated-bases (2026-12-28, graduated)
+
+With the blocks balanced, the plain three-storey mansard house led Prague 14 (31 of 884), its street
+front a flat grid of windows. Half of the plain mansard and gabled houses in `continental` and
+`oceanic` climates now draw `-rustic` (`scenery/rusticBases.ts`, `tier_d_osm.py` `_rustic`): banded
+rustication on the ground floor's piers over a plinth, a lintel band and cornice, long-and-short
+quoins up the upper floors' corners, a pediment over each first-floor window, all within 200 mm of
+the wall so the bounds and labels hold. 22 in Prague's chase view; the commonest model fell to
+3.3 % over 75 models. GPU +0.9 %, triangles +0.5 %. Pacing, flag built in, low and high: p50
+16.7 ms, p99 16.9 ms, longest stall 20–22 ms. **Ready** from `low`. The focus camera first missed the
+street front four times: the focus spot did not say which way a model faces. It now carries the
+nearest instance's `front`, and `GFX_FRONT=1` stands the aimed camera before it; the gabled rustic
+house's front then shows quoins, pediments and banded piers in game. Open: in Prague's narrow
+streets a wider aim stands inside the house opposite, and Boston's bowed flat block has no clear
+in-game view yet.
+
+#### Prague's house and block balance (2026-12-28)
+
+After the flat block's bow fronts Prague 14's chase view had them as its commonest model (40 of
+110 flat blocks): bays come first in the chain. Three changes: the flat block takes bays at a fifth
+(`FLAT_ORIEL_SHARE`), so its five forms run 21–27; the hipped three-storey house
+(`d-osm-residential-medium`) joins `ORIEL_BASES` and `CROSS_BASES` (`-oriel`, `-cross`, a
+Zwerchhaus out of the hipped roof's front slope), so its family splits seven ways, 9–26 each; and
+the pitched seven-storey block takes bays at a quarter and turrets at 0.6 of what the shops leave,
+about 25 / 34 / 25 / 16 % oriels, shops, turrets, plain. Prague's commonest model went from 4.3 %
+to 3.5 % (`residential-medium-mansard`), 73 models over 884 buildings; GPU and triangles within
+±1 % at each step.
+
+#### block-oriels on the flat block (2026-12-28)
+
+Boston 61's commonest building was the flat-roofed seven-storey block (`residential-large-setback`
+3.3 %), which had setbacks, balconies and ribbons but never the bow front of Back Bay and the South
+End. `d-osm-residential-large` joins `BLOCK_ORIEL_BASES`: `-oriel` puts the pitched blocks' two
+bays up its street front, with an authored LOD1 (walls, cornice, the bays' prisms, 48 triangles).
+Boston against the commit before: GPU −0.5 %, triangles −0.7 %; 28 bowed blocks in the chase view,
+the setback block out of the top three, the commonest model now 3.2 % (`residential-small-x2`).
+
+#### corner-turrets (2026-12-28, graduated)
+
+The pitched seven-storey block (Prague's and Vienna's perimeter block, among Prague 14's commonest
+families) stood with its corners square, though the Gründerzeit city crowns many of its corner
+houses. 40 % of the plain `residential-large-hip` and `-mansard` blocks now draw `-turret`
+(`scenery/cornerTurrets.ts`, `tier_d_osm.py` `_turret`): an octagonal bay half into the front
+corner from the second floor up 3 m past the eave, a corbel and cornice, an eight-sided spire, a
+pane on each outer face every floor. The turret first stood three-quarters outside the corner and
+read as a detached tower. The LOD1 is authored (`assets-src/scenery/lod1/<id>.glb`, the block's
+plain walls plus the turret without panes), so the turret does not pop at the switch;
+`build-scenery-lod.mjs` bakes its occlusion. 20 turret blocks in Prague 14's chase view; GPU ±0,
+triangles +0.1 %. Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall 20–26 ms (one run). **Ready** from `low`.
+
+#### triple-deckers (2026-12-28, graduated)
+
+Boston's two- and three-storey blocks stood as plain boxes, though New England builds its two- and
+three-family houses as deckers. In the `na-east` climate (the placement gates it) half of
+`residential-medium`, `-gable`, `-low` and `-gable-low` still plain after the other variants (both
+`variantFor` and `lowVariant` end in it) now draw `-decker` (`scenery/tripleDeckers.ts`,
+`tier_d_osm.py` `_decker_porches`): an open porch across the front on every floor, a deck, a
+handrail round it, four posts up to the next deck and a porch roof under the eave. Solid rails
+first hid each porch's depth and the stack read as bands on the wall; open handrails and thicker
+posts let its shadow show. The facade shader still tints the trim in the wall's clapboard. 30
+deckers in Boston 61's chase view; GPU −0.2 %, triangles +0.1 %. Pacing, flag built in, low and
+high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 22 ms. **Ready** from `low`.
+
+#### half-timber (2026-12-28, graduated)
+
+The gabled three-storey block stood in Prague or an English market town in the same plain render
+or brick, though both frame their upper storeys in oak. In the `continental` and `oceanic`
+climates (the placement gates it) half the plain `d-osm-residential-medium-gable` blocks now draw
+`-timber` (`scenery/halfTimber.ts`, `tier_d_osm.py` `_half_timber`): the ground floor in the
+region's wall, the upper storeys cream infill between dark oak sill, storey and eave rails, posts
+through both storeys at the corners, the middle and between the window pairs, and K-braces beside
+the outer windows; rails round the gable ends. Braces are flat boxes turned in the wall's plane (a
+rod would cost a cylinder's triangles). The first frame (posts beside every window, a St Andrew's
+cross) drew 1,548 triangles against the plain block's 336 and broke the Charles shadow-cost bound
+(#727); the lean one draws 852. Its copies carry a render-under-tile material code, so no brick
+shows between the timbers. Prague 14: GPU +0.1 %, triangles +0.2 %; Boston 61 (another climate)
+unchanged.
+Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 22 ms.
+**Ready** from `low`.
+
+Later the same day `storey-fit`'s two-storey gabled block (`-gable-low`) took it too, its upper
+storey framed (`lowVariant`'s chain ends in it): 15 framed houses in Prague 14's chase view
+(8 three-storey, 7 two-storey), GPU −0.1 %, triangles ±0.
+Then the plain hipped blocks (`residential-medium`, `-low`, same window bays) too: 37 framed houses
+in that view, GPU +0.7 %, triangles +0.3 %.
+
+#### industrial-variants (2026-12-28, graduated)
+
+Every works was the same steel-clad shed in three sizes; the small one stood a dozen times on
+Prague 14 and on Boston 61. Half the small sheds now draw `-sawtooth` (a workshop under three
+north-light teeth, their glazed faces to the front) and half the medium halls `-warehouse` (a
+riverside warehouse in brick: loading doors stacked up the gable under a hoist beam, an oculus,
+punched windows in two rows, a slate roof), `scenery/industrialVariants.ts`, `tier_d_osm.py`. The
+warehouse's copies carry their own material code (brick under slate, without the works bit), so
+the facade shader leaves its brick bare; the shed and the sawtooth keep the cladding. Prague 14: GPU p50 2.329 → 2.323 ms, triangles ±0. Pacing, flag built in, low
+and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall 21 ms. **Ready** from `low`.
+
+#### Commercial balance (2026-12-28)
+
+At half masonry (and `commercial-lofts` taking half the rest) the four-storey masonry block was the
+commonest building on Boston 61 (3.8 % of the buildings in view). `MASONRY_MEDIUM_SHARE = 1/3`
+splits `d-osm-commercial-medium` about evenly over masonry, lofts and plain (`variantBalance.test.ts`);
+the eight-storey block keeps its half. Boston's commonest is now 3.3 %; GPU +0.1 %, triangles +0.2 %.
+
+#### house-shutters (2026-12-28, graduated)
+
+The small homes without a porch kept a bare front. About a quarter of all small homes (0.45 of
+those `house-porches` leaves plain) now draw `-shutters` (`scenery/houseShutters.ts`,
+`tier_d_osm.py`): a pair of boards beside each front window in the door's paint, as a New England
+or French cottage hangs them. Geometry, since the facade shader knows only a window's own pane,
+not the wall beside it (the reason shutters were dropped before). Eight kit models; a shuttered
+home is still a garden home. Boston 61: GPU p50 2.332 → 2.337 ms, triangles +0.2 %. Pacing, flag
+built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 21 ms. **Ready** from
+`low`. (The aimed shot's new `turnDeg` found the fronts: the capture's camera stands only on the
+boat's side or opposite it, and a home's front mostly faces the street.)
+
+#### Variant balance (2026-12-28)
+
+The three- and seven-storey blocks' variants apply one after the other, each to the buildings
+still plain, so the first in the chain took most: a gabled three-storey block drew bay windows
+40 %, a cross-gable 21 %, balconies 14 %, dormers 10 %, a shop 5 %, and the pitched seven-storey
+block bay windows 40 %. The shares now rise down the chain (`ORIEL_SHARE` 0.18, `CROSS_SHARE`
+0.22, `HOUSE_BALCONY_SHARE` 0.27, `HOUSE_DORMER_SHARE` 0.33, `HOUSE_SHOP_SHARE` 0.45,
+`BLOCK_ORIEL_SHARE` 0.33), so each variant ends near an even share
+(`__tests__/variantBalance.test.ts` holds it). That left `storey-fit`'s two-storey houses, with only balconies and dormers, three-quarters plain, and on Boston 61 the mansard one rose to the commonest model (3.7 % → 4.3 %); they now take `house-shops` too (three kit models), and Boston's commonest is back to 3.8 % across 80 models in view (GPU unchanged, triangles +0.1 %). Prague 14: the commonest model 5.3 % → 4.3 % of
+the 884 buildings in view, the top four now 4.0–4.3 %; GPU p50 2.341 → 2.335 ms, triangles −0.4 %.
+
+#### Session catalogue (2026-12-28)
+
+All eleven catalogue shots, today's defaults against the session's start (storey-fit, two-storey
+dormers and balconies, the church tower, trees-clear-buildings, gable ends, church naves, the
+roof mix, shop-variants, commercial-lofts, house-porches and their rows, tall windows,
+eight-storey masonry and house-shops): GPU p50 +1.0 % (per shot +0.3 % to +2.4 %; phone-chase-low
+1.44 → 1.47 ms), triangles +2.8 %. On Boston 61 the commonest building model fell from 6.5 % to
+3.8 % of the buildings in view and the models in view rose from 55 to 74.
+
+#### house-shops (2026-12-28, graduated)
+
+The three-storey block (`d-osm-residential-medium`) is a European town's commonest building, the
+leader on Prague 14 at about 5 %, and in a town's streets many keep a shop on the ground floor.
+About a third of the hip, gable and mansard blocks still plain (no bay windows, cross-gable,
+balconies or dormers) now draw `-shop` (`scenery/houseShops.ts`, `tier_d_osm.py`): a shop window
+each side of the door between pilasters, on a stall riser, under a sign band across the front.
+Three kit models, and two more for the pitched seven-storey blocks (`d-osm-residential-large-hip`, `-mansard`), a city's perimeter blocks, which take shop windows each side of their entrance under a sign band below the first floor band; from afar they share the plain block's LOD1 (Prague 14 with those: GPU p50 2.328 → 2.322 ms, triangles unchanged). A repeated row's copies pick their own. Prague 14: GPU p50 2.328 → 2.325 ms,
+triangles +0.2 %. Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall about 20 ms. **Ready** from `low`.
+
+#### masonry-commercial on the eight-storey block (2026-12-28)
+
+`masonry-commercial` covered only the four-storey commercial block; the eight-storey one
+(`d-osm-commercial-large`) stood as the glass-banded tower everywhere, beside Prague's old town houses
+too. Half now draw `-masonry`: an inter-war block with punched windows front, back and sides, a
+tall glazed shop floor between piers under a string course, a cornice, a parapet and the plant on
+the roof, walls in the region's colour. One kit model; the flag was already ready, so the share
+applies at once. Prague 14: GPU p50 2.358 → 2.328 ms, triangles +0.1 %.
+
+#### Tall windows on the pitched city blocks (2026-12-28)
+
+The seven-storey block's windows were near square (1.4 × 1.6 m) whatever its roof, which on Prague's
+mansard and hip blocks read as an office grid. The pitched forms, the perimeter blocks of Prague,
+Vienna and Hamburg, now take tall windows (1.2 × 2.0 m) front, back and sides (`LARGE_WINDOW` in
+`tier_d_osm.py`); the flat post-war slab keeps its squarer one, so the two eras read apart. Four
+models (`-hip`, `-mansard` and their `-oriel`s). Prague 14: GPU p50 2.404 → 2.391 ms, triangles
+unchanged.
+
+#### house-porches (2026-12-28, graduated)
+
+The small single home is the commonest building on suburban courses (Boston 61), and every one
+of a roof form had the same bare front, a door between two windows. Two in five of the gable,
+hip, gambrel and steep small homes (`d-osm-residential-small*`, `d-osm-house-small*`) now draw
+`-porch` (`scenery/housePorches.ts`, `tier_d_osm.py`): a portico in front of the door, a deck and a
+step, two posts and a beam, a small gable roof with its pediment to the street. Eight kit models.
+A porched home is still a garden home (`isGardenHome`). The rows of those homes (`-x2` … `-x3-d2`, gable, hip, steep, gambrel) pick a porch the same way, and then each house of the front row has one before its door: forty row models. With the rows, Boston 61 shows 74 building models where it showed 59, the commonest at 3.8 % of the 1,053 buildings in view (the plain small home was 6.5 % before the porches); the rows cost GPU +0.1 %, triangles +0.5 %. Boston 61: GPU p50 2.324 → 2.328 ms,
+triangles +0.5 %. Pacing, flag built in, low and high, quiet machine: p50 16.7 ms, p99 16.8–16.9
+ms, longest stall about 21 ms. **Ready** from `low`.
+
+#### commercial-lofts (2026-12-28, graduated)
+
+The four-storey commercial block (`d-osm-commercial-medium`) was the glass-band office or, with
+`masonry-commercial`, a punched-window masonry block; three glass-band ones side by side on Boston
+61 read as one building printed thrice. Half of those still glass-band now draw `-loft`
+(`scenery/commercialLofts.ts`, `tier_d_osm.py`): an old warehouse loft with piers proud of the
+wall between five bays, a wide three-light window per bay and floor, a sill under each, a shopfront
+band under a fascia and a stepped cornice, its wall in the region's colour. The block now splits
+about a quarter glass band, half masonry, a quarter loft. Boston 61: GPU p50 2.019 → 1.934 ms
+(the glass bands it replaces cost more), triangles +0.6 %. Pacing, flag built in, low and high,
+quiet machine: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 21 ms. **Ready** from `low`.
+
+#### shop-variants (2026-12-28, graduated)
+
+`d-osm-commercial-small`, the small shop, is Boston 61's commonest building (some 70 in one view)
+and had one look. A third now draw `-cornice`, a main-street front with a heavy cornice on
+corbels, corner pilasters and window hoods and sills; a third `-awning`, a canvas awning over the
+shopfront with a valance and a blade sign (`scenery/shopVariants.ts`, `tier_d_osm.py`). Both stay
+under the base's parapet top, so the height fit is unchanged. A row's copies pick their own.
+Boston 61: GPU p50 2.323 → 2.323 ms, triangles +0.1 %. Pacing, flag built in, low and high, quiet
+machine: p50 16.7 ms, p99 16.9 ms, longest stall about 21 ms. **Ready** from `low`.
+
+#### Central Europe's roof mix (2026-12-28)
+
+`regional-roofs`' continental weights put the steep form first (`steep 4, gable 3, hip 2`), and
+the three- and seven-storey blocks draw `steep` as a mansard, so Prague's homes were mansards
+nearly one in two and seven of its eight commonest models were mansard ones. Now `gable 4, hip 3,
+steep 3`. Prague 14: the mansard share of buildings in view 26.9 %, the commonest model 5.3 % (was
+7.4 %), 45 models over 884 buildings; GPU p50 2.356 → 2.355 ms, triangles −0.2 %.
+
+#### OSM church naves (2026-12-28)
+
+`gable()` runs its ridge along y, across the churches' footprints, so `d-osm-church-small`,
+`-medium` and `-large` had their naves roofed crosswise and read squat; the chapel's ridge belfry
+stood in the air beside the ridge. `_nave_roof` now runs the ridge down the nave, clads the east
+gable (and the chapel's west one, where no tower stands) in the wall's stone with a lancet, and the
+large church's aisles take lean-to roofs against the nave. 3 kit models, bounds unchanged. **Not
+seen in a render:** none of the test routes (Prague 14, Boston 61, rural 179 and 13) places these
+models (Boston's two church-tagged buildings draw as the landmark church), so the change is
+checked by the kit tests only.
+
+#### Industrial sheds' gable ends (2026-12-28)
+
+The three industrial sheds' gable ends (the front over the roller door included) are clad in the
+wall's colour under a strip of roof verge too, with no window (`_gable_skin`). 3 kit models.
+Prague 14 (22 sheds in reach): GPU p50 2.359 → 2.357 ms, triangles unchanged at this precision.
+
+#### Medium houses' and gable blocks' gable ends (2026-12-28)
+
+The same roof-coloured gable on the larger homes: `d-osm-house-medium`'s front gable and the
+three-storey gable block's two end gables (`_residential_medium("gable")`, which its balcony,
+dormer, oriel, cross-gable and two-storey variants follow). Each is now clad in the wall's colour
+under the roof's 300 mm verge, with a trimmed attic window. 9 kit models. Prague 14: GPU p50
+2.358 → 2.360 ms, triangles +0.3 %.
+
+#### Small houses' gable ends (2026-12-28)
+
+The gable, steep and gambrel small houses (about a quarter of Boston's buildings, with their rows)
+showed a blank triangle over the front door and the back wall, and that triangle was the roof's own
+end face: a house wore its roof down to the front eaves. Each gable now carries a thin skin of the
+wall's cladding, inset 250 mm so the roof's verge still frames it, and a trimmed attic window low in
+the triangle (`_gable_skin`, `_gable_attic` in `tier_d_osm.py`). A row (`-x2` .. `-x3-d2`, served
+from `buildings/terraces/`) has both on its two end gables; the single home's sit in gables the row
+roof turns away and are left out. 36 kit models. Boston 61, against the commit before both: GPU p50
+2.321 → 2.322 ms, triangles +0.9 %.
+
+#### trees-clear-buildings (2026-12-28, graduated)
+
+Bank, park, woodland and floor trees were placed without looking at the map's buildings (a
+10 m clearance in `foliagePlan` was never fed), so a tree could stand inside a block and grow
+through its roof, more often since `footprint-fit` draws each block over its real outline.
+`trees-clear-buildings` drops every tier-e plant (every region's species, woodland blocks, reeds)
+whose trunk stands inside a building's fitted box or within 1 m of its wall, once the buildings
+are placed (`scenery/treesClearBuildings.ts`). A crown may still reach over the eaves.
+
+Boston 61: 46 plants dropped, GPU p50 2.353 → 2.318 ms, triangles −2.9 %. Prague 14: 9 dropped,
+−0.7 %. (The two crowns seen over a Prague block from the street stand behind it: an elevated view
+shows its roof clear.) Pacing, flag built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest
+stall about 21 ms (run flagged noisy at 27 % CPU; the noise fell on the base side). **Ready** from
+`basic`.
+
+#### Baroque onion church tower (2026-12-27)
+
+`d-ce-01-baroque-church-onion`, Prague's landmark church, showed 2 m of blank tower over the nave
+ridge under an onion wider than the shaft. The tower now rises a belfry storey (27 m) with cornice
+bands, corner pilasters, a clock and an arched louvred opening on each face, and a drum, onion,
+lantern and spike sized to the shaft. 4,228 triangles (was 2,004), far rung 1,332. Prague 14: GPU
+p50 3.476 → 3.478 ms, triangles +0.2 %.
+
+#### block-oriels and house-dormers re-paced (2026-12-27)
+
+Both had graduated on pacing runs taken under other load. A joint re-run (both built in, low and
+high) was again flagged noisy (31 % CPU) but its side with the flags held a quiet-run profile:
+p50 16.7 ms, p99 16.8–17.4 ms, longest stall about 21 ms; the noise fell on the base side.
+
+Note on `storey-fit` reach: an untagged `residential` building takes 9 m (`builtFormPlan`'s
+`DEFAULT_HEIGHT_M`), under the 11.4 m threshold, so it already draws two storeys; an untagged
+`building=yes` takes 6 m and is a small house. Only tagged or `apartments`/`commercial` heights
+keep the three-storey house.
+
+#### house-balconies on the two-storey houses (2026-12-27)
+
+The two-storey mansard houses (Boston's commonest of them) still took no variant. All three
+two-storey forms now take `house-balconies` on their one upper floor at the three-storey share
+(three kit models, `*-low-balconies`); those without may still take dormers. Boston 61's 191
+two-storey homes now spread over eight models. GPU p50 3.324 → 3.332 ms, triangles +0.1 %.
+
+#### house-dormers on the two-storey houses (2026-12-27)
+
+`storey-fit`'s two-storey houses skipped every variant, so a Boston row of them repeated one house.
+The hip and gable ones now take `house-dormers` at the same share (two kit models,
+`*-low-dormers`): 38 of Boston 61's 191 two-storey homes. GPU p50 3.328 → 3.322 ms, triangles
++0.1 %.
+
+#### storey-fit on row copies (2026-12-27)
+
+A long low footprint repeats the three-storey house, each copy its own model, and those copies now
+take the two-storey house too (a built terrace, one model for its row, keeps its own). On Boston 61
+that is 191 two-storey homes where it was 19: GPU p50 2.368 → 2.351 ms, triangles −1.1 %.
+
+#### storey-fit (2026-12-27, graduated)
+
+`storey-fit` is **ready** from `low` (owner's standing go-ahead). The medium band runs from 7 to 18 m
+and drew every home with the 13 m three-storey model, so a two-storey house of 8-10 m stood squashed
+to 0.6: floors of 2 m, windows half their height. A single (not repeated) plain hip, gable or mansard
+home lower than `STOREY_LOW_MAX_M` (11.4 m, the geometric mean of 10 and 13) now draws `<id>-low`,
+the same house two storeys high, scaled from its own 10 m (`scenery/storeyFit.ts`, `_house_low_hip`
+and `_residential_medium(..., wall=6800, zs=...)` in `tier_d_osm.py`). The variant chains (oriels,
+cross-gables, balconies, dormers) do not reach it. Three kit models.
+
+On Boston 61 it reaches 19 of about 400 three-storey homes: most homes are untagged (their height
+is the band's) or stand in rows. GPU p50 2.384 → 2.367 ms, triangles −0.3 %. Frame pacing with the
+flag built in, low and high, quiet machine: p50 16.7 ms, p99 16.8 ms, longest stall about 21 ms.
+
+#### house-dormers graduated (2026-12-27)
+
+`house-dormers` is **ready** from `low` (owner's standing go-ahead), after the dormers were widened
+from 1.4 to 2 m with a larger cap and window: from the Prague bridge they now read as hip-capped
+dormers, not boxes. Prague 14 bridge, flag off → on: GPU p50 3.213 → 3.224 ms, triangles +0.4 %.
+Frame pacing with the flag built in, low and high, under other load (52 % CPU): p50 16.7 ms, longest
+stall 45.9 ms against 56.7 ms in the same run without it.
+
+#### house-dormers (2026-12-27, experimental)
+
+`house-dormers` (**experimental**, from `low`): four in ten of the plain three-storey houses with a
+hip or gable roof, still plain after oriels, cross-gables and balconies (`HOUSE_DORMER_SHARE`,
+`scenery/houseDormers.ts`), draw `<id>-dormers`: two dormers on the street side of the roof over the
+middle bays (`_house_dormers` in `tier_d_osm.py`). Prague 14, flag off → on: GPU p50 2.229 → 2.230
+ms, triangles +0.4 %. Not graduated: no street-level view yet (the aimed shots caught a house's back
+or were blocked), and from the bridge the 1.4 m dormers read as small boxes on the roof; they may
+want to be wider before they turn on.
+
+#### Hip house eaves (fix, 2026-12-27)
+
+The plain three-storey house (`d-osm-residential-medium`, the commonest single model on Prague 14
+and the plain house on Boston 61) wore a pyramid rising to a point from flush walls: a box with a
+hat. It is now a hip with 400 mm eaves and a short ridge, 3.3 m high, as the seven-storey block's;
+its balcony variant shares the body. Boston 61, before → after: GPU p50 1.649 → 1.647 ms, triangles
+unchanged.
+
+#### block-oriels (2026-12-27, graduated)
+
+`block-oriels` is **ready** from `low` (owner's standing go-ahead). The seven-storey block with a
+hip or mansard roof (about 150 on Prague 14: 102 mansard, 51 hip) had no variant of its front; the
+flat block's balconies, setbacks and ribbons never reached it. Four in ten (`BLOCK_ORIEL_SHARE`, by
+id hash, `scenery/blockOriels.ts`) now draw `<id>-oriel`: two three-sided bay windows over the second
+bays out, from a corbel over the ground floor to 0.6 m under the eave (clear of the hip's overhang),
+glazed on all three faces at each upper floor (`_block_oriels` in `tier_d_osm.py`). Two kit models.
+
+Prague 14 bridge and phone shots, flag off → on: GPU p50 2.232 → 2.243 ms, triangles +1.0 %, 1.5
+draws more. Frame pacing with the flag built in, low and high, three runs all taken while other work
+loaded the machine (14–41 % CPU): p50 16.7 ms every time, longest stall at most 37.5 ms, p99 at or
+below the run without the flag in five of six readings.
+
+#### White house doors (fix, 2026-12-27)
+
+The three-storey house's and seven-storey block's front doors, and two church doors, shared their
+front plane with the light entrance surround (a 300 mm trim box and a 200 mm door box ending at the
+same depth), so the trim won and the door drew as a flat white panel, flickering where the depth
+test tied. The leaf now stands 40 mm proud (`tier_d_osm.py`); 18 kit models rebuilt. No cost.
+
+#### house-balconies graduated (2026-12-27)
+
+`house-balconies` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag
+built in held at low and high: p50 16.7 ms and p99 16.8–16.9 ms both sides, longest stall 21–22 ms.
+
+#### house-balconies (2026-12-27)
+
+`house-balconies` (**experimental**, from `low`): the three-storey block is still half the buildings
+on the city courses (about 520 of Prague 14's 960), and its hip, gable and mansard forms without bay
+windows or a cross-gable kept one flat four-bay front. A third of those (`HOUSE_BALCONY_SHARE`, by
+id hash, `scenery/houseBalconies.ts`) now draw `<id>-balconies`: in front of each middle bay on the
+two upper floors a slab on two brackets with a dark iron railing, a door behind it. Three kit models
+(`_house_balconies` in `scripts/scenery_kit/tier_d_osm.py`). Prague 14 bridge and phone shots, flag
+off → on: GPU p50 2.239 → 2.236 ms, triangles +0.3 %, 2.5 draws more.
+
+#### curtain-wall graduated (2026-12-27)
+
+`curtain-wall` is **ready** from `low` (owner's standing go-ahead). Frame pacing with the flag built
+in held at low and high: p50 16.7 ms and p99 16.8–16.9 ms both sides, longest stall about 20 ms.
+
+#### curtain-wall (2026-12-27)
+
+`curtain-wall` (**experimental**, from `low`): glass towers drew as slabs of flat dark glass. Two
+kinds of face, one grid (`scenery/curtainWall.ts`, WGSL twin):
+
+- A glazing quad taller than 4.8 m (`window-detail` gave up over 60 by 30 m) is cut into cells of
+  about 1.6 m by a 3.6 m storey (`curtainCell`), and each cell runs the pane path as a pane of its
+  own (frame, room, curtains, reflection), with an opaque spandrel at each floor.
+- A `glass-office` wall (atlas code 7), which is a wall, not glazing, takes the grid in the cladding
+  slot (`curtainFacade`): mullions, a spandrel at each storey, each light dark glass, sky-lit, a
+  blind or a lit room, keeping 30 % of the wall's own colour so an authored band still reads.
+
+The near-field landmark tower `g01-skyscraper-tower` (five on Prague 14) had no material at all and
+stood black; `kit-textured` now clads it as `glass-office` (grey glass without this flag, its grid
+with it). GPU p50 flag off → on, Prague 14 bridge and phone shots: 2.218 → 2.239 ms.
+
+#### Roof pieces left in the air (fix, 2026-12-27)
+
+`roof-clutter`'s plants and `town-aprons`' slabs are their own instances, so the route's clearances
+judged them on their own: `lake-clear` (centre plus a rim at the instance's footprint), the bridge
+ramps and regatta lanes (by footprint) and `landmark-clear` (centre) could drop a building and keep
+the small plant on its roof, which then hung in the air (seen in Prague, reports/gfx/sd-*). Each such
+piece now carries `anchorAt`, its building's centre and reach (m), and every one of those tests
+judges it by that, so a building and its pieces go together. Tests in `coursePlacement`,
+`landmarkClear` and `osmBuildingPlacement`.
+
+#### street-doors graduated (2026-12-27)
+
+`street-doors` is **ready** from `low` (owner's standing go-ahead). A real-GPU frame-pacing run
+passed every tier's 90 s row, with the yaw fix in; the full unit suite passed.
+
+#### street-doors (2026-12-27)
+
+`street-doors` (**experimental**, from `low`): `ground-shops` opens shops in about half the buildings
+that may keep them; the rest showed a ground floor of the same windows as every storey, no way in.
+Under the flag those buildings get a street door in each cell of 14–24 m along the wall (per
+building, 85 % of cells): a stone step, a frame, a coloured leaf (oak, green, black, oxblood, slate
+blue, pale grey) under a glazed fanlight, a small canopy with its shadow (`scenery/streetDoors.ts`,
+WGSL twin). It shares `ground-shops`' slot, so the kit's own ground-floor window gives way where a door
+falls on it, and runs `ground-shops`' own shop test so a shop building never gets one. GPU p50 flag
+off → on: Prague 14 3.36 → 3.38, 3.20 → 3.22, 1.34 → 1.34 ms; Boston 61 3.34 → 3.36, 3.01 → 3.01,
+1.38 → 1.38 ms. reports/gfx/sd-*, sdsh-*.
+
+#### Turned buildings stood at their mirror angle (fix, 2026-12-27)
+
+A `BuildingSpec`'s long axis runs along (cos yaw, sin yaw) in x/z (`osmBuildingToSpec`,
+`longAxisYaw`, `fitFootprint`), but `buildingSpecToKitInstances` set `rotationY = yaw`, and the
+instance matrix (`mat4FromRotationY`) turns the model's +X to (cos r, -sin r): every turned building
+stood at the mirror of its angle, crossing its street instead of lining it. It had hidden on the
+enrichment path (few turned buildings) and showed once `footprint-fit` turned the landscape path's
+too. Now `rotationY = -yaw`; a test lays the model's long side on the footprint's for several
+yaws. Prague's blocks now close into rows along their streets (reports/gfx/yaw-air, yaw-boston).
+
+#### brick-tones graduated (2026-12-27)
+
+`brick-tones` is **ready** from `basic` (owner's standing go-ahead). A real-GPU frame-pacing run
+passed every tier's 90 s row.
+
+#### brick-tones (2026-12-27)
+
+`brick-tones` (**experimental**, from `basic`): `masonry-palette` recolours half the buildings; the
+other half kept the kit's one saturated red, so Boston's riverside blocks still stood in a row of the
+same red (reports/gfx/mp3-61). Under the flag those keep-red brick walls take one of five reds
+by the same hash (deep, orange-red, purple-brown, weathered pink-red, dark), brightness kept as the
+palette keeps it; renders the palette leaves alone stay as they are. GPU p50 flag off → on: Boston
+61 3.22 → 3.22, 2.90 → 2.90, 1.33 → 1.33 ms; Hamburg 124 2.52 → 2.52, 2.14 → 2.14, 1.29 → 1.29 ms.
+reports/gfx/bt-*, bt2-61.
+
+#### footprint-fit graduated (2026-12-27)
+
+`footprint-fit` is **ready** from `basic` (owner's standing go-ahead). A real-GPU frame-pacing run
+passed every tier's 90 s row; the full unit suite passed with it on.
+
+#### footprint-fit (2026-12-27)
+
+`footprint-fit` (**experimental**, from `basic`), from the owner's question about a Prague block a
+smaller house stood half inside. Two causes, both fixed under the flag (`scenery/footprintFit.ts`):
+
+- The landscape path (`builtFormPlan.footprintToSpec`, the usual one) drew every map footprint as its
+  **axis-aligned** box, unturned: on a tilted street grid a building came out up to twice its size,
+  square to north, overlapping its neighbours. Now each outline gets its least-area box over its own
+  edge directions (`fitFootprint`: exact for a rectangle, a wall's line for an L), long side as
+  `halfWidth`, turned to `yaw`.
+- The enrichment path (`sceneryRoute.osmBuildingToSpec`) turned the box but centred it on the
+  axis-aligned box's centre, half sizes the farthest vertex either way, so it was mirrored out past
+  the near side. Now it uses the same fitted box.
+
+Then `trimOverlaps`, largest first: a smaller box cutting into a larger trims the larger back to it on
+the side that keeps most (no less than 60 % of it); failing that the smaller goes where it stands half
+inside; a shed (< 25 m²) goes wherever it overlaps. Streets now read as rows along their own grid
+(reports/gfx/ff3-air, ff-boston). OSM kit instances: Prague 14 1542 → 1502, Boston 61 1331 → 1300.
+GPU p50 flag off → on: Prague 14 3.29 → 3.29, 3.10 → 3.12, 1.37 → 1.37 ms; Hamburg 124 unchanged
+(12 buildings); Boston 61 3.36 → 3.26, 2.95 → 2.94, 1.43 → 1.41 ms. reports/gfx/ffsh-*.
+
+#### window-curtains graduated (2026-12-27)
+
+`window-curtains` is **ready** from `low` (owner's standing go-ahead). A real-GPU frame-pacing run
+(Radeon VII, Vulkan) passed every tier's 90 s row.
+
+#### window-curtains (2026-12-27)
+
+`window-curtains` (**experimental**, from `low`): a long block's panes all read the same pale blue
+from across the water. At a distance a pane is mostly the sky it reflects, and `window-detail`'s
+curtained rooms (30 %) reflected as strongly as bare glass. Under the flag each pane is dressed by
+its hash (`scenery/windowCurtains.ts`, WGSL twin): bare 36 %, curtains to the sides 26 %
+(16–32 % of the width each, six cloths), sheer nets 16 %, a blind 25–90 % down 14 %, curtains drawn
+8 %. Cloth covers the room in proportion and keeps only 30 % of the reflection under full cover, so
+the panes read apart even a few pixels across. Replaces `window-detail`'s curtains and
+`glass-variety`'s blinds on that path. GPU p50 flag off → on: Prague 14 3.25 → 3.25, 3.22 → 3.22,
+1.43 → 1.43 ms; Boston 61 3.11 → 3.11, 3.08 → 3.08, 1.47 → 1.47 ms. reports/gfx/wc-prague, wcsh-*.
+
+#### Ground and frontages graduated (2026-12-27)
+
+`town-aprons` (from `low`) and `bank-clusters` (from `basic`) are **ready**, on the owner's standing
+go-ahead. A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every tier's 90 s row.
+
+#### bank-clusters (2026-12-27)
+
+`bank-clusters` (**experimental**, from `basic`): with `bank-mix` the regional bank buildings were
+spaced one per 250–1875 m of a bank (by profile), each alone in open lawn, which read as objects
+set in a field rather than a hamlet or a street end. Under the flag a stretch places its buildings
+in frontages of three, a third as often, so the rate holds: each placed building gets a neighbour
+each side along the bank, the same way round and as far from the water, its footprint and a 3–9 m
+lane apart (`clusterStep`), picked by `bank-mix`'s rules when that is on. Bank buildings on rural
+179: 52 → 51; Hamburg 124: 14 → 10 (few to start with). GPU p50 flag off → on: rural 179 2.18 →
+2.18, 2.79 → 2.81, 1.39 → 1.38 ms; Hamburg 124 2.80 → 2.85, 2.31 → 2.29, 1.43 → 1.43 ms.
+On the inside of a bend a neighbour stands nearer the water than its frontage (the tangent is
+straight); the shore filter still keeps it off the water. reports/gfx/bc-179, bcsh-*.
+
+#### town-aprons (2026-12-27)
+
+`town-aprons` (**experimental**, from `low`): shop rows and city blocks stood straight on the lawn,
+grass up to the shopfront. A kit apron (`d-osm-apron`, 60 triangles: a concrete slab with a darker
+gutter and kerb, its top 60 mm up and its body 0.5 m down) is stretched under each town building's
+footprint plus 2 m (commercial, apartments, residential medium and large; not houses, works or
+churches), one per footprint so a repeated row shares one, on the building's own footing
+(`extraAnchorOf`). Touching neighbours' aprons sit 2–6 cm apart in height so they never share a
+plane. GPU p50 flag off → on: Prague 14 3.20 → 3.24, 3.18 → 3.20, 1.42 → 1.43 ms; Boston 61
+3.13 → 3.13, 3.05 → 3.05, 1.47 → 1.47 ms. reports/gfx/ap*-prague, apsh-*.
+
+`flat-roofs` fix: a mansard's shallow top (normal y 0.98) took a deck; flat now means y > 0.995.
+
+#### Roofs graduated (2026-12-27)
+
+`roof-clutter` and `flat-roofs` are **ready** from `low`, on the owner's standing go-ahead to
+graduate measured features. A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every tier's
+90 s row, 7.8 minutes in all.
+
+#### flat-roofs (2026-12-27)
+
+`flat-roofs` (**experimental**, from `low`): every flat block's deck was its authored grey. Under
+the flag a kit building's flat top (normal y above 0.97; not glass, not a works' shed) is covered
+by its seed (`flatRoofs.ts`): dark bitumen with a few rectangular strips of newer felt (36 %),
+pale gravel ballast with coarse patches (28 %), a light membrane with seams every 1.05 m (22 %),
+or a sedum roof gone rust-red in patches (14 %). Coarse value noise on world x/z lays the patches;
+a fine grain and the seams fade out with distance. Applied after the regional multiplier, so the
+colours land as they are. Boston 61 GPU p50 flag off → on: 3.12 → 3.12 (bow-crew-midday),
+3.06 → 3.08 (chase-bank-golden), 1.46 → 1.46 ms (phone-chase-low). reports/gfx/fr*-boston, frsh.
+
+#### roof-clutter (2026-12-27)
+
+`roof-clutter` (**experimental**, from `low`): the flat blocks' roofs were bare decks behind a
+parapet, the same on every block, and from a bridge or the far bank a city is roofs. Three small
+kit pieces (`d-osm-roof-plant-a/b/c`, 156, 132 and 252 triangles): a plant room with louvres, vent
+stacks, condensers and a duct; a stair head beside a water tank on legs; six condensers on a frame
+with roof lights and an antenna mast. `roofClutter.ts` stands one on 85 % of the flat blocks with
+a bare deck (residential large and its balcony variant, apartments and commercial large and
+medium) that are at least 12 × 9 m, off centre and turned by the building's hash, at real size on
+the deck (deck height × the block's `scaleY`). With `bank-footing` a piece takes its building's
+footing, not its own spot's (`roofAnchorOf`). Boston 61 GPU p50 flag off → on: 3.13 → 3.14
+(bow-crew-midday), 3.07/3.06 → 3.06/3.06 (chase-bank-golden, two runs each), 1.47 → 1.46 ms
+(phone-chase-low); Prague 14 3.20 → 3.21, 3.18 → 3.18, 1.42 → 1.42 ms. reports/gfx/rc2-*, rcsh*.
+
+#### Building fixes graduated (2026-12-27)
+
+`shop-fit`, `surround-fit` and `row-variety` are **ready** from `low`, `bank-mix` from `basic`
+(owner's decision). A real-GPU frame-pacing run (Radeon VII, Vulkan) passed basic to high; the
+extra-high row first showed three frames over 50 ms while a kit build and a unit-test run shared
+the machine, and passed on its own re-run.
+
+#### bank-mix (2026-12-27)
+
+`bank-mix` (**experimental**, from `basic`): where OSM has no buildings, `computePlacements` dresses a
+town or farm stretch from the region's short list of authored models (`REGIONAL_MODELS`), each
+building a uniform pick. A gb town stretch was a church one building in four: rural 179 stood 11
+square-tower churches and 18 copies of one pub along its banks, Hamburg 124 six onion-domed churches.
+Under the flag (`bankBuildingMix.ts`) a landmark (church, dome, castle, tower) stands at most once
+per 6 km of a bank, no model follows itself on a bank, and a regional town building (not a
+landmark, mill, lock or tent) wears a per-building wall tint as the OSM kit's houses do (#942).
+
+| Route | Off | On |
+|---|---|---|
+| Rural 179 | pub 18, church 11, shop 11, terrace 10 | shop 19, terrace 13, pub 12, church 6 |
+| Hamburg 124 | onion church 6, villa 4, panelák 2 | villa 6, panelák 4, onion church 2 |
+
+Rural 179 GPU p50 flag off → on: 2.18 → 2.18 (bow-crew-midday), 2.79 → 2.80
+(chase-bank-golden), 1.38 → 1.38 ms (phone-chase-low). reports/gfx/bm-*, bm2-*, bmsh.
+
+#### surround-fit (2026-12-27)
+
+`surround-fit` (**experimental**, from `low`): `window-surrounds` draws its stone inside the pane,
+up to 40 % of it, with a 0.22 × 0.12 m keystone. On a house drawn squat, a 0.9 m pane under a
+white lintel and keystone and over a white sill read as a face (Prague 14's shop row). Under the
+flag the stone takes at most 22 % of a pane, the keystone is 0.14 × 0.07 m and only on panes
+1.2 m wide or more, and the white stone is toned to 0.72, 0.71, 0.67 to sit with plaster.
+Prague 14 GPU p50 3.18 → 3.18 (bow-crew-midday), 3.16 → 3.17 ms (chase-bank-golden).
+reports/gfx/su-*, sush.
+
+#### shop-fit (2026-12-27)
+
+`shop-fit` (added to the plan, **experimental**, from `low`), after the owner pointed at Prague's
+shop row as unrealistic. The shop storey was laid out in world metres (fascia ledge to 3.62 m),
+but a three-storey house drawn at 0.7 of its authored height put that ledge across its first-floor
+windows: half-covered windows with stone caps, like eyes. The lettering was a row of equal white
+blocks, and the glass a flat grey void. Under the flag:
+
+- the shop storey is laid out in the model's own height (scale clamped to 0.85–1.2, so a door
+  stays a door), and u runs to the viewer's right on every face, so signs do not read mirrored;
+- the fascia's lettering is block-alphabet strokes, 4–12 glyphs with word spaces, fading to its
+  mean coverage far off (`shopLetters` / `gsLetters`);
+- behind the glass each shop has a kind: shelves of goods with gaps and shelf shadows,
+  a boutique's few tall items on rails, or a café's tables low down in a warm room. The interior
+  is lit at 0.32 plus a little daylight, darker than the street, as in a daytime photograph.
+
+Prague 14 flag off → on: GPU p50 3.18 → 3.20 (bow-crew-midday), 3.17 → 3.20 (chase-bank-golden),
+1.42 → 1.41 ms (phone-chase-low). reports/gfx/sf4-*, sfsh.
+
+#### row-variety (2026-12-27)
+
+`row-variety` (**experimental**, from `low`): a long footprint drawn as a row of kit copies
+(`osm-terraces`) gave every copy the same height, colours and variant. Under the flag each copy
+past the first has its own id: its own height within ±8 %, its regional colours and its variant.
+Boston 61's riverside row (chase-bank-golden) turns from one slab of equal copies into a ribbon
+slab, balcony blocks and plain ones at their own heights. Flag off → on, GPU p50: Boston 61
+3.15 → 3.11 (bow-crew-midday), 3.04 → 3.07 (chase-bank-golden); Prague 14 3.18 → 3.17,
+3.17 → 3.15 ms. reports/gfx/rv-*.
+
+#### glass-occlusion graduated (2026-12-27)
+
+Owner's decision: `glass-occlusion` is **ready** from `medium`. A real-GPU frame-pacing run
+(Radeon VII, Vulkan) passed every tier's 90 s row, 7.8 minutes in all.
+
+#### glass-occlusion (2026-12-27)
+
+`glass-occlusion` (added to the plan, **experimental**, from `medium`): a before/after sheet of the
+building work (reports/gfx/before-after-buildings.png) showed the framed windows reading as white
+grids on pale walls (Hamburg's villa). A pane's reflection took open sky for any ray above the
+horizon, with a 0.3 floor, over a room lit at 0.32 of the daylight, so glass came out lighter than
+the wall. Under the flag a ray near level sees the street, trees and facades opposite
+(`GLASS_STREET`, 0.11, 0.12, 0.11), fading to sky by r.y 0.45, and the room takes 0.2 of the
+daylight. Shopfronts (`shop-glass`) take the same street. Windows now read darker than their walls,
+as in daytime photographs. Prague 14 flag off → on: GPU p50 3.17 → 3.19 (bow-crew-midday),
+3.16 → 3.19 (chase-bank-golden), 1.42 → 1.43 ms (phone-chase-low). reports/gfx/go-*.
+
+#### Building variants II graduated (2026-12-27)
+
+Owner's decision: `block-ribbons` and `house-crossgables` are **ready** from `low`, `shop-glass`
+from `medium`. A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every tier's 90 s row,
+7.8 minutes in all.
+
+#### shop-glass (2026-12-27)
+
+`shop-glass` (added to the plan, **experimental**, from `medium`): `ground-shops` painted shopfront
+glass a flat near-black (0.05, 0.06, 0.07), so every shop storey read as a row of black voids under
+the lit, reflecting windows above (reports/gfx/sg4, off). `shopGlassMask` / `gsGlass`
+(`groundShops.ts`) give the glass coverage of a point, without the mullion, the frame band or a
+door, and the shop's hash. Over it the shader lays the sky's reflection (Schlick, floor 0.12, cap
+0.6) and a lit interior: warm or cool, brighter or dimmer per shop, a display zone low in the
+window, racks as soft stripes, its own light (0.45) plus a little daylight, and the dusk glow.
+Prague 14 flag off → on, two runs: GPU p50 3.22 → 3.25 and 3.26 → 3.25 (bow-crew-midday),
+3.16 → 3.18 twice (chase-bank-golden), 1.43 → 1.43 and 1.43 → 1.42 ms (phone-chase-low).
+
+#### The mid-rise office's glazing (2026-12-27)
+
+An audit of the hand-authored tier-D models, window-blue pixels in each kit render's front view,
+put `d-us-07-mid-rise-office` last at 1.8%; the next lowest building with windows had 6.6%. Its
+storeys were dark `GLAZE_MOD` bands, which the shader reads as plain wall (no glass, no frames, no
+rooms), and the LOD0 window pass glazed only the storey above them. The recipe now lays a pane in
+every 3 m bay between the mullions on all ten storeys of all four faces, 260 flat panes in the
+window sentinel blue, so `window-detail` frames and furnishes each one, and the light cladding
+reads as spandrels. 352 → 712 triangles. A test holds the count. reports/gfx/of1-801548.
+
+#### The panel slab's windows (2026-12-26)
+
+Prague's panel slab (`d-ce-02-panelak-block`, 60 m long, eight floors) stood by the river as a tan
+wall with one row of windows under its roof. The LOD0 window pass (`_bare_wall_windows`) assumes
+3.25 m storeys, so on the slab's 3.1 m floor joints every window but the top row collided with a
+joint or the balcony band and was dropped. The recipe now lays its own glazing: two windows in
+every 6 m panel on every floor of both long faces, one in each 3 m end panel, 320 flat panes in
+the window sentinel blue. A thin cladding skin keeps the gable ends blank, as on the real slabs.
+378 → 988 triangles; GPU p50 on Prague 14 3.22 → 3.21 (bow-crew-midday), 3.16 → 3.16 ms
+(chase-bank-golden). A test holds the count. reports/gfx/cg4074 (before), pk1 (after).
+
+#### house-crossgables (2026-12-26)
+
+`house-crossgables` (added to the plan, **experimental**, from `low`): the three-storey block,
+Prague's commonest building, was one front of four bays under an even roof. A third of the gable-
+and mansard-roofed ones without bay windows (`houseCrossgables.ts`, by id hash, after
+`oriel-fronts`) draw `<id>-cross`. The middle bays rise through the eave into a street-facing gable
+with two windows under a 300 mm verge, the Zwerchhaus of Hamburg and Prague, with a balcony across
+them on the first floor. The mansard version leaves out the two lucarnes the gable replaces. 268
+and 552 triangles against the plain 212 and 592. Prague 14 flag off → on: GPU p50 3.22 → 3.20
+(bow-crew-midday), 3.16 → 3.17 (chase-bank-golden), 1.43 → 1.43 ms (phone-chase-low), scenery
+triangles −1 to −2%, +1 to +5 draws. reports/gfx/cgm61, from a build where every eligible house
+takes it.
+
+#### block-ribbons (2026-12-26)
+
+`block-ribbons` (added to the plan, **experimental**, from `low`): every flat seven-storey block
+had the same punched window grid, so a street of them repeated even in different bricks. A third of
+the plain flat ones left by `block-setbacks` and `block-balconies` (`blockRibbons.ts`, by id hash)
+draw `<id>-ribbons`, a 1960s slab. Each floor of the long faces has a ribbon of glazing between
+concrete spandrels, the ends are solid but for four windows a floor, and a plant room and a lift
+overrun break the roofline. Flat panes: 564 triangles against the plain block's 1,308, with a far
+rung of its own. The regional wall tint takes in the spandrels too, so in Boston they read as a
+lighter brick. Boston 61 flag off → on: GPU p50 3.18 → 3.19 (bow-crew-midday), 3.05 → 3.05
+(chase-bank-golden), 1.47 → 1.46 ms (phone-chase-low), +0–1 draw. Every Boston instance near the
+river turns an end to the water, so reports/gfx/rib7 was shot from a build where every plain flat
+block takes ribbons.
+
+#### Building variants graduated (2026-12-26)
+
+Owner's decision: `oriel-fronts`, `masonry-commercial`, `block-setbacks`, `block-balconies` and
+`wall-bounce` are **ready** from `low`. Each measured within ±0.02 ms GPU when added (see their
+sections), and together they raise Boston 61 from 18.0 to 25.5 effective building models and
+Prague 14 from 8.6 to 13.3 (below). A real-GPU frame-pacing run (Radeon VII, Vulkan) passed every
+tier's 90 s row, 7.8 minutes in all.
+
+#### Repetition, measured (2026-12-26)
+
+How repetitive the buildings are, from the route surveys' model counts (`scenery.models`, `d-*`
+ids): the effective number of distinct models, exp(Shannon entropy), and the most common model's
+share. "Variants" is the defaults plus oriel-fronts, masonry-commercial, block-setbacks,
+block-balconies and wall-bounce. This counts geometry only: the palettes and wall shaders vary
+colour and detail on top. reports/gfx/rep-61, rep-14, rep-124.
+
+| Route | Buildings | Defaults | Variants |
+|---|---|---|---|
+| Boston 61 | 1,115 | 18.0 effective of 34, top 16% | 25.5 of 39, top 9% |
+| Prague 14 | 938 | 8.6 of 23, top 26% | 13.3 of 28, top 14% |
+| Hamburg 124 | 20 | 6.7 of 8, top 30% | unchanged (few blocks) |
+
+With block-ribbons and house-crossgables also on by default (2026-12-27, reports/gfx/rep3-*):
+Boston 61 28.7 effective of 42 models, top 9%; Prague 14 16.1 of 31, top 14%.
+
+#### Shaded brick, and wall-bounce (2026-12-26)
+
+A shaded brick wall read black. Unpicked with `-flag` shots on Boston 61: with `regional-buildings`
+off the same wall is grey (56 sRGB), with it on near black (6). Two causes. The regional bricks
+were darker than real masonry (luminance down to 0.065; real brick is 0.12 to 0.25), and below
+about 0.15 the ACES toe flattens a shaded wall to nothing. The fixes:
+
+- **Brick floor.** The seven darkest regional walls are lifted to luminance 0.13 to 0.18, same hue,
+  and a test holds every regional wall at 0.12 or more. The masonry palette's clinker is lifted to
+  match (0.19, 0.115, 0.095). Sunlit red walls go 49 → 89 in red, which matches photographs.
+- **`wall-bounce`** (added to the plan, **experimental**, from `low`). The hemisphere ambient
+  ignores what the sunlit street and the facades opposite throw back onto a wall in shade. A kit
+  building's wall now takes `0.24 × sun height × (1 − direct sun)`, tinted by the sun. That is
+  near zero at golden hour, where the ambient already carries the scene. The shaded balcony wall
+  goes 8 → 18 sRGB, enough to show brick and balconies. GPU p50 on Boston: 3.30 → 3.31
+  (bow-crew-midday), 3.10 → 3.10 (chase-bank-golden), 1.49 → 1.49 ms (phone-chase-low).
+  reports/gfx/wb1, wb2.
+
+#### block-balconies (2026-12-26)
+
+`block-balconies` (added to the plan, **experimental**, from `low`): the flat seven-storey block was
+one flat window grid up close. Four in ten of the plain flat ones (`blockBalconies.ts`, by id hash,
+after `block-setbacks`, so never a set-back one) draw `<id>-balconies`: two stacks of balconies up
+each long side, a 1.3 m slab and a solid front on every floor but the ground, a door behind each.
+Flat panes: 904 triangles against the plain block's 1,308. No far rung (the far builder takes only
+a box with a roof; the mesh draws at every distance, as other kit models without one do). Boston 61
+with the other model variants on, flag off → on: GPU p50 3.19 → 3.18 (bow-crew-midday), 1.48 →
+1.47 (phone-chase-low), 3.04 → 3.05 and 3.05 → 3.06 ms (chase-bank-golden, two runs; a first run's
++0.14 was noise), +0–1 draw. reports/gfx/bal1.
+
+#### The building group graduated (2026-12-26)
+
+By the standing decision of 2026-12-24 (proven flags turn on by default, in groups, each checked
+with a pacing run), the building shader flags are **ready**: `masonry-palette`, `roof-palette`
+(both per vertex, about 0 ms) and `relief-clears-buildings` (placement only) from **basic**;
+`window-detail`, `wall-variety`, `window-surrounds`, `industrial-cladding`, `terrace-units`,
+`eave-cornices`, `storey-bands` and `ground-shops` from **medium**. Together they measured +0.20–0.34
+ms on typical desktop shots and up to +0.77 ms on building close-ups (Radeon VII), too much to hand
+the low and basic tiers, as with `embankment-scrub`. Pacing: `webgpu-frame-pacing.spec.ts` on the
+laptop GPU, all five tiers held their p95 budget over 90 s rows, no frame over 50 ms, no stall of
+100 ms (run with `PW_LOCAL_CHROME=/usr/bin/chromium PW_EXTRA_CHROME_ARGS=--use-angle=vulkan` and a
+config without the default's SwiftShader flags; with the default config the engine declines and the
+spec passes on the decline in seconds, which proves nothing). 117 ready flags. The kit-model
+variants (`oriel-fronts`, `masonry-commercial`, `block-setbacks`) stay experimental: kit swaps wait
+on the model decision.
+
+#### Tall blocks in masonry, a wider brick range (2026-12-26)
+
+Boston's seven-storey blocks were one wine red, or clapboard: `regionalLookFor` let the
+`residential` profile take any of the region's finishes, and New England's are mostly timber, so a
+tall block could be drawn in siding, and every brick one took the region's single brick. A `tall`
+block (the large size band) now takes the apartments' finishes (brick, render, concrete), and the
+seven-storey block under a hip or mansard takes the region's roof colours like the homes (it had
+none). `masonry-palette` gains a dark clinker and a cream brick (and white and salmon renders, the
+two lists share an index), so recoloured bricks span a lightness range over 2× and neighbouring
+blocks read apart. Constants only; no cost. reports/gfx/br1 (against sb1), br2 (against rl3).
+
+#### block-setbacks (2026-12-26)
+
+`block-setbacks` (added to the plan, **experimental**, from `low`): the flat seven-storey block
+(every large block in North America, the south and Asia, and Europe's slabs) stood to one roofline,
+so a skyline of them was one box repeated. A third of the flat ones (`blockSetbacks.ts`, by id
+hash; never a pitched one) draw `<id>-setback`: six storeys, then the top storey stepped back 2 m
+behind a terrace rail, with terrace doors. Flat panes: 384 triangles against the flat block's
+1,308 (it has no LOD1), so the variant is cheaper. Boston 61, flag off → on: GPU p50 1.95 → 1.93,
+1.75 → 1.75, 1.82 → 1.82 (surveys), 3.26 → 3.19 (bow-crew-midday), 1.52 → 1.51 ms
+(phone-chase-low); scenery triangles −0–4 %, +0–3 draws. From the water the step is subtle; it
+reads in the skyline from the bridges. reports/gfx/sb1.
+
+#### masonry-commercial (2026-12-26)
+
+`masonry-commercial` (added to the plan, **experimental**, from `low`): `d-osm-commercial-medium`
+(about as common on Boston 61 as the large residential block) was one glass-banded box with steel
+mullions everywhere, though an old city's commercial streets are mostly masonry. Half of them
+(`masonryCommercial.ts`, by id hash) draw `<id>-masonry`: punched windows on three upper floors
+front and back (the facade build adds the sides), a glazed ground floor between piers, a cornice,
+a parapet with coping; walls in the kit's residential wall colour, so the region's brick or
+render and `masonry-palette` reach them, and no colour is added to the biome. Flat panes: 160
+triangles against the glass box's 228. Boston, flag off → on: GPU p50 1.96 → 1.95, 1.75 → 1.75,
+1.82 → 1.83 (surveys), 3.28 → 3.26 (bow-crew-midday), 1.53 → 1.52 ms (phone-chase-low), +1 draw.
+reports/gfx/mc3-80.
+
+#### oriel-fronts (2026-12-26)
+
+`oriel-fronts` (added to the plan, **experimental**, from `low`): the three-storey block is the
+commonest kit building on the lab's city courses (its gable and mansard variants top the counts on
+Boston 61 and Prague 14), and every one had the same flat four-bay front. Four in ten of the gabled
+and mansard ones (`orielFronts.ts`, by id hash) now draw `<id>-oriel`: two three-sided bay windows
+up the street front over the outer bays, plinth to eave, with a cap, glazed on all three faces at
+each floor (`_oriels` in `scripts/scenery_kit/tier_d_osm.py`): Boston's bow fronts, the Erker of
+Prague and Hamburg. 212 → 296 triangles (gable), 592 → 676 (mansard); kit, HQ, facade copies, far
+rungs. Cost on six survey frames (Boston 61, Prague 14, flag off → on): GPU p50 within ±0.02 ms,
++0–3 draws. The street front faces the river only where the footprint or `building-variety` turns
+it so, so it shows on about half the blocks a rower passes. The lab's `GFX_AIM` takes a negative
+distance now, to stand on the far side of the focus model (its street front). reports/gfx/or5-90.
+
+#### The seven-storey block's pitched roofs (2026-12-26)
+
+`d-osm-residential-large` was a flat box behind a parapet everywhere, so Prague's and Hamburg's
+perimeter blocks, which stand under hips and mansards, read as post-war slabs. It gets two
+`regional-roofs` variants on the same walls: `-hip` (dormers, chimneys) and `-mansard`
+(lucarnes); kit, HQ, facade copies, far rungs, and an authored LOD1 each
+(`assets-src/scenery/lod1/`, 100 triangles; the simplifier declines them). `largeBlockForm`
+(`regionalRoofs.ts`) pitches 60 % of them in oceanic, continental and boreal climates, keeps the
+rest flat (the slabs), keeps every block flat in North America, the south and Asia, and above
+32 m; an OSM `roof:shape` wins either way, and a row of the block takes the mansard (hips side by
+side make a sawtooth). LOD0 1,308 → 1,576 / 1,948 triangles, but the flat block has no LOD1, so
+in the distance a pitched one is cheaper: on Prague's survey scenery triangles fell 4–6 %, GPU p50
+1.66 → 1.65, 1.74 → 1.71, 1.78 → 1.75 ms (+2–4 draws). Hamburg 124 has none near its course
+(unchanged). Note: the facade copies are built without `join-scenery-primitives` (it hides the
+pane boxes from `strip-facade-panes.mjs`), and that script, run on the whole folder, rewrites
+committed files on this laptop: run it on a folder of the new files only. reports/gfx/rl3-*.
+
+#### Windows on the hand-authored buildings (2026-12-26)
+
+Hamburg's riverside villa was a windowless white box under its roof (reports/gfx/hh2): the
+tier-D heroes (`d-ce-*`, `d-gb-*`, `d-it-*`, `d-us-*`) drew windows only in their HQ rung, and the
+LOD0 the renderer draws everywhere else had none, so none of the window flags reached them.
+`_lod0_fenestrate` (`scripts/scenery_kit/core.py`) now lays the same bays as the HQ pass on their
+bare walls at LOD0, but only a flat pane in the window sentinel blue: the shader draws frames,
+bars, sills and surrounds on it. A first try with box panes took the brick mill from 74 to 4,208
+triangles; flat panes keep it at 768 and the villa at 676, all 19 under the 1,500 at which a model
+needs an LOD1. The existing LOD1s stay as they were (windowless, for the distance). Rebuilt with
+the CadQuery venv; `build:assets` also rewrote other tiers on this laptop (stale output, kept
+out), and `palette.json` takes only its tier-D section. `src/__tests__/tierDWindows.test.ts`
+holds it. reports/gfx/hh3-villa.
+
+#### Mansard cornices and absolute colours (2026-12-26)
+
+- A mansard's wall runs up behind its roof, so its eave (the wall's top) was hidden and its
+  cornice with it. `markWallEaves` now takes a wall's eave at the lowest edge of a roof face near
+  its plane, along it, in its upper third (a porch roof lower down does not count): the curb.
+  Boston's blocks show a stone cornice there, and their dormers one under their own roofs.
+- `roof-palette` told tile from slate on the final colour; a mansard's steep slope is painted in
+  the wall's regional lane (red in a brick region), and the authored roof colours are a neutral
+  dark brown, so Boston's slate mansards came out tile. It now asks the roof's own region colour
+  (authored colour by paint.y).
+- Cornice and band stone, shopfronts and industrial cladding were painted before the regional wall
+  multiplier, which then reddened them in a brick region (Boston's stone came out dark red). They
+  are now divided by that multiplier (`regionalWallMul`) where painted, so they land as painted.
+
+#### Building flags together, twelve (2026-12-26)
+
+With `eave-cornices`, `ground-shops`, `storey-bands`, `masonry-palette` and `roof-palette` added
+(baseline: the tier defaults, an empty spec; `none` also turns off the ready flags and doubles the
+apparent cost): +0.20-0.34 ms typical (6-9%), +0.07-0.12 ms phone, +0.50-0.79 ms on a close
+wall-filled frame (reports/gfx/opt1, opt1t). A leave-one-out on the close-up (reports/gfx/loo)
+gave each flag's share: window-detail 0.21, wall-variety 0.16, eave-cornices 0.10, ground-shops
+0.10, storey-bands 0.09, masonry-palette 0.09, terrace-units 0.07 ms, the rest about 0. Two cuts
+followed: the palettes read only per-vertex values, so they moved to the vertex shader and cost
+nothing measurable; cornices and bands share one block (depth, pixel size, stone once). The
+close-ups went from 4.10 to 3.97 ms and 3.23 to 3.15 ms, the frames unchanged.
+
+#### Building flags together (2026-12-26)
+
+`window-detail`, `wall-variety`, `industrial-cladding`, `terrace-units`, `window-surrounds` and
+`relief-clears-buildings` all on against the tier defaults (Radeon VII, reports/gfx/tot1, tot1c):
++0.10-0.13 ms on the typical high shots (3-4 %), +0.04-0.07 ms on the phone shots, +0.25 ms
+(+9 %) on a close-up filled with flats.
+
 ### Phase 6: Android, 3–4 weeks, in parallel from phase 1
 
 | Flag | What |

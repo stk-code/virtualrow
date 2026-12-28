@@ -11,6 +11,7 @@
  * buildings/landform read as one pale block).
  */
 
+import { PANE_ID_BUCKETS, PANE_V_PAD } from '../../scenery/windowDetail';
 import type { GlbPrimitive, GlbTextureRef } from '../../scenery/glbLoader';
 import {
   LEAF_CARD_CODE_OFFSET,
@@ -326,16 +327,31 @@ const sameImage = (a: GlbTextureRef, b: GlbTextureRef): boolean =>
  */
 export const isKitWindowColour = (r: number, g: number, b: number): boolean => b > 0.3 && b > g * 4.5 && b > r * 10;
 
+export { PANE_ID_BUCKETS, PANE_V_PAD };
+
+/** A pane's id in (0, 1) from its packed `uv.y` (`window-detail`, see `scenery/windowDetail.ts`). */
+export const paneIdOf = (uvY: number): number => (Math.floor(uvY) + 0.5) / PANE_ID_BUCKETS;
+
+/** A pane's height coordinate (0 bottom, 1 top) from its packed `uv.y`. */
+export const paneVOf = (uvY: number): number => (uvY - Math.floor(uvY) - PANE_V_PAD) / (1 - 2 * PANE_V_PAD);
+
 /**
- * `glass-variety` — numbers each window pane of a kit model: the vertices of
- * the kit's sentinel glass joined through the triangles they share, so a
- * pane's face is one group. Each group's `uv.x` is a value in (0, 1) hashed
- * from its centre, so a rung that repeats the window repeats its id; the
- * shader hashes it with the instance's seed (`sceneryMesh.wgsl`). Flat
- * vertices only (`uv.z` 0): a textured one keeps its (u, v). In place.
+ * `glass-variety` / `window-detail` — numbers each window pane of a kit
+ * model: the vertices of the kit's sentinel glass joined through the
+ * triangles they share, so a pane's face is one group. Each group's id is a
+ * value hashed from its centre, so a rung that repeats the window repeats its
+ * id; the shader hashes it with the instance's seed (`sceneryMesh.wgsl`).
+ *
+ * Each vertex also gets where it sits on its pane: `u` along the wall
+ * (`uv.x`) and `v` up it (packed with the id in `uv.y`, `paneIdOf` /
+ * `paneVOf`), from the pane's own plane, so the decoded scale or a quantized
+ * rung does not matter. A pane that faces up or down (a skylight) gets one
+ * `u` for all its corners: the shader reads no span and draws it plain.
+ * Flat vertices only (`uv.z` 0): a textured one keeps its (u, v). In place.
  */
 export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
   const count = mesh.positions.length / 3;
+  const pos = mesh.positions;
   const isPane = (v: number): boolean =>
     mesh.uvs[v * 3 + 2] === 0 && isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
   const parent = new Int32Array(count).map((_, i) => i);
@@ -349,29 +365,186 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
     }
     return r;
   };
+  // Per group: the normal, summed from its triangles (area-weighted).
+  const normals = new Map<number, [number, number, number]>();
   for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
     const a = mesh.indices[t]!;
     if (!isPane(a)) continue;
+    const b = mesh.indices[t + 1]!;
+    const c = mesh.indices[t + 2]!;
     const ra = find(a);
-    parent[find(mesh.indices[t + 1]!)] = ra;
-    parent[find(mesh.indices[t + 2]!)] = ra;
+    parent[find(b)] = ra;
+    parent[find(c)] = ra;
+    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
+    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
+    const n = normals.get(t) ?? [0, 0, 0];
+    n[0] += e1[1]! * e2[2]! - e1[2]! * e2[1]!;
+    n[1] += e1[2]! * e2[0]! - e1[0]! * e2[2]!;
+    n[2] += e1[0]! * e2[1]! - e1[1]! * e2[0]!;
+    normals.set(t, n);
   }
-  const sums = new Map<number, [number, number, number, number]>();
+  // Fold the per-triangle normals into their final group roots.
+  const groupNormal = new Map<number, [number, number, number]>();
+  for (const [t, n] of normals) {
+    const r = find(mesh.indices[t]!);
+    const acc = groupNormal.get(r) ?? [0, 0, 0];
+    acc[0] += n[0];
+    acc[1] += n[1];
+    acc[2] += n[2];
+    groupNormal.set(r, acc);
+  }
+  type Group = { sum: [number, number, number, number]; hx: number; hz: number; flat: boolean; min: [number, number]; max: [number, number] };
+  const groups = new Map<number, Group>();
   for (let v = 0; v < count; v += 1) {
     if (!isPane(v)) continue;
     const r = find(v);
-    const acc = sums.get(r) ?? [0, 0, 0, 0];
-    acc[0] += mesh.positions[v * 3]!;
-    acc[1] += mesh.positions[v * 3 + 1]!;
-    acc[2] += mesh.positions[v * 3 + 2]!;
-    acc[3] += 1;
-    sums.set(r, acc);
+    let g = groups.get(r);
+    if (!g) {
+      const [nx, ny, nz] = groupNormal.get(r) ?? [0, 0, 0];
+      const len = Math.hypot(nx, ny, nz);
+      const flat = len === 0 || Math.abs(ny) > 0.7 * len;
+      // The wall's horizontal: up × n, in the xz plane.
+      const hl = Math.hypot(nx, nz) || 1;
+      g = { sum: [0, 0, 0, 0], hx: nz / hl, hz: -nx / hl, flat, min: [Infinity, Infinity], max: [-Infinity, -Infinity] };
+      groups.set(r, g);
+    }
+    const x = pos[v * 3]!;
+    const y = pos[v * 3 + 1]!;
+    const z = pos[v * 3 + 2]!;
+    g.sum[0] += x;
+    g.sum[1] += y;
+    g.sum[2] += z;
+    g.sum[3] += 1;
+    const along = x * g.hx + z * g.hz;
+    g.min[0] = Math.min(g.min[0], along);
+    g.max[0] = Math.max(g.max[0], along);
+    g.min[1] = Math.min(g.min[1], y);
+    g.max[1] = Math.max(g.max[1], y);
   }
   for (let v = 0; v < count; v += 1) {
     if (!isPane(v)) continue;
-    const [x, y, z, n] = sums.get(find(v))!;
+    const g = groups.get(find(v))!;
+    const [x, y, z, n] = g.sum;
     const h = Math.sin((x / n) * 12.9898 + (y / n) * 78.233 + (z / n) * 37.719) * 43758.5453;
-    mesh.uvs[v * 3] = Math.min(0.999, Math.max(0.001, h - Math.floor(h)));
+    const id = Math.min(PANE_ID_BUCKETS - 1, Math.floor((h - Math.floor(h)) * PANE_ID_BUCKETS));
+    const spanU = g.max[0] - g.min[0];
+    const spanV = g.max[1] - g.min[1];
+    const along = pos[v * 3]! * g.hx + pos[v * 3 + 2]! * g.hz;
+    const u = g.flat || spanU <= 0 ? 0.5 : (along - g.min[0]) / spanU;
+    const vv = g.flat || spanV <= 0 ? 0.5 : (pos[v * 3 + 1]! - g.min[1]) / spanV;
+    mesh.uvs[v * 3] = u;
+    mesh.uvs[v * 3 + 1] = id + PANE_V_PAD + vv * (1 - 2 * PANE_V_PAD);
+  }
+};
+
+/**
+ * `eave-cornices` — marks each wall vertex of a building (a model with kit
+ * glass) with how far below its wall's eave it is: `uv.x` `WALL_EAVE_MARK` and
+ * `uv.y` the eave's height less the vertex's, in model units. A wall is the
+ * flat, unglazed triangles facing sideways in one plane (an office facade's
+ * strips between its window rows are one wall); its eave is the top of its two vertical ends (the left- and rightmost
+ * vertices along it), so a gable end reads its eaves, not its ridge, and its
+ * apex goes negative. Linear over a flat wall, so the shader gets the exact
+ * depth below the eave from the interpolated value. In place.
+ */
+/**
+ * `uv.x` on a wall vertex `markWallEaves` marked. A plain wall can keep the
+ * texture coordinates its GLB shipped with (any value in [0, 1] and beyond),
+ * so the mark is a value no texcoord takes; the shader tests
+ * `abs(uv.x - WALL_EAVE_MARK) < 0.5`.
+ */
+export const WALL_EAVE_MARK = -7;
+
+export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+  const count = mesh.positions.length / 3;
+  const pos = mesh.positions;
+  const flat = (v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
+  const glass = (v: number): boolean => isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+  let hasGlass = false;
+  for (let v = 0; v < count && !hasGlass; v += 1) hasGlass = flat(v) && glass(v);
+  if (!hasGlass) return;
+  // Planes are told apart to a hundredth of the model's size.
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 0; i < pos.length; i += 1) {
+    lo = Math.min(lo, pos[i]!);
+    hi = Math.max(hi, pos[i]!);
+  }
+  const q = Math.max((hi - lo) * 0.01, 1e-6);
+  // Per plane: its horizontal, the span along it, and the tops at both ends.
+  type Wall = { hx: number; hz: number; ux: number; uz: number; off: number; min: number; max: number; topMin: number; topMax: number; low: number; curb: number };
+  // Roof faces (flat, unglazed, not sideways): their lowest edges, for a
+  // mansard's curb.
+  const roofs: number[] = [];
+  const walls = new Map<string, Wall>();
+  const wallOf = new Array<Wall | undefined>(count);
+  for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
+    const a = mesh.indices[t]!;
+    const b = mesh.indices[t + 1]!;
+    const c = mesh.indices[t + 2]!;
+    if (!flat(a) || !flat(b) || !flat(c) || glass(a) || glass(b) || glass(c)) continue;
+    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
+    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
+    const nx = e1[1]! * e2[2]! - e1[2]! * e2[1]!;
+    const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!;
+    const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!;
+    const len = Math.hypot(nx, ny, nz);
+    if (len === 0) continue;
+    if (Math.abs(ny) > 0.3 * len) {
+      roofs.push(t);
+      continue;
+    }
+    const hl = Math.hypot(nx, nz);
+    const ux = nx / hl;
+    const uz = nz / hl;
+    const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round((ux * pos[a * 3]! + uz * pos[a * 3 + 2]!) / q)}`;
+    let w = walls.get(key);
+    if (!w) {
+      w = { hx: uz, hz: -ux, ux, uz, off: ux * pos[a * 3]! + uz * pos[a * 3 + 2]!, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity, low: Infinity, curb: Infinity };
+      walls.set(key, w);
+    }
+    for (const v of [a, b, c]) {
+      wallOf[v] = w;
+      const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+      w.min = Math.min(w.min, h);
+      w.max = Math.max(w.max, h);
+      w.low = Math.min(w.low, pos[v * 3 + 1]!);
+    }
+  }
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w) continue;
+    const eps = 0.02 * (w.max - w.min) + 1e-6;
+    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const y = pos[v * 3 + 1]!;
+    if (h - w.min <= eps) w.topMin = Math.max(w.topMin, y);
+    if (w.max - h <= eps) w.topMax = Math.max(w.topMax, y);
+  }
+  // A mansard's wall runs up behind its roof: the eave is where the roof
+  // starts, its lowest edge near the wall's plane, along it, in the wall's
+  // upper third (a porch roof leaning on it lower down is not the eave).
+  const near = 4 * q;
+  for (const t of roofs) {
+    const vs = [mesh.indices[t]!, mesh.indices[t + 1]!, mesh.indices[t + 2]!];
+    const bottom = Math.min(...vs.map((v) => pos[v * 3 + 1]!));
+    for (const w of walls.values()) {
+      const top = Math.max(w.topMin, w.topMax);
+      if (bottom >= top || bottom < w.low + (2 / 3) * (top - w.low)) continue;
+      const touches = vs.some((v) => {
+        if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
+        const x = pos[v * 3]!;
+        const z = pos[v * 3 + 2]!;
+        const h = x * w.hx + z * w.hz;
+        return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
+      });
+      if (touches) w.curb = Math.min(w.curb, bottom);
+    }
+  }
+  for (let v = 0; v < count; v += 1) {
+    const w = wallOf[v];
+    if (!w) continue;
+    mesh.uvs[v * 3] = WALL_EAVE_MARK;
+    mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - pos[v * 3 + 1]!;
   }
 };
 

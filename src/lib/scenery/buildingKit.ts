@@ -37,9 +37,34 @@ import type { SceneryModelFootprint } from '../utils/sceneryManifest';
 import type { FootprintLookup } from './sceneryFootprints';
 import { REPEATED_KIT_IDS, REPEAT_MAX_COUNT, REPEAT_MAX_LARGE, REPEAT_OVERLAP, REPEAT_MAX_ROWS, TERRACE_KIT_IDS, chooseTerrace, terraceId } from './osmTerraces';
 import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette';
-import { facadeFromOsm, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
-import { roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
+import { orielVariantId } from './orielFronts';
+import { crossGableId } from './houseCrossgables';
+import { masonryCommercialId } from './masonryCommercial';
+import { setbackId } from './blockSetbacks';
+import { balconyId } from './blockBalconies';
+import { ribbonId } from './blockRibbons';
+import { houseBalconyId } from './houseBalconies';
+import { shopVariantId } from './shopVariants';
+import { commercialLoftId } from './commercialLofts';
+import { housePorchId } from './housePorches';
+import { houseShopId } from './houseShops';
+import { houseShutterId } from './houseShutters';
+import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
+import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
+import { deckerId } from './tripleDeckers';
+import { turretId } from './cornerTurrets';
+import { rusticId } from './rusticBases';
+import { blockOrielId } from './blockOriels';
+import { houseDormerId } from './houseDormers';
+import { STOREY_LOW_H, storeyLowId } from './storeyFit';
+import { roofClutterFor } from './roofClutter';
+import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
+import { galleryFor } from './courtyardGalleries';
+import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
+import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
 
@@ -104,6 +129,20 @@ export const tagKindWithRoof = (tagKind: string | undefined, roofShape: string |
   return tagKind;
 };
 
+/**
+ * `ground-shops` — OSM tags that fold into the residential kit profile (it
+ * takes every tag it does not know) but never keep a shop storey: farm
+ * buildings, outbuildings and civic buildings.
+ */
+const NO_SHOP_TAGS: ReadonlySet<string> = new Set([
+  'farm', 'farm_auxiliary', 'barn', 'cowshed', 'stable', 'sty', 'greenhouse', 'shed', 'hut', 'cabin',
+  'garage', 'garages', 'carport', 'boathouse', 'hangar', 'service', 'storage_tank', 'silo',
+  'school', 'university', 'college', 'kindergarten', 'hospital', 'public', 'civic', 'government',
+  'train_station', 'transportation', 'sports_hall', 'grandstand', 'pavilion', 'chapel', 'church',
+]);
+
+const mayKeepShops = (tagKind: string | undefined): boolean => !NO_SHOP_TAGS.has((tagKind ?? '').toLowerCase().trim());
+
 /** The four-palette `BuildingSpec.profile` maps onto the six kit profiles. */
 const PROFILE_TO_KIT: Record<BuildingProfile, OsmBuildingProfile> = {
   residential: 'residential',
@@ -141,10 +180,20 @@ export interface BuildingKitInstance extends SceneryInstance {
   materialCode?: number;
   /** `regional-buildings` — packed [roof, wall] colour multipliers (`regionalBuildings.ts`); 0 keeps a surface as authored. */
   regionPaint?: [number, number];
+  /** `row-variety` — this copy of a row draws another variant than the row's model. */
+  variantId?: string;
 }
 
 const AUTHORED_HALF_X = (fp: SceneryModelFootprint): number => Math.max(1e-3, fp.extentX / 2);
 const AUTHORED_HALF_Z = (fp: SceneryModelFootprint): number => Math.max(1e-3, fp.extentZ / 2);
+
+/**
+ * `terrace-units` — the pitch of a row's houses in model units: from the row
+ * model's own extent where the lookup knows it (the end houses' eaves stick
+ * out past the pitch), else the house's.
+ */
+const terracePitch = (house: SceneryModelFootprint, rowFp: SceneryModelFootprint | null, count: number): number =>
+  rowFp && count > 1 && rowFp.extentX > house.extentX ? (rowFp.extentX - house.extentX) / (count - 1) : house.extentX;
 
 /**
  * Canonical centre height per size band. Our kit's GLBs don't carry a Y
@@ -171,6 +220,56 @@ export interface BuildingKitOptions {
   roofs?: TreeClimate | null;
   /** `regional-roofs` — at most this many of the climate's roof forms (the tier's `maxRoofForms`). */
   roofForms?: number;
+  /** `oriel-fronts` — a share of the gabled and mansard three-storey blocks take bay windows. */
+  oriels?: boolean;
+  /** `house-crossgables` — some three-storey blocks with a street-facing cross-gable. */
+  crossGables?: boolean;
+  /** `masonry-commercial` — half the commercial blocks in masonry with punched windows. */
+  masonryCommercial?: boolean;
+  /** `block-setbacks` — a third of the flat large blocks with a set-back top storey. */
+  setbacks?: boolean;
+  /** `block-balconies` — some plain flat large blocks with balcony stacks. */
+  balconies?: boolean;
+  /** `block-ribbons` — some plain flat large blocks as ribbon-window slabs. */
+  ribbons?: boolean;
+  /** `house-balconies` — some plain three-storey blocks with balconies on the front. */
+  houseBalconies?: boolean;
+  /** `shop-variants` — the small shop with a cornice front or an awning. */
+  shopVariants?: boolean;
+  /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
+  commercialLofts?: boolean;
+  /** `house-porches` — some small homes with a gabled entrance portico. */
+  housePorches?: boolean;
+  /** `house-shops` — some plain three-storey blocks with a shop on the ground floor. */
+  houseShops?: boolean;
+  /** `house-shutters` — shutters beside some small homes' front windows. */
+  houseShutters?: boolean;
+  /** `industrial-variants` — sawtooth workshops and brick warehouses among the sheds. */
+  industrialVariants?: boolean;
+  /** `half-timber` — oak-framed upper storeys on some gabled blocks (the caller gates it by climate). */
+  halfTimber?: boolean;
+  /** `triple-deckers` — stacked front porches on some blocks (the caller gates it by climate). */
+  tripleDeckers?: boolean;
+  /** `corner-turrets` — a turret on the corner of some pitched seven-storey blocks. */
+  cornerTurrets?: boolean;
+  /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses. */
+  rusticBases?: boolean;
+  /** `fire-escapes` — a cast-iron fire escape on the back of some flat seven-storey blocks. */
+  fireEscapes?: boolean;
+  /** `courtyard-galleries` — the pavlač along the back of some pitched town houses and blocks. */
+  courtyardGalleries?: boolean;
+  /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
+  blockOriels?: boolean;
+  /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
+  houseDormers?: boolean;
+  /** `storey-fit` — a low single home draws the two-storey house, not the three-storey one squashed. */
+  storeyFit?: boolean;
+  /** `row-variety` — each copy of a repeated row its own height, colours and variant. */
+  rowVariety?: boolean;
+  /** `roof-clutter` — plant rooms, stair heads and condensers on the flat blocks' roofs. */
+  roofClutter?: boolean;
+  /** `town-aprons` — town buildings on a paved apron. */
+  aprons?: boolean;
   /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
@@ -196,6 +295,26 @@ export const buildingSpecToKitInstance = (
     variety: options.variety === true,
     roofs: options.roofs ?? null,
     ...(options.roofForms !== undefined ? { roofForms: options.roofForms } : {}),
+    oriels: options.oriels === true,
+    crossGables: options.crossGables === true,
+    masonryCommercial: options.masonryCommercial === true,
+    setbacks: options.setbacks === true,
+    balconies: options.balconies === true,
+    ribbons: options.ribbons === true,
+    houseBalconies: options.houseBalconies === true,
+    shopVariants: options.shopVariants === true,
+    commercialLofts: options.commercialLofts === true,
+    housePorches: options.housePorches === true,
+    houseShops: options.houseShops === true,
+    houseShutters: options.houseShutters === true,
+    industrialVariants: options.industrialVariants === true,
+    halfTimber: options.halfTimber === true,
+    tripleDeckers: options.tripleDeckers === true,
+    cornerTurrets: options.cornerTurrets === true,
+    blockOriels: options.blockOriels === true,
+    houseDormers: options.houseDormers === true,
+    storeyFit: options.storeyFit === true,
+    rowVariety: options.rowVariety === true,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -207,11 +326,75 @@ export const buildingSpecToKitInstance = (
  * stretched only by what is left over, placed along the model's own axes as
  * the engine turns them (+x to (cos r, -sin r), +z to (sin r, cos r)).
  */
+/** `roof-clutter` — a piece on a roof, and the building it stands on (for its footing). */
+export interface KitExtra {
+  assetId: string;
+  instance: BuildingKitInstance;
+  anchor: ExtraAnchor;
+}
+export interface ExtraAnchor {
+  x: number;
+  z: number;
+  baseId: string;
+  scaleMax: number;
+}
+const EXTRA_ANCHORS = new WeakMap<object, ExtraAnchor>();
+/** `roof-clutter` — the building a grouped roof piece stands on, so it takes the same footing. */
+export const extraAnchorOf = (instance: object): ExtraAnchor | undefined => EXTRA_ANCHORS.get(instance);
+
+/** `row-variety` — the id of a row's copy (k along, r deep): its own hash of the building's. */
+export const rowCopyId = (id: number, k: number, r: number): number => hashBuildingId(id ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(r + 1, 0x85ebca77));
+/** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
+export const ROW_HEIGHT = 0.08;
+export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((copyId >>> 3) & 0xff) / 0xff) * 2 - 1);
+
+/** The variant a building of `id` draws in place of `baseId`, by the switched-on variant flags. */
+const variantFor = (baseId: string, id: number, options: BuildingKitOptions): string => {
+  // `oriel-fronts` — a share of the blocks with bay windows up the front.
+  const orielled = options.oriels === true ? orielVariantId(baseId, id) : baseId;
+  // `house-crossgables` — some of those without bays take a cross-gable.
+  const crossed = options.crossGables === true ? crossGableId(orielled, id) : orielled;
+  // `house-balconies` — some of those still plain take balconies.
+  const balconied = options.houseBalconies === true ? houseBalconyId(crossed, id) : crossed;
+  // `block-oriels` — some pitched seven-storey blocks take bay windows.
+  const blockOriel = options.blockOriels === true ? blockOrielId(balconied, id) : balconied;
+  // `house-dormers` — some hip or gable houses still plain take dormers.
+  const dormer = options.houseDormers === true ? houseDormerId(blockOriel, id) : blockOriel;
+  // `house-shops` — some of those still plain keep a shop on the ground floor.
+  const oriel = options.houseShops === true ? houseShopId(dormer, id) : dormer;
+  // `masonry-commercial` — half the commercial blocks in masonry.
+  const mason = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
+  // `commercial-lofts` — half of those still glass-band as brick lofts.
+  const masonry = options.commercialLofts === true ? commercialLoftId(mason, id) : mason;
+  // `block-setbacks` — a third of the flat large blocks step their top storey back.
+  const setback = options.setbacks === true ? setbackId(masonry, id) : masonry;
+  // `block-balconies` — some of the plain flat ones take balcony stacks.
+  const balcony = options.balconies === true ? balconyId(setback, id) : setback;
+  // `block-ribbons` — some of those still plain become ribbon-window slabs.
+  const ribbon = options.ribbons === true ? ribbonId(balcony, id) : balcony;
+  // `shop-variants` — the small shop's cornice front or awning.
+  const shop = options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
+  // `house-porches` — some small homes take an entrance portico.
+  const porch = options.housePorches === true ? housePorchId(shop, id) : shop;
+  // `house-shutters` — some of those still plain hang shutters.
+  const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
+  // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
+  const works = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
+  // `half-timber` — some gabled blocks still plain framed in oak.
+  const framed = options.halfTimber === true ? halfTimberId(works, id) : works;
+  // `triple-deckers` — some blocks still plain stack porches up the front.
+  const decker = options.tripleDeckers === true ? deckerId(framed, id) : framed;
+  // `corner-turrets` — some pitched seven-storey blocks still plain crown a corner.
+  const turret = options.cornerTurrets === true ? turretId(decker, id) : decker;
+  // `rusticated-bases` — some plain three-storey houses still plain take the Gründerzeit base.
+  return options.rusticBases === true ? rusticId(turret, id) : turret;
+};
+
 export const buildingSpecToKitInstances = (
   spec: BuildingSpec,
   lookup: FootprintLookup,
   options: BuildingKitOptions & { repeat?: boolean } = {},
-): { assetId: string; instances: BuildingKitInstance[] } => {
+): { assetId: string; instances: BuildingKitInstance[]; roofs: KitExtra[] } => {
   const key = buildingKitKeyForSpec(spec);
   const fp = lookup(key.assetId);
   const authoredH = AUTHORED_HEIGHT_FOR_BAND[key.sizeBand];
@@ -243,8 +426,15 @@ export const buildingSpecToKitInstances = (
   const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
   const single = row.count * row.rows === 1;
   // `regional-roofs` — a home, or a row of them under one roof, wears its region's roof form.
-  const form = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
-  const assetId =
+  const regionForm = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
+  // The seven-storey block is flat but in Europe's perimeter blocks (`largeBlockForm`).
+  const form =
+    key.assetId === LARGE_BLOCK
+      ? regionForm && options.roofs
+        ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
+        : null
+      : regionForm;
+  const roofedId =
     built && !single
       ? form
         ? roofedTerraceId(key.assetId, row.count, row.rows, form)
@@ -252,43 +442,80 @@ export const buildingSpecToKitInstances = (
       : form
         ? roofVariantId(key.assetId, form)
         : key.assetId;
+  // `storey-fit` — a low home draws the two-storey house, scaled from its own height:
+  // alone, or each copy of a repeated row (a built terrace is one model of its own).
+  const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
+  // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
+  const lowVariant = (low: string, vid: number): string => {
+    const balconied = options.houseBalconies === true ? houseBalconyId(low, vid) : low;
+    const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
+    const shop = options.houseShops === true ? houseShopId(dormered, vid) : dormered;
+    // `half-timber` — the two-storey gabled house framed too (the caller gates it by climate).
+    const framed = options.halfTimber === true ? halfTimberId(shop, vid) : shop;
+    // `triple-deckers` — the two-storey blocks as two-deckers too.
+    return options.tripleDeckers === true ? deckerId(framed, vid) : framed;
+  };
+  const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
+  const fitY =
+    lowId === null
+      ? scaleY
+      : clamp(Math.max(0.1, spec.height) / STOREY_LOW_H, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
   const id = buildingIdFor(spec);
-  const regional = options.style
+  const lookFor = (lookId: number) => options.style
     ? regionalLookFor({
         style: options.style,
         profile: key.profile,
-        id,
-        pitched: key.sizeBand !== 'large' && (key.profile === 'house' || key.profile === 'residential'),
+        id: lookId,
+        // The seven-storey block under a hip or mansard (`largeBlockForm`) takes the region's roof too.
+        pitched: (key.sizeBand !== 'large' || (key.assetId === LARGE_BLOCK && form !== null)) && (key.profile === 'house' || key.profile === 'residential'),
+        tall: key.sizeBand === 'large',
         taggedColour: tint !== null,
         taggedFacade: facadeFromOsm(spec.material),
         flatRoof: spec.roofShape === 'flat',
       })
     : null;
-  const materialCode = packKitMaterial(
-    kitMaterialFor({
-      profile: key.profile,
-      id,
-      material: regional?.facade ?? spec.material,
-      roofMaterial: regional?.roof,
-      roofShape: spec.roofShape,
-    }),
-  );
-  const regionPaint: [number, number] | null = regional && (regional.wall > 0 || regional.roofMul > 0) ? [regional.roofMul, regional.wall] : null;
+  const regional = lookFor(id);
+  const materialCode =
+    packKitMaterial(
+      kitMaterialFor({
+        profile: key.profile,
+        id,
+        material: regional?.facade ?? spec.material,
+        roofMaterial: regional?.roof,
+        roofShape: spec.roofShape,
+      }),
+    ) +
+    (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
+    // `ground-shops` — town buildings that may keep shops on the ground floor.
+    (mayKeepShops(spec.tagKind) && (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small')) ? KIT_SHOPS_BIT : 0) +
+    // `terrace-units` — the row's houses, so the shader gives each its own seed.
+    (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
+  const paintOf = (look: typeof regional): [number, number] | null => (look && (look.wall > 0 || look.roofMul > 0) ? [look.roofMul, look.wall] : null);
+  const regionPaint = paintOf(regional);
   const endForEnd = varietyHash !== null && (varietyHash & 1) === 1;
-  const rotationY = (spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
+  // A spec's long axis runs along (cos yaw, sin yaw) in x/z; the instance
+  // matrix (`mat4FromRotationY`) turns the model's +X to (cos r, -sin r), so
+  // r is -yaw. With r = yaw every turned building stood at its mirror angle.
+  const rotationY = -(spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
   const along = built ? 1 : row.count;
   const deep = built ? 1 : row.rows;
   const c = Math.cos(rotationY);
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];
+  const roofs: KitExtra[] = [];
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
       const a = ((k - (along - 1) / 2) * 2 * halfAlong) / along;
       const b = ((r - (deep - 1) / 2) * 2 * halfAcross) / deep;
+      // `row-variety` — each copy of a row past the first is its own building:
+      // its own height, colours and variant, as a street of separate houses.
+      const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
+      const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
+      const ownVariant = own === null ? assetId : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,
@@ -296,14 +523,74 @@ export const buildingSpecToKitInstances = (
         // Copies overlap a little: the footprint's extent counts the parapet's
         // overhang, so walls spaced by it left a crack of sky between them.
         scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
-        scaleY,
+        scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
-        materialCode,
-        ...(regionPaint ? { regionPaint } : {}),
+        // `industrial-variants` — a warehouse in brick, not the works cladding.
+        materialCode: industrialMaterialCode(ownVariant) ?? halfTimberMaterialCode(ownVariant) ?? materialCode,
+        ...(ownPaint ? { regionPaint: ownPaint } : {}),
+        ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });
+      // `roof-clutter` — something on a flat block's roof, at real size.
+      const copyY = own === null ? fitY : fitY * rowCopyHeight(own);
+      const roof = options.roofClutter === true ? roofClutterFor(ownVariant, own ?? id, halfAlong / along, halfAcross / deep, copyY) : null;
+      if (roof) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        const turn = rotationY + roof.turn;
+        roofs.push({
+          assetId: roof.plant,
+          instance: {
+            position: [cx + roof.along * c + roof.across * s, roof.lift, cz - roof.along * s + roof.across * c],
+            rotationY: turn,
+            scale: 1,
+            scaleXZ: [1, 1],
+            scaleY: 1,
+          },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
+      // `fire-escapes` — on the back wall, where a copy's back is the row's.
+      const esc = options.fireEscapes === true && r === deep - 1 ? fireEscapeFor(ownVariant, own ?? id, halfAlong / along, halfAcross / deep, copyY) : null;
+      if (esc) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        roofs.push({
+          assetId: FIRE_ESCAPE_ID,
+          instance: {
+            position: [cx + esc.along * c + esc.across * s, 0, cz - esc.along * s + esc.across * c],
+            rotationY,
+            scale: 1,
+            scaleXZ: [1, 1],
+            scaleY: esc.scaleY,
+          },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
+      // `courtyard-galleries` — along the back wall, stretched with the copy.
+      const copyX = scaleX * (along > 1 ? REPEAT_OVERLAP : 1);
+      const copyZ = scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1);
+      const gal = options.courtyardGalleries === true && r === deep - 1 ? galleryFor(ownVariant, own ?? id, copyX, copyZ, copyY) : null;
+      if (gal) {
+        const cx = spec.x + a * c + b * s;
+        const cz = spec.z - a * s + b * c;
+        roofs.push({
+          assetId: gal.assetId,
+          instance: { position: [cx + gal.across * s, 0, cz + gal.across * c], rotationY, scale: 1, scaleXZ: [gal.scaleX, 1], scaleY: gal.scaleY },
+          anchor: { x: cx, z: cz, baseId: ownVariant, scaleMax: Math.max(scaleX, scaleZ) },
+        });
+      }
     }
   }
-  return { assetId, instances };
+  // `town-aprons` — one paved apron under the whole footprint, row or not.
+  if (options.aprons === true && takesApron(assetId)) {
+    const [ax, az] = apronScale(halfAlong, halfAcross);
+    roofs.push({
+      assetId: APRON_ID,
+      instance: { position: [spec.x, apronLift(id), spec.z], rotationY, scale: 1, scaleXZ: [ax, az], scaleY: 1 },
+      anchor: { x: spec.x, z: spec.z, baseId: assetId, scaleMax: Math.max(scaleX, scaleZ) },
+    });
+  }
+  return { assetId, instances, roofs };
 };
 
 /**
@@ -319,10 +606,19 @@ export const buildingSpecsToSceneryGlbs = (
   const byId = new Map<string, SceneryInstance[]>();
   for (const spec of specs) {
     const repeat = options.repeatNear ? options.repeatNear(spec.x, spec.z) : true;
-    const { assetId, instances } = buildingSpecToKitInstances(spec, lookup, { ...options, repeat });
-    const list = byId.get(assetId);
-    if (list) list.push(...instances);
-    else byId.set(assetId, [...instances]);
+    const { assetId, instances, roofs } = buildingSpecToKitInstances(spec, lookup, { ...options, repeat });
+    for (const { variantId, ...instance } of instances) {
+      const groupId = variantId ?? assetId;
+      const list = byId.get(groupId);
+      if (list) list.push(instance);
+      else byId.set(groupId, [instance]);
+    }
+    for (const roof of roofs) {
+      EXTRA_ANCHORS.set(roof.instance, roof.anchor);
+      const list = byId.get(roof.assetId);
+      if (list) list.push(roof.instance);
+      else byId.set(roof.assetId, [roof.instance]);
+    }
   }
   return [...byId.entries()].map(([id, instances]) => ({ id: id as SceneryGlbGroup['id'], instances }));
 };

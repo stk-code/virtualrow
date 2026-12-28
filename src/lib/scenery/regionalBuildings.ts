@@ -52,17 +52,17 @@ const SHINGLE_DARK = '#3a3b3e';
 export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>> = {
   // Britain, Ireland, the Low Countries, France's north: brick under slate or clay.
   oceanic: {
-    walls: [w('brick', '#8a4a36', 4), w('brick', '#a0583e', 3), w('brick', '#6e3a2c', 2), w('render', CREAM, 2), w('render', WHITE, 1), w('stone', '#b8ab90', 1)],
+    walls: [w('brick', '#b06047', 4), w('brick', '#af6144', 3), w('brick', '#97523f', 2), w('render', CREAM, 2), w('render', WHITE, 1), w('stone', '#b8ab90', 1)],
     roofs: [r('slate', '#4a4e54', 3), r('tile', '#8a4a34', 3), r('tile', '#5a3a2c', 2)],
   },
   // Germany, the Alps, Czechia, Poland: pastel render under red tile.
   continental: {
-    walls: [w('render', '#e8dcb8', 3), w('render', WHITE, 3), w('render', '#d8c08a', 2), w('render', '#c9d0c4', 1), w('render', '#e2c4b0', 1), w('brick', '#9a5a40', 1)],
+    walls: [w('render', '#e8dcb8', 3), w('render', WHITE, 3), w('render', '#d8c08a', 2), w('render', '#c9d0c4', 1), w('render', '#e2c4b0', 1), w('brick', '#aa6447', 1)],
     roofs: [r('tile', '#a04a30', 4), r('tile', '#7e3a2a', 2), r('slate', '#3e4044', 2)],
   },
   // Scandinavia and the Baltic: painted timber, falu red, ochre and white.
   boreal: {
-    walls: [w('timber', '#8e3a2a', 4), w('timber', '#d8b060', 2), w('timber', WHITE, 3), w('timber', '#b8bcb8', 1), w('render', CREAM, 1)],
+    walls: [w('timber', '#a84633', 4), w('timber', '#d8b060', 2), w('timber', WHITE, 3), w('timber', '#b8bcb8', 1), w('render', CREAM, 1)],
     roofs: [r('metal-sheet', '#3a3c40', 3), r('tile', '#9a4a34', 2), r('metal-sheet', '#2e2e30', 1)],
   },
   // The Mediterranean basin: whitewash, cream and ochre render, stone, terracotta.
@@ -72,12 +72,12 @@ export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>
   },
   // New England to the Great Lakes: clapboard and brick under shingle.
   'na-east': {
-    walls: [w('timber', '#eeeee8', 3), w('timber', '#a8b0b4', 2), w('timber', '#9fb0c0', 1), w('timber', '#e0d0a0', 1), w('brick', '#8e4a38', 3)],
+    walls: [w('timber', '#eeeee8', 3), w('timber', '#a8b0b4', 2), w('timber', '#9fb0c0', 1), w('timber', '#e0d0a0', 1), w('brick', '#b25e48', 3)],
     roofs: [r('slate', SHINGLE, 3), r('slate', SHINGLE_DARK, 2), r('slate', '#5e4a3c', 1)],
   },
   // The Gulf and the south-east: brick and white siding.
   'na-south': {
-    walls: [w('brick', '#9a5a42', 3), w('timber', '#eeeee8', 3), w('render', '#e0d0b0', 2)],
+    walls: [w('brick', '#a96449', 3), w('timber', '#eeeee8', 3), w('render', '#e0d0b0', 2)],
     roofs: [r('slate', SHINGLE, 3), r('slate', '#5e4a3c', 1), r('metal-sheet', '#82847f', 1)],
   },
   // California and the south-west: stucco under clay tile.
@@ -87,7 +87,7 @@ export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>
   },
   // Oregon to British Columbia: grey and painted siding under shingle.
   'na-pacific': {
-    walls: [w('timber', '#a8aca8', 3), w('timber', '#eeeee8', 2), w('timber', '#7a8a8e', 2), w('timber', '#c8b48c', 1), w('brick', '#8e4a38', 1)],
+    walls: [w('timber', '#a8aca8', 3), w('timber', '#eeeee8', 2), w('timber', '#7a8a8e', 2), w('timber', '#c8b48c', 1), w('brick', '#b25e48', 1)],
     roofs: [r('slate', SHINGLE, 3), r('slate', SHINGLE_DARK, 2)],
   },
   // Painted render, bright, under metal and clay.
@@ -193,6 +193,12 @@ fn unpackRegionalMul(packed: f32) -> vec3<f32> {
   let c = vec3<f32>(f32(p / 65536u), f32((p / 256u) % 256u), f32(p % 256u));
   return exp2((c - 1.0) / 254.0 * ${LOG_SPAN.toFixed(1)} + ${LOG_MIN.toFixed(1)});
 }
+// The multiplier a wall's lane puts on it (1 for an unset lane): what an
+// absolute colour painted on the wall earlier (a cornice's stone, a shop's
+// fascia) is divided by, so the regional pass leaves it as painted.
+fn regionalWallMul(lane: f32) -> vec3<f32> {
+  return select(vec3<f32>(1.0), unpackRegionalMul(lane), lane > 0.5);
+}
 `;
 
 const pick = <T extends { weight: number }>(choices: readonly T[], h: number): T | undefined => {
@@ -232,10 +238,12 @@ export const regionalLookFor = (args: {
   taggedColour?: boolean;
   taggedFacade?: FacadeMaterial | undefined;
   flatRoof?: boolean;
+  /** A building of seven storeys or so: no timber, the apartments' finishes. */
+  tall?: boolean;
 }): RegionalLook => {
   const none: RegionalLook = { wall: 0, roofMul: 0 };
   const authored = KIT_AUTHORED[args.profile];
-  const finishes = WALL_FINISHES[args.profile];
+  const finishes = args.tall === true && WALL_FINISHES[args.profile] === null ? WALL_FINISHES['apartments'] : WALL_FINISHES[args.profile];
   if (!args.style || !authored || finishes === undefined) return none;
   const h = hashBuildingId(args.id ^ 0x5bd1e995);
   const allowed = args.style.walls.filter(

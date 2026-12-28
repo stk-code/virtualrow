@@ -205,7 +205,40 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // governor-detail (owner's decision, 2026-12-25).
     // flora and bank group (2026-12-27, measured and paced; for the owner's review): waterfront, bank-paths, bank-planting, meadow-flowers, shore-wet, grass-hue, card-shade, mixed-reeds.
     // trees and houses (2026-12-28, measured and paced; for the owner's review): species-tone, card-edge, wood-drawn-ground, bark-natural, mapped-houses.
-    expect(ready.length).toBe(119);
+    // building group (2026-12-26, the standing 2026-12-24 decision): masonry-palette, roof-palette,
+    // relief-clears-buildings from basic; window-detail, wall-variety, window-surrounds,
+    // industrial-cladding, terrace-units, eave-cornices, storey-bands, ground-shops from medium.
+    // building variants and wall-bounce (owner's decision, 2026-12-26): oriel-fronts, masonry-commercial,
+    // block-setbacks, block-balconies, wall-bounce from low.
+    // building variants II (owner's decision, 2026-12-27): block-ribbons, house-crossgables from low;
+    // shop-glass from medium.
+    // glass-occlusion from medium (owner's decision, 2026-12-27).
+    // shop-fit, surround-fit, row-variety from low; bank-mix from basic (owner's decision, 2026-12-27).
+    // roof-clutter, flat-roofs from low (graduated on the owner's standing go-ahead, 2026-12-27).
+    // town-aprons from low, bank-clusters from basic (standing go-ahead, 2026-12-27).
+    // window-curtains from low (standing go-ahead, 2026-12-27).
+    // footprint-fit from basic (standing go-ahead, 2026-12-27).
+    // brick-tones from basic (standing go-ahead, 2026-12-27).
+    // street-doors from low (standing go-ahead, 2026-12-27).
+    // curtain-wall from low (standing go-ahead, 2026-12-27).
+    // house-balconies from low (standing go-ahead, 2026-12-27).
+    // block-oriels from low (standing go-ahead, 2026-12-27).
+    // house-dormers from low (standing go-ahead, 2026-12-27).
+    // storey-fit from low (standing go-ahead, 2026-12-27).
+    // trees-clear-buildings from basic (standing go-ahead, 2026-12-28).
+    // shop-variants from low (standing go-ahead, 2026-12-28).
+    // commercial-lofts from low (standing go-ahead, 2026-12-28).
+    // house-porches from low (standing go-ahead, 2026-12-28).
+    // house-shops from low (standing go-ahead, 2026-12-28).
+    // house-shutters from low (standing go-ahead, 2026-12-28).
+    // industrial-variants from low (standing go-ahead, 2026-12-28).
+    // half-timber from low (standing go-ahead, 2026-12-28).
+    // triple-deckers from low (standing go-ahead, 2026-12-28).
+    // corner-turrets from low (standing go-ahead, 2026-12-28).
+    // rusticated-bases from low (standing go-ahead, 2026-12-28).
+    // fire-escapes from low (standing go-ahead, 2026-12-28).
+    // courtyard-galleries from low (standing go-ahead, 2026-12-28).
+    expect(ready.length).toBe(169);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

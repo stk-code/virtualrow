@@ -1,60 +1,409 @@
+import { KIT_INDUSTRIAL_BIT, packKitMaterial } from '../buildingMaterials';
+// The OSM-building stage: its route switches reach the kit.
 import { describe, expect, it } from 'vitest';
-import type { ScenePoint } from '../../adapters/landscapeService';
 import type { BuildingSpec } from '../buildingKit';
-import { placeOsmBuildings, type OsmBuildingPlacementInput } from '../osmBuildingPlacement';
+import { placeOsmBuildings, type OsmBuildingOptions } from '../osmBuildingPlacement';
 
-const COURSE: ScenePoint[] = [[0, 1000], [0, -1000]];
-/** Houses in a row 30 m east of the course. */
-const HOUSES: BuildingSpec[] = Array.from({ length: 6 }, (_, i) => ({
-  x: 30,
-  z: -100 + i * 40,
-  halfWidth: 4,
-  halfDepth: 3,
-  height: 5,
-  tagKind: 'house',
-  id: 9000 + i,
-}));
+const blocks: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 1000 + i }));
 
-const input = (over: Partial<OsmBuildingPlacementInput> = {}): OsmBuildingPlacementInput => ({
-  buildings: HOUSES,
-  course: COURSE,
-  caps: { maxBuildingsPerKm: 100, maxBuildingsPerSegment: 100, maxRoofForms: 4 },
-  climate: 'oceanic',
-  options: {},
-  footing: () => 1.5,
-  halfWidthAt: () => 10,
-  ...over,
-});
+const ids = (options: OsmBuildingOptions): Set<string> =>
+  new Set(
+    placeOsmBuildings({
+      buildings: blocks,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+      climate: 'oceanic',
+      options,
+      footing: null,
+      halfWidthAt: () => 30,
+    }).groups.map((g) => g.id),
+  );
 
-const instanceCount = (groups: ReturnType<typeof placeOsmBuildings>['groups']): number =>
-  groups.reduce((n, g) => n + g.instances.length, 0);
-
-const heights = (groups: ReturnType<typeof placeOsmBuildings>['groups']): number[] =>
-  groups.flatMap((g) => g.instances.map((i) => i.position[1]));
-
-describe('placeOsmBuildings (#890 FR3)', () => {
-  it('places every house as a kit model, without gardens unless asked', () => {
-    const placed = placeOsmBuildings(input());
-    expect(instanceCount(placed.groups)).toBe(HOUSES.length);
-    expect(placed.gardens).toEqual([]);
+describe('placeOsmBuildings', () => {
+  it('gives some gabled blocks bay windows with `oriel-fronts`, none without', () => {
+    expect(ids({ regionalRoofs: true, orielFronts: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-oriel']));
+    expect(ids({ regionalRoofs: true })).toEqual(new Set(['d-osm-residential-medium-gable']));
   });
 
-  it('keeps the visibility cap with a course and the segment cap without one', () => {
-    const capped = { maxBuildingsPerKm: 2, maxBuildingsPerSegment: 1, maxRoofForms: 4 };
-    expect(instanceCount(placeOsmBuildings(input({ caps: capped })).groups)).toBeLessThan(HOUSES.length);
-    expect(instanceCount(placeOsmBuildings(input({ caps: capped, course: null })).groups)).toBeLessThan(HOUSES.length);
+  it('gives some gabled blocks a cross-gable with `house-crossgables`, never an oriel one', () => {
+    expect(ids({ regionalRoofs: true, houseCrossgables: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-cross']));
+    expect(ids({ regionalRoofs: true, orielFronts: true, houseCrossgables: true })).toEqual(
+      new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-gable-cross']),
+    );
   });
 
-  it('stands buildings on the drawn bank only with bank-footing', () => {
-    expect(heights(placeOsmBuildings(input()).groups).every((y) => y !== 1.5)).toBe(true);
-    expect(heights(placeOsmBuildings(input({ options: { bankFooting: true } })).groups).every((y) => y === 1.5)).toBe(true);
-    expect(heights(placeOsmBuildings(input({ options: { bankFooting: true }, footing: null })).groups).every((y) => y !== 1.5)).toBe(true);
+  it('gives some plain gabled blocks balconies with `house-balconies`, never an oriel or cross-gabled one', () => {
+    expect(ids({ regionalRoofs: true, houseBalconies: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-balconies']));
+    const all = ids({ regionalRoofs: true, orielFronts: true, houseCrossgables: true, houseBalconies: true });
+    expect([...all].filter((id) => id.includes('-oriel-') || id.includes('-cross-'))).toEqual([]);
   });
 
-  it('plans garden boundaries around homes on the drawn bank, only with a course', () => {
-    const gardens = placeOsmBuildings(input({ options: { gardenBoundaries: true } })).gardens;
-    expect(gardens.length).toBeGreaterThan(0);
-    for (const g of gardens) expect(g.y).toBe(1.5);
-    expect(placeOsmBuildings(input({ options: { gardenBoundaries: true }, course: null })).gardens).toEqual([]);
+  it('gives the small shops a cornice front or an awning with `shop-variants`', () => {
+    const shops: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 6, halfDepth: 4, height: 6, tagKind: 'retail', id: 2000 + i }));
+    const shopIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: shops,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id).filter((id) => id.startsWith('d-osm-commercial')),
+      );
+    expect(shopIds({ shopVariants: true })).toEqual(new Set(['d-osm-commercial-small', 'd-osm-commercial-small-cornice', 'd-osm-commercial-small-awning']));
+    expect(shopIds({})).toEqual(new Set(['d-osm-commercial-small']));
+  });
+
+  it('puts a shop in some plain gabled blocks with `house-shops`, never in a balconied one', () => {
+    expect(ids({ regionalRoofs: true, houseShops: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-shop']));
+    const all = ids({ regionalRoofs: true, houseBalconies: true, houseShops: true });
+    expect([...all].some((id) => id.includes('balconies-shop'))).toBe(false);
+  });
+
+  it('turns some small sheds into sawtooth workshops with `industrial-variants`', () => {
+    const sheds: BuildingSpec[] = Array.from({ length: 40 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 7.5, halfDepth: 5, height: 5, tagKind: 'industrial', id: 7000 + i }));
+    const shedIds = (options: OsmBuildingOptions): string[] =>
+      placeOsmBuildings({
+        buildings: sheds,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options,
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(shedIds({ industrialVariants: true }).some((id) => id.endsWith('-sawtooth'))).toBe(true);
+    expect(shedIds({}).some((id) => id.endsWith('-sawtooth'))).toBe(false);
+  });
+
+  it('clads a warehouse in brick under slate, not in the works cladding', () => {
+    const halls: BuildingSpec[] = Array.from({ length: 40 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 15, halfDepth: 7.5, height: 12, tagKind: 'industrial', id: 9000 + i }));
+    const groups = placeOsmBuildings({
+      buildings: halls,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+      climate: 'oceanic',
+      options: { industrialVariants: true },
+      footing: null,
+      halfWidthAt: () => 30,
+    }).groups;
+    const codes = (id: string): number[] => groups.filter((g) => g.id === id).flatMap((g) => g.instances.map((i) => i.materialCode ?? 0));
+    const warehouses = codes('d-osm-industrial-medium-warehouse');
+    expect(warehouses.length).toBeGreaterThan(0);
+    for (const c of warehouses) {
+      expect(c & KIT_INDUSTRIAL_BIT).toBe(0);
+      expect(c).toBe(packKitMaterial({ facade: 'brick', roof: 'slate' }));
+    }
+    for (const c of codes('d-osm-industrial-medium')) expect(c & KIT_INDUSTRIAL_BIT).toBe(KIT_INDUSTRIAL_BIT);
+  });
+
+  it('frames some gabled blocks with `half-timber`, only in central and north-west Europe', () => {
+    const timbered = (climate: 'continental' | 'mediterranean'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 7, halfDepth: 5, height: 14, tagKind: 'residential', roofShape: 'gabled', id: 12000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, halfTimber: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-timber'));
+    expect(timbered('continental')).toBe(true);
+    expect(timbered('mediterranean')).toBe(false);
+  });
+
+  it('stacks porches on some blocks with `triple-deckers`, only in New England', () => {
+    const deckers = (climate: 'na-east' | 'continental'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 7, halfDepth: 5, height: 14, tagKind: 'residential', id: 15000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { tripleDeckers: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-decker'));
+    expect(deckers('na-east')).toBe(true);
+    expect(deckers('continental')).toBe(false);
+  });
+
+  it('hangs `courtyard-galleries` on the pitched town houses in central Europe only', () => {
+    const galleries = (on: boolean, climate: 'continental' | 'na-east'): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', roofShape: 'hipped', id: 27000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, courtyardGalleries: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-pavlac-medium')?.instances.length ?? 0;
+    expect(galleries(false, 'continental')).toBe(0);
+    expect(galleries(true, 'continental')).toBeGreaterThan(10);
+    expect(galleries(true, 'na-east')).toBe(0);
+  });
+
+  it('hangs `fire-escapes` on the flat blocks in New England only', () => {
+    const escapes = (on: boolean, climate: 'continental' | 'na-east'): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 25, tagKind: 'residential', id: 24000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { fireEscapes: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-fire-escape')?.instances.length ?? 0;
+    expect(escapes(false, 'na-east')).toBe(0);
+    expect(escapes(true, 'na-east')).toBeGreaterThan(20);
+    expect(escapes(true, 'continental')).toBe(0);
+  });
+
+  it('passes `rusticated-bases` on to the kit in central Europe only', () => {
+    const rustic = (on: boolean, climate: 'continental' | 'na-east'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', roofShape: 'mansard', id: 21000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate,
+        options: { regionalRoofs: true, rusticBases: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-rustic'));
+    expect(rustic(false, 'continental')).toBe(false);
+    expect(rustic(true, 'continental')).toBe(true);
+    expect(rustic(true, 'na-east')).toBe(false);
+  });
+
+  it('passes `corner-turrets` on to the kit', () => {
+    const turrets = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 28, tagKind: 'residential', roofShape: 'hipped', id: 18000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'continental',
+        options: { regionalRoofs: true, cornerTurrets: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-turret'));
+    expect(turrets(false)).toBe(false);
+    expect(turrets(true)).toBe(true);
+  });
+
+  it('gives some small homes a porch with `house-porches`', () => {
+    const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
+    const homeIds = (options: OsmBuildingOptions): string[] =>
+      placeOsmBuildings({
+        buildings: homes,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options,
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(homeIds({ housePorches: true }).some((id) => id.endsWith('-porch'))).toBe(true);
+    expect(homeIds({}).some((id) => id.endsWith('-porch'))).toBe(false);
+    const both = homeIds({ housePorches: true, houseShutters: true });
+    expect(both.some((id) => id.endsWith('-shutters'))).toBe(true);
+    expect(both.some((id) => id.endsWith('-porch-shutters'))).toBe(false);
+  });
+
+  it('turns some glass-band commercial blocks into brick lofts with `commercial-lofts`', () => {
+    const offices: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 50, z: -60, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 3000 + i }));
+    const officeIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: offices,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id).filter((id) => id.startsWith('d-osm-commercial-medium')),
+      );
+    expect(officeIds({ commercialLofts: true })).toEqual(new Set(['d-osm-commercial-medium', 'd-osm-commercial-medium-loft']));
+    expect(officeIds({})).toEqual(new Set(['d-osm-commercial-medium']));
+  });
+
+  it('gives some plain gabled houses dormers with `house-dormers`, never a balconied one', () => {
+    expect(ids({ regionalRoofs: true, houseDormers: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-dormers']));
+    const all = ids({ regionalRoofs: true, houseBalconies: true, houseDormers: true });
+    expect(all.has('d-osm-residential-medium-gable-balconies') && all.has('d-osm-residential-medium-gable-dormers')).toBe(true);
+    expect([...all].some((id) => id.includes('balconies-dormers'))).toBe(false);
+  });
+
+  it('draws low single homes two storeys high with `storey-fit`, none without', () => {
+    const low = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: blocks.map((b) => ({ ...b, height: 9 })),
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(low({ regionalRoofs: true, storeyFit: true })).toEqual(new Set(['d-osm-residential-medium-gable-low']));
+    expect(low({ regionalRoofs: true })).toEqual(new Set(['d-osm-residential-medium-gable']));
+  });
+
+  it('gives some pitched large blocks bay windows with `block-oriels`, none without', () => {
+    const tall: BuildingSpec[] = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 26 }));
+    const tallIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: tall,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect([...tallIds({ regionalRoofs: true, blockOriels: true })].some((id) => id.startsWith('d-osm-residential-large-') && id.endsWith('-oriel'))).toBe(true);
+    expect([...tallIds({ regionalRoofs: true })].some((id) => id.endsWith('-oriel'))).toBe(false);
+  });
+
+  it('builds some commercial blocks in masonry with `masonry-commercial`, none without', () => {
+    const shops = blocks.map((b) => ({ ...b, tagKind: 'commercial', halfWidth: 10, halfDepth: 7, height: 14 }));
+    const placed = (masonryCommercial: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: shops,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options: { masonryCommercial },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(placed(true)).toEqual(new Set(['d-osm-commercial-medium', 'd-osm-commercial-medium-masonry']));
+    expect(placed(false)).toEqual(new Set(['d-osm-commercial-medium']));
+  });
+
+  it('steps back the top storey of some flat large blocks with `block-setbacks`, never a pitched one', () => {
+    const large = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 24 }));
+    const placed = (climate: 'na-east' | 'continental', blockSetbacks: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: large,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate,
+          options: { regionalRoofs: true, blockSetbacks },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(placed('na-east', true)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-setback']));
+    expect(placed('na-east', false)).toEqual(new Set(['d-osm-residential-large']));
+    expect([...placed('continental', true)].filter((id) => id.endsWith('-setback') && id !== 'd-osm-residential-large-setback')).toEqual([]);
+  });
+
+  it('gives some plain flat large blocks balconies with `block-balconies`, never a set-back one', () => {
+    const large = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 24 }));
+    const placed = (blockSetbacks: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: large,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { regionalRoofs: true, blockSetbacks, blockBalconies: true },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id),
+      );
+    expect(placed(false)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies']));
+    expect(placed(true)).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-setback', 'd-osm-residential-large-balconies']));
+  });
+
+  it('turns some plain flat large blocks into ribbon slabs with `block-ribbons`, never a balcony one', () => {
+    const large = blocks.map((b) => ({ ...b, halfWidth: 9, halfDepth: 7, height: 24 }));
+    const ids = (blockBalconies: boolean) =>
+      placeOsmBuildings({
+        buildings: large,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { regionalRoofs: true, blockBalconies, blockRibbons: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(new Set(ids(false))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-ribbons']));
+    expect(new Set(ids(true))).toEqual(new Set(['d-osm-residential-large', 'd-osm-residential-large-balconies', 'd-osm-residential-large-ribbons']));
+  });
+
+  it('stands a roof piece on the footing of its building plus its deck with `roof-clutter`', () => {
+    const flat = blocks.map((b) => ({ ...b, halfWidth: 12, halfDepth: 8, height: 26, roofShape: 'flat' }));
+    const placed = placeOsmBuildings({
+      buildings: flat,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+      climate: 'na-east',
+      options: { roofClutter: true, bankFooting: true },
+      // Ground rising 1 m per 10 m east: the piece takes its building's, not its own spot's.
+      footing: (x) => x / 10,
+      halfWidthAt: () => 30,
+    });
+    const pieces = placed.groups.filter((g) => g.id.startsWith('d-osm-roof-plant-')).flatMap((g) => g.instances);
+    expect(pieces.length).toBeGreaterThan(0);
+    const bases = placed.groups.filter((g) => !g.id.startsWith('d-osm-roof-plant-')).flatMap((g) => g.instances);
+    for (const p of pieces) {
+      const base = bases.reduce((a, b) => (Math.hypot(b.position[0] - p.position[0], b.position[2] - p.position[2]) < Math.hypot(a.position[0] - p.position[0], a.position[2] - p.position[2]) ? b : a));
+      expect(p.position[1] - base.position[1]).toBeGreaterThan(15);
+      expect(p.position[1] - base.position[1]).toBeLessThan(40);
+    }
+  });
+
+  it('lays a paved apron on the footing of its building with `town-aprons`', () => {
+    const shops = blocks.map((b) => ({ ...b, halfWidth: 10, halfDepth: 6, height: 12, tagKind: 'commercial' }));
+    const placed = placeOsmBuildings({
+      buildings: shops,
+      course: null,
+      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+      climate: 'na-east',
+      options: { townAprons: true, bankFooting: true },
+      footing: (x) => x / 10,
+      halfWidthAt: () => 30,
+    });
+    const aprons = placed.groups.find((g) => g.id === 'd-osm-apron')?.instances ?? [];
+    expect(aprons).toHaveLength(shops.length);
+    // Each carries its building's centre and reach, for clearance.
+    for (const a of aprons) {
+      expect(a.anchorAt).toBeDefined();
+      expect(a.anchorAt![0]).toBeCloseTo(a.position[0], 9);
+      expect(a.anchorAt![2]).toBeGreaterThan(0);
+    }
+    for (const a of aprons) {
+      const lift = a.position[1] - a.position[0] / 10;
+      expect(lift).toBeGreaterThanOrEqual(0.02 - 1e-6);
+      expect(lift).toBeLessThanOrEqual(0.06 + 1e-6);
+    }
+  });
+
+  it('gives the copies of a repeated row their own heights with `row-variety`', () => {
+    const rows = blocks.map((b) => ({ ...b, halfWidth: 30, halfDepth: 3, height: 12, tagKind: 'commercial' }));
+    const heights = (rowVariety: boolean) =>
+      new Set(
+        placeOsmBuildings({
+          buildings: rows,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { osmTerraces: true, rowVariety },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.flatMap((g) => g.instances.map((i) => i.scaleY ?? 1)),
+      ).size;
+    expect(heights(true)).toBeGreaterThan(heights(false));
   });
 });

@@ -1,9 +1,33 @@
+import { HOUSE_BALCONY_BASES } from '../houseBalconies';
+import { BLOCK_ORIEL_BASES } from '../blockOriels';
+import { HOUSE_DORMER_BASES } from '../houseDormers';
+import { STOREY_LOW_BASES } from '../storeyFit';
+import { SHOP_VARIANT_BASES, SHOP_VARIANTS } from '../shopVariants';
+import { COMMERCIAL_LOFT_BASES } from '../commercialLofts';
+import { HOUSE_PORCH_BASES } from '../housePorches';
+import { HOUSE_SHOP_BASES } from '../houseShops';
+import { HOUSE_SHUTTER_BASES } from '../houseShutters';
+import { INDUSTRIAL_VARIANTS } from '../industrialVariants';
+import { HALF_TIMBER_BASES } from '../halfTimber';
+import { DECKER_BASES } from '../tripleDeckers';
+import { TURRET_BASES } from '../cornerTurrets';
+import { RUSTIC_BASES } from '../rusticBases';
+import { FIRE_ESCAPE_ID } from '../fireEscapes';
+import { GALLERY_PIECES } from '../courtyardGalleries';
 import { describe, expect, it } from 'vitest';
+import { APRON_ID } from '../townAprons';
+import { ROOF_PLANTS } from '../roofClutter';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { OSM_BUILDING_KIT_IDS } from '../osmBuildingKit';
 import { ROOF_FORMS, ROOF_VARIANT_BASES, roofVariantId } from '../regionalRoofs';
+import { ORIEL_BASES } from '../orielFronts';
+import { MASONRY_COMMERCIAL_BASES } from '../masonryCommercial';
+import { SETBACK_BASES } from '../blockSetbacks';
+import { BALCONY_BASES } from '../blockBalconies';
+import { RIBBON_BASES } from '../blockRibbons';
+import { CROSS_BASES } from '../houseCrossgables';
 import rawManifest from '../../../../public/assets/scenery/manifest.json';
 import type { SceneryManifest } from '../../utils/sceneryManifest';
 
@@ -29,7 +53,25 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
       .sort();
     // `regional-roofs` — and the roof-form variants of the commonest homes.
     const variants = [...new Set([...ROOF_VARIANT_BASES].flatMap((base) => ROOF_FORMS.map((f) => roofVariantId(base, f))))].filter((id) => !OSM_BUILDING_KIT_IDS.includes(id));
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants].sort());
+    // `oriel-fronts` — and the blocks with bay windows.
+    const oriels = [...ORIEL_BASES].map((base) => `${base}-oriel`);
+    const masonry = [...MASONRY_COMMERCIAL_BASES].map((base) => `${base}-masonry`);
+    const setbacks = [...SETBACK_BASES].map((base) => `${base}-setback`);
+    const balconies = [...BALCONY_BASES].map((base) => `${base}-balconies`);
+    const ribbons = [...RIBBON_BASES].map((base) => `${base}-ribbons`);
+    const crosses = [...CROSS_BASES].map((base) => `${base}-cross`);
+    const houseBalconies = [...HOUSE_BALCONY_BASES].map((base) => `${base}-balconies`);
+    const blockOriels = [...BLOCK_ORIEL_BASES].map((base) => `${base}-oriel`);
+    const houseDormers = [...HOUSE_DORMER_BASES].map((base) => `${base}-dormers`);
+    const storeyLows = [...STOREY_LOW_BASES].map((base) => `${base}-low`);
+    const industrial = Object.entries(INDUSTRIAL_VARIANTS).map(([base, suffix]) => `${base}-${suffix}`);
+    const shutters = [...HOUSE_SHUTTER_BASES].map((base) => `${base}-shutters`);
+    const houseShops = [...HOUSE_SHOP_BASES].map((base) => `${base}-shop`);
+    const porches = [...HOUSE_PORCH_BASES].map((base) => `${base}-porch`);
+    const lofts = [...COMMERCIAL_LOFT_BASES].map((base) => `${base}-loft`);
+    const shops = [...SHOP_VARIANT_BASES].flatMap((base) => SHOP_VARIANTS.map((v) => `${base}-${v}`));
+    // `roof-clutter` — and the pieces stood on flat roofs.
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...[...TURRET_BASES].map((b) => `${b}-turret`), ...[...RUSTIC_BASES].map((b) => `${b}-rustic`), ...ROOF_PLANTS, FIRE_ESCAPE_ID, GALLERY_PIECES.medium.id, GALLERY_PIECES.large.id, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

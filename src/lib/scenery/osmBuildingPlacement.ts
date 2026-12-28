@@ -6,6 +6,11 @@
  * layout (`src/lib/ui/sceneryRoute.ts`) as one stage with its own inputs.
  */
 
+import { HALF_TIMBER_CLIMATES } from './halfTimber';
+import { RUSTIC_CLIMATES } from './rusticBases';
+import { FIRE_ESCAPE_CLIMATES } from './fireEscapes';
+import { GALLERY_CLIMATES } from './courtyardGalleries';
+import { DECKER_CLIMATES } from './tripleDeckers';
 import type { ScenePoint } from '../adapters/landscapeService';
 import { ROUTE_SEGMENT_LENGTH_METERS } from '../adapters/routeEnrichmentService';
 import type { SceneryGlbGroup } from '../ui/sceneryRoute';
@@ -13,6 +18,7 @@ import {
   REPEAT_NEAR_METRES,
   applyMaxBuildingsPerSegment,
   buildingSpecsToSceneryGlbs,
+  extraAnchorOf,
   courseDistance,
   rankBuildingsByVisibility,
   type BuildingSpec,
@@ -28,6 +34,31 @@ export interface OsmBuildingOptions {
   readonly terracesNear?: boolean | undefined;
   readonly regionalBuildings?: boolean | undefined;
   readonly regionalRoofs?: boolean | undefined;
+  readonly orielFronts?: boolean | undefined;
+  readonly houseCrossgables?: boolean | undefined;
+  readonly masonryCommercial?: boolean | undefined;
+  readonly blockSetbacks?: boolean | undefined;
+  readonly blockBalconies?: boolean | undefined;
+  readonly blockRibbons?: boolean | undefined;
+  readonly houseBalconies?: boolean | undefined;
+  readonly shopVariants?: boolean | undefined;
+  readonly commercialLofts?: boolean | undefined;
+  readonly housePorches?: boolean | undefined;
+  readonly houseShops?: boolean | undefined;
+  readonly houseShutters?: boolean | undefined;
+  readonly industrialVariants?: boolean | undefined;
+  readonly halfTimber?: boolean | undefined;
+  readonly tripleDeckers?: boolean | undefined;
+  readonly cornerTurrets?: boolean | undefined;
+  readonly rusticBases?: boolean | undefined;
+  readonly fireEscapes?: boolean | undefined;
+  readonly courtyardGalleries?: boolean | undefined;
+  readonly blockOriels?: boolean | undefined;
+  readonly houseDormers?: boolean | undefined;
+  readonly storeyFit?: boolean | undefined;
+  readonly rowVariety?: boolean | undefined;
+  readonly roofClutter?: boolean | undefined;
+  readonly townAprons?: boolean | undefined;
   readonly buildingVariety?: boolean | undefined;
   readonly bankFooting?: boolean | undefined;
   readonly gardenBoundaries?: boolean | undefined;
@@ -71,17 +102,62 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= REPEAT_NEAR_METRES } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
+    oriels: options.orielFronts === true,
+    crossGables: options.houseCrossgables === true,
+    masonryCommercial: options.masonryCommercial === true,
+    setbacks: options.blockSetbacks === true,
+    balconies: options.blockBalconies === true,
+    ribbons: options.blockRibbons === true,
+    houseBalconies: options.houseBalconies === true,
+    shopVariants: options.shopVariants === true,
+    commercialLofts: options.commercialLofts === true,
+    housePorches: options.housePorches === true,
+    houseShops: options.houseShops === true,
+    houseShutters: options.houseShutters === true,
+    industrialVariants: options.industrialVariants === true,
+    halfTimber: options.halfTimber === true && HALF_TIMBER_CLIMATES.has(climate),
+    tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
+    cornerTurrets: options.cornerTurrets === true,
+    rusticBases: options.rusticBases === true && RUSTIC_CLIMATES.has(climate),
+    fireEscapes: options.fireEscapes === true && FIRE_ESCAPE_CLIMATES.has(climate),
+    courtyardGalleries: options.courtyardGalleries === true && GALLERY_CLIMATES.has(climate),
+    blockOriels: options.blockOriels === true,
+    houseDormers: options.houseDormers === true,
+    storeyFit: options.storeyFit === true,
+    rowVariety: options.rowVariety === true,
+    roofClutter: options.roofClutter === true,
+    aprons: options.townAprons === true,
   });
+  // A roof piece or apron carries its building's centre and reach, so a
+  // clearance that drops the building drops it too (no plant left in the air).
+  const anchorAtOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>): [number, number, number] => [
+    anchor.x,
+    anchor.z,
+    footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax,
+  ];
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const groups = kitGroups.map((group) => {
-    if (options.bankFooting !== true || !footing) return group;
+    if (options.bankFooting !== true || !footing) {
+      return {
+        ...group,
+        instances: group.instances.map((i) => {
+          const anchor = extraAnchorOf(i);
+          return anchor ? { ...i, anchorAt: anchorAtOf(anchor) } : i;
+        }),
+      };
+    }
     const reach = footprintRadiusFor(group.id, BUILT_IN_FOOTPRINT_LOOKUP);
     return {
       ...group,
       instances: group.instances.map((i) => {
-        const [x, , z] = i.position;
-        const position: [number, number, number] = [x, footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1]))), z];
-        return { ...i, position };
+        const [x, lift, z] = i.position;
+        // `roof-clutter` — a roof piece stands on its building's footing, at its deck.
+        const anchor = extraAnchorOf(i);
+        const ground = anchor
+          ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
+          : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
+        const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
+        return { ...i, position, ...(anchor ? { anchorAt: anchorAtOf(anchor) } : {}) };
       }),
     };
   });

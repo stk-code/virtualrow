@@ -573,6 +573,360 @@ MODELS.update({
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
 })
 
+# `block-ribbons` — the flat seven-storey block as a ribbon-window slab.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_ribbons,
+)
+MODELS.update({
+    "d-osm-residential-large-ribbons": d_osm_residential_large_ribbons,
+})
+
+# `block-oriels` — the pitched seven-storey block with bay windows up its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_oriel,
+    d_osm_residential_large_mansard_oriel,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-oriel": d_osm_residential_large_hip_oriel,
+    "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel,
+})
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_oriel_lod1,
+    d_osm_residential_large_mansard_oriel_lod1,
+)
+LOD1_MODELS.update({
+    "d-osm-residential-large-hip-oriel": d_osm_residential_large_hip_oriel_lod1,
+    "d-osm-residential-large-mansard-oriel": d_osm_residential_large_mansard_oriel_lod1,
+})
+
+# `storey-fit` — the plain three-storey homes two storeys high.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low,
+    d_osm_residential_medium_gable_low,
+    d_osm_residential_medium_mansard_low,
+)
+MODELS.update({
+    "d-osm-residential-medium-low": d_osm_residential_medium_low,
+    "d-osm-residential-medium-gable-low": d_osm_residential_medium_gable_low,
+    "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
+})
+
+# `house-shops` — the three-storey block with a shop on its ground floor.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_shop,
+    d_osm_residential_medium_gable_shop,
+    d_osm_residential_medium_mansard_shop,
+)
+MODELS.update({
+    "d-osm-residential-medium-shop": d_osm_residential_medium_shop,
+    "d-osm-residential-medium-gable-shop": d_osm_residential_medium_gable_shop,
+    "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
+})
+
+# `courtyard-galleries` — the pavlač along the back of the central European town house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_pavlac_medium,
+    d_osm_pavlac_large,
+)
+MODELS.update({
+    "d-osm-pavlac-medium": d_osm_pavlac_medium,
+    "d-osm-pavlac-large": d_osm_pavlac_large,
+})
+
+# `fire-escapes` — the cast-iron fire escape on the back of the flat block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_fire_escape,
+)
+MODELS.update({"d-osm-fire-escape": d_osm_fire_escape})
+
+# `rusticated-bases` — the Gründerzeit base on the plain three-storey house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_rustic,
+    d_osm_residential_medium_mansard_rustic,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-rustic": d_osm_residential_medium_gable_rustic,
+    "d-osm-residential-medium-mansard-rustic": d_osm_residential_medium_mansard_rustic,
+})
+
+# `oriel-fronts` and `house-crossgables` on the hipped three-storey house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_oriel,
+    d_osm_residential_medium_cross,
+)
+MODELS.update({
+    "d-osm-residential-medium-oriel": d_osm_residential_medium_oriel,
+    "d-osm-residential-medium-cross": d_osm_residential_medium_cross,
+})
+
+# `block-oriels` on the flat seven-storey block (Boston's bow fronts).
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_oriel,
+    d_osm_residential_large_oriel_lod1,
+)
+MODELS.update({
+    "d-osm-residential-large-oriel": d_osm_residential_large_oriel,
+})
+LOD1_MODELS.update({
+    "d-osm-residential-large-oriel": d_osm_residential_large_oriel_lod1,
+})
+
+# `corner-turrets` — the Gründerzeit corner turret on the seven-storey block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_turret,
+    d_osm_residential_large_mansard_turret,
+    d_osm_residential_large_hip_turret_lod1,
+    d_osm_residential_large_mansard_turret_lod1,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-turret": d_osm_residential_large_hip_turret,
+    "d-osm-residential-large-mansard-turret": d_osm_residential_large_mansard_turret,
+})
+LOD1_MODELS.update({   # from afar the block's plain walls, the turret's silhouette kept
+    "d-osm-residential-large-hip-turret": d_osm_residential_large_hip_turret_lod1,
+    "d-osm-residential-large-mansard-turret": d_osm_residential_large_mansard_turret_lod1,
+})
+
+# `triple-deckers` — New England's stacked front porches.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_decker,
+    d_osm_residential_medium_gable_decker,
+    d_osm_residential_medium_low_decker,
+    d_osm_residential_medium_gable_low_decker,
+)
+MODELS.update({
+    "d-osm-residential-medium-decker": d_osm_residential_medium_decker,
+    "d-osm-residential-medium-gable-decker": d_osm_residential_medium_gable_decker,
+    "d-osm-residential-medium-low-decker": d_osm_residential_medium_low_decker,
+    "d-osm-residential-medium-gable-low-decker": d_osm_residential_medium_gable_low_decker,
+})
+
+# `half-timber` — the gabled three-storey block framed in oak.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_timber,
+    d_osm_residential_medium_gable_low_timber,
+    d_osm_residential_medium_timber,
+    d_osm_residential_medium_low_timber,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-timber": d_osm_residential_medium_gable_timber,
+    "d-osm-residential-medium-gable-low-timber": d_osm_residential_medium_gable_low_timber,
+    "d-osm-residential-medium-timber": d_osm_residential_medium_timber,
+    "d-osm-residential-medium-low-timber": d_osm_residential_medium_low_timber,
+})
+
+# `industrial-variants` — a sawtooth workshop and a brick warehouse.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_industrial_small_sawtooth,
+    d_osm_industrial_medium_warehouse,
+)
+MODELS.update({
+    "d-osm-industrial-small-sawtooth": d_osm_industrial_small_sawtooth,
+    "d-osm-industrial-medium-warehouse": d_osm_industrial_medium_warehouse,
+})
+
+# `house-shutters` — shutters beside the small homes' front windows.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_shutters,
+    d_osm_residential_small_hip_shutters,
+    d_osm_residential_small_gambrel_shutters,
+    d_osm_residential_small_steep_shutters,
+    d_osm_house_small_shutters,
+    d_osm_house_small_hip_shutters,
+    d_osm_house_small_gambrel_shutters,
+    d_osm_house_small_steep_shutters,
+)
+MODELS.update({
+    "d-osm-residential-small-shutters": d_osm_residential_small_shutters,
+    "d-osm-residential-small-hip-shutters": d_osm_residential_small_hip_shutters,
+    "d-osm-residential-small-gambrel-shutters": d_osm_residential_small_gambrel_shutters,
+    "d-osm-residential-small-steep-shutters": d_osm_residential_small_steep_shutters,
+    "d-osm-house-small-shutters": d_osm_house_small_shutters,
+    "d-osm-house-small-hip-shutters": d_osm_house_small_hip_shutters,
+    "d-osm-house-small-gambrel-shutters": d_osm_house_small_gambrel_shutters,
+    "d-osm-house-small-steep-shutters": d_osm_house_small_steep_shutters,
+})
+
+# `house-shops` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_shop,
+    d_osm_residential_medium_gable_low_shop,
+    d_osm_residential_medium_mansard_low_shop,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-shop": d_osm_residential_medium_low_shop,
+    "d-osm-residential-medium-gable-low-shop": d_osm_residential_medium_gable_low_shop,
+    "d-osm-residential-medium-mansard-low-shop": d_osm_residential_medium_mansard_low_shop,
+})
+
+# `house-shops` on the seven-storey perimeter block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_shop,
+    d_osm_residential_large_mansard_shop,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-shop": d_osm_residential_large_hip_shop,
+    "d-osm-residential-large-mansard-shop": d_osm_residential_large_mansard_shop,
+})
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_lod1,
+    d_osm_residential_large_mansard_lod1,
+)
+LOD1_MODELS.update({   # from afar a shop is the block's plain wall
+    "d-osm-residential-large-hip-shop": d_osm_residential_large_hip_lod1,
+    "d-osm-residential-large-mansard-shop": d_osm_residential_large_mansard_lod1,
+})
+
+# `masonry-commercial` — the eight-storey commercial block in masonry too.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_large_masonry,
+)
+MODELS.update({"d-osm-commercial-large-masonry": d_osm_commercial_large_masonry})
+
+# `house-porches` — a gabled entrance portico on the small homes.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_porch,
+    d_osm_residential_small_hip_porch,
+    d_osm_residential_small_gambrel_porch,
+    d_osm_residential_small_steep_porch,
+    d_osm_house_small_porch,
+    d_osm_house_small_hip_porch,
+    d_osm_house_small_gambrel_porch,
+    d_osm_house_small_steep_porch,
+)
+MODELS.update({
+    "d-osm-residential-small-porch": d_osm_residential_small_porch,
+    "d-osm-residential-small-hip-porch": d_osm_residential_small_hip_porch,
+    "d-osm-residential-small-gambrel-porch": d_osm_residential_small_gambrel_porch,
+    "d-osm-residential-small-steep-porch": d_osm_residential_small_steep_porch,
+    "d-osm-house-small-porch": d_osm_house_small_porch,
+    "d-osm-house-small-hip-porch": d_osm_house_small_hip_porch,
+    "d-osm-house-small-gambrel-porch": d_osm_house_small_gambrel_porch,
+    "d-osm-house-small-steep-porch": d_osm_house_small_steep_porch,
+})
+
+# `commercial-lofts` — the four-storey commercial block as a brick loft.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_medium_loft,
+)
+MODELS.update({"d-osm-commercial-medium-loft": d_osm_commercial_medium_loft})
+
+# `shop-variants` — the small shop's cornice front and awning.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_small_cornice,
+    d_osm_commercial_small_awning,
+)
+MODELS.update({
+    "d-osm-commercial-small-cornice": d_osm_commercial_small_cornice,
+    "d-osm-commercial-small-awning": d_osm_commercial_small_awning,
+})
+
+# `house-balconies` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_balconies,
+    d_osm_residential_medium_gable_low_balconies,
+    d_osm_residential_medium_mansard_low_balconies,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-balconies": d_osm_residential_medium_low_balconies,
+    "d-osm-residential-medium-gable-low-balconies": d_osm_residential_medium_gable_low_balconies,
+    "d-osm-residential-medium-mansard-low-balconies": d_osm_residential_medium_mansard_low_balconies,
+})
+
+# `house-dormers` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_dormers,
+    d_osm_residential_medium_gable_low_dormers,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-dormers": d_osm_residential_medium_low_dormers,
+    "d-osm-residential-medium-gable-low-dormers": d_osm_residential_medium_gable_low_dormers,
+})
+
+# `house-dormers` — the three-storey hip or gable house with dormers on its street roof.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_dormers,
+    d_osm_residential_medium_gable_dormers,
+)
+MODELS.update({
+    "d-osm-residential-medium-dormers": d_osm_residential_medium_dormers,
+    "d-osm-residential-medium-gable-dormers": d_osm_residential_medium_gable_dormers,
+})
+
+# `house-balconies` — the three-storey block with balconies on its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_balconies,
+    d_osm_residential_medium_gable_balconies,
+    d_osm_residential_medium_mansard_balconies,
+)
+MODELS.update({
+    "d-osm-residential-medium-balconies": d_osm_residential_medium_balconies,
+    "d-osm-residential-medium-gable-balconies": d_osm_residential_medium_gable_balconies,
+    "d-osm-residential-medium-mansard-balconies": d_osm_residential_medium_mansard_balconies,
+})
+
+# `block-balconies` — the flat seven-storey block with balcony stacks.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_balconies,
+)
+MODELS.update({
+    "d-osm-residential-large-balconies": d_osm_residential_large_balconies,
+})
+
+# `block-setbacks` — the flat seven-storey block with a set-back top storey.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_setback,
+)
+MODELS.update({
+    "d-osm-residential-large-setback": d_osm_residential_large_setback,
+})
+
+# `masonry-commercial` — the commercial block in masonry with punched windows.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_medium_masonry,
+)
+MODELS.update({
+    "d-osm-commercial-medium-masonry": d_osm_commercial_medium_masonry,
+})
+
+# `house-crossgables` — the three-storey block with a street-facing cross-gable.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_cross,
+    d_osm_residential_medium_mansard_cross,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-cross": d_osm_residential_medium_gable_cross,
+    "d-osm-residential-medium-mansard-cross": d_osm_residential_medium_mansard_cross,
+})
+
+# `oriel-fronts` — the three-storey block with bay windows up its front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_gable_oriel,
+    d_osm_residential_medium_mansard_oriel,
+)
+MODELS.update({
+    "d-osm-residential-medium-gable-oriel": d_osm_residential_medium_gable_oriel,
+    "d-osm-residential-medium-mansard-oriel": d_osm_residential_medium_mansard_oriel,
+})
+
+# `regional-roofs` — the seven-storey block's pitched roofs (north and central Europe).
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip,
+    d_osm_residential_large_mansard,
+)
+MODELS.update({
+    "d-osm-residential-large-hip": d_osm_residential_large_hip,
+    "d-osm-residential-large-mansard": d_osm_residential_large_mansard,
+})
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_lod1,
+    d_osm_residential_large_mansard_lod1,
+)
+LOD1_MODELS.update({
+    "d-osm-residential-large-hip": d_osm_residential_large_hip_lod1,
+    "d-osm-residential-large-mansard": d_osm_residential_large_mansard_lod1,
+})
+
 # `regional-roofs` — homes with a front veranda (the American South, Australia).
 from .tier_d_osm import (  # noqa: E402
     d_osm_house_small_veranda,
@@ -595,4 +949,24 @@ MODELS.update({
     "f03-bank-reed-margin-cattail": f03_cattail,
     "f03-bank-reed-margin-papyrus": f03_papyrus,
     "f03-bank-reed-margin-tussock": f03_tussock,
+})
+
+# `roof-clutter` — what stands on a flat block's roof deck.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_roof_plant_a,
+    d_osm_roof_plant_b,
+    d_osm_roof_plant_c,
+)
+MODELS.update({
+    "d-osm-roof-plant-a": d_osm_roof_plant_a,
+    "d-osm-roof-plant-b": d_osm_roof_plant_b,
+    "d-osm-roof-plant-c": d_osm_roof_plant_c,
+})
+
+# `town-aprons` — the paving round a town building.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_apron,
+)
+MODELS.update({
+    "d-osm-apron": d_osm_apron,
 })

@@ -14,6 +14,7 @@
  * rotation for a fixed route + seed.
  */
 
+import { CLUSTER_SIZE, bankMixState, clusterStep, pickBankBuilding } from './bankBuildingMix';
 import { bankReliefRamp } from '../renderer/plan/bankRelief';
 import type { RouteCurve } from '../renderer/math/curve';
 import { vec3 } from '../renderer/math/vec3';
@@ -235,6 +236,10 @@ export interface PlacementInput {
   townFurniture?: boolean;
   /** `woodland-stands` — the bank's trees in stands of a species ({@link standSpecies}), not one of each in turn. */
   woodlandStands?: boolean;
+  /** `bank-mix` — landmarks spaced apart, no bank building beside its twin (`bankBuildingMix.ts`). */
+  bankMix?: boolean;
+  /** `bank-clusters` — bank buildings in frontages of three, a third as often (`bankBuildingMix.ts`). */
+  bankClusters?: boolean;
   /** `ring-townscape` — the ring's low town behind residential and village shores ({@link ringSkylineIdFor}). */
   townscapeRing?: boolean;
   kitTrees?: boolean;
@@ -311,6 +316,8 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
   const fallback = resolvedByProfile.get('fallback') ?? firstResolved;
 
   const noPlace = (..._args: Parameters<typeof place>) => {};
+  const mix = bankMixState();
+  const routeM = curve?.lengthMeters ?? 0;
 
   const place = (
     cat: Category, sign: number, t: number,
@@ -319,7 +326,9 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
   ) => {
     const id = cat === 'trees' && input.woodlandStands === true
       ? (standSpecies(resolved.trees, px, pz, seededRandom(seed + 7), seededRandom(seed), BANK_STAND_M) ?? null)
-      : pick(resolved[cat] as SceneryModelId[], seed);
+      : cat === 'buildings' && input.bankMix === true
+        ? pickBankBuilding(resolved.buildings, seed, t * routeM, mix)
+        : pick(resolved[cat] as SceneryModelId[], seed);
     if (!id) return;
     const halfWidth = waterHalfWidthAt(enrichment, t, sideOfOffset(sign));
     const radius = footprintRadiusFor(id, footprintLookup);
@@ -345,6 +354,28 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
       : seededRandom(seed + 2) * Math.PI * 2;
     const scale = ASSET_SCALE * (cat === 'trees' ? bankTreeScale(seededRandom(seed + 3)) : fringe ? 1 : 0.8 + seededRandom(seed + 3) * 0.5);
     out.push({ id, position: [x, y, z], rotationY, scale, progress: t, footing: footingOf(cat), category: cat });
+    // `bank-clusters` — a neighbour each side along the bank, the same way
+    // round and as far from the water: a short frontage, not a lone house.
+    if (cat === 'buildings' && input.bankClusters === true) {
+      const alongX = perpZ;
+      const alongZ = -perpX;
+      for (const side of [-1, 1]) {
+        const s2 = seed + (side < 0 ? 11 : 17);
+        const id2 = input.bankMix === true ? pickBankBuilding(resolved.buildings, s2, t * routeM, mix) : pick(resolved.buildings, s2);
+        if (!id2) continue;
+        const r2 = footprintRadiusFor(id2, footprintLookup);
+        const along = side * clusterStep(radius * (scale / ASSET_SCALE), r2 * (scale / ASSET_SCALE), seededRandom(s2 + 1));
+        out.push({
+          id: id2,
+          position: [x + alongX * along, y, z + alongZ * along],
+          rotationY,
+          scale,
+          progress: t,
+          footing: footingOf(cat),
+          category: cat,
+        });
+      }
+    }
   };
 
   if (curve) {
@@ -411,7 +442,7 @@ export const computePlacements = (input: PlacementInput): Placement[] => {
         putN('bankEdge', due(sign, 'bankEdge', recipe.bankEdgePer100m), put);
         putN('surface', due(sign, 'surface', recipe.surfacePer100m), put);
         putN('furniture', dueEvery(sign, 'furniture', recipe.furnitureEveryMetres), put);
-        putN('buildings', dueEvery(sign, 'buildings', recipe.buildingsEveryMetres), put);
+        putN('buildings', dueEvery(sign, 'buildings', recipe.buildingsEveryMetres * (input.bankClusters === true ? CLUSTER_SIZE : 1)), put);
         if (i % landformEvery === 0 && sign < 0) { seed += 5; put('landform', sign, t, sample.position[0]!, sample.position[2]!, px, pz, y, baseRot, seed, resolved); }
         // #725 FR4 — the far ring, on both banks.
         if (sign === wantSign) {

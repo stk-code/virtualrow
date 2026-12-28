@@ -10,6 +10,7 @@
  * `telemetry.route.spans`), which it writes exactly as the scene did.
  */
 
+import { bankTintable } from '../../scenery/bankBuildingMix';
 import { kitModelMaterial, packKitMaterial } from '../../scenery/buildingMaterials';
 import { vec3 } from '../math/vec3';
 import { mat4, mat4FromRotationX, mat4FromRotationY, mat4Identity, mat4Multiply, type Mat4 } from '../math/mat4';
@@ -119,6 +120,8 @@ export interface CoursePlacementInput {
   treesOffWater?: boolean;
   /** `kit-textured` — the authored kit buildings wear the material atlas (`KIT_MODEL_MATERIAL`). */
   kitTextured?: boolean;
+  /** `bank-mix` — the regional bank buildings take a per-building wall tint (`bankBuildingMix.ts`). */
+  bankMix?: boolean;
   /** `landmark-clear` — no OSM kit building is drawn on a venue model's footprint (`landmarkClear.ts`). */
   landmarkClear?: boolean;
   /** `venue-facing` — the venue models (tier R) on the bank turned to face the river (`composeCourseExtras`). */
@@ -288,6 +291,8 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   const materialCodes = new Map<Mat4, number>();
   // `regional-buildings` — each house's packed roof and wall colours (paint.y, paint.z).
   const regionPaints = new Map<Mat4, readonly [number, number]>();
+  // A roof piece's or apron's building centre, for `landmark-clear`.
+  const anchorCentres = new Map<Mat4, readonly [number, number]>();
   const ASSET_SCALE = 0.001;
   // `landmark-clear` — the venue models (tier R) placed on the bank, by footprint.
   const landmarks: LandmarkFootprint[] = [];
@@ -438,17 +443,22 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
       }
       // #1323 FR6 — by the instance's own footprint, so a building whose
       // centre stands just off a ramp doesn't poke through its slope.
-      const rampMargin = (SCENERY_FOOTPRINTS[group.id]?.radius ?? 0)
-        * Math.max(inst.scaleXZ?.[0] ?? inst.scale, inst.scaleXZ?.[1] ?? inst.scale) / ASSET_SCALE;
-      if (!onWaterByDesign && input.drawnLake && inDrawnLake(input.drawnLake, group.id, inst.position[0], inst.position[2], rampMargin)) {
+      // A roof piece or apron is tested as its building (`anchorAt`), so the
+      // two are kept or dropped together.
+      const [cx, cz, rampMargin] = inst.anchorAt ?? [
+        inst.position[0],
+        inst.position[2],
+        ((SCENERY_FOOTPRINTS[group.id]?.radius ?? 0) * Math.max(inst.scaleXZ?.[0] ?? inst.scale, inst.scaleXZ?.[1] ?? inst.scale)) / ASSET_SCALE,
+      ];
+      if (!onWaterByDesign && input.drawnLake && inDrawnLake(input.drawnLake, group.id, cx, cz, rampMargin)) {
         rejectedOnWater += 1;
         continue;
       }
-      if (!onWaterByDesign && onRamps(inst.position[0], inst.position[2], rampMargin)) {
+      if (!onWaterByDesign && onRamps(cx, cz, rampMargin)) {
         rejectedOnRamps += 1;
         continue;
       }
-      if (!onWaterByDesign && onRaceLanes?.(inst.position[0], inst.position[2], rampMargin)) {
+      if (!onWaterByDesign && onRaceLanes?.(cx, cz, rampMargin)) {
         rejectedOnWater += 1;
         continue;
       }
@@ -484,6 +494,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
       if (inst.osmTint) osmColourTints.set(trs, inst.osmTint);
       if (inst.materialCode) materialCodes.set(trs, inst.materialCode);
       if (inst.regionPaint) regionPaints.set(trs, inst.regionPaint);
+      if (inst.anchorAt) anchorCentres.set(trs, [inst.anchorAt[0], inst.anchorAt[1]]);
     }
     routeGlbInstanceMats.set(group.id, mats);
   }
@@ -546,13 +557,21 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
     // `kit-textured` clads the authored buildings the same way.
     const look = kitModelMaterial(id, input.kitTextured === true);
     const clad = look ? { paint: [0, 0, 0, packKitMaterial(look)] as const } : {};
+    // `bank-mix` — a regional town building wears a wall tint of its own,
+    // keyed off where it stands, as the OSM kit's houses do (#942).
+    const bankTint = input.bankMix === true && bankTintable(id);
+    const tintOf = (model: Float32Array) => {
+      const t = osmBuildingTintFor(buildingIdFor({ x: model[12]!, z: model[14]! }));
+      return { tint: [t.rgb[0], t.rgb[1], t.rgb[2], -t.strength] as const };
+    };
     if (furnitureTints.size > 0 && mats.some((m) => furnitureTints.has(m))) {
       return mats.map((model) => {
         const tint = furnitureTints.get(model);
         return tint ? { model, tint: [tint[0], tint[1], tint[2], 1] as const, ...clad } : look ? { model, ...clad } : model;
       });
     }
-    if (look) return mats.map((model) => ({ model, ...clad }));
+    if (look) return mats.map((model) => ({ model, ...clad, ...(bankTint ? tintOf(model) : {}) }));
+    if (bankTint) return mats.map((model) => ({ model, ...tintOf(model) }));
     const row = silhouetteRowOf(id);
     if (row) return mats.map((model) => ({ model, haze: -SILHOUETTE_STRENGTH[row] }));
     // #942 — d-osm kit buildings carry a per-instance multiplicative tint so
@@ -579,7 +598,7 @@ export const placeCourse = (input: CoursePlacementInput): CoursePlacement => {
   };
   const sceneryInstanceMats = mergeSceneryInstances([
     courseFurnitureInstanceMats,
-    input.landmarkClear === true ? clearBuildingsUnderLandmarks(routeGlbInstanceMats, landmarks).kept : routeGlbInstanceMats,
+    input.landmarkClear === true ? clearBuildingsUnderLandmarks(routeGlbInstanceMats, landmarks, (m) => anchorCentres.get(m) ?? [m[12]!, m[14]!]).kept : routeGlbInstanceMats,
   ]);
   return { sceneryInstanceMats, sceneryInstancesFor, ceilingAt, rejectedOnWater };
 };

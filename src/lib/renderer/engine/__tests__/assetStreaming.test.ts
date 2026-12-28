@@ -144,6 +144,16 @@ describe('rung UVs', () => {
     expect(rungKeepsUvs('f45-treeline-strip', {})).toBe(false);
     expect(rungKeepsUvs('e04-english-oak', {})).toBe(true);
   });
+
+  // `glass-variety` / `window-detail`: the decoder marks each window pane in
+  // the UVs (`markWindowPanes`), but a flat building rung dropped them, so
+  // every pane read the zero buffer: one id, no (u, v), no variety.
+  it('keeps the UVs of a flat building rung whose window panes the decoder marked', () => {
+    const marked = new Float32Array([0, 0, 0, 0.25, 17.4, 0]);
+    expect(rungKeepsUvs('d-osm-house-small', { uvs: marked })).toBe(true);
+    expect(rungKeepsUvs('d-osm-house-small', { uvs: new Float32Array(6) })).toBe(false);
+    expect(rungKeepsUvs('d-osm-house-small', {})).toBe(false);
+  });
 });
 
 describe('HQ rung requests (#870 FR4)', () => {
@@ -168,6 +178,9 @@ describe('HQ rung requests (#870 FR4)', () => {
     expect(focus?.lateralM).toBeCloseTo(15, 3);
     // And how many there are: the lab's variety count.
     expect(focus?.count).toBe(2);
+    // And which way its front faces: a kit model's street front is its local
+    // -z once upright, so an unrotated one faces -z.
+    expect(focus?.front).toEqual([0, -1]);
   });
 });
 
