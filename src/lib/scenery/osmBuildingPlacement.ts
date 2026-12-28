@@ -47,7 +47,6 @@ export interface OsmBuildingOptions {
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
-  readonly mirrorVariety?: boolean | undefined;
   readonly shopVariants?: boolean | undefined;
   readonly commercialLofts?: boolean | undefined;
   readonly housePorches?: boolean | undefined;
@@ -124,7 +123,6 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
-    mirrorVariety: options.mirrorVariety === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -173,7 +171,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
         const anchor = extraAnchorOf(i);
         const ground = anchor
           ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
-          : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1]).map(Math.abs)));
+          : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
         const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
         return { ...i, position, ...(anchor ? { anchorAt: anchorAtOf(anchor) } : {}) };
       }),
@@ -184,7 +182,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     .filter((g) => isGardenHome(g.id))
     .flatMap((g) => {
       const radius = footprintRadiusFor(g.id, BUILT_IN_FOOTPRINT_LOOKUP);
-      return g.instances.map((i) => ({ x: i.position[0], z: i.position[2], reach: radius * Math.max(...(i.scaleXZ ?? [1, 1]).map(Math.abs)) }));
+      return g.instances.map((i) => ({ x: i.position[0], z: i.position[2], reach: radius * Math.max(...(i.scaleXZ ?? [1, 1])) }));
     });
   // On the drawn bank (`bankFootingAt`), as the bank props stand.
   const gardens = planGardenBoundaries({ homes, course, halfWidthAt: input.halfWidthAt, climate }).map((b) => ({

@@ -553,8 +553,6 @@ export interface EngineRouteOptions {
   shopFronts?: boolean;
   /** `block-shops` — shops on the ground floor of some flat seven-storey blocks (`scenery/blockShops.ts`). */
   blockShops?: boolean;
-  /** `mirror-variety` — half the buildings mirrored along their front (a negative `scaleXZ[0]`). */
-  mirrorVariety?: boolean;
   /** `roof-gardens` — planters and a pergola on some set-back blocks' terraces (`scenery/roofGardens.ts`). */
   roofGardens?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */

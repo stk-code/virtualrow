@@ -586,21 +586,4 @@ describe('turned footprints (spec yaw against the model matrix)', () => {
       expect(Math.abs(ax * Math.cos(yaw) + az * Math.sin(yaw))).toBeCloseTo(1, 5);
     }
   });
-
-describe('mirror-variety', () => {
-  const spec = (id: number) => ({ x: 0, z: 0, halfWidth: 9, halfDepth: 7, height: 24, tagKind: 'residential', id });
-  it('mirrors about half the buildings along their front, keeping their size', () => {
-    let mirrored = 0;
-    for (let id = 0; id < 400; id += 1) {
-      const plain = buildingSpecToKitInstance(spec(id), KIT_LOOKUP).instance;
-      const { instance } = buildingSpecToKitInstance(spec(id), KIT_LOOKUP, { mirrorVariety: true });
-      expect(Math.abs(instance.scaleXZ[0])).toBeCloseTo(plain.scaleXZ[0], 6);
-      expect(instance.scaleXZ[1]).toBe(plain.scaleXZ[1]);
-      expect(plain.scaleXZ[0]).toBeGreaterThan(0);
-      if (instance.scaleXZ[0] < 0) mirrored += 1;
-    }
-    expect(mirrored / 400).toBeGreaterThan(0.4);
-    expect(mirrored / 400).toBeLessThan(0.6);
-  });
-});
 });
