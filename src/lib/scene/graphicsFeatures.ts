@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'house-shutters': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'About a quarter of the small homes (those without a porch) hang a pair of shutters beside each front window, in the door\'s paint',
   },
   'house-shops': {

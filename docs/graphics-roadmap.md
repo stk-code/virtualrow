@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-shutters (2026-12-28, graduated)
+
+The small homes without a porch kept a bare front. About a quarter of all small homes (0.45 of
+those `house-porches` leaves plain) now draw `-shutters` (`scenery/houseShutters.ts`,
+`tier_d_osm.py`): a pair of boards beside each front window in the door's paint, as a New England
+or French cottage hangs them. Geometry, since the facade shader knows only a window's own pane,
+not the wall beside it (the reason shutters were dropped before). Eight kit models; a shuttered
+home is still a garden home. Boston 61: GPU p50 2.332 → 2.337 ms, triangles +0.2 %. Pacing, flag
+built in, low and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall about 21 ms. **Ready** from
+`low`. (The aimed shot's new `turnDeg` found the fronts: the capture's camera stands only on the
+boat's side or opposite it, and a home's front mostly faces the street.)
+
 #### Variant balance (2026-12-28)
 
 The three- and seven-storey blocks' variants apply one after the other, each to the buildings
