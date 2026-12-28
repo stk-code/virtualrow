@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'sash-rails': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A building\'s plain windows read as one-over-one sashes: a meeting rail across each at half height',
   },
   'block-shops': {

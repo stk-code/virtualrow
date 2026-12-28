@@ -1183,6 +1183,15 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### sash-rails (2026-12-28, graduated)
+
+`window-detail` gives each building one of four window styles, and a quarter kept a plain sheet of
+glass: on Boston's brick blocks and Prague's rendered houses that read modern and empty. A plain
+window at least 0.9 m tall, not a ribbon or shop window, is now a one-over-one sash: a 6 cm meeting
+rail at half height (`windowFrame`, `SASH_RAILS`). GPU +0.0 % (Boston street), +0.1 % (Prague).
+Pacing, two rounds, marked noisy by other load but clean: medium p99 16.9 ms, high 16.85 ms, the
+longest stall 28 ms. **Ready** from `medium`, with `window-detail`.
+
 #### block-shops (2026-12-28, graduated)
 
 The flat seven-storey block with balcony stacks was Prague's commonest model (24 of 884), the plain
