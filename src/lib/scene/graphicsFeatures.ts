@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'one-storey-shops': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
   'large-perimeter': {

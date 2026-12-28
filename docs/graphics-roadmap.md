@@ -1183,6 +1183,17 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### one-storey-shops (2026-12-29, graduated)
+
+The small-band shop is two storeys (5.5 m), and half of Boston's small shops (55 of 115) are one:
+at 3 m or less they took it squashed to 0.6, a shopfront 1.6 m tall under upstairs windows at knee
+height. The kit now has the one-storey shop (`d-osm-commercial-small-one`, 4.35 m to the parapet: a
+full shopfront on a stall riser, mullions, a glazed door, fascia, sign, a roof unit) and the same
+under an awning (`-one-awning`). A plain small shop below 4.9 m, the geometric mean of the two
+heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.ts`); 60 on the
+Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
+from `low`.
+
 #### large-perimeter (2026-12-29, graduated)
 
 A large block (a slab, a seven-storey city block) stands at most two by two in its footprint
