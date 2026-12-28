@@ -4,6 +4,8 @@ import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type GroundPatc
 import { BANK_CLEAR_M, BAY_M, BENCH_REACH_M, FURNITURE_REACH_M, parkedCars, planGround, wallPoint, type GroundHouse, type GroundPlanInput } from '../groundPlan';
 import { housesOfModels, housesOfSpecs, isGroundPlant, isTallVerge, keptClear, mownVerge, TRODDEN_REACH_M, propModel, CAR_IDS, useOfModel } from '../routeGround';
 import { packWay } from '../../utils/groundWays';
+import { STREET_STYLES } from '../streetStyles';
+import { WALK_M } from '../groundPatches';
 
 const HALF = 20;
 /** A river due east, 40 m wide: its right bank is at z > 20. */
@@ -338,5 +340,62 @@ describe('the route\'s own data', () => {
     expect(kept(23.3, 0, 0.5)).toBe(true);
     expect(isGroundPlant('e04-english-oak')).toBe(true);
     expect(isGroundPlant('f37-park-bench')).toBe(false);
+  });
+});
+
+describe('regional-streets', () => {
+  const streets = STREET_STYLES['central-europe'];
+  const lane = { kind: 'lane' as const, hard: true, d: packWay([[0, 60], [600, 60]]) };
+  const house = home(300, 78);
+  const walks = (over: Partial<GroundPlanInput>) => plan({ streets, houses: [house], ways: [lane], options: { grounds: false, ways: true, trails: false }, ...over }).patches.filter((p) => p.kind === 'walk');
+
+  it('gives a street a pavement past its houses, in the region\'s stone, and leaves the country road without', () => {
+    const near = walks({});
+    expect(near.length).toBeGreaterThan(0);
+    expect(near.every((p) => p.surface === 'setts' && Math.abs(p.half - 2.6 - WALK_M) < 1e-6)).toBe(true);
+    expect(near.some((p) => boxDistance(patchBox(p), 300, 60) < 0)).toBe(true);
+    expect(near.some((p) => boxDistance(patchBox(p), 60, 60) < 0)).toBe(false);
+    expect(walks({ houses: [] })).toEqual([]);
+    expect(walks({ streets: undefined })).toEqual([]);
+  });
+
+  it('lays none where the map has the footway itself, along a service way, or into the water', () => {
+    expect(walks({ ways: [lane, { kind: 'foot', hard: true, d: packWay([[0, 64], [600, 64]]) }] })).toEqual([]);
+    expect(walks({ ways: [{ ...lane, service: true }] })).toEqual([]);
+    expect(walks({ ways: [{ ...lane, d: packWay([[0, 25.2], [600, 25.2]]) }], houses: [home(300, 40)] })).toEqual([]);
+  });
+
+  it('lays a way in what the map says, else in what the region has', () => {
+    const of = (over: Partial<GroundPlanInput>) => new Set(plan({ streets, ways: [lane], options: { grounds: false, ways: true, trails: false }, ...over }).patches.map((p) => p.surface));
+    expect(of({})).toEqual(new Set(['asphalt']));
+    expect(of({ streets: STREET_STYLES['low-countries'] })).toEqual(new Set(['brick']));
+    expect(of({ ways: [{ ...lane, surface: 'setts' }] })).toEqual(new Set(['setts']));
+    expect(of({ ways: [{ ...lane, surface: 'setts' }], streets: undefined })).toEqual(new Set([undefined]));
+  });
+
+  it('paves the terrace as the region does', () => {
+    const paved = plan({ streets: STREET_STYLES['southern-africa'], houses: [home(300, 60), home(400, 60), home(500, 60)], options: { grounds: true, ways: false, trails: false } }).patches.filter((p) => p.kind === 'paving');
+    expect(paved.length).toBeGreaterThan(0);
+    expect(new Set(paved.map((p) => p.surface))).toEqual(new Set(['brick']));
+  });
+});
+
+describe('regional-lamps and regional-cars', () => {
+  it('draws the region\'s lamp by where it stands, and its cars', () => {
+    const boston = STREET_STYLES['north-east-america'];
+    expect(propModel({ what: 'lamp', pick: 0 })).toBe('f38-lamp-post');
+    expect(propModel({ what: 'lamp', pick: 0 }, { lamps: boston })).toBe(boston.pathLamp);
+    expect(propModel({ what: 'lamp', pick: 0, street: true }, { lamps: boston })).toBe(boston.streetLamp);
+    expect(propModel({ what: 'lamp', pick: 0, street: true }, { cars: boston.cars })).toBe('f38-lamp-post');
+    expect(boston.cars).toContain(propModel({ what: 'car', pick: 0.25 }, { cars: boston.cars }));
+  });
+
+  it('turns a street light\'s arm over the street', () => {
+    const { props } = plan({ ways: [{ kind: 'lane', hard: true, d: packWay([[0, 50], [600, 50]]) }], options: { grounds: false, ways: true, trails: false, furniture: true } });
+    const lamps = props.filter((p) => p.what === 'lamp');
+    expect(lamps.length).toBeGreaterThan(3);
+    // The arm is the model's -Z, which yaw turns to (-sin, -cos).
+    for (const l of lamps) expect(Math.sign(-Math.cos(l.yaw))).toBe(Math.sign(50 - l.z));
+    expect(lamps.every((l) => l.street === true)).toBe(true);
   });
 });

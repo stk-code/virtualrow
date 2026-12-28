@@ -7,6 +7,7 @@ import { placeOsmBuildings } from '../lib/scenery/osmBuildingPlacement';
 import { tierCapsFor } from '../lib/renderer/engine/tierCaps';
 import { sceneryFolderFor } from '../lib/renderer/engine/sceneryFolder';
 import { DETAIL_DRAW_METRES, sceneryDrawDistanceFor } from '../lib/renderer/plan/sceneryDrawDistance';
+import { STREET_STYLES } from '../lib/scenery/streetStyles';
 import { packWay } from '../lib/utils/groundWays';
 import { linePatches } from '../lib/scenery/groundPatches';
 import { BANK_PATH_REPLACED_M, CAR_IDS, wayLaidNear } from '../lib/scenery/routeGround';
@@ -62,6 +63,35 @@ describe('the ground plan on the engine route', () => {
   });
 });
 
+describe('the region on the engine route', () => {
+  // The route lies on the equator: the tropics.
+  const tropics = STREET_STYLES.tropics;
+  const all = { mappedWays: true, houseGrounds: true, wayFurniture: true };
+  const ids = (options: EngineRouteOptions) => new Set((scene(options).sceneryGlbs ?? []).map((g) => String(g.id)));
+
+  it('hands the ground its colours only with regional-streets', () => {
+    expect(scene(all).streetStyle).toBeUndefined();
+    expect(scene(all).groundPatches?.every((p) => p.surface === undefined)).toBe(true);
+    const r = scene({ ...all, regionalStreets: true });
+    expect(r.streetStyle).toBe(tropics);
+    expect(r.groundPatches?.some((p) => p.surface !== undefined)).toBe(true);
+  });
+
+  it('parks the region\'s cars with regional-cars, and moves nothing else', () => {
+    const cars = (set: Set<string>) => [...set].filter((id) => /^s\d\d-(car|van)/.test(id));
+    const there = cars(ids({ ...all, regionalCars: true }));
+    expect(there.length).toBeGreaterThan(0);
+    for (const id of there) expect(tropics.cars).toContain(id);
+    const rest = (set: Set<string>) => [...set].filter((id) => !/^s\d\d-(car|van)/.test(id)).sort();
+    expect(rest(ids({ ...all, regionalCars: true }))).toEqual(rest(ids(all)));
+  });
+
+  it('lights no old lamp with regional-lamps', () => {
+    const lit = { ...all, regionalLamps: true };
+    expect(ids(lit).has('f38-lamp-post')).toBe(false);
+  });
+});
+
 describe('placeOsmBuildings', () => {
   it('names the buildings it kept, for the ground round them', () => {
     const building = (x: number) => ({ id: `b${x}`, x, z: 60, y: 0, halfWidth: 5, halfDepth: 4, height: 6, yaw: 0, tagKind: 'house' });
@@ -80,7 +110,7 @@ describe('placeOsmBuildings', () => {
 
 describe('the street kit (tier-s)', () => {
   it('is served from its own folder and fades out as ground detail does', () => {
-    for (const id of [...CAR_IDS, 's08-fingerpost', 's10-sign-parking', 's15-shrub-border']) {
+    for (const id of [...CAR_IDS, 's18-car-pickup-red', 's22-lamp-cobra', 's08-fingerpost', 's10-sign-parking', 's15-shrub-border']) {
       expect(sceneryFolderFor(id)).toBe('tier-s');
       expect(sceneryDrawDistanceFor(id)).toBe(DETAIL_DRAW_METRES);
     }

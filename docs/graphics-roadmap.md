@@ -1175,6 +1175,25 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### `regional-streets`, `regional-lamps`, `regional-cars` (2026-12-28)
+
+Every course had one street: grey asphalt with a solid white line, grey slabs, an embankment
+lantern and a European car mix. `src/lib/scenery/streetStyles.ts` now says per region what
+pavements, small streets, terraces and drives are laid in, the colours of asphalt, stone, brick,
+concrete, gravel and earth, the road lines, the lamps and the cars. The tables and the rules are in
+[art-direction.md](art-direction.md#streets-by-region).
+
+- **Streets.** The map's `surface` tag now travels with a way (`WaySurface` in `groundWays.ts`):
+  in the published data 185 ways round Prague are setts and 423 round Hamburg paving stones. The
+  ground shader draws setts in arcs, brick, slabs, poured concrete and asphalt, in the region's
+  colours. A street with buildings within 22 m gets a pavement with a kerb, painted under the
+  street's own box.
+- **Lamps.** Five new kit models beside the lantern: a slim mast and a cobra head for streets, an
+  acorn globe, twin globes and a flat hat for paths. Their glass lights at dusk as the lantern's.
+- **Cars.** All parked cars are rebuilt from one lofted shell (tapered nose and tail, round arches,
+  windows between pillars, bumpers, lamps, plates, mirrors), about 980 triangles, with an authored
+  far form under 300. New: SUV, pickup, city car. The rebuild itself is not behind a flag.
+
 #### Bay fronts glazed (2026-12-28, fix)
 
 Lab front views (`GFX_FRONT`) of Prague's mansard block showed its bays blind from the street,

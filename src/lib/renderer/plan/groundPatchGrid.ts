@@ -11,7 +11,8 @@
  * over the other, each edge filtered by the metres its pixel covers, so a
  * path is as crisp at the bow as it is calm at the far end of the reach.
  */
-import { PATCH_KINDS, patchBox, type GroundPatch } from '../../scenery/groundPatches';
+import { PATCH_KINDS, patchBox, WALK_M, type GroundPatch } from '../../scenery/groundPatches';
+import { LAID_SURFACES, linearColour, STREET_STYLES, type StreetStyle } from '../../scenery/streetStyles';
 
 export const CELL_M = 12;
 export const BLOCK_CELLS = 16;
@@ -28,7 +29,7 @@ export const WAY_WIDEN_SHARE = 0.4;
 export const WAY_WIDEN_MAX_M = 1.4;
 /** A patch is filed this far past its edge, for that and its ragged border, metres. */
 const EDGE_M = WAY_WIDEN_MAX_M + 0.2;
-/** Floats a patch takes: its axis's ends, then half width, kind and two spare. */
+/** Floats a patch takes: its axis's ends, then half width, kind, surface and one spare. */
 const PATCH_FLOATS = 8;
 
 export interface GroundPatchGrid {
@@ -102,7 +103,7 @@ export const packGroundPatches = (patches: readonly GroundPatch[]): GroundPatchG
     const kept = list.slice(-CELL_MAX);
     cells[width * height + n * BLOCK_CELLS * BLOCK_CELLS + (j % BLOCK_CELLS) * BLOCK_CELLS + (i % BLOCK_CELLS)] = (next << COUNT_BITS) | kept.length;
     for (const p of kept) {
-      out.set([p.ax, p.az, p.bx, p.bz, p.half, PATCH_KINDS.indexOf(p.kind), 0, 0], 4 + next * PATCH_FLOATS);
+      out.set([p.ax, p.az, p.bx, p.bz, p.half, PATCH_KINDS.indexOf(p.kind), LAID_SURFACES.indexOf(p.surface ?? 'plain'), 0], 4 + next * PATCH_FLOATS);
       next += 1;
     }
   }
@@ -121,21 +122,33 @@ export const patchesAt = (grid: GroundPatchGrid, x: number, z: number): number[]
   return Array.from({ length: cell & CELL_MAX }, (_, k) => grid.patches[4 + ((cell >>> COUNT_BITS) + k) * PATCH_FLOATS + 5] ?? 0);
 };
 
+const surfaceConstants = LAID_SURFACES.map((k, i) => `const LAID_${k.toUpperCase()}: u32 = ${i}u;`).join('\n');
+
+/** The region's colours and road lines as the shader's constants. */
+const streetConstants = (style: StreetStyle): string => {
+  const colours = Object.entries(style.colours).map(([name, hex]) =>
+    `const STREET_${name.toUpperCase()}: vec3<f32> = vec3<f32>(${linearColour(hex).map((v) => v.toFixed(4)).join(', ')});`);
+  return `${colours.join('\n')}\nconst CENTRE_DASHED: bool = ${style.centre === 'dashed'};\nconst CENTRE_DOUBLE: bool = ${style.centre === 'double'};`;
+};
+
 const kindConstants = PATCH_KINDS.map((k, i) => `const PATCH_${k.toUpperCase()}: u32 = ${i}u;`).join('\n');
 
 /**
  * `paintGroundPatches(base, xz, dx, dy)` — the ground's colour with its
  * patches painted over it, and in `a` how much of it they cover. `dx`, `dy`
  * are the screen derivatives of `xz`. Without a grid the base comes back and
- * nothing is bound.
+ * nothing is bound. `style` is the region's colours and lines.
  */
-export const groundPatchWgsl = (on: boolean): string =>
+export const groundPatchWgsl = (on: boolean, style: StreetStyle = STREET_STYLES.other): string =>
   on
     ? /* wgsl */ `
 const GROUND_PATCHES: bool = true;
 @group(3) @binding(0) var<storage, read> groundPatches: array<vec4<f32>>;
 @group(3) @binding(1) var<storage, read> groundCells: array<u32>;
 ${kindConstants}
+${surfaceConstants}
+${streetConstants(style)}
+const WALK_M: f32 = ${WALK_M.toFixed(2)};
 const PATCH_CELL_M: f32 = ${CELL_M.toFixed(1)};
 const PATCH_BLOCK: i32 = ${BLOCK_CELLS};
 
@@ -144,10 +157,58 @@ fn bandCover(x: f32, h: f32, px: f32) -> f32 {
   return (clamp(x + px * 0.5, -h, h) - clamp(x - px * 0.5, -h, h)) / px;
 }
 
+// Stones, slabs, bricks, concrete or asphalt laid along \`uv\` (metres). Seen
+// from the boat a joint is finer than a pixel: what is left of the setts then
+// is their arcs and the patches they were lifted and relaid in.
+fn laidSurface(surface: u32, uv: vec2<f32>, xz: vec2<f32>, half: f32, px: f32, grit: f32, worn: f32, mid: f32) -> vec3<f32> {
+  let close = 1.0 - smoothstep(0.03, 0.12, px);
+  switch (surface) {
+    case LAID_SETTS: {
+      // Small stones in arcs 1.3 m wide, the feet of the arcs a little darker.
+      let bow = abs(toLine(uv.y, 1.3)) / 0.65;
+      let row = (uv.x + 0.42 * bow * bow) / 0.11;
+      let stone = hash12(vec2<f32>(floor(row), floor(uv.y / 0.11 + 0.5 * fract(floor(row) * 0.5) * 2.0)));
+      let gaps = max(joint(toLine(row, 1.0) * 0.11, 0.008, px), joint(toLine(uv.y + 0.055 * floor(row), 0.11), 0.008, px));
+      let bands = 0.93 + 0.14 * smoothstep(0.35, 0.65, valueNoise(vec2<f32>(row * 0.24, floor(uv.y / 1.3) * 5.3)));
+      let relaid = smoothstep(0.5, 0.6, valueNoise(xz / 2.3 + vec2<f32>(11.0, 5.0)));
+      let tone = mix(1.0, 0.72 + 0.56 * stone, close) * mix(1.0, bands * (1.04 - 0.16 * bow * bow), mid) * (1.06 - 0.16 * relaid * mid);
+      return STREET_SETTS * tone * (0.88 + 0.24 * worn) * (1.0 - 0.5 * gaps);
+    }
+    case LAID_BRICK: {
+      // Clinker on edge, across the way, every other row shifted half a brick.
+      let row = floor(uv.x / 0.1);
+      let sv = uv.y / 0.21 + 0.5 * fract(row * 0.5) * 2.0;
+      let one = hash12(vec2<f32>(row, floor(sv)));
+      let gaps = max(joint(toLine(uv.x, 0.1), 0.006, px), joint(toLine(sv, 1.0) * 0.21, 0.006, px));
+      let batch = 0.86 + 0.28 * valueNoise(uv / vec2<f32>(1.4, 0.8));
+      return STREET_BRICK * mix(1.0, 0.7 + 0.6 * one, close) * mix(1.0, batch, mid) * (0.9 + 0.2 * worn) * (1.0 - 0.4 * gaps);
+    }
+    case LAID_CONCRETE: {
+      // Poured in bays, each its own shade, a scored joint between them.
+      let bay = clamp(half * 2.0, 1.5, 4.5);
+      let shade = mix(1.0, 0.88 + 0.24 * hash12(vec2<f32>(floor(uv.x / bay + 0.5), 3.0)), mid);
+      let gaps = joint(toLine(uv.x + bay * 0.5, bay), 0.02, px);
+      return STREET_CONCRETE * shade * (0.88 + 0.1 * grit + 0.14 * worn) * (1.0 - 0.45 * gaps);
+    }
+    case LAID_SLABS: {
+      let row = floor(uv.y / 0.6);
+      let su = uv.x / 0.6 + 0.5 * fract(row * 0.5) * 2.0;
+      let tone = mix(1.0, 0.86 + 0.28 * hash12(vec2<f32>(floor(su) + 7.0, row)), mid);
+      let gaps = max(joint(toLine(uv.y, 0.6), 0.012, px), joint(toLine(su, 1.0) * 0.6, 0.012, px));
+      return STREET_SLABS * tone * (0.88 + 0.22 * worn) * (1.0 - 0.45 * gaps);
+    }
+    default: {
+      // Asphalt: patched, darker where it was relaid.
+      let relaid = smoothstep(0.58, 0.62, valueNoise(floor(xz / 2.6) * 0.37 + vec2<f32>(4.0, 1.0)));
+      return STREET_ASPHALT * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
+    }
+  }
+}
+
 // One kind's ground: \`uv\` metres along and across the patch, \`inner\` metres
 // in from its edge, \`half\` and \`len\` its half width and length. \`a\` is how
 // much of what is under it it hides.
-fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, len: f32, px: f32) -> vec4<f32> {
+fn patchGround(kind: u32, surface: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, len: f32, px: f32) -> vec4<f32> {
   let near = 1.0 - smoothstep(0.03, 0.14, px);
   let mid = 1.0 - smoothstep(0.2, 0.9, px);
   let grit = mix(0.5, hash12(floor(xz * 16.0)), near);
@@ -165,34 +226,38 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
     case PATCH_TRAIL: {
       // Bare earth down the middle, thinning into the grass at its edges.
       let bare = smoothstep(0.1, 0.55, inner / max(half, 0.1) + 0.7 * (fine - 0.4));
-      return vec4<f32>(vec3<f32>(0.272, 0.216, 0.142) * (0.78 + 0.3 * grit + 0.18 * worn), 0.92 * mix(0.9, bare, mid));
+      return vec4<f32>(STREET_EARTH * (0.78 + 0.3 * grit + 0.18 * worn), 0.92 * mix(0.9, bare, mid));
     }
     case PATCH_GRAVEL: {
       // Rolled stone, paler in the wheel lines, weeds along the middle.
       let wheel = mix(0.5, smoothstep(0.55, 0.15, abs(abs(uv.y) - 0.75)), step(1.2, half));
       let weed = smoothstep(0.45, 0.75, fine) * (1.0 - wheel) * 0.5 * step(1.2, half);
-      let c = vec3<f32>(0.255, 0.218, 0.162) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
+      let c = STREET_GRAVEL * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
       return vec4<f32>(mix(c, vec3<f32>(0.12, 0.15, 0.06), weed), 1.0);
     }
     case PATCH_PAVING: {
-      let row = floor(uv.y / 0.6);
-      let su = uv.x / 0.6 + 0.5 * fract(row * 0.5) * 2.0;
-      let tone = mix(1.0, 0.86 + 0.28 * hash12(vec2<f32>(floor(su) + 7.0, row)), mid);
-      let gaps = max(joint(toLine(uv.y, 0.6), 0.012, px), joint(toLine(su, 1.0) * 0.6, 0.012, px));
       let kerb = 1.0 - smoothstep(0.12, 0.12 + max(px, 0.02), inner);
-      let c = vec3<f32>(0.215, 0.2, 0.175) * tone * (0.88 + 0.22 * worn) * (1.0 - 0.45 * gaps);
-      return vec4<f32>(mix(c, vec3<f32>(0.28, 0.265, 0.24), kerb * 0.7), 1.0);
+      let c = laidSurface(select(surface, LAID_SLABS, surface == LAID_PLAIN), uv, xz, half, px, grit, worn, mid);
+      return vec4<f32>(mix(c, STREET_KERB, kerb * 0.7), 1.0);
     }
     case PATCH_PATH: {
       // Old asphalt, sanded pale by feet, grass creeping in from the edges.
       let creep = (1.0 - smoothstep(0.0, 0.3, inner - 0.22 * fine)) * mid;
-      return vec4<f32>(vec3<f32>(0.275, 0.252, 0.212) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+      if (surface != LAID_PLAIN && surface != LAID_ASPHALT) {
+        return vec4<f32>(laidSurface(surface, uv, xz, half, px, grit, worn, mid), 1.0 - 0.35 * creep);
+      }
+      return vec4<f32>(STREET_PATH * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+    }
+    case PATCH_WALK: {
+      // The pavement of a street: its kerb stands where the street's own box begins.
+      let c = laidSurface(surface, uv, xz, WALK_M * 0.5, px, grit, worn, mid);
+      let kerb = joint(inner - WALK_M + 0.1, 0.1, px);
+      let gutter = 0.3 * (1.0 - smoothstep(0.0, 0.25, inner)) * mid;
+      return vec4<f32>(mix(c * (1.0 - gutter), STREET_KERB * (0.9 + 0.2 * fine), kerb), 1.0);
     }
     default: {
-      // Asphalt: patched, darker where it was relaid.
-      let relaid = smoothstep(0.58, 0.62, valueNoise(floor(xz / 2.6) * 0.37 + vec2<f32>(4.0, 1.0)));
-      var c = vec3<f32>(0.092, 0.093, 0.097) * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
-      let paint = vec3<f32>(0.52, 0.52, 0.49) * (0.8 + 0.2 * fine);
+      var c = laidSurface(select(surface, LAID_ASPHALT, surface == LAID_PLAIN), uv, xz, half, px, grit, worn, mid);
+      let paint = STREET_EDGELINE * (0.8 + 0.2 * fine);
       if (kind == PATCH_LOT) {
         // Bays down each long side, from the end the cars are counted from.
         let deep = step(half - abs(uv.y), 5.0) * select(step(0.0, uv.y), 1.0, half > 7.4);
@@ -202,7 +267,12 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
         let kerb = 1.0 - smoothstep(0.14, 0.14 + max(px, 0.02), inner);
         c = mix(c, vec3<f32>(0.36, 0.35, 0.33), kerb);
       } else if (kind == PATCH_ROAD) {
-        c = mix(c, paint, max(joint(uv.y, 0.06, px), joint(half - 0.3 - abs(uv.y), 0.05, px)));
+        // Nobody paints lines on stones.
+        let lined = select(1.0, 0.0, surface == LAID_SETTS || surface == LAID_BRICK);
+        var middle = joint(select(uv.y, abs(uv.y) - 0.13, CENTRE_DOUBLE), 0.06, px);
+        if (CENTRE_DASHED) { middle *= mix(0.4, step(fract(uv.x / 7.5), 0.4), mid); }
+        c = mix(c, paint, joint(half - 0.3 - abs(uv.y), 0.05, px) * lined);
+        c = mix(c, STREET_CENTRELINE * (0.8 + 0.2 * fine), middle * lined);
       }
       return vec4<f32>(c, 1.0);
     }
@@ -228,6 +298,7 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
   // The patches of one kind are one surface: the pixel takes the piece it is
   // deepest inside, so a path has no seam where two of its pieces meet.
   var kind = 99u;
+  var surface = 0u;
   var cover = 0.0;
   var inner = -1e3;
   var uv = vec2<f32>(0.0);
@@ -244,7 +315,7 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
     }
     if (next != kind) {
       if (cover > 0.002) {
-        let g = patchGround(kind, xz, uv, inner, span.x, span.y, kindPx);
+        let g = patchGround(kind, surface, xz, uv, inner, span.x, span.y, kindPx);
         col = mix(col, g.rgb, g.a * cover);
         covered = max(covered, g.a * cover);
       }
@@ -263,13 +334,14 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
     let soft = select(0.0, 1.0, kind <= PATCH_GRAVEL);
     let px = vec2<f32>(abs(dot(dx, t)) + abs(dot(dy, t)), abs(dot(dx, n)) + abs(dot(dy, n))) * 0.75 + vec2<f32>(0.015 + 0.16 * soft);
     let wander = ragged * soft * 0.35;
-    let way = kind == PATCH_TRAIL || kind == PATCH_GRAVEL || kind == PATCH_PATH;
+    let way = kind == PATCH_TRAIL || kind == PATCH_GRAVEL || kind == PATCH_PATH || kind == PATCH_WALK;
     let widen = select(0.0, min(px.y * ${WAY_WIDEN_SHARE.toFixed(2)}, ${WAY_WIDEN_MAX_M.toFixed(2)}), way);
     let share = bandCover(q.x - len * 0.5, max(len * 0.5 + wander, 0.05), px.x) * bandCover(q.y, max(more.x + wander + widen, 0.05), px.y);
     let depth = min(more.x - abs(q.y), len * 0.5 - abs(q.x - len * 0.5));
     cover = max(cover, share);
     if (depth > inner) {
       inner = depth;
+      surface = u32(more.z);
       uv = q;
       span = vec2<f32>(more.x, len);
       kindPx = max(px.x, px.y);

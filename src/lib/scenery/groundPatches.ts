@@ -8,8 +8,12 @@
  * triangles and never fights the grass for depth. Pure, scene metres (x, z).
  */
 
+import type { LaidSurface } from './streetStyles';
+
 /** Painted in this order, each over the ones before it. */
-export const PATCH_KINDS = ['bed', 'trail', 'gravel', 'paving', 'path', 'asphalt', 'lot', 'road'] as const;
+export const PATCH_KINDS = ['bed', 'trail', 'gravel', 'paving', 'path', 'walk', 'asphalt', 'lot', 'road'] as const;
+/** `walk` is the pavement a street's own box is painted over, this wide on each side, metres. */
+export const WALK_M = 1.7;
 export type PatchKind = (typeof PATCH_KINDS)[number];
 
 export interface GroundPatch {
@@ -19,6 +23,8 @@ export interface GroundPatch {
   readonly bx: number;
   readonly bz: number;
   readonly half: number;
+  /** What it is laid in; its kind's own look when omitted. */
+  readonly surface?: LaidSurface;
 }
 
 export type Point = readonly [number, number];
@@ -61,6 +67,10 @@ export const boxPatch = (kind: PatchKind, box: Box): GroundPatch => {
  * A line of ground `half` wide each side. Each piece runs on past its ends by
  * its half width, so two that meet at an angle leave no notch between them.
  */
+/** The patches laid in `surface`; as they were without one. */
+export const surfaced = (patches: readonly GroundPatch[], surface: LaidSurface | undefined): readonly GroundPatch[] =>
+  surface === undefined ? patches : patches.map((p) => ({ ...p, surface }));
+
 export const linePatches = (kind: PatchKind, points: readonly Point[], half: number): GroundPatch[] =>
   points.flatMap(([bx, bz], i): GroundPatch[] => {
     const from = points[i - 1];

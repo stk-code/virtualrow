@@ -25,11 +25,12 @@
  */
 import type { ScenePoint } from '../adapters/landscapeService';
 import type { WaterfrontKind, WaterfrontLand } from '../utils/waterfronts';
-import { wayPoints, type GroundWay } from '../utils/groundWays';
+import { thinLine, wayPoints, type GroundWay } from '../utils/groundWays';
 import { fitFootprint } from './footprintFit';
-import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type Box, type GroundPatch, type PatchKind, type Point } from './groundPatches';
+import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, surfaced, WALK_M, type Box, type GroundPatch, type PatchKind, type Point } from './groundPatches';
 import { nearestAlongCourse } from './horizonRelief';
 import { cellHash } from './seededRandom';
+import type { StreetStyle } from './streetStyles';
 
 /** What a building is used for, as far as its ground cares. */
 export type HouseUse = 'home' | 'block' | 'works' | 'other';
@@ -45,6 +46,8 @@ export interface GroundProp {
   readonly z: number;
   /** About +Y; the model's +X maps to (cos yaw, 0, -sin yaw). */
   readonly yaw: number;
+  /** A lamp beside a street, not along a path. */
+  readonly street?: true;
   /** 0..1, to pick a variant or a colour. */
   readonly pick: number;
   /** Stretch along the model's own X and Z; 1 when omitted. */
@@ -72,6 +75,8 @@ export interface GroundPlanInput {
   /** Where bridges cross, metres along: their ramps carry the road over the bank. */
   readonly crossings?: readonly number[] | undefined;
   readonly bankAt: (along: number, side: Side) => { readonly kind: WaterfrontKind; readonly land: WaterfrontLand };
+  /** `regional-streets` — what the region lays and paints; every way its kind's own look without it. */
+  readonly streets?: StreetStyle | undefined;
   readonly options: { readonly grounds: boolean; readonly ways: boolean; readonly trails: boolean; readonly furniture?: boolean };
 }
 
@@ -94,6 +99,8 @@ export const RAMP_REACH_M = 22;
 export const BAY_M = 2.5;
 export const BAY_DEPTH_M = 5;
 export const AISLE_M = 6;
+/** A street has a pavement where a building stands this near its edge, metres. */
+export const WALK_HOUSE_M = 22;
 
 const WAY_LOOK: Readonly<Record<Exclude<GroundWay['kind'], 'parking'>, { readonly half: number; readonly hard: PatchKind; readonly soft: PatchKind }>> = {
   foot: { half: 1, hard: 'path', soft: 'gravel' },
@@ -256,6 +263,8 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
   };
   const lots: Box[] = [];
   const lotIndex = boxIndex<Box>();
+  const footways = boxIndex<GroundPatch>();
+  const streets: { points: Point[]; half: number }[] = [];
   const addLot = (lot: Box): void => {
     lots.push(lot);
     lotIndex.add(lot, lot);
@@ -275,7 +284,11 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
       const half = Math.max(0.5, Math.min(7, way.widthM !== undefined ? way.widthM / 2 : look.half));
       let run: Point[] = [];
       const flush = (): void => {
-        patches.push(...linePatches(way.hard ? look.hard : look.soft, run, half));
+        const drawn = linePatches(way.hard ? look.hard : look.soft, run, half);
+        const own = way.surface ?? (way.kind === 'lane' && way.hard ? input.streets?.lane : undefined);
+        patches.push(...surfaced(drawn, input.streets ? own : undefined));
+        if (way.kind === 'foot') for (const p of drawn) footways.add(patchBox(p), p);
+        if ((way.kind === 'lane' || way.kind === 'road') && way.hard && way.service !== true) streets.push({ points: run, half });
         if (run.length > 1) walks.push({ points: run, half, car: way.kind === 'lane' || way.kind === 'road', path: way.kind === 'foot' || way.kind === 'cycle', hard: way.hard });
         run.forEach((b, i) => {
           const a = run[i - 1];
@@ -311,6 +324,31 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
         const at = beside(s.along, s.side, halfWidthAt(s.along, s.side) + BANK_CLEAR_M + half);
         run.push([at.x, at.z]);
       }
+      flush();
+    }
+  }
+
+  const { streets: style } = input;
+  if (style) {
+    // A pavement each side of a street with buildings on it, under the street's
+    // own box; none where the map has the footway itself.
+    for (const { points, half } of streets) {
+      let run: Point[] = [];
+      const flush = (): void => {
+        patches.push(...surfaced(linePatches('walk', thinLine(run, 0.3), half + WALK_M), style.pavement));
+        run = [];
+      };
+      points.forEach((b, i) => {
+        const a = points[i - 1];
+        if (!a) return;
+        const x = (a[0] + b[0]) / 2;
+        const z = (a[1] + b[1]) / 2;
+        const built = houseIndex.hit(x, z, half + WALK_HOUSE_M) !== null;
+        const mapped = footways.hit(x, z, half + WALK_M + 1.5) !== null;
+        const room = [a, b].every(([px, pz]) => shoreOf(px, pz).fromWater - half - WALK_M > BANK_CLEAR_M);
+        if (!built || mapped || !room) flush();
+        else run = run.length > 0 ? [...run, b] : [a, b];
+      });
       flush();
     }
   }
@@ -355,7 +393,7 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
   const doors = new Map<GroundHouse, Point[]>();
   const drive = (h: GroundHouse, from: Point, to: Point, kind: PatchKind, half: number): void => {
     doors.set(h, [...(doors.get(h) ?? []), from]);
-    patches.push(...linePatches(kind, [from, to], half));
+    patches.push(...surfaced(linePatches(kind, [from, to], half), kind === 'asphalt' && h.use === 'home' ? input.streets?.drive : undefined));
     const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
     if (h.use !== 'home' || half < 1.2 || len < 6.5 || roll(h.x, h.z, 31) > 0.62) return;
     const n: Point = [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
@@ -369,7 +407,7 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
       const s = shoreOf(h.x, h.z);
       const { inland } = beside(s.along, s.side, 0);
       const room = s.fromWater - extentAlong(h, ...inland) - BANK_CLEAR_M;
-      patches.push(...standingGround(h, inland, room, roll));
+      patches.push(...standingGround(h, inland, room, roll).map((p) => (p.kind === 'paving' && input.streets ? { ...p, surface: input.streets.terrace } : p)));
       props.push(...terraceOf(h, inland, room, roll));
       const lot = h.use !== 'home' && 4 * h.halfAlong * h.halfAcross >= LOT_MIN_AREA_M2 && roll(h.x, h.z, 51) < LOT_CHANCE
         ? lotBeside(h, inland, (x, z) => !houseIndex.hit(x, z, 1) && shoreOf(x, z).fromWater > 9 && !segments.hit(x, z, 2.5) && !lotIndex.hit(x, z, 1))
@@ -530,10 +568,10 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
   function furnish(): void {
     const taken = boxIndex<GroundProp>();
     const ofKind = new Map<GroundProp['what'], ReturnType<typeof boxIndex<GroundProp>>>();
-    const stand = (what: GroundProp['what'], x: number, z: number, yaw: number, apartM: number): boolean => {
+    const stand = (what: GroundProp['what'], x: number, z: number, yaw: number, apartM: number, street = false): boolean => {
       const s = shoreOf(x, z);
       if (s.fromWater < BANK_CLEAR_M - 1 || s.fromWater > FURNITURE_REACH_M || taken.hit(x, z, PROP_CLEAR_M) || ofKind.get(what)?.hit(x, z, apartM) || houseIndex.hit(x, z, 1.2)) return false;
-      const prop: GroundProp = { what, x, z, yaw, pick: roll(x, z, 81) };
+      const prop: GroundProp = { what, x, z, yaw, pick: roll(x, z, 81), ...(street ? { street: true as const } : {}) };
       props.push(prop);
       const own = ofKind.get(what) ?? boxIndex<GroundProp>();
       ofKind.set(what, own);
@@ -582,7 +620,7 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
           }
           if ((walk.path || walk.car) && walk.hard && (land === 'town' || land === 'park')) {
             const post = off(walk.car ? 0.7 : 0.6);
-            if (clearOfWays(post)) stand('lamp', post[0], post[1], 0, LAMP_APART_M);
+            if (clearOfWays(post)) stand('lamp', post[0], post[1], walk.car ? yawFacing(-back[0], -back[1]) : yawAlong(along[0], along[1]), LAMP_APART_M, walk.car);
           } else if (walk.car && land !== 'town') {
             const post = off(1.6);
             if (clearOfWays(post)) stand('pole', post[0], post[1], yawAlong(back[0], back[1]), POLE_APART_M);

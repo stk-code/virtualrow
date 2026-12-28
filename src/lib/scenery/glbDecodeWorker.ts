@@ -11,6 +11,7 @@
  * main thread only pays for `createBuffer` / `writeBuffer`.
  */
 
+import { LAMP_IDS } from './streetStyles';
 import { loadGlb, type GlbModel, type GlbTextureRef } from './glbLoader';
 import { markLampGlass, markWallEaves, markWindowPanes, mergeSceneryPrimitives, tierFLook, vegetationLook } from '../renderer/engine/sceneryMeshBuffers';
 import { regrassColours } from './bridgeRamps';
@@ -152,8 +153,8 @@ export const decodeSceneryGlb = async (
     // `eave-cornices` — a building's walls marked with their depth below the eave.
     markWallEaves(merged);
   }
-  // `town-furniture` — the lamp post's lantern glass lights at dusk.
-  if (kitBaseId(id) === 'f38-lamp-post') markLampGlass(merged.colors, toned.uvs);
+  // `town-furniture` — the lamps' glass lights at dusk.
+  if (LAMP_IDS.has(kitBaseId(id))) markLampGlass(merged.colors, toned.uvs);
   const colors = toned.colors;
   const baseColor = (model.primitives[0]?.baseColor ?? [1, 1, 1, 1]) as [
     number,

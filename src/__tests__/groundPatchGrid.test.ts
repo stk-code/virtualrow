@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../lib/scenery/groundPatches';
+import { LAID_SURFACES, STREET_STYLES } from '../lib/scenery/streetStyles';
 import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt, WAY_WIDEN_MAX_M } from '../lib/renderer/plan/groundPatchGrid';
 
 const coordinate = fc.double({ min: -900, max: 900, noNaN: true });
@@ -51,24 +52,22 @@ describe('groundPatchWgsl', () => {
     expect(groundPatchWgsl(true)).toContain('@group(3) @binding(1)');
   });
 
-  it('keeps laid ground no brighter than worn stone beside the grass, so a path does not glare', () => {
-    // `groundPatchGrid`'s base colours: "let c = vec3(...)" and "var c = vec3(...)".
-    const bases = [...groundPatchWgsl(true).matchAll(/(?:let|var) c = vec3<f32>\(([\d.]+), ([\d.]+), ([\d.]+)\)/g)];
-    expect(bases.length).toBeGreaterThanOrEqual(3);
-    for (const [, r, g, b] of bases) expect(0.2126 * Number(r) + 0.7152 * Number(g) + 0.0722 * Number(b)).toBeLessThan(0.23);
+  it('takes its colours and road lines from the region (the laws on them are in streetStyles.test.ts)', () => {
+    const plain = groundPatchWgsl(true);
+    expect(plain).toContain('CENTRE_DASHED: bool = false');
+    const boston = groundPatchWgsl(true, STREET_STYLES['north-east-america']);
+    expect(boston).toContain('CENTRE_DOUBLE: bool = true');
+    expect(boston).not.toBe(plain);
+    const colour = (code: string, name: string) => new RegExp(`const STREET_${name}: vec3<f32> = (.*);`).exec(code)?.[1];
+    for (const name of ['ASPHALT', 'SETTS', 'SLABS', 'BRICK', 'CONCRETE', 'GRAVEL', 'PATH', 'EARTH', 'KERB', 'CENTRELINE', 'EDGELINE']) expect(colour(plain, name)).toMatch(/^vec3<f32>\([\d.]+, [\d.]+, [\d.]+\)$/);
+    expect(colour(boston, 'CENTRELINE')).not.toBe(colour(plain, 'CENTRELINE'));
   });
 
-  it('draws a path pale enough to read from the boat: well over the grass and the asphalt', () => {
-    const path = /case PATCH_PATH:[\s\S]*?vec3<f32>\(([\d.]+), ([\d.]+), ([\d.]+)\)/.exec(groundPatchWgsl(true));
-    const asphalt = /var c = vec3<f32>\(([\d.]+)/.exec(groundPatchWgsl(true));
-    expect(Number(path?.[2])).toBeGreaterThan(0.18);
-    expect(Number(path?.[2])).toBeGreaterThan(2 * Number(asphalt?.[1]));
-  });
-
-  it('wears a trail to dry earth, paler than the grass it crosses, yet darker than a path', () => {
-    const green = (kind: string) => Number(new RegExp(`case PATCH_${kind}:[\\s\\S]*?vec3<f32>\\(([\\d.]+), ([\\d.]+)`).exec(groundPatchWgsl(true))?.[2]);
-    expect(green('TRAIL')).toBeGreaterThan(0.2);
-    expect(green('TRAIL')).toBeLessThan(green('PATH'));
+  it('carries what a patch is laid in to the shader, plain when it says nothing', () => {
+    const at = (surface?: GroundPatch['surface']) => packGroundPatches([{ kind: 'path', ax: 0, az: 0, bx: 10, bz: 0, half: 1, ...(surface ? { surface } : {}) }])!.patches[4 + 6];
+    expect(at()).toBe(0);
+    LAID_SURFACES.forEach((s, i) => expect(at(s)).toBe(i));
+    LAID_SURFACES.forEach((s, i) => expect(groundPatchWgsl(true)).toContain(`const LAID_${s.toUpperCase()}: u32 = ${i}u;`));
   });
 
   it('files a way as far past its edge as the shader widens it far off', () => {

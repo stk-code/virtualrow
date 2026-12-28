@@ -21,6 +21,7 @@ import type { LakeOutline, WaterFootprint } from '../plan/waterFootprint';
 import { buildLakeShore } from '../plan/lakeShore';
 import { groundPatchWgsl, packGroundPatches } from '../plan/groundPatchGrid';
 import type { GroundPatch } from '../../scenery/groundPatches';
+import type { StreetStyle } from '../../scenery/streetStyles';
 import { WATER_SURFACE_Y, type WaterEdges } from '../plan/waterStrip';
 import { paintBiomeDensityR8 } from '../../scenery/biomeDensity';
 import { BANK_ATLAS_SIZE, paintBankAtlas } from '../../scenery/bankAtlas';
@@ -100,6 +101,8 @@ export interface BankPassOptions {
   fronts?: BankFronts | undefined;
   /** `house-grounds`, `mapped-ways`, `field-trails` — what is laid and worn on the ground; none when omitted. */
   groundPatches?: readonly GroundPatch[] | undefined;
+  /** `regional-streets` — the region's surface colours and road lines; the plain ones when omitted. */
+  streetStyle?: StreetStyle | undefined;
   /**
    * #745 FR1 — the route's land relief (scene units above the flat bank) at a
    * progress. The strips climb to it; the ground plane sits at it at the boat.
@@ -194,6 +197,7 @@ export const createBankPass = async ({
   shoreForProgress,
   fronts,
   groundPatches,
+  streetStyle,
   reliefForProgress,
   lakes,
   lakeShoreOnWater,
@@ -213,7 +217,7 @@ export const createBankPass = async ({
       paths: fronts?.bankPathForProgress !== undefined,
       waterY: WATER_SURFACE_Y,
       bankLiftM: BANK_LIFT_METRES,
-    }) + groundPatchWgsl(patchGrid !== null) + bankWgsl;
+    }) + groundPatchWgsl(patchGrid !== null, streetStyle) + bankWgsl;
   const module = device.createShaderModule({ label: 'bank', code });
   const pipeline = await renderPipelineAsync(device, {
     multisample: sceneMultisample(device),

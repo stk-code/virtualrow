@@ -3,6 +3,7 @@
  * turned into what `groundPlan.ts` lays out: which box each drawn building
  * covers and what it is used for, and what may not stand on a way.
  */
+import type { StreetStyle } from './streetStyles';
 import { cellHash } from './seededRandom';
 import { buildingKitKeyForSpec, type BuildingSpec } from './buildingKit';
 import { patchBox, boxIndex, type GroundPatch } from './groundPatches';
@@ -91,9 +92,16 @@ const PROP_MODELS: Readonly<Record<Exclude<GroundProp['what'], 'car' | 'parasol'
   fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck', shrubs: 's15-shrub-border',
 };
 
+/** What of the region's a prop may be drawn from (`regional-lamps`, `regional-cars`); the kit's one set without. */
+export interface PropStyle {
+  readonly lamps?: Pick<StreetStyle, 'pathLamp' | 'streetLamp'> | undefined;
+  readonly cars?: StreetStyle['cars'] | undefined;
+}
+
 /** The kit model a thing on the plan is drawn from. */
-export const propModel = (p: Pick<GroundProp, 'what' | 'pick'>): string => {
-  if (p.what === 'car') return oneOf(CAR_IDS, p.pick);
+export const propModel = (p: Pick<GroundProp, 'what' | 'pick' | 'street'>, style: PropStyle = {}): string => {
+  if (p.what === 'car') return oneOf(style.cars ?? CAR_IDS, p.pick);
+  if (p.what === 'lamp' && style.lamps) return p.street === true ? style.lamps.streetLamp : style.lamps.pathLamp;
   return p.what === 'parasol' ? oneOf(PARASOL_IDS, p.pick) : PROP_MODELS[p.what];
 };
 

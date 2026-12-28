@@ -19,10 +19,17 @@ import { latLngToMeters } from './geoUtils';
 export const GROUND_WAY_KINDS = ['foot', 'cycle', 'track', 'lane', 'road', 'parking'] as const;
 export type GroundWayKind = (typeof GROUND_WAY_KINDS)[number];
 
+/** A laid surface as the map tags it, gathered by look. */
+export type WaySurface = 'asphalt' | 'setts' | 'slabs' | 'brick' | 'concrete';
+
 export interface GroundWay {
   readonly kind: GroundWayKind;
   /** Asphalt, concrete or paving; false for gravel, earth and grass. */
   readonly hard: boolean;
+  /** What it is laid in, where the map says so and it is not plain asphalt or gravel. */
+  readonly surface?: WaySurface;
+  /** A service way (an alley, a drive, a yard), which has no pavement of its own. */
+  readonly service?: true;
   /** The way's own width where the map gives one, metres. */
   readonly widthM?: number;
   /** x, z of the first point, then steps, all in decimetres. */
@@ -41,6 +48,20 @@ const LANE = new Set(['residential', 'service', 'living_street', 'unclassified',
 const ROAD = new Set(['tertiary', 'secondary', 'primary', 'trunk', 'motorway', 'tertiary_link', 'secondary_link', 'primary_link', 'trunk_link', 'motorway_link']);
 const SOFT_SURFACES = new Set(['unpaved', 'gravel', 'fine_gravel', 'compacted', 'ground', 'dirt', 'earth', 'grass', 'sand', 'mud', 'pebblestone', 'woodchips', 'grass_paver']);
 const HARD_SURFACES = new Set(['asphalt', 'paved', 'concrete', 'concrete:plates', 'concrete:lanes', 'paving_stones', 'sett', 'cobblestone', 'unhewn_cobblestone', 'bricks', 'brick', 'metal', 'wood']);
+
+/** The laid surface of a tag bag, or null where the map is silent or it is not a laid one. */
+export const waySurface = (tags: Readonly<Record<string, string>> = {}): WaySurface | null => {
+  // `cobblestone:flattened`, `paving_stones:30`, `concrete:plates`.
+  const surface = (tags['surface'] ?? '').split(':')[0] ?? '';
+  switch (surface) {
+    case 'asphalt': return 'asphalt';
+    case 'sett': case 'cobblestone': case 'unhewn_cobblestone': return 'setts';
+    case 'paving_stones': return 'slabs';
+    case 'brick': case 'bricks': return 'brick';
+    case 'concrete': return 'concrete';
+    default: return null;
+  }
+};
 
 /** The kind of way a tag bag stands for, or null when it is none that lies on the ground. */
 export const groundWayKind = (tags: Readonly<Record<string, string>> = {}): GroundWayKind | null => {
@@ -64,7 +85,7 @@ export const groundWayKind = (tags: Readonly<Record<string, string>> = {}): Grou
 /** Whether the way is paved: by its surface, else by what its kind usually is. */
 export const isHardWay = (kind: GroundWayKind, tags: Readonly<Record<string, string>> = {}): boolean => {
   const surface = tags['surface'];
-  if (surface !== undefined && HARD_SURFACES.has(surface)) return true;
+  if (surface !== undefined && (HARD_SURFACES.has(surface) || waySurface(tags) !== null)) return true;
   if (surface !== undefined && SOFT_SURFACES.has(surface)) return false;
   if (kind === 'track') return tags['tracktype'] === 'grade1';
   // An untagged `path` is a trodden one; a `footway` was built.
@@ -187,11 +208,12 @@ export const groundWaysAlong = (
     const points = (element.geometry ?? []).map((g) => toScene(g.lat, g.lon));
     if (points.length < 2) continue;
     const width = Number.parseFloat(tags['width'] ?? '');
+    const surface = waySurface(tags);
     const push = (run: readonly Point[], near: number): void => {
       if (run.length < 2) return;
       kept.push({
         near,
-        way: { kind, hard: isHardWay(kind, tags), ...(width > 0.3 && width < 30 ? { widthM: width } : {}), d: packWay(thinLine(run, WAYS_TOLERANCE_M)) },
+        way: { kind, hard: isHardWay(kind, tags), ...(surface ? { surface } : {}), ...(tags['highway'] === 'service' ? { service: true as const } : {}), ...(width > 0.3 && width < 30 ? { widthM: width } : {}), d: packWay(thinLine(run, WAYS_TOLERANCE_M)) },
       });
     };
     if (kind === 'parking') {

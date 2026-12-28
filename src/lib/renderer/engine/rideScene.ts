@@ -534,7 +534,7 @@ export const createRideScene = async (
     season, dryness: groundDryness,
     groundLast: tierCaps.leanPasses || opts.graphicsFeatures?.['ground-late'] === true,
     landSide: routeLandSide,
-    reliefForProgress: routeRelief, fronts: bankFronts, groundPatches: bankFronts?.groundPatches,
+    reliefForProgress: routeRelief, fronts: bankFronts, groundPatches: bankFronts?.groundPatches, streetStyle: bankFronts?.streetStyle,
     // #764 FR1/FR2 — the ground takes the map's land cover where it is known.
     ...(isSceneryRoute(opts.route) && opts.route.landCover ? { landCover: opts.route.landCover } : {}),
     // #745 FR2 — a shore round each drawn lake, open where the ribbon runs out.

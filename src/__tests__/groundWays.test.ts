@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { OverpassElement } from '../lib/adapters/routeEnrichmentService';
-import { WAYS_MAX_NUMBERS, WAYS_REACH_M, groundWayKind, groundWaysAlong, isHardWay, packWay, thinLine, wayPoints } from '../lib/utils/groundWays';
+import { WAYS_MAX_NUMBERS, WAYS_REACH_M, groundWayKind, groundWaysAlong, isHardWay, packWay, thinLine, wayPoints, waySurface } from '../lib/utils/groundWays';
 
 const M = 1 / 111_320;
 /** A course due east along the equator, so a metre is the same both ways. */
@@ -38,6 +38,26 @@ describe('groundWayKind', () => {
     expect(isHardWay('foot', { highway: 'footway', surface: 'gravel' })).toBe(false);
     expect(isHardWay('track')).toBe(false);
     expect(isHardWay('track', { tracktype: 'grade1' })).toBe(true);
+  });
+});
+
+describe('waySurface', () => {
+  it('gathers the map\'s laid surfaces by look, and is silent where the map is', () => {
+    expect(waySurface({ surface: 'sett' })).toBe('setts');
+    expect(waySurface({ surface: 'cobblestone:flattened' })).toBe('setts');
+    expect(waySurface({ surface: 'paving_stones:30' })).toBe('slabs');
+    expect(waySurface({ surface: 'bricks' })).toBe('brick');
+    expect(waySurface({ surface: 'concrete:plates' })).toBe('concrete');
+    expect(waySurface({ surface: 'gravel' })).toBeNull();
+    expect(waySurface({})).toBeNull();
+  });
+
+  it('goes with the way, as a service way\'s mark does', () => {
+    const [sett, alley] = groundWaysAlong(route, [way(1, { highway: 'residential', surface: 'sett' }, [[0, 30], [300, 30]]), way(2, { highway: 'service' }, [[0, 60], [300, 60]])]);
+    expect(sett).toMatchObject({ surface: 'setts', hard: true });
+    expect(sett?.service).toBeUndefined();
+    expect(alley).toMatchObject({ service: true });
+    expect(alley?.surface).toBeUndefined();
   });
 });
 
