@@ -622,6 +622,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const GLASS_VARIETY: bool = ${graphics?.['glass-variety'] === true};\n` +
   // `window-detail` — frames, glazing bars and the room behind each pane.
   `const WINDOW_DETAIL: bool = ${graphics?.['window-detail'] === true};\n` +
+  // `sash-rails` — a plain pane takes a one-over-one sash's meeting rail.
+  `const SASH_RAILS: bool = ${graphics?.['sash-rails'] === true};\n` +
   `const KIT_WEATHERING: bool = ${graphics?.['kit-weathering'] === true};\n` +
   // `wall-variety` — each building its own shade, plinth, courses and grime.
   `const WALL_VARIETY: bool = ${graphics?.['wall-variety'] === true};\n` +

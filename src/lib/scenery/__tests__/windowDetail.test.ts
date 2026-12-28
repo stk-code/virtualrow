@@ -23,6 +23,16 @@ describe('windowFrame', () => {
     expect(windowFrame(W / 2, H / 3, W, H, 0.005, 0)).toBe(0);
   });
 
+  // `sash-rails` — a plain window on an old wall is a one-over-one sash.
+  it('gives a plain pane a sash\'s meeting rail at half height with `sash-rails`, not a wide one', () => {
+    expect(windowFrame(W / 2, H / 2, W, H, 0.005, 0, W, H, true)).toBeCloseTo(1, 5);
+    expect(windowFrame(W / 2, H * 0.3, W, H, 0.005, 0, W, H, true)).toBe(0);
+    expect(windowFrame(W / 2, H / 2, W, H, 0.005, 0, W, H, false)).toBe(0);
+    expect(windowFrame(0.7, H / 2, 3, H, 0.005, 0, 3, H, true)).toBe(0);
+    // A low pane (under 0.9 m) stays one sheet.
+    expect(windowFrame(W / 2, 0.35, W, 0.7, 0.005, 0, W, 0.7, true)).toBe(0);
+  });
+
   it('draws a transom high in the pane (style 2)', () => {
     expect(windowFrame(W / 4, H * WINDOW.transomAt, W, H, 0.005, 2)).toBeCloseTo(1, 5);
     expect(windowFrame(W / 4, H * 0.4, W, H, 0.005, 2)).toBe(0);

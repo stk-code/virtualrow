@@ -42,6 +42,9 @@ export const WINDOW = {
   sashBarM: 0.024,
   /** A sash's small pane, width × height (m). */
   sashPaneM: [0.42, 0.48] as const,
+  /** `sash-rails` — a one-over-one sash's meeting rail (m), on panes at least this tall (m). */
+  railM: 0.06,
+  railMinH: 0.9,
   /** Transom height, share of the pane. */
   transomAt: 0.7,
   /** A pane wider than this is a ribbon or shop window: mullions every `ribbonPitchM`. */
@@ -97,7 +100,7 @@ const toDivision = (x: number, span: number, n: number): number => {
 };
 
 /** `cW` × `cH`: the window whose bars are counted, the whole pane where stone (`window-surrounds`) narrows the opening. */
-export const windowFrame = (x: number, y: number, W: number, H: number, fp: number, style: number, cW = W, cH = H): number => {
+export const windowFrame = (x: number, y: number, W: number, H: number, fp: number, style: number, cW = W, cH = H, rails = false): number => {
   const fw = Math.min(WINDOW.frameM, WINDOW.frameShare * Math.min(W, H));
   // The frame is a band of width fw inside each edge: half-width fw/2 centred fw/2 in.
   const ex = Math.min(x, W - x);
@@ -115,6 +118,8 @@ export const windowFrame = (x: number, y: number, W: number, H: number, fp: numb
       m = Math.max(m, band(Math.abs(y - H * WINDOW.transomAt), bw / 2, fp, H));
     }
   }
+  // `sash-rails` — a plain pane on an old wall is a one-over-one sash.
+  if (rails && style === 0 && cW <= WINDOW.wideM && cH >= WINDOW.railMinH) m = Math.max(m, band(Math.abs(y - H / 2), WINDOW.railM / 2, fp, H));
   return m;
 };
 
@@ -192,6 +197,9 @@ fn windowFrame(x: f32, y: f32, W: f32, H: f32, fp: f32, style: u32, cW: f32, cH:
     } else {
       m = max(m, wdBand(abs(y - H * ${f(WINDOW.transomAt)}), bw * 0.5, fp, H));
     }
+  }
+  if (SASH_RAILS && style == 0u && !wide && cH >= ${f(WINDOW.railMinH)}) {
+    m = max(m, wdBand(abs(y - H * 0.5), ${f(WINDOW.railM / 2)}, fp, H));
   }
   return m;
 }
