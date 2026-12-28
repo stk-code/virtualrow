@@ -55,6 +55,7 @@ import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
 import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
 import { deckerId } from './tripleDeckers';
+import { turretId } from './cornerTurrets';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -246,6 +247,8 @@ export interface BuildingKitOptions {
   halfTimber?: boolean;
   /** `triple-deckers` — stacked front porches on some blocks (the caller gates it by climate). */
   tripleDeckers?: boolean;
+  /** `corner-turrets` — a turret on the corner of some pitched seven-storey blocks. */
+  cornerTurrets?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -298,6 +301,7 @@ export const buildingSpecToKitInstance = (
     industrialVariants: options.industrialVariants === true,
     halfTimber: options.halfTimber === true,
     tripleDeckers: options.tripleDeckers === true,
+    cornerTurrets: options.cornerTurrets === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -370,7 +374,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `half-timber` — some gabled blocks still plain framed in oak.
   const framed = options.halfTimber === true ? halfTimberId(works, id) : works;
   // `triple-deckers` — some blocks still plain stack porches up the front.
-  return options.tripleDeckers === true ? deckerId(framed, id) : framed;
+  const decker = options.tripleDeckers === true ? deckerId(framed, id) : framed;
+  // `corner-turrets` — some pitched seven-storey blocks still plain crown a corner.
+  return options.cornerTurrets === true ? turretId(decker, id) : decker;
 };
 
 export const buildingSpecToKitInstances = (

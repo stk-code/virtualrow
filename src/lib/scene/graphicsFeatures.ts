@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'corner-turrets': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some plain pitched seven-storey blocks crown their front corner with an octagonal turret under a spire, glazed on every floor',
+  },
   'triple-deckers': {
     minTier: 'low',
     phase: 3,

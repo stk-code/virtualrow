@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11446264,
+  "totalBytes": 11515228,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2066,6 +2066,38 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-large-hip-turret": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.glb",
+      "bytes": 32368,
+      "triangles": 1728,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.4002,
+        "maxX": 10.1563,
+        "minZ": -8.1555,
+        "maxZ": 7.4004,
+        "extentX": 19.5564,
+        "extentZ": 15.5558,
+        "radius": 9.7782,
+        "centreX": 0.378,
+        "centreZ": -0.3775
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.lod1.glb",
+        "bytes": 9420,
+        "triangles": 192
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.lod0_hq.glb",
+        "bytes": 147448,
+        "triangles": 11938
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.far.glb",
+        "bytes": 2716,
+        "triangles": 14
+      }
+    },
     "d-osm-residential-large-hip": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip.glb",
       "bytes": 29904,
@@ -2160,6 +2192,38 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-shop.far.glb",
         "bytes": 2864,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-large-mansard-turret": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.glb",
+      "bytes": 36596,
+      "triangles": 2100,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.1,
+        "maxX": 10.1564,
+        "minZ": -8.1561,
+        "maxZ": 7.2009,
+        "extentX": 19.2564,
+        "extentZ": 15.357,
+        "radius": 9.6282,
+        "centreX": 0.5282,
+        "centreZ": -0.4776
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.lod1.glb",
+        "bytes": 9936,
+        "triangles": 228
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.lod0_hq.glb",
+        "bytes": 159696,
+        "triangles": 13478
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.far.glb",
+        "bytes": 2700,
+        "triangles": 14
       }
     },
     "d-osm-residential-large-mansard": {

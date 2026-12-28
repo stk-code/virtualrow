@@ -1760,3 +1760,52 @@ def d_osm_residential_medium_low_timber():
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
     return "d-osm", "14800 x 10800 x 9950mm (OSM residential medium, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
 
+
+# `corner-turrets` — the Gründerzeit corner turret on the seven-storey block.
+def _octagon(r, z0, h, cx, cy):
+    """An eight-sided prism of circumradius `r`, flat faces to the axes."""
+    return (cq.Workplane("XY").polygon(8, 2 * r).extrude(h).val()
+            .rotate((0, 0, 0), (0, 0, 1), 22.5).translate((cx, cy, z0)))
+
+def _turret(w=18000, d=14000, wall=24000, glass=True):
+    """An octagonal bay on the front-right corner (+x, +y) from the second
+    floor up 3 m past the eave, a cornice, an eight-sided spire; panes on its
+    three outer faces each floor."""
+    r, cx, cy = 2300, w / 2 - 1200, d / 2 - 1200   # about half its width into the corner
+    z0, top = 1800 + 3200, wall + 3000
+    p = [(_octagon(r, z0, top - z0, cx, cy), OSM_RES_WALL)]
+    p.append((_octagon(r + 250, top, 350, cx, cy), OSM_RES_TRIM))                         # cornice
+    p.append((_octagon(r, z0 - 500, 500, cx, cy), OSM_RES_TRIM))                          # corbel
+    spire = (cq.Workplane("XY").polygon(8, 2 * (r + 150)).workplane(offset=5500).polygon(8, 200)
+             .loft(ruled=True).val().rotate((0, 0, 0), (0, 0, 1), 22.5).translate((cx, cy, top + 350)))
+    p.append((spire, OSM_RES_ROOF))
+    if glass:
+        a = r * math.cos(math.radians(22.5)) + 40                                         # the apothem, panes 40 mm proud
+        for k in range(8):
+            ang = math.radians(45 * k)
+            nx, ny = math.cos(ang), math.sin(ang)
+            if nx < -0.1 or ny < -0.1:
+                continue                                                                  # only the faces that look out
+            for zc in [1800 + i * 3200 for i in range(1, 7)] + [wall + 1500]:   # each floor, and one over the eave
+                px, py = cx + nx * a, cy + ny * a
+                tx, ty = -ny * 450, nx * 450
+                pts = [(px - tx, py - ty, zc - 800), (px + tx, py + ty, zc - 800), (px + tx, py + ty, zc + 800), (px - tx, py - ty, zc + 800)]
+                p.append((_pane(pts), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_large_hip_turret():
+    _, _, p = d_osm_residential_large_hip()
+    return "d-osm", "18800 x 14800 x 32850mm (OSM residential large, hipped roof, corner turret)", p + _turret()
+
+def d_osm_residential_large_mansard_turret():
+    _, _, p = d_osm_residential_large_mansard()
+    return "d-osm", "18200 x 14450 x 32850mm (OSM residential large, mansard roof, corner turret)", p + _turret()
+
+def d_osm_residential_large_hip_turret_lod1():
+    _, _, p = d_osm_residential_large_hip_lod1()
+    return "d-osm", "18800 x 14800 x 32850mm (OSM residential large, hipped roof, corner turret, LOD1)", p + _turret(glass=False)
+
+def d_osm_residential_large_mansard_turret_lod1():
+    _, _, p = d_osm_residential_large_mansard_lod1()
+    return "d-osm", "18200 x 14450 x 32850mm (OSM residential large, mansard roof, corner turret, LOD1)", p + _turret(glass=False)
+

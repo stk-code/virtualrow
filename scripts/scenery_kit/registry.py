@@ -623,6 +623,22 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `corner-turrets` — the Gründerzeit corner turret on the seven-storey block.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_hip_turret,
+    d_osm_residential_large_mansard_turret,
+    d_osm_residential_large_hip_turret_lod1,
+    d_osm_residential_large_mansard_turret_lod1,
+)
+MODELS.update({
+    "d-osm-residential-large-hip-turret": d_osm_residential_large_hip_turret,
+    "d-osm-residential-large-mansard-turret": d_osm_residential_large_mansard_turret,
+})
+LOD1_MODELS.update({   # from afar the block's plain walls, the turret's silhouette kept
+    "d-osm-residential-large-hip-turret": d_osm_residential_large_hip_turret_lod1,
+    "d-osm-residential-large-mansard-turret": d_osm_residential_large_mansard_turret_lod1,
+})
+
 # `triple-deckers` — New England's stacked front porches.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_decker,

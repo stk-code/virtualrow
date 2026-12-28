@@ -537,6 +537,8 @@ export interface EngineRouteOptions {
   halfTimber?: boolean;
   /** `triple-deckers` — stacked front porches in New England (`scenery/tripleDeckers.ts`). */
   tripleDeckers?: boolean;
+  /** `corner-turrets` — a corner turret on some pitched seven-storey blocks (`scenery/cornerTurrets.ts`). */
+  cornerTurrets?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

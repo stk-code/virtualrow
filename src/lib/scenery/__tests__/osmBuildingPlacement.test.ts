@@ -129,6 +129,21 @@ describe('placeOsmBuildings', () => {
     expect(deckers('continental')).toBe(false);
   });
 
+  it('passes `corner-turrets` on to the kit', () => {
+    const turrets = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 28, tagKind: 'residential', roofShape: 'hipped', id: 18000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'continental',
+        options: { regionalRoofs: true, cornerTurrets: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-turret'));
+    expect(turrets(false)).toBe(false);
+    expect(turrets(true)).toBe(true);
+  });
+
   it('gives some small homes a porch with `house-porches`', () => {
     const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
     const homeIds = (options: OsmBuildingOptions): string[] =>

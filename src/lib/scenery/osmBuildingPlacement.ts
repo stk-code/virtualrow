@@ -46,6 +46,7 @@ export interface OsmBuildingOptions {
   readonly industrialVariants?: boolean | undefined;
   readonly halfTimber?: boolean | undefined;
   readonly tripleDeckers?: boolean | undefined;
+  readonly cornerTurrets?: boolean | undefined;
   readonly blockOriels?: boolean | undefined;
   readonly houseDormers?: boolean | undefined;
   readonly storeyFit?: boolean | undefined;
@@ -110,6 +111,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     industrialVariants: options.industrialVariants === true,
     halfTimber: options.halfTimber === true && HALF_TIMBER_CLIMATES.has(climate),
     tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
+    cornerTurrets: options.cornerTurrets === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
