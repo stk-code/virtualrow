@@ -1169,6 +1169,13 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### Commercial balance (2026-12-28)
+
+At half masonry (and `commercial-lofts` taking half the rest) the four-storey masonry block was the
+commonest building on Boston 61 (3.8 % of the buildings in view). `MASONRY_MEDIUM_SHARE = 1/3`
+splits `d-osm-commercial-medium` about evenly over masonry, lofts and plain (`variantBalance.test.ts`);
+the eight-storey block keeps its half. Boston's commonest is now 3.3 %; GPU +0.1 %, triangles +0.2 %.
+
 #### house-shutters (2026-12-28, graduated)
 
 The small homes without a porch kept a bare front. About a quarter of all small homes (0.45 of
