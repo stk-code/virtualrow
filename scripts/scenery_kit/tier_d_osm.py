@@ -965,6 +965,10 @@ def d_osm_residential_medium_flat():
 def d_osm_residential_medium_mansard():
     return "d-osm","14200 x 10450 x 14300mm (OSM residential medium, mansard roof)",_residential_medium("mansard")
 
+# The block's window (width, height, mm): the flat post-war slab's near-square
+# one; the pitched perimeter block's tall one, as Prague's and Vienna's.
+LARGE_WINDOW = {"flat": (1400, 1600), "hip": (1200, 2000), "mansard": (1200, 2000)}
+
 def _residential_large(form):
     """The seven-storey block's walls, windows and entrance, under `form`:
     the flat roof behind a parapet it always had, a hip with dormers (the
@@ -977,7 +981,7 @@ def _residential_large(form):
         p.append((box(w + 100, d + 100, 200, (0, 0, z + 1500)), OSM_RES_ROOF))     # floor band
         for yo in (7050, -7050):
             for xo in range(-7000, 7001, 2300):
-                p.append((box(1400, 80, 1600, (xo, yo, z)), OSM_COM_GLAZE))
+                p.append((box(LARGE_WINDOW[form][0], 80, LARGE_WINDOW[form][1], (xo, yo, z)), OSM_COM_GLAZE))
     p.append((box(2400, 300, 2600, (0, 7150, 1300)), OSM_RES_TRIM))              # street entrance
     p.append((box(1800, 200, 2300, (0, 7240, 1150)), OSM_HOUSE_DOOR))
     if form == "flat":
@@ -1038,9 +1042,9 @@ def d_osm_residential_large_mansard():
     return "d-osm","18200 x 14450 x 29200mm (OSM residential large, mansard roof)",_residential_large("mansard")
 
 d_osm_residential_large_hip = _with_facades(d_osm_residential_large_hip,
-    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1200, 2000, 2300, faces="s"))
 d_osm_residential_large_mansard = _with_facades(d_osm_residential_large_mansard,
-    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1200, 2000, 2300, faces="s"))
 
 def _cross_gable(w, d, wall, rise):
     """`house-crossgables` — the middle two bays of the three-storey block's
@@ -1254,9 +1258,9 @@ def d_osm_residential_large_mansard_oriel():
     return "d-osm","18200 x 15950 x 29200mm (OSM residential large, mansard roof, oriels)",_residential_large("mansard") + _block_oriels(18000, 14000, 24000)
 
 d_osm_residential_large_hip_oriel = _with_facades(d_osm_residential_large_hip_oriel,
-    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1200, 2000, 2300, faces="s"))
 d_osm_residential_large_mansard_oriel = _with_facades(d_osm_residential_large_mansard_oriel,
-    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1400, 1600, 2300, faces="s"))
+    facade_windows(18000, 14000, [1800 + i * 3200 for i in range(7)], 1200, 2000, 2300, faces="s"))
 
 
 def _block_oriels_lod1(d, wall):
