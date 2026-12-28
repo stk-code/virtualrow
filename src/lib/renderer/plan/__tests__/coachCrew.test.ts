@@ -4,7 +4,7 @@ import fc from 'fast-check';
 import { decodeModelGlb } from '../../../scenery/glbDecodeWorker';
 import { DEFAULT_ROWER_APPEARANCE } from '../../../adapters/rowerAppearanceService';
 import { mat4, mat4Identity } from '../../math/mat4';
-import { SHORTS_PALETTE, TOP_PALETTE, TRIM_PALETTE } from '../../../scene/rowerAppearance';
+import { BODY_PALETTE, SHORTS_PALETTE, SKIN_PALETTE, TOP_PALETTE, TRIM_PALETTE } from '../../../scene/rowerAppearance';
 import { boatHexToRgba, isCrewNodeVisible, paletteFromPreference } from '../crewPalette';
 import { LAUNCH_COCKPIT_M } from '../coachLaunch';
 import { UV_SKIN, UV_WOOD_FINE } from '../scullSurfaceUvs';
@@ -73,6 +73,17 @@ describe('the coach in the crew\'s style', () => {
       expect(coach.shorts).toEqual(rower.top);
       if (!alike(rower.shorts, rower.top)) expect(coach.top).toEqual(rower.shorts);
     }));
+  });
+
+  it('is walnut or tan, and another tone than a rower of the same', () => {
+    const body = (patch: object) => {
+      const rower = paletteFromPreference({ ...DEFAULT_ROWER_APPEARANCE, ...patch });
+      return { rower: rower.body, coach: coachPalette(rower, 'neutral').body };
+    };
+    expect(body({}).coach).toEqual(boatHexToRgba('#9C6A44'));
+    expect(body({ look: 'human' }).coach).toEqual(boatHexToRgba('#976341'));
+    for (const o of BODY_PALETTE) expect(body({ body: o.id }).coach, o.id).not.toEqual(body({ body: o.id }).rower);
+    for (const o of SKIN_PALETTE) expect(body({ look: 'human', skin: o.id }).coach, o.id).not.toEqual(body({ look: 'human', skin: o.id }).rower);
   });
 
   it.each(FIGURES)('%s: wears a sun hat no rower can choose', async (figure) => {

@@ -8,10 +8,9 @@
  * surface codes are laid down when it loads, as the crew's are. Pure.
  */
 import { mat4, mat4FromRotationX, mat4FromRotationY, mat4Multiply, type Mat4 } from '../math/mat4';
-import { HAIR_PALETTE, type FigureId } from '../../scene/rowerAppearance';
-import { classifyPaintSlot, hexToRgba, isCrewNodeVisible, paintFor, type CrewPalette, type PaintSlot } from './crewPalette';
+import { BODY_PALETTE, HAIR_PALETTE, SKIN_PALETTE, type FigureId } from '../../scene/rowerAppearance';
+import { boatHexToRgba, classifyPaintSlot, hexToRgba, isCrewNodeVisible, paintFor, type CrewPalette, type PaintSlot } from './crewPalette';
 import { UV_CLOTH, UV_GLOSS, UV_WOOD, glossUvs, grainUvs, scullPartUvs } from './scullSurfaceUvs';
-import { figureFor } from './fleetKit';
 import { mergeNodeGeometry, type NodeGeometry, type NodePart } from './scullNodeMerge';
 import { COACH_MEGAPHONE_RAISED_RAD, COACH_MEGAPHONE_REST_RAD } from '../../scenery/figurePose';
 
@@ -36,8 +35,15 @@ export const coachSlotOf = (nodeName: string): PaintSlot | undefined => {
   return /^(Launch|Megaphone|Jacket)_/.test(nodeName) ? undefined : classifyPaintSlot(nodeName);
 };
 
-/** Who the coach is: always the same person or timber, whoever rows. */
-const COACH_SEED = 1829;
+/** The coach's wood or skin, by palette id: the first, or the second where the rower has the first. */
+const COACH_WOOD = ['walnut', 'cherry'] as const;
+const COACH_SKIN = ['tan', 'light'] as const;
+const coachFigure = (rower: CrewPalette): Pick<CrewPalette, 'body' | 'joints'> => {
+  const tones = rower.look === 'human'
+    ? COACH_SKIN.flatMap((id) => SKIN_PALETTE.filter((o) => o.id === id).map((o) => ({ body: boatHexToRgba(o.hex) })))
+    : COACH_WOOD.flatMap((id) => BODY_PALETTE.filter((o) => o.id === id).map((o) => ({ body: boatHexToRgba(o.hex), joints: boatHexToRgba(o.joints) })));
+  return tones.find(({ body }) => body.some((c, k) => c !== rower.body?.[k])) ?? {};
+};
 const COACH_HAIR = HAIR_PALETTE.find((o) => o.id === 'grey')?.hex ?? '#B8B8B4';
 
 type Rgba = readonly [number, number, number, number];
@@ -57,7 +63,7 @@ const coachJacket = (rower: CrewPalette): Rgba =>
 /** The coach's colours, from the rower's: the kit turned over, the same deck and blades; grey hair and a sun hat. */
 export const coachPalette = (rower: CrewPalette, figure: FigureId): CrewPalette => ({
   ...rower,
-  ...figureFor(COACH_SEED, rower.look),
+  ...coachFigure(rower),
   top: coachJacket(rower),
   shorts: rower.top,
   // Collar and chest band in the rower's shirt colour: one club.
