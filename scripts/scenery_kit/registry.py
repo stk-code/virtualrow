@@ -970,3 +970,29 @@ from .tier_d_osm import (  # noqa: E402
 MODELS.update({
     "d-osm-apron": d_osm_apron,
 })
+
+# `way-furniture` — parked cars, a fingerpost and road signs.
+from .tier_s import (  # noqa: E402
+    s01_hatch_silver,
+    s02_hatch_red,
+    s03_estate_grey,
+    s04_estate_blue,
+    s05_saloon_black,
+    s06_saloon_white,
+    s07_van,
+    s08_fingerpost,
+    s09_sign_limit,
+    s10_sign_parking,
+)
+MODELS.update({
+    "s01-car-hatch-silver": s01_hatch_silver,
+    "s02-car-hatch-red": s02_hatch_red,
+    "s03-car-estate-grey": s03_estate_grey,
+    "s04-car-estate-blue": s04_estate_blue,
+    "s05-car-saloon-black": s05_saloon_black,
+    "s06-car-saloon-white": s06_saloon_white,
+    "s07-van-white": s07_van,
+    "s08-fingerpost": s08_fingerpost,
+    "s09-sign-limit": s09_sign_limit,
+    "s10-sign-parking": s10_sign_parking,
+})

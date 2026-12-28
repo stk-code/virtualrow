@@ -404,6 +404,10 @@
     waterfront: graphicsFlags()['waterfront'],
     bankPaths: graphicsFlags()['bank-paths'],
     bankPlanting: graphicsFlags()['bank-planting'],
+    houseGrounds: graphicsFlags()['house-grounds'],
+    mappedWays: graphicsFlags()['mapped-ways'],
+    fieldTrails: graphicsFlags()['field-trails'],
+    wayFurniture: graphicsFlags()['way-furniture'],
   });
   /** The first stage after the page's first paint, each later one in the next task. */
   const layoutStep = () => {

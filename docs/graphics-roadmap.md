@@ -2273,3 +2273,29 @@ at rest), so a 5 s window could not judge it and only delayed the scale
 step. Still over budget, the next step follows at the next evaluation;
 between rows the scale is given back first, so a device the detail alone
 holds keeps its full scale.
+
+#### house-grounds, mapped-ways, field-trails, way-furniture (2026-12-28)
+
+All four **experimental** (`house-grounds`, `mapped-ways`, `field-trails` from `basic`, `way-furniture`
+from `low`). Houses stood straight in the grass. `scenery/groundPlan.ts` now plans the ground between
+the river and the buildings:
+
+- **house-grounds**: a home gets a planted bed, a terrace ring and a deeper terrace to the water; a
+  block paving, a works asphalt. A drive runs straight out from a wall to the nearest mapped way no
+  other house blocks (60 m at most); homes without one share a lane laid behind them, which leaves
+  inland; a home alone has a gravel drive. About two thirds of the buildings over 260 m² get a car
+  park on a free side.
+- **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
+  (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank
+  where the drawn water covers them and ended where they cross the river. Replaces the `bank-paths`
+  line where the data exists. The published bundles hold footpaths but few streets: the scenery query
+  asks for streets and car parks now, so they appear when a bundle is baked again.
+- **field-trails**: a trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
+  most often, then verge, meadow, wood), with spurs to anglers' spots; none in towns, by built edges,
+  within 24 m of a mapped way or 14 m of a house.
+- **way-furniture**: parked cars, benches facing the river, bins, lamps in towns and parks,
+  fingerposts where paths meet, road signs, poles along country lanes. Cars, signs and the fingerpost
+  are a new kit tier, `tier-s` (`scripts/scenery_kit/tier_s.py`).
+
+The surfaces are boxes painted by the bank shader (`plan/groundPatchGrid.ts`), found through a sparse
+grid in two storage buffers; without a flag neither the code nor the buffers exist.

@@ -19,6 +19,7 @@ import type { LandCoverMask } from '../../scenery/landCoverMask';
 import type { Rower3DBuildings, Rower3DScenery } from './telemetry';
 import type { SceneryProfile } from '../../adapters/routeEnrichmentService';
 import type { WaterfrontForProgress } from '../../scenery/waterfront';
+import type { GroundPatch } from '../../scenery/groundPatches';
 import type { ShoreBiome } from '../../scenery/biomeMap';
 import type { WaterDetectionSummary } from './waterDetectionSummary';
 import type { Season } from '../../scenery/vegetationPalette';
@@ -173,6 +174,8 @@ export interface SceneryRoute {
   bankPathForProgress?: (progress: number, side: 'left' | 'right') => number | null;
   /** `waterfront` — metres the built edge lifts the bank at a scene (x, z); 0 when omitted. */
   waterfrontLiftAtPoint?: (x: number, z: number) => number;
+  /** `house-grounds`, `mapped-ways`, `field-trails` — the terraces, drives, paths and trails on the ground. */
+  groundPatches?: readonly GroundPatch[];
   /**
    * #1146 FR3 — the OSM footway or cycleway on each bank at a progress
    * (0..1): its distance from the route line and its kind, or null where

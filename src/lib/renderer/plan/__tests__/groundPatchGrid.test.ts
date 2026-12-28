@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../../../scenery/groundPatches';
+import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt } from '../groundPatchGrid';
+
+const coordinate = fc.double({ min: -900, max: 900, noNaN: true });
+const step = fc.double({ min: -70, max: 70, noNaN: true });
+const patches = fc.array(
+  fc.tuple(coordinate, coordinate, step, step, fc.double({ min: 0.3, max: 9, noNaN: true }), fc.constantFrom(...PATCH_KINDS))
+    .map(([ax, az, dx, dz, half, kind]): GroundPatch => ({ ax, az, bx: ax + dx, bz: az + dz, half, kind })),
+  { minLength: 1, maxLength: CELL_MAX },
+);
+
+describe('packGroundPatches', () => {
+  it('lists every patch over a point in the point\'s cell, in painting order', () => {
+    fc.assert(fc.property(patches, fc.nat(), fc.double({ min: 0, max: 1, noNaN: true }), (list, pick, t) => {
+      const grid = packGroundPatches(list)!;
+      const p = list[pick % list.length]!;
+      const x = p.ax + (p.bx - p.ax) * t;
+      const z = p.az + (p.bz - p.az) * t;
+      const found = patchesAt(grid, x, z);
+      for (const q of list) if (boxDistance(patchBox(q), x, z) < 0) expect(found).toContain(PATCH_KINDS.indexOf(q.kind));
+      expect([...found].sort((a, b) => a - b)).toEqual(found);
+    }));
+  });
+
+  it('has nothing to draw without patches, and lists none far from them', () => {
+    expect(packGroundPatches([])).toBeNull();
+    const grid = packGroundPatches([{ kind: 'path', ax: 0, az: 0, bx: 10, bz: 0, half: 1 }])!;
+    expect(patchesAt(grid, 100, 100)).toEqual([]);
+    expect(patchesAt(grid, -5000, 0)).toEqual([]);
+  });
+
+  it('drops what is painted first when a cell is too full', () => {
+    const many = Array.from({ length: 30 }, (_, i): GroundPatch => ({ kind: i < 20 ? 'bed' : 'road', ax: 1, az: 1, bx: 3, bz: 1, half: 1 }));
+    const found = patchesAt(packGroundPatches(many)!, 2, 1);
+    expect(found).toHaveLength(CELL_MAX);
+    expect(found.filter((k) => k === PATCH_KINDS.indexOf('road'))).toHaveLength(10);
+  });
+
+  it('stores only the blocks a long course touches', () => {
+    const along = Array.from({ length: 1000 }, (_, i): GroundPatch => ({ kind: 'path', ax: i * 10, az: i * 10, bx: i * 10 + 10, bz: i * 10 + 10, half: 1 }));
+    const grid = packGroundPatches(along)!;
+    expect(grid.cells.byteLength + grid.patches.byteLength).toBeLessThan(400_000);
+  });
+});
+
+describe('groundPatchWgsl', () => {
+  it('binds the grid only when there is one', () => {
+    expect(groundPatchWgsl(false)).not.toContain('@group(3)');
+    expect(groundPatchWgsl(true)).toContain('@group(3) @binding(1)');
+  });
+
+  it('knows every kind by its painting order', () => {
+    PATCH_KINDS.forEach((k, i) => expect(groundPatchWgsl(true)).toContain(`const PATCH_${k.toUpperCase()}: u32 = ${i}u;`));
+  });
+});

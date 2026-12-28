@@ -706,6 +706,8 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // need uniform control flow.
   let wallPx = max(fwidth(in.front.w), 0.5 * fwidth(in.worldPos.y));
   let groundPx = max(fwidth(shoreDist), 0.5 * fwidth(in.front.w));
+  let xzDx = dpdx(in.worldXZ);
+  let xzDy = dpdy(in.worldXZ);
   if (MEADOW_FLOWERS && grass.season < 1.5) {
     let meadow = max(0.0, 1.0 - biome.x - biome.y - biome.z - biome.w - wood - built) * groundW * (1.0 - shoreSum);
     if (meadow > 0.01) {
@@ -722,6 +724,8 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let path = bankPath(in.worldXZ, shoreDist - in.apron.z, groundPx);
     col = mix(col, path.rgb, path.a);
   }
+  // `house-grounds`, `mapped-ways`, `field-trails` (plan/groundPatchGrid.ts).
+  if (GROUND_PATCHES && !onFace) { col = paintGroundPatches(col, in.worldXZ, xzDx, xzDy).rgb; }
   if (WATERFRONT && built3 > 0.5) {
     if (onFace) {
       col = wallFace(in.front, in.worldPos.y - WATER_LEVEL_Y, BANK_LIFT_M + in.apron.w, wallPx);

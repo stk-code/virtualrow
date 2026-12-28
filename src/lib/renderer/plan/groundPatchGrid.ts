@@ -1,0 +1,274 @@
+/**
+ * `house-grounds`, `mapped-ways`, `field-trails` — the ground patches
+ * (`scenery/groundPatches.ts`) packed for the bank shader, and the shader's
+ * side of it.
+ *
+ * A fragment of ground must find the few patches over it among thousands. The
+ * course is cut into {@link CELL_M} cells, gathered in blocks of
+ * {@link BLOCK_CELLS} a side; only blocks with something in them are stored,
+ * so a course ten kilometres long costs its banks, not its bounding box. A
+ * cell lists its patches in painting order and the shader paints them one
+ * over the other, each edge filtered by the metres its pixel covers, so a
+ * path is as crisp at the bow as it is calm at the far end of the reach.
+ */
+import { PATCH_KINDS, patchBox, type GroundPatch } from '../../scenery/groundPatches';
+
+export const CELL_M = 12;
+export const BLOCK_CELLS = 16;
+const BLOCK_M = CELL_M * BLOCK_CELLS;
+/** Most patches a cell paints; past it the ones painted first (beds, trails) give way. */
+export const CELL_MAX = 15;
+/** A patch is filed this far past its edge, for its soft and ragged border, metres. */
+const EDGE_M = 0.6;
+/** Floats a patch takes: its axis's ends, then half width, kind and two spare. */
+const PATCH_FLOATS = 8;
+
+export interface GroundPatchGrid {
+  /** One header vec4 (block grid's origin x, z, width, height), then two vec4 a listed patch. */
+  readonly patches: Float32Array<ArrayBuffer>;
+  /** The block grid (0 none, else 1 + block number), then each block's cells: first patch × 16 + count. */
+  readonly cells: Uint32Array<ArrayBuffer>;
+  readonly listed: number;
+}
+
+const COUNT_BITS = 4;
+
+export const packGroundPatches = (patches: readonly GroundPatch[]): GroundPatchGrid | null => {
+  if (patches.length === 0) return null;
+  let minX = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxZ = -Infinity;
+  const byKind = [...patches].sort((a, b) => PATCH_KINDS.indexOf(a.kind) - PATCH_KINDS.indexOf(b.kind));
+  for (const p of byKind) {
+    const r = p.half + EDGE_M;
+    minX = Math.min(minX, p.ax - r, p.bx - r);
+    maxX = Math.max(maxX, p.ax + r, p.bx + r);
+    minZ = Math.min(minZ, p.az - r, p.bz - r);
+    maxZ = Math.max(maxZ, p.az + r, p.bz + r);
+  }
+  const originX = Math.floor(minX / BLOCK_M) * BLOCK_M;
+  const originZ = Math.floor(minZ / BLOCK_M) * BLOCK_M;
+  const width = Math.floor((maxX - originX) / BLOCK_M) + 1;
+  const height = Math.floor((maxZ - originZ) / BLOCK_M) + 1;
+  const cellsAcross = width * BLOCK_CELLS;
+  const lists = new Map<number, GroundPatch[]>();
+  const halfCell = (CELL_M * Math.SQRT2) / 2;
+  for (const p of byKind) {
+    const box = patchBox(p);
+    const c = Math.cos(box.yaw);
+    const s = Math.sin(box.yaw);
+    const reachX = Math.abs(c) * box.halfAlong + Math.abs(s) * box.halfAcross + EDGE_M;
+    const reachZ = Math.abs(s) * box.halfAlong + Math.abs(c) * box.halfAcross + EDGE_M;
+    for (let i = Math.floor((box.x - reachX - originX) / CELL_M); i <= Math.floor((box.x + reachX - originX) / CELL_M); i += 1) {
+      for (let j = Math.floor((box.z - reachZ - originZ) / CELL_M); j <= Math.floor((box.z + reachZ - originZ) / CELL_M); j += 1) {
+        // A slanting path's box is mostly corners it never touches.
+        const dx = originX + (i + 0.5) * CELL_M - box.x;
+        const dz = originZ + (j + 0.5) * CELL_M - box.z;
+        if (Math.abs(dx * c + dz * s) > box.halfAlong + EDGE_M + halfCell || Math.abs(-dx * s + dz * c) > box.halfAcross + EDGE_M + halfCell) continue;
+        const key = j * cellsAcross + i;
+        const list = lists.get(key);
+        if (list) list.push(p);
+        else lists.set(key, [p]);
+      }
+    }
+  }
+  const blocks = new Map<number, number>();
+  for (const key of lists.keys()) {
+    const i = key % cellsAcross;
+    const j = (key - i) / cellsAcross;
+    const block = Math.floor(j / BLOCK_CELLS) * width + Math.floor(i / BLOCK_CELLS);
+    if (!blocks.has(block)) blocks.set(block, blocks.size);
+  }
+  const cells = new Uint32Array(width * height + blocks.size * BLOCK_CELLS * BLOCK_CELLS);
+  for (const [block, n] of blocks) cells[block] = n + 1;
+  let listed = 0;
+  for (const list of lists.values()) listed += Math.min(CELL_MAX, list.length);
+  const out = new Float32Array(4 + listed * PATCH_FLOATS);
+  out.set([originX, originZ, width, height]);
+  let next = 0;
+  for (const [key, list] of lists) {
+    const i = key % cellsAcross;
+    const j = (key - i) / cellsAcross;
+    const n = blocks.get(Math.floor(j / BLOCK_CELLS) * width + Math.floor(i / BLOCK_CELLS)) ?? 0;
+    const kept = list.slice(-CELL_MAX);
+    cells[width * height + n * BLOCK_CELLS * BLOCK_CELLS + (j % BLOCK_CELLS) * BLOCK_CELLS + (i % BLOCK_CELLS)] = (next << COUNT_BITS) | kept.length;
+    for (const p of kept) {
+      out.set([p.ax, p.az, p.bx, p.bz, p.half, PATCH_KINDS.indexOf(p.kind), 0, 0], 4 + next * PATCH_FLOATS);
+      next += 1;
+    }
+  }
+  return { patches: out, cells, listed };
+};
+
+/** The patches a packed grid lists at (x, z), as the shader finds them: kind indices in painting order. */
+export const patchesAt = (grid: GroundPatchGrid, x: number, z: number): number[] => {
+  const [ox = 0, oz = 0, width = 0, height = 0] = grid.patches;
+  const i = Math.floor((x - ox) / CELL_M);
+  const j = Math.floor((z - oz) / CELL_M);
+  if (i < 0 || j < 0 || i >= width * BLOCK_CELLS || j >= height * BLOCK_CELLS) return [];
+  const block = grid.cells[Math.floor(j / BLOCK_CELLS) * width + Math.floor(i / BLOCK_CELLS)] ?? 0;
+  if (block === 0) return [];
+  const cell = grid.cells[width * height + (block - 1) * BLOCK_CELLS * BLOCK_CELLS + (j % BLOCK_CELLS) * BLOCK_CELLS + (i % BLOCK_CELLS)] ?? 0;
+  return Array.from({ length: cell & CELL_MAX }, (_, k) => grid.patches[4 + ((cell >>> COUNT_BITS) + k) * PATCH_FLOATS + 5] ?? 0);
+};
+
+const kindConstants = PATCH_KINDS.map((k, i) => `const PATCH_${k.toUpperCase()}: u32 = ${i}u;`).join('\n');
+
+/**
+ * `paintGroundPatches(base, xz, dx, dy)` — the ground's colour with its
+ * patches painted over it, and in `a` how much of it they cover. `dx`, `dy`
+ * are the screen derivatives of `xz`. Without a grid the base comes back and
+ * nothing is bound.
+ */
+export const groundPatchWgsl = (on: boolean): string =>
+  on
+    ? /* wgsl */ `
+const GROUND_PATCHES: bool = true;
+@group(3) @binding(0) var<storage, read> groundPatches: array<vec4<f32>>;
+@group(3) @binding(1) var<storage, read> groundCells: array<u32>;
+${kindConstants}
+const PATCH_CELL_M: f32 = ${CELL_M.toFixed(1)};
+const PATCH_BLOCK: i32 = ${BLOCK_CELLS};
+
+// The share of a pixel \`px\` metres wide at x that lies within \`h\` of 0.
+fn bandCover(x: f32, h: f32, px: f32) -> f32 {
+  return (clamp(x + px * 0.5, -h, h) - clamp(x - px * 0.5, -h, h)) / px;
+}
+
+// One kind's ground: \`uv\` metres along and across the patch, \`inner\` metres
+// in from its edge, \`half\` and \`len\` its half width and length. \`a\` is how
+// much of what is under it it hides.
+fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, len: f32, px: f32) -> vec4<f32> {
+  let near = 1.0 - smoothstep(0.03, 0.14, px);
+  let mid = 1.0 - smoothstep(0.2, 0.9, px);
+  let grit = mix(0.5, hash12(floor(xz * 16.0)), near);
+  let worn = valueNoise(xz / 3.1);
+  let fine = mix(0.5, valueNoise(xz / 0.42), mid);
+  switch (kind) {
+    case PATCH_BED: {
+      // Dug soil under low planting: clumps in greens, a few in flower.
+      let clump = smoothstep(0.38, 0.62, mix(0.55, valueNoise(xz / 0.55 + vec2<f32>(3.1, 9.4)), mid));
+      let leaf = mix(vec3<f32>(0.045, 0.085, 0.03), vec3<f32>(0.10, 0.15, 0.05), valueNoise(xz / 1.3));
+      let bloom = step(0.86, hash12(floor(xz * 5.0))) * near * clump;
+      let c = mix(vec3<f32>(0.085, 0.064, 0.045) * (0.8 + 0.4 * fine), leaf, clump);
+      return vec4<f32>(mix(c, vec3<f32>(0.42, 0.24, 0.26), bloom * 0.7), 0.92);
+    }
+    case PATCH_TRAIL: {
+      // Bare earth down the middle, thinning into the grass at its edges.
+      let bare = smoothstep(0.1, 0.55, inner / max(half, 0.1) + 0.7 * (fine - 0.4));
+      return vec4<f32>(vec3<f32>(0.235, 0.18, 0.115) * (0.78 + 0.3 * grit + 0.18 * worn), 0.85 * mix(0.75, bare, mid));
+    }
+    case PATCH_GRAVEL: {
+      // Rolled stone, paler in the wheel lines, weeds along the middle.
+      let wheel = mix(0.5, smoothstep(0.55, 0.15, abs(abs(uv.y) - 0.75)), step(1.2, half));
+      let weed = smoothstep(0.45, 0.75, fine) * (1.0 - wheel) * 0.5 * step(1.2, half);
+      let c = vec3<f32>(0.33, 0.295, 0.24) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
+      return vec4<f32>(mix(c, vec3<f32>(0.12, 0.15, 0.06), weed), 1.0);
+    }
+    case PATCH_PAVING: {
+      let row = floor(uv.y / 0.6);
+      let su = uv.x / 0.6 + 0.5 * fract(row * 0.5) * 2.0;
+      let tone = mix(1.0, 0.86 + 0.28 * hash12(vec2<f32>(floor(su) + 7.0, row)), mid);
+      let gaps = max(joint(toLine(uv.y, 0.6), 0.012, px), joint(toLine(su, 1.0) * 0.6, 0.012, px));
+      let kerb = 1.0 - smoothstep(0.12, 0.12 + max(px, 0.02), inner);
+      let c = vec3<f32>(0.315, 0.295, 0.26) * tone * (0.88 + 0.22 * worn) * (1.0 - 0.45 * gaps);
+      return vec4<f32>(mix(c, vec3<f32>(0.39, 0.375, 0.34), kerb * 0.7), 1.0);
+    }
+    case PATCH_PATH: {
+      // Old asphalt, sanded pale by feet, grass creeping in from the edges.
+      let creep = (1.0 - smoothstep(0.0, 0.3, inner - 0.22 * fine)) * mid;
+      return vec4<f32>(vec3<f32>(0.225, 0.215, 0.195) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+    }
+    default: {
+      // Asphalt: patched, darker where it was relaid.
+      let relaid = smoothstep(0.58, 0.62, valueNoise(floor(xz / 2.6) * 0.37 + vec2<f32>(4.0, 1.0)));
+      var c = vec3<f32>(0.128, 0.128, 0.13) * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
+      let paint = vec3<f32>(0.52, 0.52, 0.49) * (0.8 + 0.2 * fine);
+      if (kind == PATCH_LOT) {
+        // Bays down each long side, from the end the cars are counted from.
+        let deep = step(half - abs(uv.y), 5.0) * select(step(0.0, uv.y), 1.0, half > 7.4);
+        let bay = joint(toLine(uv.x, 2.5), 0.05, px) * deep;
+        let oil = smoothstep(0.62, 0.8, valueNoise(uv / 1.1)) * deep * 0.35;
+        c = mix(c * (1.0 - oil), paint, bay);
+        let kerb = 1.0 - smoothstep(0.14, 0.14 + max(px, 0.02), inner);
+        c = mix(c, vec3<f32>(0.36, 0.35, 0.33), kerb);
+      } else if (kind == PATCH_ROAD) {
+        c = mix(c, paint, max(joint(uv.y, 0.06, px), joint(half - 0.3 - abs(uv.y), 0.05, px)));
+      }
+      return vec4<f32>(c, 1.0);
+    }
+  }
+}
+
+fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> {
+  let head = groundPatches[0];
+  let cell = vec2<i32>(floor((xz - head.xy) / PATCH_CELL_M));
+  let size = vec2<i32>(head.zw);
+  if (any(cell < vec2<i32>(0)) || any(cell >= size * PATCH_BLOCK)) { return vec4<f32>(base, 0.0); }
+  let b = cell / PATCH_BLOCK;
+  let block = groundCells[b.y * size.x + b.x];
+  if (block == 0u) { return vec4<f32>(base, 0.0); }
+  let c = cell - b * PATCH_BLOCK;
+  let entry = groundCells[u32(size.x * size.y) + (block - 1u) * u32(PATCH_BLOCK * PATCH_BLOCK) + u32(c.y * PATCH_BLOCK + c.x)];
+  let count = entry & ${CELL_MAX}u;
+  if (count == 0u) { return vec4<f32>(base, 0.0); }
+  let first = entry >> ${COUNT_BITS}u;
+  let ragged = valueNoise(xz / 0.8) - 0.5;
+  var col = base;
+  var covered = 0.0;
+  // The patches of one kind are one surface: the pixel takes the piece it is
+  // deepest inside, so a path has no seam where two of its pieces meet.
+  var kind = 99u;
+  var cover = 0.0;
+  var inner = -1e3;
+  var uv = vec2<f32>(0.0);
+  var span = vec2<f32>(0.0);
+  var kindPx = 1.0;
+  for (var k = 0u; k <= count; k = k + 1u) {
+    var next = 99u;
+    var axis = vec4<f32>(0.0);
+    var more = vec4<f32>(0.0);
+    if (k < count) {
+      axis = groundPatches[1u + (first + k) * 2u];
+      more = groundPatches[2u + (first + k) * 2u];
+      next = u32(more.y);
+    }
+    if (next != kind) {
+      if (cover > 0.002) {
+        let g = patchGround(kind, xz, uv, inner, span.x, span.y, kindPx);
+        col = mix(col, g.rgb, g.a * cover);
+        covered = max(covered, g.a * cover);
+      }
+      kind = next;
+      cover = 0.0;
+      inner = -1e3;
+    }
+    if (k == count) { break; }
+    let along = axis.zw - axis.xy;
+    let len = max(length(along), 0.01);
+    let t = along / len;
+    let n = vec2<f32>(-t.y, t.x);
+    let p = xz - axis.xy;
+    let q = vec2<f32>(dot(p, t), dot(p, n));
+    // Soft ground has a soft, wandering edge; laid ground a straight one.
+    let soft = select(0.0, 1.0, kind <= PATCH_GRAVEL);
+    let px = vec2<f32>(abs(dot(dx, t)) + abs(dot(dy, t)), abs(dot(dx, n)) + abs(dot(dy, n))) * 0.75 + vec2<f32>(0.015 + 0.16 * soft);
+    let wander = ragged * soft * 0.35;
+    let share = bandCover(q.x - len * 0.5, max(len * 0.5 + wander, 0.05), px.x) * bandCover(q.y, max(more.x + wander, 0.05), px.y);
+    let depth = min(more.x - abs(q.y), len * 0.5 - abs(q.x - len * 0.5));
+    cover = max(cover, share);
+    if (depth > inner) {
+      inner = depth;
+      uv = q;
+      span = vec2<f32>(more.x, len);
+      kindPx = max(px.x, px.y);
+    }
+  }
+  return vec4<f32>(col, covered);
+}
+`
+    : /* wgsl */ `
+const GROUND_PATCHES: bool = false;
+fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> { return vec4<f32>(base, 0.0); }
+`;

@@ -1,0 +1,242 @@
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type GroundPatch, type PatchKind } from '../groundPatches';
+import { BANK_CLEAR_M, BAY_M, BENCH_REACH_M, FURNITURE_REACH_M, parkedCars, planGround, wallPoint, type GroundHouse, type GroundPlanInput } from '../groundPlan';
+import { housesOfModels, housesOfSpecs, isGroundPlant, keptClear, propModel, CAR_IDS, useOfModel } from '../routeGround';
+import { packWay } from '../../utils/groundWays';
+
+const HALF = 20;
+/** A river due east, 40 m wide: its right bank is at z > 20. */
+const plan = (over: Partial<GroundPlanInput> = {}) =>
+  planGround({
+    course: [[0, 0], [1000, 0], [2000, 0]],
+    lengthM: 2000,
+    halfWidthAt: () => HALF,
+    houses: [],
+    ways: [],
+    bankAt: () => ({ kind: 'soft', land: 'town' }),
+    options: { grounds: true, ways: true, trails: true },
+    ...over,
+  });
+const home = (x: number, z: number, over: Partial<GroundHouse> = {}): GroundHouse => ({ x, z, yaw: 0, halfAlong: 5, halfAcross: 4, use: 'home', ...over });
+const at = (patches: readonly GroundPatch[], x: number, z: number): PatchKind[] =>
+  patches.filter((p) => boxDistance(patchBox(p), x, z) < 0).map((p) => p.kind);
+const LAID: PatchKind[] = ['gravel', 'paving', 'path', 'asphalt', 'lot', 'road'];
+const laid = (kinds: PatchKind[]) => kinds.filter((k) => LAID.includes(k));
+
+describe('ground patches', () => {
+  it('measures a box from its edge, negative inside', () => {
+    const box = { x: 10, z: 5, yaw: Math.PI / 2, halfAlong: 4, halfAcross: 1 };
+    expect(boxDistance(box, 10, 5)).toBeCloseTo(-1);
+    expect(boxDistance(box, 10, 9)).toBeCloseTo(0);
+    expect(boxDistance(box, 14, 5)).toBeCloseTo(3);
+    const back = patchBox(boxPatch('lot', box));
+    expect(back.halfAlong).toBeCloseTo(4);
+    expect(boxDistance(back, 10, 9)).toBeCloseTo(0);
+  });
+
+  it('covers a line without a gap at its bends', () => {
+    const patches = linePatches('path', [[0, 0], [20, 0], [32, 12]], 1);
+    for (const [x, z] of [[0, 0], [10, 0.9], [20, 0], [20.4, 0.3], [26, 6]] as const) expect(at(patches, x, z)).toContain('path');
+  });
+
+  it('finds what a full search finds', () => {
+    const coordinate = fc.double({ min: -200, max: 200, noNaN: true });
+    const box = fc.record({ x: coordinate, z: coordinate, yaw: fc.double({ min: -3, max: 3, noNaN: true }), halfAlong: fc.double({ min: 0.5, max: 60, noNaN: true }), halfAcross: fc.double({ min: 0.5, max: 10, noNaN: true }) });
+    fc.assert(fc.property(fc.array(box, { maxLength: 12 }), coordinate, coordinate, fc.double({ min: 0, max: 24, noNaN: true }), (boxes, x, z, margin) => {
+      const index = boxIndex<number>();
+      boxes.forEach((b, i) => index.add(b, i));
+      expect(index.hit(x, z, margin) !== null).toBe(boxes.some((b) => boxDistance(b, x, z) < margin));
+    }));
+  });
+});
+
+describe('house-grounds', () => {
+  it('stands every home on a terrace inside a bed, and gives it a way out', () => {
+    const { patches } = plan({ houses: [home(400, 50)] });
+    expect(at(patches, 400, 45.6)).toEqual(expect.arrayContaining(['bed']));
+    expect(laid(at(patches, 405.5, 50)).length).toBeGreaterThan(0);
+    // Inland, away from the water.
+    expect(laid(at(patches, 400, 64)).length).toBeGreaterThan(0);
+    // Not all over the meadow.
+    expect(at(patches, 430, 50)).toEqual([]);
+  });
+
+  it('lays one lane behind a row of homes, away from the water', () => {
+    const houses = [0, 1, 2, 3, 4].map((i) => home(400 + i * 35, 50 + (i % 2) * 4));
+    const { patches } = plan({ houses });
+    for (let x = 400; x <= 540; x += 10) {
+      const found = Array.from({ length: 20 }, (_, k) => laid(at(patches, x, 58 + k))).some((k) => k.length > 0);
+      expect(found, `lane at ${x}`).toBe(true);
+    }
+  });
+
+  it('takes a drive to the mapped street, and lays no lane of its own then', () => {
+    const street = { kind: 'lane' as const, hard: true, d: packWay([[300, 80], [600, 80]]) };
+    const { patches } = plan({ houses: [home(400, 50), home(440, 50)], ways: [street] });
+    const across = (z: number) => Array.from({ length: 11 }, (_, k) => laid(at(patches, 395 + k, z))).flat();
+    expect(across(66).length).toBeGreaterThan(0);
+    // Straight out from the wall, no wider than a car needs.
+    expect(across(66).length).toBeLessThan(5);
+    expect(across(100)).toEqual([]);
+  });
+
+  it('lays nothing but beds and terraces on a house, and never a way through one', () => {
+    const position = fc.record({ x: fc.integer({ min: 100, max: 700 }), z: fc.integer({ min: 40, max: 110 }) });
+    fc.assert(fc.property(fc.uniqueArray(position, { minLength: 1, maxLength: 10, selector: (p) => `${Math.round(p.x / 24)},${Math.round(p.z / 24)}` }), (at0) => {
+      const houses = at0.map((p) => home(p.x, p.z));
+      const { patches } = plan({ houses });
+      for (const p of patches.filter((q) => q.half === 1.45 || q.half === 1.8 || q.half === 2.4)) {
+        for (const t of [0.3, 0.5, 0.7]) {
+          const x = p.ax + (p.bx - p.ax) * t;
+          const z = p.az + (p.bz - p.az) * t;
+          expect(houses.some((h) => boxDistance(h, x, z) < -0.2)).toBe(false);
+        }
+      }
+    }), { numRuns: 40 });
+  });
+
+  it('keeps every surface off the water, whatever the house', () => {
+    fc.assert(fc.property(fc.integer({ min: 27, max: 90 }), fc.constantFrom('home', 'block', 'works', 'other'), (z, use) => {
+      const { patches } = plan({ houses: [home(400, z, { use })] });
+      for (const p of patches) {
+        const box = patchBox(p);
+        const reach = Math.abs(Math.sin(box.yaw)) * box.halfAlong + Math.abs(Math.cos(box.yaw)) * box.halfAcross;
+        expect(box.z - reach).toBeGreaterThan(HALF);
+      }
+    }));
+  });
+
+  it('gives big buildings car parks more often than not, clear of the bank, and homes none', () => {
+    const blocks = Array.from({ length: 12 }, (_, i) => home(100 + i * 150, 60, { use: 'block', halfAlong: 14, halfAcross: 8 }));
+    const lots = plan({ houses: blocks }).patches.filter((p) => p.kind === 'lot');
+    expect(lots.length).toBeGreaterThan(4);
+    expect(lots.length).toBeLessThan(12);
+    for (const lot of lots) expect(Math.min(lot.az, lot.bz)).toBeGreaterThan(HALF + BANK_CLEAR_M);
+    expect(plan({ houses: blocks.map((b) => ({ ...b, use: 'home' as const })) }).patches.some((p) => p.kind === 'lot')).toBe(false);
+  });
+
+  it('parks cars inside their bays, some bays empty', () => {
+    const lot = { x: 0, z: 0, yaw: 0.4, halfAlong: 20, halfAcross: 8 };
+    const cars = parkedCars(lot, (x, z, salt) => Math.abs(Math.sin(x * 12.9 + z * 78.2 + salt)));
+    expect(cars.length).toBeGreaterThan(6);
+    expect(cars.length).toBeLessThan((2 * 40) / BAY_M);
+    for (const c of cars) expect(boxDistance(lot, c.x, c.z)).toBeLessThan(-1.2);
+  });
+
+  it('leaves a box where a line from its centre meets the wall', () => {
+    expect(wallPoint({ x: 0, z: 0, yaw: 0, halfAlong: 5, halfAcross: 3 }, [0, 1])).toEqual([0, 3]);
+  });
+});
+
+describe('mapped-ways', () => {
+  it('draws a way where it runs, and moves what the water covers onto the bank', () => {
+    const path = { kind: 'foot' as const, hard: true, d: packWay([[100, 40], [200, 40], [300, 19], [400, 19]]) };
+    const { patches } = plan({ ways: [path] });
+    expect(at(patches, 150, 40)).toContain('path');
+    expect(at(patches, 370, HALF + BANK_CLEAR_M + 1)).toContain('path');
+    expect(at(patches, 370, 19)).toEqual([]);
+  });
+
+  it('ends a way that crosses the river at its banks', () => {
+    const path = { kind: 'foot' as const, hard: true, d: packWay([[500, -60], [500, 60]]) };
+    const { patches } = plan({ ways: [path] });
+    expect(at(patches, 500, 0)).toEqual([]);
+    expect(at(patches, 500, 40)).toContain('path');
+    expect(at(patches, 500, -40)).toContain('path');
+  });
+
+  it('draws none with the option off', () => {
+    const path = { kind: 'foot' as const, hard: true, d: packWay([[100, 40], [200, 40]]) };
+    expect(plan({ ways: [path], options: { grounds: true, ways: false, trails: false } }).patches).toEqual([]);
+  });
+});
+
+describe('field-trails', () => {
+  const trails = (over: Partial<GroundPlanInput>) => plan(over).patches.filter((p) => p.kind === 'trail');
+  it('wears a trail along a natural park bank, not in a town, on a quay or in a harbour', () => {
+    expect(trails({ bankAt: () => ({ kind: 'soft', land: 'park' }) }).length).toBeGreaterThan(50);
+    expect(trails({ bankAt: () => ({ kind: 'soft', land: 'town' }) })).toEqual([]);
+    expect(trails({ bankAt: () => ({ kind: 'quay', land: 'park' }) })).toEqual([]);
+    expect(trails({ bankAt: () => ({ kind: 'soft', land: 'harbour' }) })).toEqual([]);
+  });
+
+  it('leaves the bank to a mapped path and to gardens', () => {
+    const path = { kind: 'foot' as const, hard: true, d: packWay([[0, 26], [2000, 26]]) };
+    const bankAt = () => ({ kind: 'soft' as const, land: 'park' as const });
+    expect(trails({ bankAt, ways: [path], landSide: 'right' })).toEqual([]);
+    const near = trails({ bankAt, houses: [home(400, 34)], landSide: 'right' });
+    expect(near.every((p) => boxDistance(home(400, 34), p.ax, p.az) > 8)).toBe(true);
+  });
+});
+
+describe('way-furniture', () => {
+  const path = { kind: 'foot' as const, hard: true, d: packWay([[0, 28], [600, 28]]) };
+  const spur = { kind: 'foot' as const, hard: true, d: packWay([[300, 28], [300, 90]]) };
+  const lane = { kind: 'lane' as const, hard: true, d: packWay([[700, 60], [1200, 60]]) };
+  const options = { grounds: true, ways: true, trails: false, furniture: true };
+  const props = (over: Partial<GroundPlanInput> = {}) => plan({ ways: [path, spur, lane], options, ...over }).props;
+
+  it('sets benches by the riverside path, facing the water, none on a way', () => {
+    const benches = props().filter((p) => p.what === 'bench');
+    expect(benches.length).toBeGreaterThan(3);
+    for (const b of benches) {
+      expect(b.z).toBeGreaterThan(29);
+      expect(b.z - HALF).toBeLessThan(BENCH_REACH_M + 3);
+      // Its front, -Z turned by the yaw, looks at the river (z falling).
+      if (b.x < 280 || b.x > 320) expect(-Math.cos(b.yaw)).toBeCloseTo(-1, 1);
+    }
+  });
+
+  it('lights the town\'s ways and strings poles along a country lane', () => {
+    const town = props().map((p) => p.what);
+    expect(town).toContain('lamp');
+    expect(town).not.toContain('pole');
+    const country = props({ bankAt: () => ({ kind: 'soft', land: 'meadow' }) }).map((p) => p.what);
+    expect(country).toContain('pole');
+    expect(country).not.toContain('lamp');
+  });
+
+  it('stands nothing out of the rower\'s sight or in the water, and nothing with the option off', () => {
+    for (const p of props()) {
+      expect(p.z).toBeGreaterThan(HALF);
+      expect(p.z).toBeLessThan(HALF + FURNITURE_REACH_M + 1);
+    }
+    expect(props({ options: { ...options, furniture: false } })).toEqual([]);
+  });
+
+  it('draws each from the kit', () => {
+    expect(propModel({ what: 'car', pick: 1 })).toBe(CAR_IDS[CAR_IDS.length - 1]);
+    expect(propModel({ what: 'car', pick: 0 })).toBe(CAR_IDS[0]);
+    expect(propModel({ what: 'bench', pick: 0.4 })).toBe('f37-park-bench');
+  });
+});
+
+describe('the route\'s own data', () => {
+  it('stands a regional model on the box it covers', () => {
+    const [house] = housesOfModels([{ id: 'd-us-01-clapboard-house', x: 10, z: 20, rotationY: Math.PI / 2, scale: 1 }]);
+    expect(house?.use).toBe('home');
+    expect(boxDistance(house!, 10, 20)).toBeLessThan(-4);
+    // Turned a quarter, its long side runs along z.
+    expect(boxDistance(house!, 10, 25.5)).toBeLessThan(0);
+    expect(boxDistance(house!, 15.5, 20)).toBeGreaterThan(0);
+    expect(housesOfModels([{ id: 'f37-park-bench', x: 0, z: 0, rotationY: 0, scale: 1 }])).toEqual([]);
+  });
+
+  it('tells a building\'s use from its model or its map tag', () => {
+    expect(useOfModel('b06-wharf-warehouse')).toBe('works');
+    expect(useOfModel('d-ce-02-panelak-block')).toBe('block');
+    expect(useOfModel('d-nl-02-polder-windmill')).toBeNull();
+    const spec = { id: 'x', x: 0, z: 0, halfWidth: 5, halfDepth: 4, height: 6, yaw: 0.2 };
+    expect(housesOfSpecs([{ ...spec, tagKind: 'house' } as never])[0]).toMatchObject({ use: 'home', yaw: 0.2, halfAlong: 5 });
+    expect(housesOfSpecs([{ ...spec, tagKind: 'industrial' } as never])[0]?.use).toBe('works');
+  });
+
+  it('keeps plants off the ways, not off the beds', () => {
+    const kept = keptClear([boxPatch('bed', { x: 0, z: 0, yaw: 0, halfAlong: 3, halfAcross: 3 }), boxPatch('lot', { x: 20, z: 0, yaw: 0, halfAlong: 3, halfAcross: 3 })]);
+    expect(kept(0, 0, 0.5)).toBe(false);
+    expect(kept(23.3, 0, 0.5)).toBe(true);
+    expect(isGroundPlant('e04-english-oak')).toBe(true);
+    expect(isGroundPlant('f37-park-bench')).toBe(false);
+  });
+});

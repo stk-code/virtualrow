@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11676564,
+  "totalBytes": 11867520,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -11329,6 +11329,176 @@
         "path": "assets/scenery/tier-r/174/r-174-ditton-meadow-willows.lod0_hq.glb",
         "bytes": 268664,
         "triangles": 14661
+      }
+    },
+    "s01-car-hatch-silver": {
+      "path": "assets/scenery/tier-s/s01-car-hatch-silver.glb",
+      "bytes": 24708,
+      "triangles": 652,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.012,
+        "maxX": 2.012,
+        "minZ": -0.88,
+        "maxZ": 0.88,
+        "extentX": 4.024,
+        "extentZ": 1.7599,
+        "radius": 2.012,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s02-car-hatch-red": {
+      "path": "assets/scenery/tier-s/s02-car-hatch-red.glb",
+      "bytes": 24712,
+      "triangles": 652,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.012,
+        "maxX": 2.012,
+        "minZ": -0.88,
+        "maxZ": 0.88,
+        "extentX": 4.024,
+        "extentZ": 1.7599,
+        "radius": 2.012,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s03-car-estate-grey": {
+      "path": "assets/scenery/tier-s/s03-car-estate-grey.glb",
+      "bytes": 23832,
+      "triangles": 652,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.362,
+        "maxX": 2.362,
+        "minZ": -0.91,
+        "maxZ": 0.91,
+        "extentX": 4.724,
+        "extentZ": 1.8201,
+        "radius": 2.362,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s04-car-estate-blue": {
+      "path": "assets/scenery/tier-s/s04-car-estate-blue.glb",
+      "bytes": 23836,
+      "triangles": 652,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.362,
+        "maxX": 2.362,
+        "minZ": -0.91,
+        "maxZ": 0.91,
+        "extentX": 4.724,
+        "extentZ": 1.8201,
+        "radius": 2.362,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s05-car-saloon-black": {
+      "path": "assets/scenery/tier-s/s05-car-saloon-black.glb",
+      "bytes": 23796,
+      "triangles": 656,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.362,
+        "maxX": 2.362,
+        "minZ": -0.91,
+        "maxZ": 0.91,
+        "extentX": 4.724,
+        "extentZ": 1.8201,
+        "radius": 2.362,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s06-car-saloon-white": {
+      "path": "assets/scenery/tier-s/s06-car-saloon-white.glb",
+      "bytes": 23792,
+      "triangles": 656,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.362,
+        "maxX": 2.362,
+        "minZ": -0.91,
+        "maxZ": 0.91,
+        "extentX": 4.724,
+        "extentZ": 1.8201,
+        "radius": 2.362,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s07-van-white": {
+      "path": "assets/scenery/tier-s/s07-van-white.glb",
+      "bytes": 21528,
+      "triangles": 672,
+      "compressed": true,
+      "footprint": {
+        "minX": -2.5,
+        "maxX": 2.5,
+        "minZ": -0.97,
+        "maxZ": 0.97,
+        "extentX": 5,
+        "extentZ": 1.94,
+        "radius": 2.5,
+        "centreX": 0,
+        "centreZ": 0
+      }
+    },
+    "s08-fingerpost": {
+      "path": "assets/scenery/tier-s/s08-fingerpost.glb",
+      "bytes": 6020,
+      "triangles": 44,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.806,
+        "maxX": 0.88,
+        "minZ": -0.39,
+        "maxZ": 0.0549,
+        "extentX": 1.686,
+        "extentZ": 0.445,
+        "radius": 0.843,
+        "centreX": 0.037,
+        "centreZ": -0.1675
+      }
+    },
+    "s09-sign-limit": {
+      "path": "assets/scenery/tier-s/s09-sign-limit.glb",
+      "bytes": 9280,
+      "triangles": 329,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.3,
+        "maxX": 0.3,
+        "minZ": -0.064,
+        "maxZ": 0.032,
+        "extentX": 0.6,
+        "extentZ": 0.096,
+        "radius": 0.3,
+        "centreX": 0,
+        "centreZ": -0.016
+      }
+    },
+    "s10-sign-parking": {
+      "path": "assets/scenery/tier-s/s10-sign-parking.glb",
+      "bytes": 9452,
+      "triangles": 257,
+      "compressed": true,
+      "footprint": {
+        "minX": -0.28,
+        "maxX": 0.28,
+        "minZ": -0.062,
+        "maxZ": 0.032,
+        "extentX": 0.56,
+        "extentZ": 0.0941,
+        "radius": 0.28,
+        "centreX": 0,
+        "centreZ": -0.015
       }
     },
     "w01-mallard-duck": {

@@ -19,6 +19,8 @@ import { buildGroundPlane } from '../plan/groundPlane';
 import { BANK_LIFT_METRES, BANK_LIP_METRES, buildBankStrips, indexUpload } from '../plan/bankStrip';
 import type { LakeOutline, WaterFootprint } from '../plan/waterFootprint';
 import { buildLakeShore } from '../plan/lakeShore';
+import { groundPatchWgsl, packGroundPatches } from '../plan/groundPatchGrid';
+import type { GroundPatch } from '../../scenery/groundPatches';
 import { WATER_SURFACE_Y, type WaterEdges } from '../plan/waterStrip';
 import { paintBiomeDensityR8 } from '../../scenery/biomeDensity';
 import { BANK_ATLAS_SIZE, paintBankAtlas } from '../../scenery/bankAtlas';
@@ -96,6 +98,8 @@ export interface BankPassOptions {
   shoreForProgress?: ((progress: number, side: 'left' | 'right') => ShoreBiome) | undefined;
   /** `waterfront`, `bank-paths` — the built edge and the riverside path of each bank; none when omitted. */
   fronts?: BankFronts | undefined;
+  /** `house-grounds`, `mapped-ways`, `field-trails` — what is laid and worn on the ground; none when omitted. */
+  groundPatches?: readonly GroundPatch[] | undefined;
   /**
    * #745 FR1 — the route's land relief (scene units above the flat bank) at a
    * progress. The strips climb to it; the ground plane sits at it at the boat.
@@ -189,6 +193,7 @@ export const createBankPass = async ({
   profileForProgress,
   shoreForProgress,
   fronts,
+  groundPatches,
   reliefForProgress,
   lakes,
   lakeShoreOnWater,
@@ -199,6 +204,7 @@ export const createBankPass = async ({
   graphics,
   loadGroundDetail = loadGroundDetailTexture,
 }: BankPassOptions): Promise<BankPass> => {
+  const patchGrid = packGroundPatches(groundPatches ?? []);
   // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
   const code = bankFeatureWgsl(graphics) + SHADOW_UNIFORMS_WGSL + SAMPLE_SHADOW_WGSL + GROUND_SHADOW_WGSL + SEASONAL_GROUND_WGSL + HORIZON_HAZE_WGSL + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL
     + bankBiomeWgsl() + bankShoreWgsl(graphics?.['shore-wet'] === true) + grassHueWgsl(graphics?.['grass-hue'] === true)
@@ -207,7 +213,7 @@ export const createBankPass = async ({
       paths: fronts?.bankPathForProgress !== undefined,
       waterY: WATER_SURFACE_Y,
       bankLiftM: BANK_LIFT_METRES,
-    }) + bankWgsl;
+    }) + groundPatchWgsl(patchGrid !== null) + bankWgsl;
   const module = device.createShaderModule({ label: 'bank', code });
   const pipeline = await renderPipelineAsync(device, {
     multisample: sceneMultisample(device),
@@ -587,6 +593,19 @@ export const createBankPass = async ({
   device.queue.writeBuffer(indexBuffer, 0, indexUpload(geom.indices) as BufferSource);
 
   let disposed = false;
+  const patchBuffers = patchGrid
+    ? [patchGrid.patches, patchGrid.cells].map((data, k) => {
+        const buffer = device.createBuffer({ label: k === 0 ? 'bank-ground-patches' : 'bank-ground-cells', size: data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        device.queue.writeBuffer(buffer, 0, data);
+        return buffer;
+      })
+    : [];
+  const patchGroupFor = (owner: GPURenderPipeline): GPUBindGroup | null =>
+    patchBuffers.length > 0
+      ? device.createBindGroup({ label: 'bank-ground-patches', layout: owner.getBindGroupLayout(3), entries: patchBuffers.map((buffer, binding) => ({ binding, resource: { buffer } })) })
+      : null;
+  const patchBindGroup = patchGroupFor(pipeline);
+  const groundPatchBindGroup = patchGroupFor(groundPipeline);
   const beginPass = (ctx: FrameContext, label: string): GPURenderPassEncoder =>
     ctx.encoder.beginRenderPass({
       label,
@@ -608,6 +627,7 @@ export const createBankPass = async ({
     pass.setBindGroup(0, groundBindGroup);
     pass.setBindGroup(1, groundShadowBindGroup);
     pass.setBindGroup(2, groundGrassBindGroup);
+    if (groundPatchBindGroup) pass.setBindGroup(3, groundPatchBindGroup);
     pass.setVertexBuffer(0, groundPositionBuffer);
     pass.setIndexBuffer(groundIndexBuffer, 'uint16');
     pass.drawIndexed(ground.indices.length);
@@ -641,6 +661,7 @@ export const createBankPass = async ({
       pass.setBindGroup(0, bindGroup);
       pass.setBindGroup(1, shadowBindGroup);
       pass.setBindGroup(2, grassBindGroup);
+      if (patchBindGroup) pass.setBindGroup(3, patchBindGroup);
       pass.setVertexBuffer(0, positionBuffer);
       pass.setVertexBuffer(1, sideBuffer);
       pass.setVertexBuffer(2, biomeBuffer);
@@ -668,6 +689,7 @@ export const createBankPass = async ({
       sideBuffer.destroy();
       biomeBuffer.destroy();
       frontBuffer.destroy();
+      for (const buffer of patchBuffers) buffer.destroy();
       if (shoreBuffers) {
         shoreBuffers.positions.destroy();
         shoreBuffers.sides.destroy();

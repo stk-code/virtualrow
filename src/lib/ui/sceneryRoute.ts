@@ -39,6 +39,9 @@ import { townscapeVariantId } from '../scenery/townscapeVariants';
 import { bankFootingAt } from '../scenery/bankFooting';
 import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type WaterfrontForProgress } from '../scenery/waterfront';
 import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
+import type { GroundPatch } from '../scenery/groundPatches';
+import { planGround } from '../scenery/groundPlan';
+import { housesOfModels, housesOfSpecs, isGroundPlant, keptClear, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
 import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
@@ -323,6 +326,8 @@ export interface EngineRoute {
   waterfrontForProgress?: WaterfrontForProgress;
   /** `waterfront` — metres the built edge lifts the bank at a scene (x, z). */
   waterfrontLiftAtPoint?: (x: number, z: number) => number;
+  /** `house-grounds`, `mapped-ways`, `field-trails` — what is laid and worn on the ground. */
+  groundPatches?: readonly GroundPatch[];
   /** `bank-paths` — metres from the water to the riverside path, or null where none runs. */
   bankPathForProgress?: (progress: number, side: 'left' | 'right') => number | null;
   /** #1146 FR7 — the named rowing clubs beside the route (OSM). */
@@ -605,6 +610,14 @@ export interface EngineRouteOptions {
   bankPaths?: boolean;
   /** `bank-planting` — tall grass, fern, bramble and reeds by the map's land, rails and bollards on built edges (`scenery/bankPlanting.ts`). */
   bankPlanting?: boolean;
+  /** `house-grounds` — terraces, beds, drives, lanes and car parks round the buildings (`scenery/groundPlan.ts`). */
+  houseGrounds?: boolean;
+  /** `mapped-ways` — the map's paths, streets and car parks drawn where they run (`scenery/groundPlan.ts`). */
+  mappedWays?: boolean;
+  /** `field-trails` — trodden trails on natural banks where no path was built (`scenery/groundPlan.ts`). */
+  fieldTrails?: boolean;
+  /** `way-furniture` — parked cars, benches, bins, lamps, fingerposts, signs and poles along the ways (`scenery/groundPlan.ts`). */
+  wayFurniture?: boolean;
 }
 
 /**
@@ -1165,6 +1178,7 @@ export function* engineRouteSteps(
   // so the engine route just carries the resolved `sceneryGlbs` entries and
   // the streaming / cull / 800 m window / #908 fetch-limit path applies to
   // them exactly as it does for every other kit model.
+  let drawnBuildings: readonly BuildingSpec[] = [];
   if (caps.drawBuildings && buildings.length > 0) {
     const course = curvePoints.length >= 2
       ? curvePoints.map(([x, , z]) => [x, z] as [number, number])
@@ -1180,6 +1194,7 @@ export function* engineRouteSteps(
         : null,
       halfWidthAt: waterHalfWidthAt,
     });
+    drawnBuildings = placed.kept;
     for (const group of placed.groups) {
       const instances = group.instances.map(kitInstanceInModelUnits);
       const existing = sceneryGlbsResult.find((g) => g.id === group.id);
@@ -1228,6 +1243,39 @@ export function* engineRouteSteps(
       if (first) addKit(id, first);
       sceneryGlbsResult.find((g) => g.id === id)?.instances.push(...rest);
     }
+  }
+  // `house-grounds`, `mapped-ways`, `field-trails` — what is laid and worn on the ground.
+  yield;
+  const groundWays = layoutEnrichment?.groundWays ?? [];
+  const layWays = options.mappedWays === true && groundWays.length > 0;
+  const ground = (options.houseGrounds === true || layWays || options.fieldTrails === true) && courseLengthM > 0
+    ? planGround({
+        course: reliefClearance.course,
+        lengthM: courseLengthM,
+        halfWidthAt: waterHalfWidthAt,
+        landSide,
+        houses: [
+          ...housesOfSpecs(drawnBuildings),
+          ...housesOfModels(sceneryGlbsResult.flatMap((g) => g.instances.map((i) => ({ id: g.id, x: i.position[0], z: i.position[2], rotationY: i.rotationY, scale: i.scale / ASSET_SCALE })))),
+        ],
+        ways: groundWays,
+        bankAt: (along, side) => ({
+          kind: waterfront?.(along / courseLengthM, side).kind ?? 'soft',
+          land: fronts && frontMetres > 0 ? waterfrontLandAt(fronts, side, (along / courseLengthM) * frontMetres) : 'unknown',
+        }),
+        options: { grounds: options.houseGrounds === true, ways: layWays, trails: options.fieldTrails === true, furniture: options.wayFurniture === true },
+      })
+    : null;
+  if (ground && ground.patches.length > 0) {
+    // Nothing grows through a path or a car park.
+    const kept = keptClear(ground.patches);
+    sceneryGlbsResult = sceneryGlbsResult
+      .map((g) => (isGroundPlant(g.id) ? { ...g, instances: g.instances.filter((i) => !kept(i.position[0], i.position[2], PLANT_WAY_CLEAR_M)) } : g))
+      .filter((g) => g.instances.length > 0);
+  }
+  if (ground && options.wayFurniture === true) {
+    const footing = bankFootingAt({ course: reliefClearance.course, lengthM: courseLengthM, halfWidthAt: waterHalfWidthAt, reliefAt: (p) => getTerrainReliefForProgress(routeTerrain, p) });
+    for (const p of ground.props) addKit(propModel(p), kitInstanceInModelUnits({ position: [p.x, footing(p.x, p.z), p.z], rotationY: p.yaw, scale: 1 }));
   }
   const frontNear = (x: number, z: number) => {
     const { along, side, distance } = nearestAlongCourse(reliefClearance.course, x, z);
@@ -1333,7 +1381,9 @@ export function* engineRouteSteps(
           },
         }
       : {}),
-    ...(options.bankPaths === true && fronts && frontMetres > 0
+    ...(ground && ground.patches.length > 0 ? { groundPatches: ground.patches } : {}),
+    // `mapped-ways` draws the same paths where they really run.
+    ...(options.bankPaths === true && !layWays && fronts && frontMetres > 0
       ? {
           bankPathForProgress: (progress: number, side: 'left' | 'right'): number | null =>
             bankPathAt(fronts, side, Math.max(0, Math.min(1, progress)) * frontMetres),

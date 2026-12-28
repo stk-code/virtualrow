@@ -61,15 +61,16 @@ const ROUTE_ENRICHMENT_CACHE_ROOT = 'virtualrow:route-enrichment:';
  * area it rows on, not only the lake ones (a bay or cut between two lakes was
  * drawn as land). v9: a crossing's progress is its share of the route's
  * length, not of its points, and a bridge's sidewalks merge into it. v10: the
- * waterfront strip (what each bank's edge is built of).
+ * waterfront strip (what each bank's edge is built of). v11: the ways beside the water.
  * Entries under the bare root or an older version are pruned on start-up (D9 b).
  */
-const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v10:`;
+const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v11:`;
 
 export type { SceneryProfile } from '../types/index';
 import type { SceneryProfile } from '../types/index';
 import { shoreBiomesAlong, type ShoreBiomeStrip } from '../utils/shoreBiomes';
 import { waterfrontsAlong, type WaterfrontStrip } from '../utils/waterfronts';
+import { groundWaysAlong, type GroundWay } from '../utils/groundWays';
 import { hasTowpath, towpathsAlong, type TowpathStrip } from '../utils/towpaths';
 import { rowingClubsAlong, type RowingClub } from '../utils/rowingClubs';
 import { readOverpassElements } from './overpassReply';
@@ -173,6 +174,8 @@ export interface RouteEnrichmentData {
    * path runs, every 25 m (`utils/waterfronts.ts`).
    */
   waterfronts?: WaterfrontStrip | undefined;
+  /** `mapped-ways` — the paths, streets and car parks beside the water (`utils/groundWays.ts`). */
+  groundWays?: readonly GroundWay[] | undefined;
   /**
    * #1146 FR3 — the OSM footway, path or cycleway on each bank every 25 m
    * (`utils/towpaths.ts`), where the bank-side figures walk and ride.
@@ -699,6 +702,9 @@ export const buildOverpassSceneryQuery = (coordinates: Coordinate[]) => {
   way(bn.bridgeNodes)["railway"];
   // Towpaths beside the route, for the bank-side figures (#1146 FR3).
   way["highway"~"^(footway|path|cycleway)$"](${towpathCorridor});
+  // The streets, tracks and car parks behind the bank, for the ground round the houses.
+  way["highway"~"^(residential|service|living_street|unclassified|track|pedestrian|steps|tertiary|secondary|primary)$"](${towpathCorridor});
+  way["amenity"="parking"](${towpathCorridor});
   // Rowing clubs by the water, named on the ride and alive at the start (#1146 FR6, FR7).
   nwr["sport"~"rowing"](${corridor});
   // Landmarks a rower would name, for the coverage report (#1194 FR1).
@@ -2016,6 +2022,7 @@ export class RouteEnrichmentService {
         // #725 FR10 — the shoreline biomes every 25 m, from the land beside the measured shores.
         const halfWidthMeters = (segmentProfiles[0]?.waterWidthMeters ?? getFallback().waterWidthMeters) / 2;
         const shoreBiomes = shoreBiomesAlong(route.coordinates, elements, detection.samples, { routeId: route.id, halfWidthMeters });
+        const groundWays = groundWaysAlong(route.coordinates, elements, { halfWidthMeters });
         const waterfronts = waterfrontsAlong(route.coordinates, elements, detection.samples, { halfWidthMeters });
         // #1146 FR3 — the towpath on each bank, for the walkers and cyclists.
         const towpaths = towpathsAlong(route.coordinates, elements);
@@ -2028,6 +2035,7 @@ export class RouteEnrichmentService {
           ...(buildings.length > 0 ? { buildings } : {}),
           shoreBiomes,
           waterfronts,
+          ...(groundWays.length > 0 ? { groundWays } : {}),
           ...(hasTowpath(towpaths) ? { towpaths } : {}),
           ...(rowingClubs.length > 0 ? { rowingClubs } : {}),
           waterBodyType: resolvedWaterBodyType,
