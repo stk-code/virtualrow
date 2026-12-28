@@ -18,7 +18,7 @@ describe('iron-balconies', () => {
 
   it('hangs the piano nobile balcony between the bays of about its share of the blocks with bays', () => {
     expect(IRONWORK_ORIEL_SHARE).toBe(0.35);
-    expect([...IRONWORK_ORIEL_BASES].sort()).toEqual(['d-osm-residential-large-hip-oriel', 'd-osm-residential-large-mansard-oriel']);
+    expect([...IRONWORK_ORIEL_BASES].sort()).toEqual(['d-osm-residential-large-hip-oriel', 'd-osm-residential-large-mansard-oriel', 'd-osm-residential-large-oriel']);
     for (const base of IRONWORK_ORIEL_BASES) {
       let n = 0;
       for (let id = 0; id < 3000; id += 1) if (ironworkId(base, id) === `${base}-ironwork`) n += 1;
@@ -29,7 +29,7 @@ describe('iron-balconies', () => {
   it('never touches another model, and is stable per id', () => {
     fc.assert(
       fc.property(fc.nat(), (id) => {
-        expect(ironworkId('d-osm-residential-large-oriel', id)).toBe('d-osm-residential-large-oriel');
+        expect(ironworkId('d-osm-residential-medium-oriel', id)).toBe('d-osm-residential-medium-oriel');
         expect(ironworkId('d-osm-residential-large', id)).toBe('d-osm-residential-large');
         expect(ironworkId('d-osm-residential-medium-mansard', id)).toBe('d-osm-residential-medium-mansard');
         expect(ironworkId('d-osm-residential-large-mansard', id)).toBe(ironworkId('d-osm-residential-large-mansard', id));

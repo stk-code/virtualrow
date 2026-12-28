@@ -23,9 +23,9 @@ export const IRONWORK_BASES: ReadonlySet<string> = new Set(['d-osm-residential-l
 export const IRONWORK_SHARE = 0.25;
 
 /** The blocks with bays (`block-oriels`) with an `-ironwork` sibling: the balconies between the bays. */
-export const IRONWORK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip-oriel', 'd-osm-residential-large-mansard-oriel']);
+export const IRONWORK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip-oriel', 'd-osm-residential-large-mansard-oriel', 'd-osm-residential-large-oriel']);
 
-/** The share of those that take it: bays alone 16 %, bays with balconies 9 % of the pitched block. */
+/** The share of those that take it: bays alone 16 %, bays with balconies 9 % of the pitched block (the flat block with bays, 2026-12-28, too). */
 export const IRONWORK_ORIEL_SHARE = 0.35;
 
 const shareFor = (assetId: string): number => (IRONWORK_BASES.has(assetId) ? IRONWORK_SHARE : IRONWORK_ORIEL_BASES.has(assetId) ? IRONWORK_ORIEL_SHARE : 0);

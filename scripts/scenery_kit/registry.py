@@ -663,12 +663,16 @@ MODELS.update({
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_oriel,
     d_osm_residential_large_oriel_lod1,
+    d_osm_residential_large_oriel_ironwork,
+    d_osm_residential_large_oriel_ironwork_lod1,
 )
 MODELS.update({
     "d-osm-residential-large-oriel": d_osm_residential_large_oriel,
+    "d-osm-residential-large-oriel-ironwork": d_osm_residential_large_oriel_ironwork,
 })
 LOD1_MODELS.update({
     "d-osm-residential-large-oriel": d_osm_residential_large_oriel_lod1,
+    "d-osm-residential-large-oriel-ironwork": d_osm_residential_large_oriel_ironwork_lod1,
 })
 
 # `corner-turrets` — the Gründerzeit corner turret on the seven-storey block.

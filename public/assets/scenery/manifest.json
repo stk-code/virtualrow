@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11943336,
+  "totalBytes": 11975032,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2450,6 +2450,38 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard.far.glb",
         "bytes": 2908,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-large-oriel-ironwork": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel-ironwork.glb",
+      "bytes": 31696,
+      "triangles": 1848,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -8.0002,
+        "maxZ": 7.1999,
+        "extentX": 18.401,
+        "extentZ": 15.2001,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": -0.4002
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel-ironwork.lod1.glb",
+        "bytes": 6760,
+        "triangles": 96
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel-ironwork.lod0_hq.glb",
+        "bytes": 140888,
+        "triangles": 10968
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel-ironwork.far.glb",
+        "bytes": 2596,
+        "triangles": 14
       }
     },
     "d-osm-residential-large-oriel": {
