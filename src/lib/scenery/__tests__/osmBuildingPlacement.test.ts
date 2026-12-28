@@ -192,6 +192,21 @@ describe('placeOsmBuildings', () => {
     expect(ironwork(true)).toBe(true);
   });
 
+  it('passes `block-shops` on to the kit', () => {
+    const shops = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 9, halfDepth: 7, height: 24, tagKind: 'residential', id: 35000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { regionalRoofs: true, blockBalconies: true, blockShops: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.startsWith('d-osm-residential-large') && g.id.endsWith('-shop'));
+    expect(shops(false)).toBe(false);
+    expect(shops(true)).toBe(true);
+  });
+
   it('passes `shop-fronts` on to the kit', () => {
     const fronts = (on: boolean): boolean =>
       placeOsmBuildings({

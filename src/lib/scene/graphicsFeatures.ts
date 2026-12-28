@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'block-shops': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some flat seven-storey blocks, plain or with balconies, open shops each side of their entrance',
+  },
   'shop-fronts': {
     minTier: 'low',
     phase: 3,

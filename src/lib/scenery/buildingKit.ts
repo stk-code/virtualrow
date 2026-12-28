@@ -66,6 +66,7 @@ import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
+import { blockShopId } from './blockShops';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
@@ -251,6 +252,8 @@ export interface BuildingKitOptions {
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
   shopFronts?: boolean;
+  /** `block-shops` — shops on the ground floor of some flat seven-storey blocks. */
+  blockShops?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning. */
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
@@ -328,6 +331,7 @@ export const buildingSpecToKitInstance = (
     lowBowFronts: options.lowBowFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
+    blockShops: options.blockShops === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
@@ -405,7 +409,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `block-balconies` — some of the plain flat ones take balcony stacks.
   // `roof-gardens` — some of those plant their terrace.
   const garden = options.roofGardens === true ? roofGardenId(setback, id) : setback;
-  const balcony = options.balconies === true ? balconyId(garden, id) : garden;
+  const flatBalcony = options.balconies === true ? balconyId(garden, id) : garden;
+  // `block-shops` — some of the flat blocks, plain or balconied, open shops.
+  const balcony = options.blockShops === true ? blockShopId(flatBalcony, id) : flatBalcony;
   // `block-ribbons` — some of those still plain become ribbon-window slabs.
   const ribbon = options.ribbons === true ? ribbonId(balcony, id) : balcony;
   // `shop-variants` — the small shop's cornice front or awning.

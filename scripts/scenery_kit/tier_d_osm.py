@@ -1732,6 +1732,15 @@ def d_osm_residential_large_mansard_shop():
     _, _, p = d_osm_residential_large_mansard()
     return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, shops)", p + _block_shop()
 
+# `block-shops` — the flat seven-storey blocks with the same shops.
+def d_osm_residential_large_shop():
+    _, _, p = d_osm_residential_large()
+    return "d-osm", "18200 x 14400 x 25000mm (OSM residential large, shops)", p + _block_shop()
+
+def d_osm_residential_large_balconies_shop():
+    _, _, p = d_osm_residential_large_balconies()
+    return "d-osm", "18400 x 16600 x 24600mm (OSM residential large, balconies, shops)", p + _block_shop()
+
 # `house-shops` on `storey-fit`'s two-storey houses (the same front, the door between).
 def d_osm_residential_medium_low_shop():
     _, _, p = d_osm_residential_medium_low()

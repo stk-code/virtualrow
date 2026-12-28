@@ -839,6 +839,16 @@ MODELS.update({
     "d-osm-house-small-steep-porch": d_osm_house_small_steep_porch,
 })
 
+# `block-shops` — the flat seven-storey blocks with shops.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_shop,
+    d_osm_residential_large_balconies_shop,
+)
+MODELS.update({
+    "d-osm-residential-large-shop": d_osm_residential_large_shop,
+    "d-osm-residential-large-balconies-shop": d_osm_residential_large_balconies_shop,
+})
+
 # `shop-fronts` — two more fronts for the small shop.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_small_twin,

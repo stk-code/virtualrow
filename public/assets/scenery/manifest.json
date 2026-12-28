@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12318996,
+  "totalBytes": 12369032,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2183,6 +2183,28 @@
         "triangles": 324
       }
     },
+    "d-osm-residential-large-balconies-shop": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies-shop.glb",
+      "bytes": 22304,
+      "triangles": 1036,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -8.2996,
+        "maxZ": 8.2996,
+        "extentX": 18.401,
+        "extentZ": 16.5992,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies-shop.lod0_hq.glb",
+        "bytes": 122496,
+        "triangles": 9652
+      }
+    },
     "d-osm-residential-large-balconies": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies.glb",
       "bytes": 19088,
@@ -2732,6 +2754,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-setback.far.glb",
         "bytes": 2884,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-large-shop": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-shop.glb",
+      "bytes": 27732,
+      "triangles": 1440,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -7.35,
+        "maxZ": 7.2,
+        "extentX": 18.401,
+        "extentZ": 14.55,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": -0.075
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-shop.lod0_hq.glb",
+        "bytes": 128272,
+        "triangles": 10056
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-shop.far.glb",
+        "bytes": 2400,
+        "triangles": 10
       }
     },
     "d-osm-residential-large": {

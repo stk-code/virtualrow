@@ -551,6 +551,8 @@ export interface EngineRouteOptions {
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
   shopFronts?: boolean;
+  /** `block-shops` — shops on the ground floor of some flat seven-storey blocks (`scenery/blockShops.ts`). */
+  blockShops?: boolean;
   /** `roof-gardens` — planters and a pergola on some set-back blocks' terraces (`scenery/roofGardens.ts`). */
   roofGardens?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */
