@@ -538,9 +538,13 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       if (touches) w.curb = Math.min(w.curb, bottom);
     }
   }
+  // A small board standing proud of the wall (a shutter, a porch post, a
+  // door) is no wall: under 1.2 m wide and 3 m tall, it keeps no bands. A
+  // bay's side, as narrow but storeys tall, does (metres, the mesh's units).
+  const board = (w: Wall): boolean => w.max - w.min < 1.2 && Math.max(w.topMin, w.topMax) - w.low < 3;
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];
-    if (!w) continue;
+    if (!w || board(w)) continue;
     mesh.uvs[v * 3] = WALL_EAVE_MARK;
     mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - pos[v * 3 + 1]!;
   }

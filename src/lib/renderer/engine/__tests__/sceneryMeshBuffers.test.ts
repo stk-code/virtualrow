@@ -537,6 +537,29 @@ describe('markWallEaves', () => {
     expect(merged.uvs[0 * 3 + 1]).toBeCloseTo(5, 6);
   });
 
+  // A shutter, a porch post or a door is a small board standing proud of the
+  // wall: string courses and a cornice belong on the wall, not across it.
+  it('leaves a small board in front of the wall (a shutter, a post) unmarked', () => {
+    const shutter = prim({
+      positions: new Float32Array([1, 1.4, 0.05, 1.42, 1.4, 0.05, 1.42, 2.65, 0.05, 1, 2.65, 0.05]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    // A bay's side: as narrow, but storeys tall, it is wall.
+    const baySide = prim({
+      positions: new Float32Array([4, 0, 0.9, 4.9, 0, 0.9, 4.9, 5, 0.9, 4, 5, 0.9]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const merged = mergeSceneryPrimitives([side, shutter, baySide, pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3]).toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[8 * 3]).toBe(WALL_EAVE_MARK);
+  });
+
   it('marks nothing on a model with no glass (a bridge, a bench)', () => {
     const merged = mergeSceneryPrimitives([side, roof]);
     markWallEaves(merged);
