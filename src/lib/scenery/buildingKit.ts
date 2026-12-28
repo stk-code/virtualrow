@@ -66,6 +66,7 @@ import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
 import { NARROW_BASE, NARROW_IDS, narrowFrontFor } from './narrowFronts';
 import { LARGE_PERIMETER_MAX, perimeterCell } from './largePerimeter';
+import { ONE_STOREY_H, oneStoreyShopId } from './oneStoreyShops';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
 import { blockShopId } from './blockShops';
@@ -254,6 +255,8 @@ export interface BuildingKitOptions {
   narrowFronts?: boolean;
   /** `large-perimeter` — a large block up to four a side round the edge of a big footprint. */
   largePerimeter?: boolean;
+  /** `one-storey-shops` — a low small shop as the one-storey shop. */
+  oneStoreyShops?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -337,6 +340,7 @@ export const buildingSpecToKitInstance = (
     lowBowFronts: options.lowBowFronts === true,
     narrowFronts: options.narrowFronts === true,
     largePerimeter: options.largePerimeter === true,
+    oneStoreyShops: options.oneStoreyShops === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -532,11 +536,15 @@ export const buildingSpecToKitInstances = (
     // `triple-deckers` — the two-storey blocks as two-deckers too.
     return options.tripleDeckers === true ? deckerId(framed, vid) : framed;
   };
-  const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
+  // `one-storey-shops` — a low small shop (alone or each copy of a row) one storey high.
+  const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null);
+  const oneId = lowId === null ? oneFor(buildingIdFor(spec)) : null;
+  const assetId = oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
+  const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
   const fitY =
-    lowId === null
+    ownH === null
       ? scaleY
-      : clamp(Math.max(0.1, spec.height) / STOREY_LOW_H, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
+      : clamp(Math.max(0.1, spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
@@ -593,7 +601,7 @@ export const buildingSpecToKitInstances = (
       // its own height, colours and variant, as a street of separate houses.
       const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
-      const ownVariant = own === null ? assetId : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
+      const ownVariant = own === null ? assetId : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,

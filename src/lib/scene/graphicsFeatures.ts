@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'one-storey-shops': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
+  },
   'large-perimeter': {
     minTier: 'high',
     phase: 3,

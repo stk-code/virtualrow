@@ -252,6 +252,21 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `one-storey-shops` on to the kit', () => {
+    const one = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 20 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 6, halfDepth: 4, height: 3, tagKind: 'retail', id: 43000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options: { oneStoreyShops: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.startsWith('d-osm-commercial-small-one'));
+    expect(one(false)).toBe(false);
+    expect(one(true)).toBe(true);
+  });
+
   it('passes `large-perimeter` on to the kit', () => {
     const copies = (on: boolean): number =>
       placeOsmBuildings({

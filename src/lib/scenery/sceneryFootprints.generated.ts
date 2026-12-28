@@ -83,6 +83,8 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-commercial-small-awning': { minX: -6.1, maxX: 6.1, minZ: -5.0548, maxZ: 4.0997, extentX: 12.2, extentZ: 9.1545, radius: 6.1, centreX: 0, centreZ: -0.4775 },
   'd-osm-commercial-small-cornice': { minX: -6.3, maxX: 6.3, minZ: -4.3002, maxZ: 4.3002, extentX: 12.6, extentZ: 8.6005, radius: 6.3, centreX: 0, centreZ: 0 },
   'd-osm-commercial-small-false-front': { minX: -6.1, maxX: 6.1, minZ: -4.2, maxZ: 4.0997, extentX: 12.2, extentZ: 8.2997, radius: 6.1, centreX: 0, centreZ: -0.0501 },
+  'd-osm-commercial-small-one': { minX: -6.1, maxX: 6.1, minZ: -4.1998, maxZ: 4.19, extentX: 12.2, extentZ: 8.3897, radius: 6.1, centreX: 0, centreZ: -0.0049 },
+  'd-osm-commercial-small-one-awning': { minX: -6.1, maxX: 6.1, minZ: -5.2548, maxZ: 4.19, extentX: 12.2, extentZ: 9.4447, radius: 6.1, centreX: 0, centreZ: -0.5324 },
   'd-osm-commercial-small-twin': { minX: -6.1, maxX: 6.1, minZ: -4.19, maxZ: 4.0999, extentX: 12.2, extentZ: 8.2899, radius: 6.1, centreX: 0, centreZ: -0.0451 },
   'd-osm-fire-escape': { minX: -2.6002, maxX: 2.6002, minZ: 0.0002, maxZ: 1.1498, extentX: 5.2004, extentZ: 1.1497, radius: 2.6002, centreX: 0, centreZ: 0.575 },
   'd-osm-house-large': { minX: -8.3466, maxX: 8, minZ: -7.74, maxZ: 8.5992, extentX: 16.3466, extentZ: 16.3392, radius: 8.1733, centreX: -0.1733, centreZ: 0.4296 },

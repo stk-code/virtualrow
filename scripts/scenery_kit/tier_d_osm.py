@@ -1577,6 +1577,35 @@ def d_osm_commercial_small_awning():
     return "d-osm", "12200 x 9100 x 6100mm (OSM commercial small, awning)", p
 # (`d_osm_commercial_small` is already the facade build's, windows and all.)
 
+# `one-storey-shops` — half of Boston's small shops are one storey (3 m or
+# less), and took the two-storey shop squashed to 0.6: a shopfront 1.6 m
+# tall and the upstairs windows at knee height. The one-storey shop is 4 m:
+# a full shopfront on a stall riser, its fascia and sign, a parapet.
+def _one_storey_shop():
+    p = [(box(12000, 8000, 3900, (0, 0, 1950)), OSM_COM_WALL)]
+    p.append((box(12200, 8200, 450, (0, 0, 4125)), OSM_COM_FASCIA))           # parapet cap
+    p.append((box(11000, 140, 400, (0, 4070, 200)), OSM_COM_FASCIA))          # stall riser
+    p.append((box(9200, 80, 2300, (-900, 4040, 400 + 1150)), OSM_COM_GLAZE))  # shopfront
+    for x in (-3950, -900, 2150):
+        p.append((box(90, 120, 2300, (x, 4060, 400 + 1150)), OSM_COM_FASCIA)) # mullions
+    p.append((box(1100, 120, 2300, (4800, 4050, 1150)), OSM_COM_GLAZE))       # glazed door
+    p.append((box(11200, 150, 550, (0, 4100, 3075)), OSM_COM_FASCIA))         # fascia band
+    p.append((box(9000, 140, 320, (0, 4130, 3075)), PUB_SIGN))                # sign
+    p.append((box(1000, 200, 2100, (-4000, -4090, 1050)), OSM_HOUSE_DOOR))    # back door
+    p.append((box(1800, 1200, 700, (2500, -1500, 4700)), OSM_IND_ROOF_RIB))   # roof unit
+    return p
+
+def d_osm_commercial_small_one():
+    return "d-osm", "12200 x 8200 x 5050mm (OSM commercial small, one storey)", _one_storey_shop()
+
+def d_osm_commercial_small_one_awning():
+    """The one-storey shop under a canvas awning out over its front."""
+    p = _one_storey_shop()
+    p.append((cq.Workplane("YZ").polyline([(4040, 2750), (5240, 2300), (5240, 2210), (4040, 2660)]).close()
+              .extrude(11000).val().translate((-5500, 0, 0)), PUB_SIGN))     # awning
+    p.append((box(11000, 30, 300, (0, 5240, 2110)), PUB_SIGN))               # valance
+    return "d-osm", "12200 x 9300 x 5050mm (OSM commercial small, one storey, awning)", p
+
 # `shop-fronts` — two more fronts for the small shop.
 def _small_shop_shell():
     return [(box(12000, 8000, 5500, (0, 0, 2750)), OSM_COM_WALL)]
