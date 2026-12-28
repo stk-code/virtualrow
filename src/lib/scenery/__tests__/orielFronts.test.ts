@@ -15,9 +15,13 @@ describe('orielVariantId', () => {
     fc.assert(fc.property(fc.nat(), (id) => orielVariantId('d-osm-residential-medium-gable', id) === orielVariantId('d-osm-residential-medium-gable', id)));
   });
 
+  it('bays the hipped three-storey house too', () => {
+    expect([...ORIEL_BASES].sort()).toEqual(['d-osm-residential-medium', 'd-osm-residential-medium-gable', 'd-osm-residential-medium-mansard']);
+  });
+
   it('leaves every other model as it is', () => {
     fc.assert(
-      fc.property(fc.constantFrom('d-osm-residential-medium', 'd-osm-residential-medium-flat', 'd-osm-house-small', 'd-osm-commercial-small'), fc.nat(), (base, id) => orielVariantId(base, id) === base),
+      fc.property(fc.constantFrom('d-osm-residential-medium-balconies', 'd-osm-residential-medium-flat', 'd-osm-house-small', 'd-osm-commercial-small'), fc.nat(), (base, id) => orielVariantId(base, id) === base),
     );
   });
 

@@ -623,6 +623,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `oriel-fronts` and `house-crossgables` on the hipped three-storey house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_oriel,
+    d_osm_residential_medium_cross,
+)
+MODELS.update({
+    "d-osm-residential-medium-oriel": d_osm_residential_medium_oriel,
+    "d-osm-residential-medium-cross": d_osm_residential_medium_cross,
+})
+
 # `block-oriels` on the flat seven-storey block (Boston's bow fronts).
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_oriel,

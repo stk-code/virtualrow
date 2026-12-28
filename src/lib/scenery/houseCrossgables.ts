@@ -11,7 +11,7 @@
 import { hashBuildingId } from './buildingPalette';
 
 /** The kit models with a `-cross` sibling. */
-export const CROSS_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-mansard']);
+export const CROSS_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-mansard', 'd-osm-residential-medium']);
 
 /** The share of those that take it. */
 // `variant-balance` (2026-12-28): the block's variants apply one after the

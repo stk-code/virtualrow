@@ -1824,3 +1824,15 @@ def d_osm_residential_large_oriel_lod1():
     p = [(box(18000, 14000, 24000, (0, 0, 12000)), OSM_RES_WALL), (box(18400, 14400, 600, (0, 0, 24300)), OSM_RES_TRIM)]
     return "d-osm", "18400 x 15950 x 25000mm (OSM residential large, oriels, LOD1)", p + _block_oriels_lod1(14000, 24000)
 
+
+# `oriel-fronts` and `house-crossgables` on the hipped three-storey house
+# (2026-12-28): Prague's commonest house family had only balconies, dormers,
+# a shop and half-timber.
+def d_osm_residential_medium_oriel():
+    _, _, p = d_osm_residential_medium()
+    return "d-osm", "14800 x 11550 x 13150mm (OSM residential medium, hipped roof, oriels)", p + _oriels(14000, 10000, 10000)
+
+def d_osm_residential_medium_cross():
+    _, _, p = d_osm_residential_medium()
+    return "d-osm", "14800 x 11400 x 13450mm (OSM residential medium, hipped roof, cross-gable)", p + _cross_gable(14000, 10000, 10000, 3300)
+

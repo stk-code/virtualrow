@@ -14,6 +14,10 @@ describe('crossGableId', () => {
     }
   });
 
+  it('raises a cross gable on the hipped three-storey house too (a Zwerchhaus on a hipped roof)', () => {
+    expect([...CROSS_BASES].sort()).toEqual(['d-osm-residential-medium', 'd-osm-residential-medium-gable', 'd-osm-residential-medium-mansard']);
+  });
+
   it('leaves an oriel, flat-roofed or other model as it is', () => {
     fc.assert(
       fc.property(fc.constantFrom('d-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-flat', 'd-osm-residential-large'), fc.nat(), (base, id) => crossGableId(base, id) === base),
