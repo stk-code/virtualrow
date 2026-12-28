@@ -567,6 +567,10 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_flat,
     d_osm_residential_medium_mansard,
     d_osm_residential_narrow,
+    d_osm_residential_large_five,
+    d_osm_residential_large_five_balconies,
+    d_osm_residential_large_hip_five,
+    d_osm_residential_large_mansard_five,
     d_osm_commercial_small_one,
     d_osm_commercial_small_one_awning,
     d_osm_residential_narrow_eaves,
@@ -576,6 +580,10 @@ MODELS.update({
     "d-osm-residential-medium-flat": d_osm_residential_medium_flat,
     "d-osm-residential-medium-mansard": d_osm_residential_medium_mansard,
     "d-osm-residential-narrow": d_osm_residential_narrow,
+    "d-osm-residential-large-five": d_osm_residential_large_five,
+    "d-osm-residential-large-five-balconies": d_osm_residential_large_five_balconies,
+    "d-osm-residential-large-hip-five": d_osm_residential_large_hip_five,
+    "d-osm-residential-large-mansard-five": d_osm_residential_large_mansard_five,
     "d-osm-commercial-small-one": d_osm_commercial_small_one,
     "d-osm-commercial-small-one-awning": d_osm_commercial_small_one_awning,
     "d-osm-residential-narrow-eaves": d_osm_residential_narrow_eaves,
@@ -1017,8 +1025,10 @@ MODELS.update({
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_hip_lod1,
     d_osm_residential_large_mansard_lod1,
+    d_osm_residential_large_mansard_five_lod1,
 )
 LOD1_MODELS.update({
+    "d-osm-residential-large-mansard-five": d_osm_residential_large_mansard_five_lod1,
     "d-osm-residential-large-hip": d_osm_residential_large_hip_lod1,
     "d-osm-residential-large-mansard": d_osm_residential_large_mansard_lod1,
 })

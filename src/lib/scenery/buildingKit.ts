@@ -67,6 +67,7 @@ import { lowBowId } from './lowBowFronts';
 import { NARROW_BASE, NARROW_IDS, narrowFrontFor } from './narrowFronts';
 import { LARGE_PERIMETER_MAX, perimeterCell } from './largePerimeter';
 import { ONE_STOREY_H, oneStoreyShopId } from './oneStoreyShops';
+import { FIVE_H, fiveStoreyId } from './blockStoreys';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
 import { blockShopId } from './blockShops';
@@ -257,6 +258,8 @@ export interface BuildingKitOptions {
   largePerimeter?: boolean;
   /** `one-storey-shops` — a low small shop as the one-storey shop. */
   oneStoreyShops?: boolean;
+  /** `block-storeys` — a five-storey large block as the five-storey block. */
+  blockStoreys?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -341,6 +344,7 @@ export const buildingSpecToKitInstance = (
     narrowFronts: options.narrowFronts === true,
     largePerimeter: options.largePerimeter === true,
     oneStoreyShops: options.oneStoreyShops === true,
+    blockStoreys: options.blockStoreys === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -537,10 +541,13 @@ export const buildingSpecToKitInstances = (
     return options.tripleDeckers === true ? deckerId(framed, vid) : framed;
   };
   // `one-storey-shops` — a low small shop (alone or each copy of a row) one storey high.
-  const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null);
+  // `block-storeys` — a five-storey large block (alone or each copy of a row) five storeys high.
+  const oneFor = (vid: number): string | null =>
+    (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null) ??
+    (options.blockStoreys === true ? fiveStoreyId(roofedId, spec.height, vid) : null);
   const oneId = lowId === null ? oneFor(buildingIdFor(spec)) : null;
   const assetId = oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
-  const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
+  const ownH = oneId !== null ? (oneId.includes('-five') ? FIVE_H : ONE_STOREY_H) : lowId !== null ? STOREY_LOW_H : null;
   const fitY =
     ownH === null
       ? scaleY

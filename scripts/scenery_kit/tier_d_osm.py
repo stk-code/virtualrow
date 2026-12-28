@@ -1075,14 +1075,14 @@ def d_osm_residential_narrow_eaves():
 # one; the pitched perimeter block's tall one, as Prague's and Vienna's.
 LARGE_WINDOW = {"flat": (1400, 1600), "hip": (1200, 2000), "mansard": (1200, 2000)}
 
-def _residential_large(form):
+def _residential_large(form, floors=7):
     """The seven-storey block's walls, windows and entrance, under `form`:
     the flat roof behind a parapet it always had, a hip with dormers (the
     pitched roof of a north-European city block), or a mansard with lucarnes
-    (Paris, Prague, Vienna)."""
-    w, d, wall = 18000, 14000, 24000
+    (Paris, Prague, Vienna). `floors` 5 is `block-storeys`' five-storey block."""
+    w, d, wall = 18000, 14000, floors * 3200 + 1600
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
-    for i in range(7):
+    for i in range(floors):
         z = 1800 + i * 3200
         p.append((box(w + 100, d + 100, 200, (0, 0, z + 1500)), OSM_RES_ROOF))     # floor band
         for yo in (7050, -7050):
@@ -1116,10 +1116,35 @@ def _residential_large(form):
             p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
     return p
 
-def _residential_large_lod1(form):
+# `block-storeys` — Boston's large blocks of 17 to 21 m (five storeys) took
+# the seven-storey block squashed to 0.65-0.8: storeys of 2.1 m, windows
+# wide and flat. The five-storey block is the same block two floors lower.
+def _five_balconies(w=18000, d=14000, floors=5):
+    p = []
+    for i in range(1, floors):
+        z = 1800 + i * 3200
+        for x in (-4600, 4600):
+            for ys in (-1, 1):
+                p.append((box(2600, 1200, 180, (x, ys * (d / 2 + 600), z - 900)), OSM_RES_TRIM))   # slab
+                p.append((box(2600, 60, 1000, (x, ys * (d / 2 + 1170), z - 400)), OSM_RES_TRIM))   # front
+    return p
+
+def d_osm_residential_large_five():
+    return "d-osm","18400 x 14400 x 18200mm (OSM residential large, five storeys)",_residential_large("flat", 5)
+
+def d_osm_residential_large_five_balconies():
+    return "d-osm","18400 x 16400 x 18200mm (OSM residential large, five storeys, balconies)",_residential_large("flat", 5) + _five_balconies()
+
+def d_osm_residential_large_hip_five():
+    return "d-osm","18800 x 14800 x 22200mm (OSM residential large, hipped roof, five storeys)",_residential_large("hip", 5)
+
+def d_osm_residential_large_mansard_five():
+    return "d-osm","18200 x 14450 x 22800mm (OSM residential large, mansard roof, five storeys)",_residential_large("mansard", 5)
+
+def _residential_large_lod1(form, floors=7):
     """The block from afar: its walls and roof, no windows, dormers or bands
     (the simplifier cannot drop them and keep the silhouette's bounds)."""
-    w, d, wall = 18000, 14000, 24000
+    w, d, wall = 18000, 14000, floors * 3200 + 1600
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
     if form == "hip":
         p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
@@ -1140,6 +1165,9 @@ def d_osm_residential_large_hip_lod1():
 
 def d_osm_residential_large_mansard_lod1():
     return "d-osm","18200 x 14450 x 29200mm (OSM residential large, mansard roof, LOD1)",_residential_large_lod1("mansard")
+
+def d_osm_residential_large_mansard_five_lod1():
+    return "d-osm","18200 x 14450 x 22800mm (OSM residential large, mansard roof, five storeys, LOD1)",_residential_large_lod1("mansard", 5)
 
 def d_osm_residential_large_hip():
     return "d-osm","18800 x 14800 x 28600mm (OSM residential large, hipped roof)",_residential_large("hip")
