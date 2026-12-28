@@ -204,7 +204,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // embankment-scrub from medium (owner's decision, 2026-12-25).
     // governor-detail (owner's decision, 2026-12-25).
     // flora and bank group (2026-12-27, measured and paced; for the owner's review): waterfront, bank-paths, bank-planting, meadow-flowers, shore-wet, grass-hue, card-shade, mixed-reeds.
-    expect(ready.length).toBe(114);
+    // trees and houses (2026-12-28, measured and paced; for the owner's review): species-tone, card-edge, wood-drawn-ground, bark-natural, mapped-houses.
+    expect(ready.length).toBe(119);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

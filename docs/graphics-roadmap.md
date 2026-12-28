@@ -27,7 +27,9 @@ What is left, in order:
 
 The flora and bank group (2026-12-27: `waterfront`, `bank-paths`,
 `bank-planting`, `meadow-flowers`, `shore-wet`, `grass-hue`, `card-shade`,
-`mixed-reeds`) is `ready` on its branch, for the owner's review: 114 in all.
+`mixed-reeds`; 2026-12-28: `species-tone`, `card-edge`, `wood-drawn-ground`,
+`bark-natural`, `mapped-houses`) is `ready` on its branch, for the owner's
+review: 119 in all.
 
 1. **Before promotion to `main`.** Re-record the visual baselines (they date
    from 2026-12-18, and the shipped defaults change every frame): the
@@ -43,10 +45,8 @@ The flora and bank group (2026-12-27: `waterfront`, `bank-paths`,
    Cuyahoga, the bare V-trunked tree (Cambridge). The kit swaps waiting on
    it: `kit-pylon`, `kit-launch-hull`, `kit-moored-hulls`,
    `kit-bridge-detail`, `kit-bank-plants`, `town-furniture`, `bank-berm`,
-   `ramp-turf`, `bark-natural`.
+   `ramp-turf`.
 4. **Experimental flags with a result but no decision.**
-   `wood-drawn-ground` (the experiment log says it graduates with
-   `parkland`, which is ready from low: park trees float without it) and
    `building-far` (-18 % GPU on the low phone, no rejection recorded).
    Candidates for deletion, each needing the owner's word: `ground-photo`
    (next to no visible change), `far-cards` (at the noise floor). `bank-detail`
@@ -299,7 +299,7 @@ from before the crowns had their own rule): a luminance near 1, five times
 the tree's own crown. And a leaf-card tree's trunk also samples its bark
 texture, which carries the same brown again, so the tint is applied twice.
 
-`bark-natural` (experimental, from `low`) decodes the hex to linear, halves
+`bark-natural` (`ready` from basic since 2026-12-28) decodes the hex to linear, halves
 its saturation, gives it a gain of 1.25 and holds it in [0.06, 0.45]; a
 textured trunk then divides by its texture's linear mean
 (`BARK_TEXTURE_MEAN`, which a test recomputes from the PNGs), so

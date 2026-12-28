@@ -4239,10 +4239,9 @@ of recorded courses; GPU times are medians on the Radeon VII laptop.
 Eight are `ready` from their tier on this branch, for the owner's review;
 `full-crowns` became the tree build itself (below) and has no flag.
 
-Pacing, 90 s rows on low and medium, twice: p95 16.8 ms with the set on both
-times, against a budget of 22 ms on low, and no stall over 24 ms. Both runs
-had other load on the machine (17 % and 8 % CPU), so they show the budget
-holds, not a difference between on and off.
+Pacing of the graduated eight against the build before them, 90 s rows on
+basic, low, medium and high: p95 16.8 ms on all four, longest stall 23-33 ms
+(21-30 ms before).
 
 | Flag | From | What |
 |---|---|---|
@@ -4301,3 +4300,45 @@ Measured so far, flag set off → on:
   instead of shipping a second 6.1 MB folder. The way back is git, not a flag.
 - `bank-detail` stays experimental: the roadmap leaves it to the owner.
   Every "all" row above was measured with it on.
+
+### Trees that differ, and stand on the ground (2026-12-28)
+
+From the owner's comments: unrealistic trees, all alike, orange bark, wood
+sticking out, a missing trunk, reeds that look flat, houses at the water.
+
+| Flag | From | What |
+|---|---|---|
+| `species-tone` | basic | Each species keeps its own brightness; one luminance for every crown made an oak, a birch and a spruce the same green |
+| `card-edge` | basic | A leaf card seen nearly edge-on fades instead of smearing into a long blade. Not on evergreen cards: reeds and grass stand edge-on all along a bank, and the first version thinned a belt away |
+| `wood-drawn-ground` | basic | Woodland and park trees on the drawn ground (from 2026-12-22, never switched on). The "tree in a house wall" was one floating in front of it |
+| `bark-natural` | basic | Grey-brown trunks; also ends the white flecks in far woods. It was on the paused models list; the owner asked for better bark |
+| `mapped-houses` | basic | Where the map has the buildings, the layout's invented ones are left out. In Prague they were striped tower blocks at the water's edge |
+
+Built into the models, without a flag:
+
+- Broadleaf crowns bulge and fall in (`lobes`); wood and leaves move together.
+- Limbs started up to 8 % of the crown above the trunk's top: joined now.
+  Near rungs bend their limbs and flare the trunk's foot.
+- The leaf budget ran out before the last limb, and a poplar's 9 m leaders
+  had leaves only at their ends: two bare poles.
+- A leaf card needs two close neighbours, or it moves in: a light rung had
+  clusters hanging in the sky.
+- Reed stands are low at the edge, tall in the middle, dark at the foot.
+  They carried no shading before. `tree-cards/` is 9.8 MB (8.9 before).
+
+Measured, defaults → all five and `bank-detail`:
+
+| Course | GPU p50 |
+|---|---|
+| Demo river, full size | 2.838 → 2.860 ms |
+| Hamburg | 1.529 → 1.535 ms |
+| Prague | 1.900 → 1.925 ms |
+
+Pacing with the same set built in, basic to high: p95 16.8-17.85 ms, longest
+stall 33 ms. Basic read 17.85 ms on and 16.8 off in one run, 16.8 on and 17.8
+off in the next, so the difference is noise; both runs had some other load.
+
+Real distances, for the houses: of 338 mapped buildings within 200 m of a
+Charles course, 8 stand within 10 m of the water (6 of them boathouses) and
+nine in ten more than 43 m back. The seven-storey blocks on the demo river
+are mapped, 36 and 56 m behind the shore; the low camera hides that ground.

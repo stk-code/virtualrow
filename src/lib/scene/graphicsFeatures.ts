@@ -185,9 +185,9 @@ const FEATURE_INFO = {
     summary: 'Centimetre ripples (noise slope) on the water near the camera, so the water under a phone camera is ruffled instead of an out-of-focus smear',
   },
   'bark-natural': {
-    minTier: 'low',
+    minTier: 'basic',
     phase: 5,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Tree trunks decoded from their authored sRGB colour and held near their crown, not lifted into glowing orange poles',
   },
   'ramp-turf': {
@@ -247,7 +247,7 @@ const FEATURE_INFO = {
   'wood-drawn-ground': {
     minTier: 'basic',
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Park and wood trees stand on the ground the scene draws, not floating at a map height nothing draws past the bank',
   },
   'sprite-trees-off': {
@@ -385,13 +385,13 @@ const FEATURE_INFO = {
   'card-edge': {
     minTier: 'basic',
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A leaf card seen nearly edge-on fades out instead of smearing its leaves into one long blade',
   },
   'species-tone': {
     minTier: 'basic',
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A birch is paler than an oak and a spruce darker: each species keeps its own brightness instead of one for all',
   },
   'card-shade': {
@@ -789,7 +789,7 @@ const FEATURE_INFO = {
   'mapped-houses': {
     minTier: 'basic',
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Where the map has the buildings, only its buildings stand on the bank: no invented houses at the water beside them',
   },
   'landmark-clear': {
