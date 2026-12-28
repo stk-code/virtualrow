@@ -195,11 +195,13 @@ interface Walk {
 export const FURNITURE_REACH_M = 60;
 /** A bench this near the shore looks at the river, metres. */
 export const BENCH_REACH_M = 22;
-export const BENCH_APART_M = 23;
-export const LAMP_APART_M = 23;
-const POLE_APART_M = 23;
-const SIGN_APART_M = 23;
-const FINGERPOST_APART_M = 23;
+export const BENCH_APART_M = 45;
+export const LAMP_APART_M = 30;
+const POLE_APART_M = 40;
+const SIGN_APART_M = 110;
+const FINGERPOST_APART_M = 40;
+/** And this far from anything else that stands there. */
+const PROP_CLEAR_M = 1.2;
 
 /** The yaw that turns a kit model's front (its -Z) along (dx, dz). */
 export const yawFacing = (dx: number, dz: number): number => Math.atan2(-dx, -dz);
@@ -527,12 +529,15 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
    */
   function furnish(): void {
     const taken = boxIndex<GroundProp>();
+    const ofKind = new Map<GroundProp['what'], ReturnType<typeof boxIndex<GroundProp>>>();
     const stand = (what: GroundProp['what'], x: number, z: number, yaw: number, apartM: number): boolean => {
       const s = shoreOf(x, z);
-      if (s.fromWater < BANK_CLEAR_M - 1 || s.fromWater > FURNITURE_REACH_M || taken.hit(x, z, apartM) || houseIndex.hit(x, z, 1.2)) return false;
+      if (s.fromWater < BANK_CLEAR_M - 1 || s.fromWater > FURNITURE_REACH_M || taken.hit(x, z, PROP_CLEAR_M) || ofKind.get(what)?.hit(x, z, apartM) || houseIndex.hit(x, z, 1.2)) return false;
       const prop: GroundProp = { what, x, z, yaw, pick: roll(x, z, 81) };
       props.push(prop);
-      taken.add({ x, z, yaw: 0, halfAlong: 0, halfAcross: 0 }, prop);
+      const own = ofKind.get(what) ?? boxIndex<GroundProp>();
+      ofKind.set(what, own);
+      for (const index of [taken, own]) index.add({ x, z, yaw: 0, halfAlong: 0, halfAcross: 0 }, prop);
       return true;
     };
     const walkIndex = boxIndex<Walk>();
@@ -583,7 +588,9 @@ export const planGround = (input: GroundPlanInput): GroundPlan => {
             if (clearOfWays(post)) stand('pole', post[0], post[1], yawAlong(back[0], back[1]), POLE_APART_M);
           }
           if (walk.car && roll(x, z, 87) < 0.12) {
-            const post = off(0.8);
+            // A few steps on from the lamp or pole that may stand here.
+            const side = off(0.8);
+            const post: Point = [side[0] + along[0] * 3, side[1] + along[1] * 3];
             const way2 = roll(x, z, 88) < 0.5 ? 1 : -1;
             if (clearOfWays(post)) stand('sign-limit', post[0], post[1], yawFacing(along[0] * way2, along[1] * way2), SIGN_APART_M);
           }

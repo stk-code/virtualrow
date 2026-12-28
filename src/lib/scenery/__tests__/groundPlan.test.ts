@@ -265,6 +265,19 @@ describe('way-furniture', () => {
     expect(country).not.toContain('lamp');
   });
 
+  it('puts speed limit signs up along the streets, lamps or not, far apart', () => {
+    const street = { kind: 'lane' as const, hard: true, d: packWay([[0, 45], [2000, 45]]) };
+    for (const land of ['town', 'meadow'] as const) {
+      const all = props({ ways: [street], bankAt: () => ({ kind: 'soft', land }) });
+      const signs = all.filter((p) => p.what === 'sign-limit').map((p) => p.x).sort((a, b) => a - b);
+      expect(signs.length, land).toBeGreaterThan(3);
+      expect(signs.length, land).toBeLessThan(20);
+      signs.slice(1).forEach((x, i) => expect(x - signs[i]!).toBeGreaterThan(90));
+      // Nothing stands in anything else.
+      all.forEach((p, i) => all.slice(i + 1).forEach((q) => expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(0.9)));
+    }
+  });
+
   it('stands nothing out of the rower\'s sight or in the water, and nothing with the option off', () => {
     for (const p of props()) {
       expect(p.z).toBeGreaterThan(HALF);
