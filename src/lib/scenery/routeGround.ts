@@ -3,6 +3,7 @@
  * turned into what `groundPlan.ts` lays out: which box each drawn building
  * covers and what it is used for, and what may not stand on a way.
  */
+import { cellHash } from './seededRandom';
 import { buildingKitKeyForSpec, type BuildingSpec } from './buildingKit';
 import { patchBox, boxIndex, type GroundPatch } from './groundPatches';
 import type { GroundHouse, GroundProp, HouseUse } from './groundPlan';
@@ -101,3 +102,24 @@ export const isGardenBoundary = (id: string): boolean => /^f5[1-4]-garden-/.test
 
 /** Whether a thing on the plan is part of a home's terrace. */
 export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => p.what === 'terrace' || p.what === 'parasol';
+
+/** Tall grass, reeds, fern and scrub: what a mown verge does not have. Trees are not among them. */
+export const isTallVerge = (id: string): boolean => /^(e11|f03|f18|f19|f20|f25|f26|f48)-/.test(id);
+
+/** The verge beside a riverside path is kept short this far from it, metres, in this share of stretches this long. */
+export const MOWN_REACH_M = 9;
+export const MOWN_SHARE = 0.6;
+export const MOWN_RUN_M = 32;
+/** And always this near a bench: people sit there to see the river, metres. */
+export const BENCH_VIEW_M = 11;
+
+/** Whether the verge at (x, z) is mown, so the path behind it and the river before it can be seen. */
+export const mownVerge = (patches: readonly GroundPatch[], props: readonly GroundProp[]): ((x: number, z: number) => boolean) => {
+  const paths = boxIndex<GroundPatch>();
+  for (const p of patches) if (p.kind === 'path' && p.half >= 0.9) paths.add(patchBox(p), p);
+  const benches = boxIndex<GroundProp>();
+  for (const b of props) if (b.what === 'bench') benches.add({ x: b.x, z: b.z, yaw: 0, halfAlong: 0, halfAcross: 0 }, b);
+  return (x, z) =>
+    benches.hit(x, z, BENCH_VIEW_M) !== null
+    || (cellHash(Math.floor(x / MOWN_RUN_M), Math.floor(z / MOWN_RUN_M), 91) < MOWN_SHARE && paths.hit(x, z, MOWN_REACH_M) !== null);
+};

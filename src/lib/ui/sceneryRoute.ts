@@ -41,7 +41,7 @@ import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type Wa
 import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
 import type { GroundPatch } from '../scenery/groundPatches';
 import { planGround } from '../scenery/groundPlan';
-import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, keptClear, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
+import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, isTallVerge, keptClear, mownVerge, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
 import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
@@ -1270,8 +1270,9 @@ export function* engineRouteSteps(
   if (ground && ground.patches.length > 0) {
     // Nothing grows through a path or a car park.
     const kept = keptClear(ground.patches);
+    const mown = mownVerge(ground.patches, options.wayFurniture === true ? ground.props : []);
     sceneryGlbsResult = sceneryGlbsResult
-      .map((g) => (isGroundPlant(g.id) || isGardenBoundary(g.id) ? { ...g, instances: g.instances.filter((i) => !kept(i.position[0], i.position[2], PLANT_WAY_CLEAR_M)) } : g))
+      .map((g) => (isGroundPlant(g.id) || isTallVerge(g.id) || isGardenBoundary(g.id) ? { ...g, instances: g.instances.filter((i) => !kept(i.position[0], i.position[2], PLANT_WAY_CLEAR_M) && !(isTallVerge(g.id) && mown(i.position[0], i.position[2]))) } : g))
       .filter((g) => g.instances.length > 0);
   }
   // The terraces belong to the houses' grounds, the rest is `way-furniture`.

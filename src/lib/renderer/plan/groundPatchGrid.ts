@@ -163,7 +163,7 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
       // Rolled stone, paler in the wheel lines, weeds along the middle.
       let wheel = mix(0.5, smoothstep(0.55, 0.15, abs(abs(uv.y) - 0.75)), step(1.2, half));
       let weed = smoothstep(0.45, 0.75, fine) * (1.0 - wheel) * 0.5 * step(1.2, half);
-      let c = vec3<f32>(0.225, 0.195, 0.15) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
+      let c = vec3<f32>(0.255, 0.218, 0.162) * (0.74 + 0.26 * grit + 0.16 * worn + 0.12 * wheel);
       return vec4<f32>(mix(c, vec3<f32>(0.12, 0.15, 0.06), weed), 1.0);
     }
     case PATCH_PAVING: {
@@ -178,7 +178,7 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
     case PATCH_PATH: {
       // Old asphalt, sanded pale by feet, grass creeping in from the edges.
       let creep = (1.0 - smoothstep(0.0, 0.3, inner - 0.22 * fine)) * mid;
-      return vec4<f32>(vec3<f32>(0.15, 0.143, 0.13) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
+      return vec4<f32>(vec3<f32>(0.232, 0.216, 0.186) * (0.84 + 0.14 * grit + 0.2 * worn), 1.0 - 0.75 * creep);
     }
     default: {
       // Asphalt: patched, darker where it was relaid.

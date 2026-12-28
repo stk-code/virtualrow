@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type GroundPatch, type PatchKind } from '../groundPatches';
 import { BANK_CLEAR_M, BAY_M, BENCH_REACH_M, FURNITURE_REACH_M, parkedCars, planGround, wallPoint, type GroundHouse, type GroundPlanInput } from '../groundPlan';
-import { housesOfModels, housesOfSpecs, isGroundPlant, keptClear, propModel, CAR_IDS, useOfModel } from '../routeGround';
+import { housesOfModels, housesOfSpecs, isGroundPlant, isTallVerge, keptClear, mownVerge, propModel, CAR_IDS, useOfModel } from '../routeGround';
 import { packWay } from '../../utils/groundWays';
 
 const HALF = 20;
@@ -261,6 +261,18 @@ describe('the route\'s own data', () => {
     expect(housesOfSpecs([{ ...spec, tagKind: 'house' } as never])[0]).toMatchObject({ use: 'home', yaw: 0.2, halfAlong: 5 });
     expect(housesOfSpecs([{ ...spec, height: 12, tagKind: 'house' } as never])[0]?.use).toBe('block');
     expect(housesOfSpecs([{ ...spec, tagKind: 'industrial' } as never])[0]?.use).toBe('works');
+  });
+
+  it('mows the verge along stretches of a path and always before a bench, never far from either', () => {
+    const path = linePatches('path', [[0, 0], [2000, 0]], 1);
+    const mown = mownVerge(path, [{ what: 'bench', x: 5000, z: 0, yaw: 0, pick: 0 }]);
+    const share = Array.from({ length: 400 }, (_, i) => mown(i * 5, 5)).filter(Boolean).length / 400;
+    expect(share).toBeGreaterThan(0.4);
+    expect(share).toBeLessThan(0.8);
+    expect(Array.from({ length: 400 }, (_, i) => mown(i * 5, 20)).some(Boolean)).toBe(false);
+    expect(mown(5005, 5)).toBe(true);
+    expect(isTallVerge('f48-grass-margin')).toBe(true);
+    expect(isTallVerge('e04-english-oak')).toBe(false);
   });
 
   it('keeps plants off the ways, not off the beds', () => {

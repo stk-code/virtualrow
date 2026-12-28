@@ -55,7 +55,14 @@ describe('groundPatchWgsl', () => {
     // `groundPatchGrid`'s base colours: "let c = vec3(...)" and "var c = vec3(...)".
     const bases = [...groundPatchWgsl(true).matchAll(/(?:let|var) c = vec3<f32>\(([\d.]+), ([\d.]+), ([\d.]+)\)/g)];
     expect(bases.length).toBeGreaterThanOrEqual(3);
-    for (const [, r, g, b] of bases) expect(0.2126 * Number(r) + 0.7152 * Number(g) + 0.0722 * Number(b)).toBeLessThan(0.22);
+    for (const [, r, g, b] of bases) expect(0.2126 * Number(r) + 0.7152 * Number(g) + 0.0722 * Number(b)).toBeLessThan(0.23);
+  });
+
+  it('draws a path pale enough to read from the boat: well over the grass and the asphalt', () => {
+    const path = /case PATCH_PATH:[\s\S]*?vec3<f32>\(([\d.]+), ([\d.]+), ([\d.]+)\)/.exec(groundPatchWgsl(true));
+    const asphalt = /var c = vec3<f32>\(([\d.]+)/.exec(groundPatchWgsl(true));
+    expect(Number(path?.[2])).toBeGreaterThan(0.18);
+    expect(Number(path?.[2])).toBeGreaterThan(2 * Number(asphalt?.[1]));
   });
 
   it('knows every kind by its painting order', () => {
