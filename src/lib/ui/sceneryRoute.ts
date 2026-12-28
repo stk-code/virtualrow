@@ -41,7 +41,7 @@ import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type Wa
 import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
 import type { GroundPatch } from '../scenery/groundPatches';
 import { planGround } from '../scenery/groundPlan';
-import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, isTallVerge, keptClear, mownVerge, PLANT_WAY_CLEAR_M, propModel } from '../scenery/routeGround';
+import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, isTallVerge, keptClear, mownVerge, PLANT_WAY_CLEAR_M, propModel, wayLaidNear } from '../scenery/routeGround';
 import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../scenery/sceneryFootprints';
@@ -1386,11 +1386,17 @@ export function* engineRouteSteps(
         }
       : {}),
     ...(ground && ground.patches.length > 0 ? { groundPatches: ground.patches } : {}),
-    // `mapped-ways` draws the same paths where they really run.
-    ...(options.bankPaths === true && !layWays && fronts && frontMetres > 0
+    // `mapped-ways` draws the same paths where they really run; the bank's own stays where none was laid.
+    ...(options.bankPaths === true && fronts && frontMetres > 0
       ? {
-          bankPathForProgress: (progress: number, side: 'left' | 'right'): number | null =>
-            bankPathAt(fronts, side, Math.max(0, Math.min(1, progress)) * frontMetres),
+          bankPathForProgress: ((laid) => (progress: number, side: 'left' | 'right'): number | null => {
+            const p = Math.max(0, Math.min(1, progress));
+            const out = bankPathAt(fronts, side, p * frontMetres);
+            if (out === null || laid === null) return out;
+            const along = p * courseLengthM;
+            const at = placeBeside(reliefClearance.course, along, side, waterHalfWidthAt(along, side) + out);
+            return at && laid(at.x, at.z) ? null : out;
+          })(layWays && ground ? wayLaidNear(ground.patches) : null),
         }
       : {}),
     ...(layoutEnrichment?.rowingClubs?.length ? { rowingClubs: layoutEnrichment.rowingClubs } : {}),

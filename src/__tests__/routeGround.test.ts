@@ -8,7 +8,8 @@ import { tierCapsFor } from '../lib/renderer/engine/tierCaps';
 import { sceneryFolderFor } from '../lib/renderer/engine/sceneryFolder';
 import { DETAIL_DRAW_METRES, sceneryDrawDistanceFor } from '../lib/renderer/plan/sceneryDrawDistance';
 import { packWay } from '../lib/utils/groundWays';
-import { CAR_IDS } from '../lib/scenery/routeGround';
+import { linePatches } from '../lib/scenery/groundPatches';
+import { BANK_PATH_REPLACED_M, CAR_IDS, wayLaidNear } from '../lib/scenery/routeGround';
 
 const route = {
   id: 'ground', name: 'Ground', description: '', distance: 2, difficulty: 'easy', location: '', elevationGain: 0, estimatedTime: 10,
@@ -29,6 +30,29 @@ describe('the ground plan on the engine route', () => {
   it('draws the mapped ways with mapped-ways', () => {
     const kinds = new Set(scene({ mappedWays: true }).groundPatches?.map((p) => p.kind));
     expect(kinds).toEqual(new Set(['path', 'asphalt']));
+  });
+
+  it('keeps the bank its own path wherever no mapped way was laid', () => {
+    const steps = 80;
+    const path = String.fromCharCode(48 + 16).repeat(steps);
+    const waterfronts = { stepMeters: 25, left: 's'.repeat(steps), right: 's'.repeat(steps), leftPath: path, rightPath: path, leftLand: '-'.repeat(steps), rightLand: '-'.repeat(steps) };
+    const both = (options: EngineRouteOptions) => {
+      const bare = scene({});
+      const out = toEngineRoute(route, { ...enrichment, waterfronts }, 'medium', null, { bankPaths: true })!.bankPathForProgress!(0.5, 'left')!;
+      const z = bare.waterEdgesForProgress!(0.5).right + out;
+      const r = toEngineRoute(route, { ...enrichment, waterfronts, groundWays: [{ kind: 'foot', hard: true, d: packWay([[0, z], [1900, z]]) }] }, 'medium', null, { bankPaths: true, ...options })!;
+      return (['left', 'right'] as const).map((side) => r.bankPathForProgress!(0.5, side));
+    };
+    expect(both({}).every((m) => m !== null)).toBe(true);
+    // The way runs along one bank only: that one's line goes, the other's stays.
+    expect(both({ mappedWays: true }).filter((m) => m === null)).toHaveLength(1);
+  });
+
+  it('takes a way for the bank path only close by, and never a bed or a car park', () => {
+    const laid = wayLaidNear([...linePatches('path', [[0, 0], [50, 0]], 1), ...linePatches('bed', [[0, 100], [50, 100]], 1)]);
+    expect(laid(25, 5)).toBe(true);
+    expect(laid(25, BANK_PATH_REPLACED_M + 2)).toBe(false);
+    expect(laid(25, 100)).toBe(false);
   });
 
   it('stands furniture and cars only with way-furniture', () => {

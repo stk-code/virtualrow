@@ -2290,7 +2290,7 @@ the river and the buildings:
   `garden-boundaries` hedge or fence turns the corners and leaves a gate.
 - **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
   (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank
-  where the drawn water covers them and ended where they cross the river. Replaces the `bank-paths`
+  where the drawn water covers them and ended where they cross the river. Where one runs it replaces the `bank-paths`
   line where the data exists. The published bundles hold footpaths but few streets: the scenery query
   asks for streets and car parks now, so they appear when a bundle is baked again.
 - **field-trails**: a trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
