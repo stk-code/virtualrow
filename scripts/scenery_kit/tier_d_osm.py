@@ -178,6 +178,7 @@ def d_osm_house_medium():  # 12 x 9 x 10
     p=[]
     p.append((box(12000,9000,5500,(0,0,2750)), OSM_HOUSE_WALL))
     p.append((gable(12000,9000,5500,10000,0,0,0), OSM_HOUSE_ROOF))
+    p += _gable_skin(12000, 9000, 5500, 4500, OSM_HOUSE_WALL) + _gable_attic(9000, 5500, 4500, 1000, 1200)
     p.append((box(2400,2400,2200,(0,-1200,6800)), OSM_HOUSE_WALL))     # dormer
     p.append((gable(2400,2400,6800,8600,0,-1200,0), OSM_HOUSE_ROOF))
     p.append((box(1000,200,2200,(0,4550,1100)), OSM_HOUSE_DOOR))
@@ -715,6 +716,15 @@ def _residential_medium(form, cross=False, wall=10000, zs=(2200, 5400, 8600)):
     if form == "gable":
         # The ridge along the block, 4 m up, with 300 mm eaves at the ends.
         p.append((_block_profile([(-d / 2 - 300, wall - 240), (0, wall + 4000), (d / 2 + 300, wall - 240)], w + 600), OSM_RES_ROOF))
+        # Each end gable clad like the walls under the roof's verge (it was the
+        # roof's own end face), with a trimmed attic window low in it.
+        hy, slope = d / 2 - 250, 4240 / (d / 2 + 300)
+        skin = cq.Workplane("YZ").polyline([(-hy, wall), (0, wall + hy * slope), (hy, wall)]).close().extrude(15).val()
+        for sx in (-1, 1):
+            xe = sx * (w / 2 + 300)
+            p.append((skin.translate((xe if sx > 0 else xe - 15, 0, 0)), OSM_RES_WALL))
+            p.append((box(40, 1100, 1300, (xe + sx * 20, 0, wall + 1750)), OSM_RES_TRIM))
+            p.append((box(40, 900, 1100, (xe + sx * 50, 0, wall + 1750)), OSM_COM_GLAZE))
         for xo in (-4500, 4500):
             p.append((box(800, 800, 4900, (xo, 0, wall + 2450)), CHIM))
     elif form == "flat":
