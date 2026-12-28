@@ -578,7 +578,9 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
   }
   const board = (v: number): boolean => {
     const s = span.get(root(v))!;
-    return s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre;
+    // A band (a string course, a sign band, a canopy's fascia) is under
+    // 0.8 m tall however wide: no wall either, and its top no eave.
+    return (s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre) || s[3] - s[2] < 0.8 * metre;
   };
   for (let v = 0; v < count; v += 1) {
     const w = wallOf[v];

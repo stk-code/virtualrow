@@ -575,6 +575,22 @@ describe('markWallEaves', () => {
     expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
   });
 
+  // A string course, a sign band or a canopy's fascia: wide, but a hand's
+  // height. It is no wall, so it takes no eave of its own (its top is not the
+  // building's eave) and keeps its colour.
+  it('leaves a low band across the facade unmarked, however wide', () => {
+    const band = prim({
+      positions: new Float32Array([0, 2.4, 0.05, 6, 2.4, 0.05, 6, 2.6, 0.05, 0, 2.6, 0.05]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+      baseColor: WALL,
+    });
+    const merged = mergeSceneryPrimitives([side, band, pane]);
+    markWallEaves(merged);
+    expect(merged.uvs[0 * 3]).toBe(WALL_EAVE_MARK);
+    expect(merged.uvs[4 * 3]).not.toBe(WALL_EAVE_MARK);
+  });
+
   // Shutters, frames and a door all stand the same few centimetres proud:
   // one plane spanning the facade, but each board is its own small piece.
   it('tells a board by its own piece, not by the plane it shares with others across the facade', () => {
