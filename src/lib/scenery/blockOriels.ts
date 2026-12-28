@@ -13,7 +13,9 @@ import { hashBuildingId } from './buildingPalette';
 export const BLOCK_ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard']);
 
 /** The share of those that take it. */
-export const BLOCK_ORIEL_SHARE = 0.4;
+// `variant-balance`: with `house-shops` (0.45 of those left) after it, the
+// pitched block splits about a third each: oriels, shops, plain.
+export const BLOCK_ORIEL_SHARE = 0.33;
 
 /** The model a building of `id` draws with in place of `assetId`. */
 export const blockOrielId = (assetId: string, id: number): string =>

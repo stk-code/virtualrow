@@ -6,6 +6,7 @@ import { crossGableId } from '../houseCrossgables';
 import { houseBalconyId } from '../houseBalconies';
 import { houseDormerId } from '../houseDormers';
 import { houseShopId } from '../houseShops';
+import { blockOrielId } from '../blockOriels';
 
 const chain = (base: string, id: number): string => houseShopId(houseDormerId(houseBalconyId(crossGableId(orielVariantId(base, id), id), id), id), id);
 
@@ -20,5 +21,15 @@ describe('variant-balance', () => {
     const even = 1 / counts.size;
     for (const c of counts.values()) expect(Math.abs(c / n - even)).toBeLessThan(0.1);
     expect(Math.max(...counts.values()) / n).toBeLessThan(0.3);
+  });
+
+  it.each(['d-osm-residential-large-hip', 'd-osm-residential-large-mansard'])('splits %s about a third each over oriels, shops and plain', (base) => {
+    const counts = new Map<string, number>();
+    for (let id = 0; id < 6000; id += 1) {
+      const v = houseShopId(blockOrielId(base, id), id);
+      counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    expect(counts.size).toBe(3);
+    for (const c of counts.values()) expect(Math.abs(c / 6000 - 1 / 3)).toBeLessThan(0.06);
   });
 });
