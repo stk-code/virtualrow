@@ -1169,6 +1169,16 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### house-shutters on the rows (2026-12-28)
+
+Once the single homes varied, Boston 61's commonest models were the New England home's rows
+(`residential-small-x2` 34, `-x3-d2` 33), which took porches but never shutters. `hasShutterVariant`
+now takes them too (x2, x3, x1-d2, x2-d2, x3-d2, under gable, hip, steep and gambrel; not the
+`house-small` rows), and the terrace recipe's `shutters` hangs boards beside each front window of
+the front row: twenty models in `buildings/terraces/`. Boston against the commit before: GPU
+−0.3 %, triangles +0.1 %; 78 shuttered rows in the chase view, 104 models over 1053 buildings, the
+commonest now 2.9 % (`residential-medium-mansard-low`), the two rows out of the top five.
+
 #### courtyard-galleries (2026-12-28, graduated)
 
 The Prague counterpart of the fire escape: the courtyard side of Prague's and Vienna's town houses
