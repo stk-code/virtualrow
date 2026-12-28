@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'timber-trim': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A clapboard wall\'s cornice and string courses are painted boards, white or cream, not stone',
   },
   'porch-shutters': {

@@ -1183,6 +1183,14 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### timber-trim (2026-12-28, graduated)
+
+`storey-bands` and `eave-cornices` are meant for masonry, but drew in the building's stone on every
+marked wall: New England's clapboard homes wore a salmon stone stripe under the eave. A wall in the
+`timber` material (atlas code 11) now paints them as boards, white or, three in ten, cream. Boston on
+today's defaults: GPU −0.2 %. Pacing, two rounds: medium p99 16.85 ms, high 16.9 ms. **Ready** from
+`medium`, with the bands.
+
 #### porch-shutters (2026-12-28, graduated)
 
 With the bow fronts in, the small home with a porch shared Boston's top spot (29 of 1,053), its
