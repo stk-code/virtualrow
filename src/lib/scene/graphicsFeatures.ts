@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'narrow-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A narrow town plot takes a narrow three-storey town house, its gable or its eaves to the street, instead of the wide block squeezed to its width with slot windows',
   },
   'low-bow-fronts': {

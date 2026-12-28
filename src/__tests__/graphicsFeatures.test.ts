@@ -247,7 +247,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // shop-fronts from low (2026-12-28).
     // block-shops from low (2026-12-28).
     // sash-rails from medium (2026-12-28).
-    expect(ready.length).toBe(167);
+    // narrow-fronts from low (2026-12-28).
+    expect(ready.length).toBe(168);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

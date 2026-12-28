@@ -1183,6 +1183,20 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### narrow-fronts (2026-12-28, graduated)
+
+A six- or seven-metre town plot took the 14 m three-storey block squeezed to its width: near the
+water on the Stonehaven and Clyde fixtures every such block stood at 0.46 of its width against its
+height, its 0.9 m windows drawn as slots (a grey house on Hamburg's banks showed five of them a
+floor). The kit now has the plot's own building, a 7 x 10 m town house of three storeys, two
+windows a floor and three down each side, with its gable (`d-osm-residential-narrow`, attic window,
+eaves over the sides only) or its eaves and a dormer (`-narrow-eaves`) to the street. A footprint
+takes it where its worse axis fits clearly better than the block's (`scenery/narrowFronts.ts`),
+never turned: where a street runs is unknown, and turned it showed the water a party wall. Near
+the course (150 m), buildings stretched past 1.43 on an axis: Stonehaven 6 -> 3, Clyde 2 -> 0,
+Boston 42 -> 39. GPU +0.3 % (Hamburg), +0.1 % (Prague). Pacing, two rounds: low p99 16.85 ms, high
+16.8 ms, the longest stall 21 ms. **Ready** from `low`.
+
 #### sash-rails (2026-12-28, graduated)
 
 `window-detail` gives each building one of four window styles, and a quarter kept a plain sheet of
