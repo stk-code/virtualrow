@@ -1169,6 +1169,15 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### block-oriels on the flat block (2026-12-28)
+
+Boston 61's commonest building was the flat-roofed seven-storey block (`residential-large-setback`
+3.3 %), which had setbacks, balconies and ribbons but never the bow front of Back Bay and the South
+End. `d-osm-residential-large` joins `BLOCK_ORIEL_BASES`: `-oriel` puts the pitched blocks' two
+bays up its street front, with an authored LOD1 (walls, cornice, the bays' prisms, 48 triangles).
+Boston against the commit before: GPU −0.5 %, triangles −0.7 %; 28 bowed blocks in the chase view,
+the setback block out of the top three, the commonest model now 3.2 % (`residential-small-x2`).
+
 #### corner-turrets (2026-12-28, graduated)
 
 The pitched seven-storey block (Prague's and Vienna's perimeter block, among Prague 14's commonest
