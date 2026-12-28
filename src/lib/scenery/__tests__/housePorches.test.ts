@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { HOUSE_PORCH_BASES, housePorchId } from '../housePorches';
+import { HOUSE_PORCH_BASES, hasPorchVariant, housePorchId } from '../housePorches';
+import { terraceOf } from '../osmTerraces';
 import { isGardenHome } from '../gardenBoundaries';
 
 describe('house-porches', () => {
@@ -11,13 +12,21 @@ describe('house-porches', () => {
     expect(porched / 2000).toBeLessThan(0.46);
   });
 
-  it('covers the gable, hip, gambrel and steep homes, not the low, veranda or row ones', () => {
+  it('covers the gable, hip, gambrel and steep homes, not the low, veranda or block ones', () => {
     expect(HOUSE_PORCH_BASES.size).toBe(8);
     fc.assert(
-      fc.property(fc.nat(), fc.constantFrom('d-osm-residential-small-low', 'd-osm-house-small-veranda', 'd-osm-residential-small-x2', 'd-osm-residential-medium'), (id, other) => {
+      fc.property(fc.nat(), fc.constantFrom('d-osm-residential-small-low', 'd-osm-house-small-veranda', 'd-osm-residential-small-x2-low', 'd-osm-residential-medium'), (id, other) => {
         expect(housePorchId(other, id)).toBe(other);
       }),
     );
+  });
+
+  it('gives the small homes\' gabled, hip, steep and gambrel rows porches too, never the low ones', () => {
+    expect(hasPorchVariant('d-osm-residential-small-x2')).toBe(true);
+    expect(hasPorchVariant('d-osm-house-small-x3-d2-gambrel')).toBe(true);
+    expect(hasPorchVariant('d-osm-residential-small-x2-low')).toBe(false);
+    expect(hasPorchVariant('d-osm-apartments-small-x2')).toBe(false);
+    expect(terraceOf('d-osm-residential-small-x3-d2-hip-porch')).toEqual({ kit: 'd-osm-residential-small', count: 3, rows: 2 });
   });
 
   it('keeps a porched home a garden home', () => {

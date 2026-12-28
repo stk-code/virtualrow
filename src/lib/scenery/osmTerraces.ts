@@ -49,8 +49,8 @@ export const TERRACE_KIT_IDS: ReadonlySet<string> = new Set([
   'd-osm-apartments-medium',
 ]);
 
-// `regional-roofs` adds a roof form to a gabled row: `-x2-d2-hip`.
-const TERRACE_ID = /^(d-osm-[a-z]+-[a-z]+)-x([123])(-d2)?(?:-(?:hip|low|steep|gambrel))?$/;
+// `regional-roofs` adds a roof form to a gabled row: `-x2-d2-hip`; `house-porches` a `-porch`.
+const TERRACE_ID = /^(d-osm-[a-z]+-[a-z]+)-x([123])(-d2)?(?:-(?:hip|low|steep|gambrel))?(?:-porch)?$/;
 
 /** A terrace's kit building, how many stand in a row, and how many rows deep. */
 export interface Terrace {
