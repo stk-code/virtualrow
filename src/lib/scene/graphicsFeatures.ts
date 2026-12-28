@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'industrial-variants': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Half the small industrial sheds become sawtooth-roofed workshops and half the medium halls brick riverside warehouses with stacked loading doors',
   },
   'house-shutters': {

@@ -1169,6 +1169,17 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### industrial-variants (2026-12-28, graduated)
+
+Every works was the same steel-clad shed in three sizes; the small one stood a dozen times on
+Prague 14 and on Boston 61. Half the small sheds now draw `-sawtooth` (a workshop under three
+north-light teeth, their glazed faces to the front) and half the medium halls `-warehouse` (a
+riverside warehouse in brick: loading doors stacked up the gable under a hoist beam, an oculus,
+punched windows in two rows, a slate roof), `scenery/industrialVariants.ts`, `tier_d_osm.py`. The
+facade shader's cladding still dresses their walls, so the warehouse reads as a clad store with
+punched windows. Prague 14: GPU p50 2.329 → 2.323 ms, triangles ±0. Pacing, flag built in, low
+and high: p50 16.7 ms, p99 16.8–16.9 ms, longest stall 21 ms. **Ready** from `low`.
+
 #### Commercial balance (2026-12-28)
 
 At half masonry (and `commercial-lofts` taking half the rest) the four-storey masonry block was the

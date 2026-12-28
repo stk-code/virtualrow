@@ -229,7 +229,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // house-porches from low (standing go-ahead, 2026-12-28).
     // house-shops from low (standing go-ahead, 2026-12-28).
     // house-shutters from low (standing go-ahead, 2026-12-28).
-    expect(ready.length).toBe(149);
+    // industrial-variants from low (standing go-ahead, 2026-12-28).
+    expect(ready.length).toBe(150);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
