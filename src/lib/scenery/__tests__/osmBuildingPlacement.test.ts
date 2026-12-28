@@ -55,6 +55,24 @@ describe('placeOsmBuildings', () => {
     expect(shopIds({})).toEqual(new Set(['d-osm-commercial-small']));
   });
 
+  it('turns some glass-band commercial blocks into brick lofts with `commercial-lofts`', () => {
+    const offices: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 50, z: -60, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 3000 + i }));
+    const officeIds = (options: OsmBuildingOptions): Set<string> =>
+      new Set(
+        placeOsmBuildings({
+          buildings: offices,
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+          climate: 'oceanic',
+          options,
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.map((g) => g.id).filter((id) => id.startsWith('d-osm-commercial-medium')),
+      );
+    expect(officeIds({ commercialLofts: true })).toEqual(new Set(['d-osm-commercial-medium', 'd-osm-commercial-medium-loft']));
+    expect(officeIds({})).toEqual(new Set(['d-osm-commercial-medium']));
+  });
+
   it('gives some plain gabled houses dormers with `house-dormers`, never a balconied one', () => {
     expect(ids({ regionalRoofs: true, houseDormers: true })).toEqual(new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-dormers']));
     const all = ids({ regionalRoofs: true, houseBalconies: true, houseDormers: true });

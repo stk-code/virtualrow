@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'commercial-lofts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the four-storey glass-band commercial blocks become brick lofts: piers between five bays, wide three-light windows, a shopfront band and a stepped cornice',
+  },
   'shop-variants': {
     minTier: 'low',
     phase: 3,

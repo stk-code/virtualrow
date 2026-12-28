@@ -1371,3 +1371,37 @@ def d_osm_commercial_small_awning():
     p.append((box(80, 900, 700, (5700, 4500, 4200)), OSM_COM_FASCIA))        # blade sign
     return "d-osm", "12200 x 9100 x 6100mm (OSM commercial small, awning)", p
 # (`d_osm_commercial_small` is already the facade build's, windows and all.)
+
+
+# `commercial-lofts` — the four-storey commercial block as a brick loft.
+def d_osm_commercial_medium_loft():  # 20 x 14 x 14
+    """The four-storey commercial block as an old warehouse loft: brick piers
+    proud of the wall between five bays, a wide three-light window per bay
+    and floor, a shopfront band on the ground floor under a fascia, and a
+    stepped cornice; the wall's colour comes from the region."""
+    w, d, wall = 20000, 14000, 13500
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    bays = (-8000, -4000, 0, 4000, 8000)
+    for ys in (1, -1):
+        for xo in (-10000, -6000, -2000, 2000, 6000, 10000):
+            p.append((box(700, 320, wall - 400, (max(-9650, min(9650, xo)), ys * (d / 2 + 160), (wall - 400) / 2)), OSM_RES_WALL))  # piers
+        for xo in bays:
+            p.append((pane(xo, ys, 1600, 3000, 2600), OSM_COM_GLAZE))                    # shopfront
+            for z in (4900, 7900, 10900):
+                p.append((pane(xo, ys, z, 2800, 2100), OSM_COM_GLAZE))                   # three-light window
+                for mx in (-470, 470):
+                    p.append((box(90, 60, 2100, (xo + mx, ys * (d / 2 + 50), z)), FRAME_STL))  # mullions
+                p.append((box(3100, 220, 140, (xo, ys * (d / 2 + 110), z - 1120)), OSM_RES_TRIM))  # sill
+        p.append((box(w, 260, 600, (0, ys * (d / 2 + 130), 3300)), OSM_COM_FASCIA))     # shop fascia
+    p.append((box(w + 500, d + 500, 350, (0, 0, wall - 100)), OSM_RES_TRIM))           # cornice
+    p.append((box(w + 900, d + 900, 300, (0, 0, wall + 225)), OSM_RES_TRIM))           # its upper step
+    p.append((box(w, d, 700, (0, 0, wall + 700)), OSM_RES_WALL))                       # parapet
+    p.append((box(w + 200, d + 200, 120, (0, 0, wall + 1110)), OSM_RES_TRIM))          # coping
+    return "d-osm", "20900 x 14900 x 14700mm (OSM commercial medium, brick loft)", p
+
+d_osm_commercial_medium_loft = _with_facades(d_osm_commercial_medium_loft,
+    facade_windows(20000, 14000, (4900, 7900, 10900), 1300, 1900, 2400, faces="s"))

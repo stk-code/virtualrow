@@ -370,6 +370,7 @@
     blockRibbons: graphicsFlags()['block-ribbons'],
     houseBalconies: graphicsFlags()['house-balconies'],
     shopVariants: graphicsFlags()['shop-variants'],
+    commercialLofts: graphicsFlags()['commercial-lofts'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],

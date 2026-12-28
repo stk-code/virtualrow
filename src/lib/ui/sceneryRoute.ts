@@ -523,6 +523,8 @@ export interface EngineRouteOptions {
   houseBalconies?: boolean;
   /** `shop-variants` — the small shop with a cornice front or an awning (`scenery/shopVariants.ts`). */
   shopVariants?: boolean;
+  /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts (`scenery/commercialLofts.ts`). */
+  commercialLofts?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */
