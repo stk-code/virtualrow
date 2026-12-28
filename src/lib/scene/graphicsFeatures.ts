@@ -897,7 +897,7 @@ const FEATURE_INFO = {
   'fire-escapes': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some flat seven-storey blocks in New England carry a cast-iron fire escape up their back wall, landings and stairs from the second floor',
   },
   'rusticated-bases': {

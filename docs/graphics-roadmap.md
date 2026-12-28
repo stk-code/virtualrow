@@ -1169,6 +1169,18 @@ applied as a factor. Cost: +0.00-0.02 ms (reports/gfx/rp1t, rp1-prague-high). Bo
 run in the vertex shader (below), so a terrace instance takes one roof and one brick: a long wall
 crosses several houses within one triangle, and its houses part only per pixel.
 
+#### fire-escapes (2026-12-28, graduated)
+
+What the rower sees of a town is mostly backs and sides, and Boston 61's flat seven-storey brick
+blocks showed the river a back wall of windows and nothing else. In `na-east` 60 % of the flat block
+and its balcony, ribbon and oriel variants (not the setback) get the kit piece `d-osm-fire-escape`
+(`scenery/fireEscapes.ts`, placed in `buildingKit.ts` like the roof clutter): against the back
+wall (the model's local +z) at a spot along it the hash picks, stretched with the block so its six
+landings meet the floors; railings, flights turning back and forth, a drop ladder, in the palette's
+darkest grey. One piece serves every variant, so the model count does not grow; a row copy takes one
+only where its back is the row's. 18 in Boston's chase view; GPU ±0, triangles +0.6 %. Pacing, flag
+built in, low and high: p50 16.7 ms, p99 16.9 ms, longest stall 20–21 ms. **Ready** from `low`.
+
 #### rusticated-bases (2026-12-28, graduated)
 
 With the blocks balanced, the plain three-storey mansard house led Prague 14 (31 of 884), its street
