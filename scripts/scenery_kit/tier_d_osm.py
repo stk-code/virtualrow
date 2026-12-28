@@ -1226,7 +1226,9 @@ def _block_oriels(w, d, wall):
     a three-sided bow 2.4 m wide at the wall, 1.4 m across the front and 0.8 m
     deep, from over the ground floor to 0.6 m under the eave, glazed on all
     three faces at each upper floor (the Erker of Prague's and Vienna's
-    period blocks)."""
+    period blocks). The bow is dressed stone under a dark sheet-metal cap:
+    in the wall's own colour, seen from the street, it read as one more
+    window bay."""
     p = []
     base, front, depth = 2400, 1400, 800
     z0, top = 3300, wall - 600
@@ -1234,9 +1236,9 @@ def _block_oriels(w, d, wall):
     out = 20
     for cx in (-4600, 4600):
         prof = [(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)]
-        p.append((cq.Workplane("XY").polyline(prof).close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_WALL))
+        p.append((cq.Workplane("XY").polyline(prof).close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_TRIM))
         cap = [(cx - base / 2 - 100, y0), (cx + base / 2 + 100, y0), (cx + front / 2 + 150, y0 + depth + 150), (cx - front / 2 - 150, y0 + depth + 150)]
-        p.append((cq.Workplane("XY").polyline(cap).close().extrude(250).val().translate((0, 0, top - 50)), OSM_RES_TRIM))   # the bow's cap
+        p.append((cq.Workplane("XY").polyline(cap).close().extrude(250).val().translate((0, 0, top - 50)), OSM_RES_ROOF))   # the bow's cap
         p.append((cq.Workplane("XY").polyline(cap).close().extrude(250).val().translate((0, 0, z0 - 250)), OSM_RES_TRIM))  # its corbel
         for i in range(1, 7):
             z = 1800 + i * 3200
@@ -1281,7 +1283,7 @@ def _block_oriels_lod1(d, wall):
     z0, top = 3300, wall - 600
     y0 = d / 2
     return [(cq.Workplane("XY").polyline([(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)])
-             .close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_WALL) for cx in (-4600, 4600)]
+             .close().extrude(top - z0).val().translate((0, 0, z0)), OSM_RES_TRIM) for cx in (-4600, 4600)]
 
 def d_osm_residential_large_hip_oriel_lod1():
     return "d-osm","18800 x 15950 x 28600mm (OSM residential large, hipped roof, oriels, LOD1)",_residential_large_lod1("hip") + _block_oriels_lod1(14000, 24000)

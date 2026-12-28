@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11679236,
+  "totalBytes": 11677988,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2070,28 +2070,28 @@
     },
     "d-osm-residential-large-hip-oriel": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.glb",
-      "bytes": 32392,
-      "triangles": 1720,
+      "bytes": 31984,
+      "triangles": 1710,
       "compressed": true,
       "footprint": {
         "minX": -9.4005,
         "maxX": 9.4005,
         "minZ": -7.95,
-        "maxZ": 7.4,
+        "maxZ": 7.3993,
         "extentX": 18.8009,
-        "extentZ": 15.35,
+        "extentZ": 15.3493,
         "radius": 9.4005,
         "centreX": 0,
-        "centreZ": -0.275
+        "centreZ": -0.2753
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod1.glb",
-        "bytes": 6592,
+        "bytes": 8008,
         "triangles": 88
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod0_hq.glb",
-        "bytes": 144736,
+        "bytes": 144332,
         "triangles": 11848
       },
       "far": {
@@ -2198,28 +2198,28 @@
     },
     "d-osm-residential-large-mansard-oriel": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.glb",
-      "bytes": 36728,
-      "triangles": 2092,
+      "bytes": 36288,
+      "triangles": 2082,
       "compressed": true,
       "footprint": {
         "minX": -9.0995,
         "maxX": 9.0995,
-        "minZ": -7.9499,
-        "maxZ": 7.1998,
+        "minZ": -7.9501,
+        "maxZ": 7.2001,
         "extentX": 18.199,
-        "extentZ": 15.1497,
+        "extentZ": 15.1502,
         "radius": 9.0995,
         "centreX": 0,
-        "centreZ": -0.3751
+        "centreZ": -0.375
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod1.glb",
-        "bytes": 8084,
+        "bytes": 8568,
         "triangles": 124
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod0_hq.glb",
-        "bytes": 160444,
+        "bytes": 160060,
         "triangles": 13388
       },
       "far": {
@@ -2326,28 +2326,28 @@
     },
     "d-osm-residential-large-oriel": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.glb",
-      "bytes": 26480,
+      "bytes": 26080,
       "triangles": 1452,
       "compressed": true,
       "footprint": {
         "minX": -9.2005,
         "maxX": 9.2005,
-        "minZ": -7.9494,
+        "minZ": -7.9502,
         "maxZ": 7.1994,
         "extentX": 18.401,
-        "extentZ": 15.1487,
+        "extentZ": 15.1496,
         "radius": 9.2005,
         "centreX": 0,
-        "centreZ": -0.375
+        "centreZ": -0.3754
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.lod1.glb",
-        "bytes": 4604,
+        "bytes": 4572,
         "triangles": 48
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.lod0_hq.glb",
-        "bytes": 135208,
+        "bytes": 134820,
         "triangles": 10572
       },
       "far": {
