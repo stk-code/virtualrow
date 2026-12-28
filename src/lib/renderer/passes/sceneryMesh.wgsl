@@ -545,7 +545,10 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
         let mD = in.uv.y * length(instances[in.instance].model[1].xyz);
         let mFp = max(length(dWx), length(dWy));
-        let mStone = surroundStone(bSeed) / regionalWallMul(paint.z);
+        // `timber-trim` — on clapboard the cornice and bands are painted
+        // boards, white or (three in ten) cream, not the masonry's stone.
+        let mPaint = select(TIMBER_PAINT, TIMBER_CREAM, fract(bSeed * 7.31) < 0.3);
+        let mStone = select(surroundStone(bSeed), mPaint, TIMBER_TRIM && code % 32u == TIMBER_CODE) / regionalWallMul(paint.z);
         if (EAVE_CORNICES) {
           let ec = eaveCornice(mD, mFp, bSeed);
           albedo = mix(albedo, mStone * 0.95, ec.x * 0.9) * ((1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y));

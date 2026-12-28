@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'timber-trim': {
+    minTier: 'medium',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A clapboard wall\'s cornice and string courses are painted boards, white or cream, not stone',
+  },
   'porch-shutters': {
     minTier: 'low',
     phase: 3,
