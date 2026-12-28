@@ -12,8 +12,8 @@ import type { TreeClimate } from './treeClimate';
 import { hashBuildingId } from './buildingPalette';
 import { packKitMaterial } from './buildingMaterials';
 
-/** The kit models with a `-timber` sibling. */
-export const HALF_TIMBER_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium-gable']);
+/** The kit models with a `-timber` sibling: the three-storey block and `storey-fit`'s two-storey one. */
+export const HALF_TIMBER_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-low']);
 
 /** The climates that frame in oak: Germany, Czechia, the Alps; England, northern France. */
 export const HALF_TIMBER_CLIMATES: ReadonlySet<TreeClimate> = new Set<TreeClimate>(['continental', 'oceanic']);

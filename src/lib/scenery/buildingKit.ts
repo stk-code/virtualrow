@@ -426,7 +426,9 @@ export const buildingSpecToKitInstances = (
   const lowVariant = (low: string, vid: number): string => {
     const balconied = options.houseBalconies === true ? houseBalconyId(low, vid) : low;
     const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
-    return options.houseShops === true ? houseShopId(dormered, vid) : dormered;
+    const shop = options.houseShops === true ? houseShopId(dormered, vid) : dormered;
+    // `half-timber` — the two-storey gabled house framed too (the caller gates it by climate).
+    return options.halfTimber === true ? halfTimberId(shop, vid) : shop;
   };
   const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
   const fitY =

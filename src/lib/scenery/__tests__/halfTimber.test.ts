@@ -12,6 +12,10 @@ describe('half-timber', () => {
     }
   });
 
+  it('frames the two-storey gabled block too', () => {
+    expect([...HALF_TIMBER_BASES].sort()).toEqual(['d-osm-residential-medium-gable', 'd-osm-residential-medium-gable-low']);
+  });
+
   it('only in central and north-west Europe', () => {
     expect([...HALF_TIMBER_CLIMATES].sort()).toEqual(['continental', 'oceanic']);
   });

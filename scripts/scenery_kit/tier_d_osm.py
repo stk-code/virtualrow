@@ -1670,6 +1670,7 @@ def _beam_y(x0, z0, x1, z1, y, width=180, proud=60):
     return b.translate(((x0 + x1) / 2, y, (z0 + z1) / 2))
 
 def _half_timber(w=14000, d=10000, wall=10000, base=3800, storeys=((3800, 7000, 4700), (7000, 10000, 7900)), win_w=900):
+    # The rails at the sill, each storey line and the eave.
     """Oak frame over the upper storeys, front and back: rails at the sill,
     storey and eave and under each row of windows, posts through both
     storeys at the corners, the middle and between the window pairs, and
@@ -1678,7 +1679,7 @@ def _half_timber(w=14000, d=10000, wall=10000, base=3800, storeys=((3800, 7000, 
     out = []
     for ys in (1, -1):
         y = ys * (d / 2 + 30)
-        for z in (base, 7000, wall - 90):
+        for z in [base] + [z1 for _, z1, _ in storeys[:-1]] + [wall - 90]:
             out.append((box(w + 60, 60, 180, (0, y, z)), OAK))                            # sill, storey and eave rails
         for _, _, sill in storeys:
             out.append((box(w, 60, 160, (0, y, sill - 120)), OAK))                         # rail under the windows
@@ -1690,7 +1691,7 @@ def _half_timber(w=14000, d=10000, wall=10000, base=3800, storeys=((3800, 7000, 
                 out.append((_beam_y(sx * (5000 - win_w / 2 - 150), z0 + 100, sx * 3350, z1 - 100, y), OAK))
     for sx in (-1, 1):
         x = sx * (w / 2 + 30)
-        for z in (base, 7000, wall - 90):
+        for z in [base] + [z1 for _, z1, _ in storeys[:-1]] + [wall - 90]:
             out.append((box(60, d + 60, 180, (x, 0, z)), OAK))
     return out
 
@@ -1701,4 +1702,11 @@ def d_osm_residential_medium_gable_timber():
     p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]                    # cream infill, the gables too
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))                     # the ground floor in the region's wall
     return "d-osm", "14600 x 10600 x 14900mm (OSM residential medium, gable roof, half-timbered)", p + _half_timber()
+
+def d_osm_residential_medium_gable_low_timber():
+    """The two-storey gabled block with its upper storey framed in oak."""
+    _, _, p = d_osm_residential_medium_gable_low()
+    p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
+    p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
+    return "d-osm", "14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
 
