@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MASONRY_COMMERCIAL_BASES, MASONRY_COMMERCIAL_SHARE, masonryCommercialId } from '../masonryCommercial';
+import { MASONRY_COMMERCIAL_BASES, MASONRY_COMMERCIAL_SHARE, MASONRY_MEDIUM_SHARE, masonryCommercialId } from '../masonryCommercial';
 
 describe('masonryCommercialId', () => {
   it('builds about its share of the commercial blocks in masonry, stably per building', () => {
     for (const base of MASONRY_COMMERCIAL_BASES) {
       const ids = Array.from({ length: 4000 }, (_, id) => masonryCommercialId(base, id));
-      expect(ids.filter((v) => v === `${base}-masonry`).length / 4000).toBeCloseTo(MASONRY_COMMERCIAL_SHARE, 1);
+      expect(ids.filter((v) => v === `${base}-masonry`).length / 4000).toBeCloseTo(base === 'd-osm-commercial-medium' ? MASONRY_MEDIUM_SHARE : MASONRY_COMMERCIAL_SHARE, 1);
       expect(ids.every((v) => v === base || v === `${base}-masonry`)).toBe(true);
     }
   });

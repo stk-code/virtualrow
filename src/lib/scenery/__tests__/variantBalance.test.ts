@@ -7,6 +7,8 @@ import { houseBalconyId } from '../houseBalconies';
 import { houseDormerId } from '../houseDormers';
 import { houseShopId } from '../houseShops';
 import { blockOrielId } from '../blockOriels';
+import { masonryCommercialId } from '../masonryCommercial';
+import { commercialLoftId } from '../commercialLofts';
 
 const chain = (base: string, id: number): string => houseShopId(houseDormerId(houseBalconyId(crossGableId(orielVariantId(base, id), id), id), id), id);
 
@@ -27,6 +29,16 @@ describe('variant-balance', () => {
     const counts = new Map<string, number>();
     for (let id = 0; id < 6000; id += 1) {
       const v = houseShopId(blockOrielId(base, id), id);
+      counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    expect(counts.size).toBe(3);
+    for (const c of counts.values()) expect(Math.abs(c / 6000 - 1 / 3)).toBeLessThan(0.06);
+  });
+
+  it('splits the four-storey commercial block about a third each over masonry, lofts and plain', () => {
+    const counts = new Map<string, number>();
+    for (let id = 0; id < 6000; id += 1) {
+      const v = commercialLoftId(masonryCommercialId('d-osm-commercial-medium', id), id);
       counts.set(v, (counts.get(v) ?? 0) + 1);
     }
     expect(counts.size).toBe(3);

@@ -17,6 +17,15 @@ export const MASONRY_COMMERCIAL_BASES: ReadonlySet<string> = new Set(['d-osm-com
 /** The share of those that take it. */
 export const MASONRY_COMMERCIAL_SHARE = 0.5;
 
+/**
+ * The four-storey block's own share: `commercial-lofts` takes half of
+ * what it leaves, so a third here splits it evenly over masonry, lofts and
+ * plain (it was the commonest model on Boston at a half).
+ */
+export const MASONRY_MEDIUM_SHARE = 1 / 3;
+
+const shareOf = (assetId: string): number => (assetId === 'd-osm-commercial-medium' ? MASONRY_MEDIUM_SHARE : MASONRY_COMMERCIAL_SHARE);
+
 /** The model a building of `id` draws with in place of `assetId`. */
 export const masonryCommercialId = (assetId: string, id: number): string =>
-  MASONRY_COMMERCIAL_BASES.has(assetId) && (hashBuildingId(id ^ 0x71d3c2e9) % 1000) / 1000 < MASONRY_COMMERCIAL_SHARE ? `${assetId}-masonry` : assetId;
+  MASONRY_COMMERCIAL_BASES.has(assetId) && (hashBuildingId(id ^ 0x71d3c2e9) % 1000) / 1000 < shareOf(assetId) ? `${assetId}-masonry` : assetId;
