@@ -529,6 +529,8 @@ export interface EngineRouteOptions {
   housePorches?: boolean;
   /** `house-shops` — some plain three-storey blocks with a shop on the ground floor (`scenery/houseShops.ts`). */
   houseShops?: boolean;
+  /** `house-shutters` — shutters beside some small homes' front windows (`scenery/houseShutters.ts`). */
+  houseShutters?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front (`scenery/blockOriels.ts`). */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers (`scenery/houseDormers.ts`). */

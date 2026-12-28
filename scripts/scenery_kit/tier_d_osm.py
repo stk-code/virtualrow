@@ -1559,3 +1559,43 @@ def d_osm_residential_medium_gable_low_shop():
 def d_osm_residential_medium_mansard_low_shop():
     _, _, p = d_osm_residential_medium_mansard_low()
     return "d-osm", "14200 x 10450 x 11100mm (OSM residential medium, mansard roof, two storeys, shop)", p + _house_shop()
+
+
+# `house-shutters` — a pair of shutters beside each front window of the small homes.
+def _shutters(d, win_x):
+    """Two boards beside each of the two front windows (front at +y, the wall
+    `d` deep, the windows at +-`win_x`, 900 wide, centred 2 m up)."""
+    return [(box(420, 50, 1250, (sx * win_x + side * 690, d / 2 + 45, 2000)), OSM_HOUSE_DOOR)
+            for sx in (-1, 1) for side in (-1, 1)]
+
+def d_osm_residential_small_shutters():
+    _, _, p = d_osm_residential_small()
+    return "d-osm", "8000 x 7000 x 6000mm (OSM residential small, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_hip_shutters():
+    _, _, p = d_osm_residential_small_hip()
+    return "d-osm", "8300 x 7300 x 6900mm (OSM residential small, hip roof, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_gambrel_shutters():
+    _, _, p = d_osm_residential_small_gambrel()
+    return "d-osm", "8000 x 7150 x 6900mm (OSM residential small, gambrel roof, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_residential_small_steep_shutters():
+    _, _, p = d_osm_residential_small_steep()
+    return "d-osm", "8000 x 7150 x 8400mm (OSM residential small, steep roof, shutters)", p + _shutters(7000, 2600)
+
+def d_osm_house_small_shutters():
+    _, _, p = d_osm_house_small()
+    return "d-osm", "7000 x 6000 x 5000mm (OSM house small, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_hip_shutters():
+    _, _, p = d_osm_house_small_hip()
+    return "d-osm", "7300 x 6300 x 5900mm (OSM house small, hip roof, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_gambrel_shutters():
+    _, _, p = d_osm_house_small_gambrel()
+    return "d-osm", "7000 x 6150 x 5900mm (OSM house small, gambrel roof, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_steep_shutters():
+    _, _, p = d_osm_house_small_steep()
+    return "d-osm", "7000 x 6150 x 7100mm (OSM house small, steep roof, shutters)", p + _shutters(6000, 2200)

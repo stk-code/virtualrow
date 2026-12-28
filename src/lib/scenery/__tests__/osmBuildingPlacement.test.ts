@@ -75,6 +75,9 @@ describe('placeOsmBuildings', () => {
       }).groups.map((g) => g.id);
     expect(homeIds({ housePorches: true }).some((id) => id.endsWith('-porch'))).toBe(true);
     expect(homeIds({}).some((id) => id.endsWith('-porch'))).toBe(false);
+    const both = homeIds({ housePorches: true, houseShutters: true });
+    expect(both.some((id) => id.endsWith('-shutters'))).toBe(true);
+    expect(both.some((id) => id.endsWith('-porch-shutters'))).toBe(false);
   });
 
   it('turns some glass-band commercial blocks into brick lofts with `commercial-lofts`', () => {

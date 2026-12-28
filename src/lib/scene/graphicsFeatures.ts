@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'house-shutters': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'About a quarter of the small homes (those without a porch) hang a pair of shutters beside each front window, in the door\'s paint',
+  },
   'house-shops': {
     minTier: 'low',
     phase: 3,

@@ -51,6 +51,7 @@ import { shopVariantId } from './shopVariants';
 import { commercialLoftId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { houseShopId } from './houseShops';
+import { houseShutterId } from './houseShutters';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -234,6 +235,8 @@ export interface BuildingKitOptions {
   housePorches?: boolean;
   /** `house-shops` — some plain three-storey blocks with a shop on the ground floor. */
   houseShops?: boolean;
+  /** `house-shutters` — shutters beside some small homes' front windows. */
+  houseShutters?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -282,6 +285,7 @@ export const buildingSpecToKitInstance = (
     commercialLofts: options.commercialLofts === true,
     housePorches: options.housePorches === true,
     houseShops: options.houseShops === true,
+    houseShutters: options.houseShutters === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -346,7 +350,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `shop-variants` — the small shop's cornice front or awning.
   const shop = options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
   // `house-porches` — some small homes take an entrance portico.
-  return options.housePorches === true ? housePorchId(shop, id) : shop;
+  const porch = options.housePorches === true ? housePorchId(shop, id) : shop;
+  // `house-shutters` — some of those still plain hang shutters.
+  return options.houseShutters === true ? houseShutterId(porch, id) : porch;
 };
 
 export const buildingSpecToKitInstances = (

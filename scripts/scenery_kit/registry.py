@@ -623,6 +623,28 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `house-shutters` — shutters beside the small homes' front windows.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_shutters,
+    d_osm_residential_small_hip_shutters,
+    d_osm_residential_small_gambrel_shutters,
+    d_osm_residential_small_steep_shutters,
+    d_osm_house_small_shutters,
+    d_osm_house_small_hip_shutters,
+    d_osm_house_small_gambrel_shutters,
+    d_osm_house_small_steep_shutters,
+)
+MODELS.update({
+    "d-osm-residential-small-shutters": d_osm_residential_small_shutters,
+    "d-osm-residential-small-hip-shutters": d_osm_residential_small_hip_shutters,
+    "d-osm-residential-small-gambrel-shutters": d_osm_residential_small_gambrel_shutters,
+    "d-osm-residential-small-steep-shutters": d_osm_residential_small_steep_shutters,
+    "d-osm-house-small-shutters": d_osm_house_small_shutters,
+    "d-osm-house-small-hip-shutters": d_osm_house_small_hip_shutters,
+    "d-osm-house-small-gambrel-shutters": d_osm_house_small_gambrel_shutters,
+    "d-osm-house-small-steep-shutters": d_osm_house_small_steep_shutters,
+})
+
 # `house-shops` on `storey-fit`'s two-storey houses.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_low_shop,

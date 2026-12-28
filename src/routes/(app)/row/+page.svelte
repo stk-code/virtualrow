@@ -373,6 +373,7 @@
     commercialLofts: graphicsFlags()['commercial-lofts'],
     housePorches: graphicsFlags()['house-porches'],
     houseShops: graphicsFlags()['house-shops'],
+    houseShutters: graphicsFlags()['house-shutters'],
     blockOriels: graphicsFlags()['block-oriels'],
     houseDormers: graphicsFlags()['house-dormers'],
     storeyFit: graphicsFlags()['storey-fit'],
