@@ -1,0 +1,24 @@
+// `variant-balance` — the three-storey block's variants, applied in the
+// kit's order, each end near an equal share, so none outnumbers the rest.
+import { describe, expect, it } from 'vitest';
+import { orielVariantId } from '../orielFronts';
+import { crossGableId } from '../houseCrossgables';
+import { houseBalconyId } from '../houseBalconies';
+import { houseDormerId } from '../houseDormers';
+import { houseShopId } from '../houseShops';
+
+const chain = (base: string, id: number): string => houseShopId(houseDormerId(houseBalconyId(crossGableId(orielVariantId(base, id), id), id), id), id);
+
+describe('variant-balance', () => {
+  it.each(['d-osm-residential-medium-gable', 'd-osm-residential-medium-mansard', 'd-osm-residential-medium'])('keeps every variant of %s within a tenth of an even split', (base) => {
+    const counts = new Map<string, number>();
+    const n = 6000;
+    for (let id = 0; id < n; id += 1) {
+      const v = chain(base, id);
+      counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    const even = 1 / counts.size;
+    for (const c of counts.values()) expect(Math.abs(c / n - even)).toBeLessThan(0.1);
+    expect(Math.max(...counts.values()) / n).toBeLessThan(0.3);
+  });
+});

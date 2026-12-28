@@ -12,7 +12,10 @@ import { hashBuildingId } from './buildingPalette';
 export const ORIEL_BASES: ReadonlySet<string> = new Set(['d-osm-residential-medium-gable', 'd-osm-residential-medium-mansard']);
 
 /** The share of those that take it. */
-export const ORIEL_SHARE = 0.4;
+// `variant-balance` (2026-12-28): the block's variants apply one after the
+// other, each to those still plain, so these rise down the chain (oriel,
+// cross-gable, balconies, dormers, shop) and each ends near a sixth.
+export const ORIEL_SHARE = 0.18;
 
 /** The model a building of `id` draws with in place of `assetId`. */
 export const orielVariantId = (assetId: string, id: number): string =>

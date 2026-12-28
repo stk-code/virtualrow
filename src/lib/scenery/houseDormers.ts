@@ -18,7 +18,10 @@ export const HOUSE_DORMER_BASES: ReadonlySet<string> = new Set([
 ]);
 
 /** The share of those that take it. */
-export const HOUSE_DORMER_SHARE = 0.4;
+// `variant-balance` (2026-12-28): the block's variants apply one after the
+// other, each to those still plain, so these rise down the chain (oriel,
+// cross-gable, balconies, dormers, shop) and each ends near a sixth.
+export const HOUSE_DORMER_SHARE = 0.33;
 
 /** The model a building of `id` draws with in place of `assetId`. */
 export const houseDormerId = (assetId: string, id: number): string =>
