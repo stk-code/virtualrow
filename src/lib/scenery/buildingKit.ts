@@ -49,6 +49,7 @@ import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
 import { shopVariantId } from './shopVariants';
 import { commercialLoftId } from './commercialLofts';
+import { housePorchId } from './housePorches';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -228,6 +229,8 @@ export interface BuildingKitOptions {
   shopVariants?: boolean;
   /** `commercial-lofts` — half the glass-band commercial blocks as brick lofts. */
   commercialLofts?: boolean;
+  /** `house-porches` — some small homes with a gabled entrance portico. */
+  housePorches?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -274,6 +277,7 @@ export const buildingSpecToKitInstance = (
     houseBalconies: options.houseBalconies === true,
     shopVariants: options.shopVariants === true,
     commercialLofts: options.commercialLofts === true,
+    housePorches: options.housePorches === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -334,7 +338,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `block-ribbons` — some of those still plain become ribbon-window slabs.
   const ribbon = options.ribbons === true ? ribbonId(balcony, id) : balcony;
   // `shop-variants` — the small shop's cornice front or awning.
-  return options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
+  const shop = options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
+  // `house-porches` — some small homes take an entrance portico.
+  return options.housePorches === true ? housePorchId(shop, id) : shop;
 };
 
 export const buildingSpecToKitInstances = (

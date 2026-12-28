@@ -1405,3 +1405,51 @@ def d_osm_commercial_medium_loft():  # 20 x 14 x 14
 
 d_osm_commercial_medium_loft = _with_facades(d_osm_commercial_medium_loft,
     facade_windows(20000, 14000, (4900, 7900, 10900), 1300, 1900, 2400, faces="s"))
+
+
+# `house-porches` — a gabled entrance portico on the small homes.
+def _porch(d, roof):
+    """A portico in front of the door (front at +y, the wall `d` deep): a
+    deck and a step, two posts and a beam, and a small gable roof with its
+    pediment to the street."""
+    y0, deep = d / 2, 1600
+    return [
+        (box(2800, deep, 200, (0, y0 + deep / 2, 100)), OSM_RES_TRIM),            # deck
+        (box(1400, 400, 100, (0, y0 + deep + 200, 50)), OSM_RES_TRIM),            # step
+        *[(box(150, 150, 2250, (xo, y0 + deep - 150, 200 + 1125)), OSM_RES_TRIM) for xo in (-1250, 1250)],  # posts
+        (box(2800, 150, 200, (0, y0 + deep - 150, 2500)), OSM_RES_TRIM),          # beam
+        (gable(3000, deep + 100, 2550, 3250, 0, y0 + (deep + 100) / 2), roof),    # roof
+        (gable(2500, 30, 2600, 3150, 0, y0 + deep + 115), OSM_RES_TRIM),          # pediment
+    ]
+
+def d_osm_residential_small_porch():
+    _, _, p = d_osm_residential_small()
+    return "d-osm", "8000 x 9000 x 6000mm (OSM residential small, porch)", p + _porch(7000, OSM_RES_ROOF)
+
+def d_osm_residential_small_hip_porch():
+    _, _, p = d_osm_residential_small_hip()
+    return "d-osm", "8300 x 9150 x 6900mm (OSM residential small, hip roof, porch)", p + _porch(7000, OSM_RES_ROOF)
+
+def d_osm_residential_small_gambrel_porch():
+    _, _, p = d_osm_residential_small_gambrel()
+    return "d-osm", "8000 x 9075 x 6900mm (OSM residential small, gambrel roof, porch)", p + _porch(7000, OSM_RES_ROOF)
+
+def d_osm_residential_small_steep_porch():
+    _, _, p = d_osm_residential_small_steep()
+    return "d-osm", "8000 x 9075 x 8400mm (OSM residential small, steep roof, porch)", p + _porch(7000, OSM_RES_ROOF)
+
+def d_osm_house_small_porch():
+    _, _, p = d_osm_house_small()
+    return "d-osm", "7000 x 8000 x 5000mm (OSM house small, porch)", p + _porch(6000, OSM_HOUSE_ROOF)
+
+def d_osm_house_small_hip_porch():
+    _, _, p = d_osm_house_small_hip()
+    return "d-osm", "7300 x 8150 x 5900mm (OSM house small, hip roof, porch)", p + _porch(6000, OSM_HOUSE_ROOF)
+
+def d_osm_house_small_gambrel_porch():
+    _, _, p = d_osm_house_small_gambrel()
+    return "d-osm", "7000 x 8075 x 5900mm (OSM house small, gambrel roof, porch)", p + _porch(6000, OSM_HOUSE_ROOF)
+
+def d_osm_house_small_steep_porch():
+    _, _, p = d_osm_house_small_steep()
+    return "d-osm", "7000 x 8075 x 7100mm (OSM house small, steep roof, porch)", p + _porch(6000, OSM_HOUSE_ROOF)

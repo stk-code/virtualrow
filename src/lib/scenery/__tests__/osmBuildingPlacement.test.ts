@@ -55,6 +55,22 @@ describe('placeOsmBuildings', () => {
     expect(shopIds({})).toEqual(new Set(['d-osm-commercial-small']));
   });
 
+  it('gives some small homes a porch with `house-porches`', () => {
+    const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
+    const homeIds = (options: OsmBuildingOptions): string[] =>
+      placeOsmBuildings({
+        buildings: homes,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options,
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(homeIds({ housePorches: true }).some((id) => id.endsWith('-porch'))).toBe(true);
+    expect(homeIds({}).some((id) => id.endsWith('-porch'))).toBe(false);
+  });
+
   it('turns some glass-band commercial blocks into brick lofts with `commercial-lofts`', () => {
     const offices: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 50, z: -60, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 3000 + i }));
     const officeIds = (options: OsmBuildingOptions): Set<string> =>

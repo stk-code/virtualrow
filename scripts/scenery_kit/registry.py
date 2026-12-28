@@ -611,6 +611,28 @@ MODELS.update({
     "d-osm-residential-medium-mansard-low": d_osm_residential_medium_mansard_low,
 })
 
+# `house-porches` — a gabled entrance portico on the small homes.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_porch,
+    d_osm_residential_small_hip_porch,
+    d_osm_residential_small_gambrel_porch,
+    d_osm_residential_small_steep_porch,
+    d_osm_house_small_porch,
+    d_osm_house_small_hip_porch,
+    d_osm_house_small_gambrel_porch,
+    d_osm_house_small_steep_porch,
+)
+MODELS.update({
+    "d-osm-residential-small-porch": d_osm_residential_small_porch,
+    "d-osm-residential-small-hip-porch": d_osm_residential_small_hip_porch,
+    "d-osm-residential-small-gambrel-porch": d_osm_residential_small_gambrel_porch,
+    "d-osm-residential-small-steep-porch": d_osm_residential_small_steep_porch,
+    "d-osm-house-small-porch": d_osm_house_small_porch,
+    "d-osm-house-small-hip-porch": d_osm_house_small_hip_porch,
+    "d-osm-house-small-gambrel-porch": d_osm_house_small_gambrel_porch,
+    "d-osm-house-small-steep-porch": d_osm_house_small_steep_porch,
+})
+
 # `commercial-lofts` — the four-storey commercial block as a brick loft.
 from .tier_d_osm import (  # noqa: E402
     d_osm_commercial_medium_loft,

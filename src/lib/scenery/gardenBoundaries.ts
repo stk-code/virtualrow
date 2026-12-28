@@ -66,8 +66,8 @@ export const boundaryFor = (climate: TreeClimate, key: number): GardenBoundaryId
   return GARDEN_BOUNDARY_IDS[0];
 };
 
-/** The single small homes, in any roof form (`regional-roofs`); not rows (`-x4`), blocks or sheds. */
-export const isGardenHome = (id: string): boolean => /^d-osm-(house|residential)-small(-(hip|low|steep|gambrel|veranda))?$/.test(id);
+/** The single small homes, in any roof form (`regional-roofs`), porched or not; not rows (`-x4`), blocks or sheds. */
+export const isGardenHome = (id: string): boolean => /^d-osm-(house|residential)-small(-(hip|low|steep|gambrel|veranda))?(-porch)?$/.test(id);
 
 export interface GardenHome {
   x: number;

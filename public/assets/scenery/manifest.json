@@ -1,5 +1,5 @@
 {
-  "totalBytes": 10681924,
+  "totalBytes": 10857436,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1490,6 +1490,28 @@
         "triangles": 18
       }
     },
+    "d-osm-house-small-gambrel-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel-porch.glb",
+      "bytes": 22136,
+      "triangles": 232,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel-porch.lod0_hq.glb",
+        "bytes": 22092,
+        "triangles": 976
+      }
+    },
     "d-osm-house-small-gambrel": {
       "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel.glb",
       "bytes": 13628,
@@ -1515,6 +1537,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-house-small-gambrel.far.glb",
         "bytes": 2812,
         "triangles": 18
+      }
+    },
+    "d-osm-house-small-hip-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-hip-porch.glb",
+      "bytes": 17108,
+      "triangles": 156,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.65,
+        "maxX": 3.65,
+        "minZ": -5,
+        "maxZ": 3.1501,
+        "extentX": 7.3,
+        "extentZ": 8.15,
+        "radius": 4.075,
+        "centreX": 0,
+        "centreZ": -0.925
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-hip-porch.lod0_hq.glb",
+        "bytes": 19656,
+        "triangles": 876
       }
     },
     "d-osm-house-small-hip": {
@@ -1564,6 +1608,50 @@
         "path": "assets/scenery/tier-d-osm/d-osm-house-small-low.far.glb",
         "bytes": 2880,
         "triangles": 18
+      }
+    },
+    "d-osm-house-small-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-porch.glb",
+      "bytes": 21868,
+      "triangles": 208,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-porch.lod0_hq.glb",
+        "bytes": 21832,
+        "triangles": 952
+      }
+    },
+    "d-osm-house-small-steep-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-house-small-steep-porch.glb",
+      "bytes": 26644,
+      "triangles": 296,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.5,
+        "maxX": 3.5,
+        "minZ": -5,
+        "maxZ": 3.07,
+        "extentX": 7,
+        "extentZ": 8.07,
+        "radius": 4.035,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-house-small-steep-porch.lod0_hq.glb",
+        "bytes": 25344,
+        "triangles": 1336
       }
     },
     "d-osm-house-small-steep": {
@@ -2511,6 +2599,28 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-small-gambrel-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel-porch.glb",
+      "bytes": 22248,
+      "triangles": 232,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel-porch.lod0_hq.glb",
+        "bytes": 23240,
+        "triangles": 1060
+      }
+    },
     "d-osm-residential-small-gambrel": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel.glb",
       "bytes": 13868,
@@ -2536,6 +2646,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-small-gambrel.far.glb",
         "bytes": 2812,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-small-hip-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-hip-porch.glb",
+      "bytes": 17132,
+      "triangles": 156,
+      "compressed": true,
+      "footprint": {
+        "minX": -4.15,
+        "maxX": 4.15,
+        "minZ": -5.5,
+        "maxZ": 3.65,
+        "extentX": 8.3,
+        "extentZ": 9.15,
+        "radius": 4.575,
+        "centreX": 0,
+        "centreZ": -0.925
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-hip-porch.lod0_hq.glb",
+        "bytes": 20928,
+        "triangles": 968
       }
     },
     "d-osm-residential-small-hip": {
@@ -2585,6 +2717,50 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-small-low.far.glb",
         "bytes": 2892,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-small-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-porch.glb",
+      "bytes": 21924,
+      "triangles": 208,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-porch.lod0_hq.glb",
+        "bytes": 22956,
+        "triangles": 1036
+      }
+    },
+    "d-osm-residential-small-steep-porch": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-small-steep-porch.glb",
+      "bytes": 26452,
+      "triangles": 296,
+      "compressed": true,
+      "footprint": {
+        "minX": -4,
+        "maxX": 4,
+        "minZ": -5.5,
+        "maxZ": 3.57,
+        "extentX": 8,
+        "extentZ": 9.07,
+        "radius": 4.535,
+        "centreX": 0,
+        "centreZ": -0.965
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-small-steep-porch.lod0_hq.glb",
+        "bytes": 25912,
+        "triangles": 1420
       }
     },
     "d-osm-residential-small-steep": {

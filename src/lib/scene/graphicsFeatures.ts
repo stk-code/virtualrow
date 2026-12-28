@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'house-porches': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Two in five small homes (gable, hip, gambrel, steep) take a gabled entrance portico on two posts over a deck and a step',
+  },
   'commercial-lofts': {
     minTier: 'low',
     phase: 3,
