@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11845892,
+  "totalBytes": 11871608,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2509,6 +2509,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-ribbons.far.glb",
         "bytes": 5232,
         "triangles": 36
+      }
+    },
+    "d-osm-residential-large-setback-garden": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-setback-garden.glb",
+      "bytes": 25716,
+      "triangles": 1020,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.1503,
+        "maxX": 9.1503,
+        "minZ": -7.34,
+        "maxZ": 7.1498,
+        "extentX": 18.3007,
+        "extentZ": 14.4898,
+        "radius": 9.1503,
+        "centreX": 0,
+        "centreZ": -0.0951
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-setback-garden.lod0_hq.glb",
+        "bytes": 128544,
+        "triangles": 9804
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-setback-garden.far.glb",
+        "bytes": 2912,
+        "triangles": 18
       }
     },
     "d-osm-residential-large-setback": {

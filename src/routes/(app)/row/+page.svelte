@@ -379,6 +379,7 @@
     tripleDeckers: graphicsFlags()['triple-deckers'],
     cornerTurrets: graphicsFlags()['corner-turrets'],
     ironBalconies: graphicsFlags()['iron-balconies'],
+    roofGardens: graphicsFlags()['roof-gardens'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
     courtyardGalleries: graphicsFlags()['courtyard-galleries'],

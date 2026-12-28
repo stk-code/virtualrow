@@ -541,6 +541,8 @@ export interface EngineRouteOptions {
   cornerTurrets?: boolean;
   /** `iron-balconies` — wrought-iron balconies on some pitched seven-storey blocks (`scenery/ironBalconies.ts`). */
   ironBalconies?: boolean;
+  /** `roof-gardens` — planters and a pergola on some set-back blocks' terraces (`scenery/roofGardens.ts`). */
+  roofGardens?: boolean;
   /** `rusticated-bases` — a rusticated ground floor on some plain three-storey houses (`scenery/rusticBases.ts`). */
   rusticBases?: boolean;
   /** `fire-escapes` — cast-iron fire escapes on New England's flat blocks (`scenery/fireEscapes.ts`). */

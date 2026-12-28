@@ -17,6 +17,7 @@ from .palette import (  # noqa: F401
     OSM_APT_JOINT,
     OSM_APT_WALL,
     OSM_CH_CROSS,
+    OSM_PLANT,
     OSM_CH_ROOF,
     OSM_CH_SPIRE,
     OSM_CH_WALL,
@@ -941,6 +942,42 @@ def d_osm_residential_large_setback():  # 18 x 14 x 25
 
 d_osm_residential_large_setback = _with_facades(d_osm_residential_large_setback,
     facade_windows(18000, 14000, [1800 + i * 3200 for i in range(6)], 1400, 1600, 2300, faces="s"))
+
+def _roof_garden(w=18000, d=14000, wall=21000, inset=2000):
+    """`roof-gardens` — the set-back block's terrace planted: shrubs in
+    concrete planters inside the rail, front and back, standing up to 0.65 m
+    over it so the green reads from the street, and a timber pergola over
+    the front terrace's left half, posts on the rail line, slats back to the
+    top storey's wall. All below the top storey's roof edge."""
+    p = []
+    floor = wall + 300
+    ty = d / 2 - inset                             # the top storey's wall
+    ry = d / 2 - 500                               # the planters' line, inside the rail
+    heights = (1150, 850, 1350, 950, 1250, 800, 1100, 1300)
+    def planter(xc, y, k):
+        p.append((box(1600, 500, 450, (xc, y, floor + 225)), OSM_APT_JOINT))
+        h1, h2 = heights[k % 8], heights[(k + 3) % 8]
+        p.append((box(800, 420, h1, (xc - 380, y, floor + 450 + h1 / 2)), OSM_PLANT))
+        p.append((box(760, 400, h2, (xc + 400, y, floor + 450 + h2 / 2)), OSM_PLANT))
+    k = 0
+    for xc in range(1000, 8001, 2300):             # front, right of the pergola
+        planter(xc, ry, k); k += 1
+    for xc in range(-8000, 8001, 2300):            # back, the whole length
+        planter(xc, -ry, k); k += 1
+    top = floor + 2400
+    for xc in (-7600, -4100, -600):                # pergola posts on the rail line
+        p.append((box(160, 160, 2400, (xc, ry, floor + 1200)), OSM_HOUSE_ROOF))
+    p.append((box(7300, 180, 220, (-4100, ry, top + 110)), OSM_HOUSE_ROOF))   # its beam
+    for xc in range(-7500, -499, 600):             # slats back to the wall
+        p.append((box(90, ry - ty + 200, 140, (xc, (ry + ty) / 2, top + 290)), OSM_HOUSE_ROOF))
+    for xc in (-6400, -2800):                      # shrubs in pots under it
+        p.append((box(600, 600, 500, (xc, ry - 200, floor + 250)), OSM_APT_JOINT))
+        p.append((box(560, 560, 900, (xc, ry - 200, floor + 950)), OSM_PLANT))
+    return p
+
+def d_osm_residential_large_setback_garden():
+    _, _, p = d_osm_residential_large_setback()
+    return "d-osm", "18300 x 14300 x 24550mm (OSM residential large, set-back top storey, roof garden)", p + _roof_garden()
 
 def d_osm_commercial_medium_masonry():  # 20 x 14 x 14
     """`masonry-commercial` — the four-storey commercial block as the older

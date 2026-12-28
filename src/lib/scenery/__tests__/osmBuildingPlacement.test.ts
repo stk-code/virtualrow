@@ -192,6 +192,21 @@ describe('placeOsmBuildings', () => {
     expect(ironwork(true)).toBe(true);
   });
 
+  it('passes `roof-gardens` on to the kit', () => {
+    const gardens = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 9, halfDepth: 7, height: 25, tagKind: 'residential', id: 23000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'na-east',
+        options: { regionalRoofs: true, blockSetbacks: true, roofGardens: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-setback-garden'));
+    expect(gardens(false)).toBe(false);
+    expect(gardens(true)).toBe(true);
+  });
+
   it('passes `corner-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

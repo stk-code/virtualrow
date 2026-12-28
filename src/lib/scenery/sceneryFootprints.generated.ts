@@ -123,6 +123,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-large-oriel': { minX: -9.2005, maxX: 9.2005, minZ: -7.9502, maxZ: 7.1994, extentX: 18.401, extentZ: 15.1496, radius: 9.2005, centreX: 0, centreZ: -0.3754 },
   'd-osm-residential-large-ribbons': { minX: -9.1005, maxX: 9.1005, minZ: -7.4, maxZ: 7.1006, extentX: 18.2011, extentZ: 14.5006, radius: 9.1005, centreX: 0, centreZ: -0.1497 },
   'd-osm-residential-large-setback': { minX: -9.15, maxX: 9.15, minZ: -7.34, maxZ: 7.1506, extentX: 18.3, extentZ: 14.4906, radius: 9.15, centreX: 0, centreZ: -0.0947 },
+  'd-osm-residential-large-setback-garden': { minX: -9.1503, maxX: 9.1503, minZ: -7.34, maxZ: 7.1498, extentX: 18.3007, extentZ: 14.4898, radius: 9.1503, centreX: 0, centreZ: -0.0951 },
   'd-osm-residential-medium': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-balconies': { minX: -7.4, maxX: 7.4, minZ: -5.9, maxZ: 5.3998, extentX: 14.8, extentZ: 11.2998, radius: 7.4, centreX: 0, centreZ: -0.2501 },
   'd-osm-residential-medium-cross': { minX: -7.4, maxX: 7.4, minZ: -6.0001, maxZ: 5.3998, extentX: 14.8, extentZ: 11.3998, radius: 7.4, centreX: 0, centreZ: -0.3001 },

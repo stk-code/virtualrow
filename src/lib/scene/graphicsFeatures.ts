@@ -900,6 +900,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
+  'roof-gardens': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some flat blocks with a set-back top storey plant their terrace: shrubs in planters along the rail, green over it from the street, and a timber pergola over half the front terrace',
+  },
   'stone-trim': {
     minTier: 'basic',
     phase: 3,
