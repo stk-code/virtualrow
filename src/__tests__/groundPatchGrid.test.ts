@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../../../scenery/groundPatches';
-import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt } from '../groundPatchGrid';
+import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../lib/scenery/groundPatches';
+import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt } from '../lib/renderer/plan/groundPatchGrid';
 
 const coordinate = fc.double({ min: -900, max: 900, noNaN: true });
 const step = fc.double({ min: -70, max: 70, noNaN: true });

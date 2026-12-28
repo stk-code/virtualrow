@@ -259,6 +259,7 @@ describe('the route\'s own data', () => {
     expect(useOfModel('d-nl-02-polder-windmill')).toBeNull();
     const spec = { id: 'x', x: 0, z: 0, halfWidth: 5, halfDepth: 4, height: 6, yaw: 0.2 };
     expect(housesOfSpecs([{ ...spec, tagKind: 'house' } as never])[0]).toMatchObject({ use: 'home', yaw: 0.2, halfAlong: 5 });
+    expect(housesOfSpecs([{ ...spec, height: 12, tagKind: 'house' } as never])[0]?.use).toBe('block');
     expect(housesOfSpecs([{ ...spec, tagKind: 'industrial' } as never])[0]?.use).toBe('works');
   });
 

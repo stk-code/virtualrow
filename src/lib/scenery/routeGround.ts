@@ -21,10 +21,13 @@ export interface PlacedModel {
 export const housesOfSpecs = (specs: readonly BuildingSpec[]): GroundHouse[] =>
   specs.map((b) => ({ x: b.x, z: b.z, yaw: b.yaw ?? 0, halfAlong: b.halfWidth, halfAcross: b.halfDepth, use: useOf(b) }));
 
+/** A house taller than this is let in flats: no garden terrace of its own, metres. */
+export const HOME_MAX_HEIGHT_M = 9.5;
+
 const useOf = (b: BuildingSpec): HouseUse => {
   const { profile, sizeBand } = buildingKitKeyForSpec(b);
   if (profile === 'industrial') return 'works';
-  if (profile === 'residential' || profile === 'house') return sizeBand === 'large' || 4 * b.halfWidth * b.halfDepth > 420 ? 'block' : 'home';
+  if (profile === 'residential' || profile === 'house') return sizeBand === 'large' || b.height > HOME_MAX_HEIGHT_M || 4 * b.halfWidth * b.halfDepth > 420 ? 'block' : 'home';
   return profile === 'commercial' || profile === 'apartments' ? 'block' : 'other';
 };
 

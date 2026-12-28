@@ -148,10 +148,10 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
   switch (kind) {
     case PATCH_BED: {
       // Dug soil under low planting: clumps in greens, a few in flower.
-      let clump = smoothstep(0.38, 0.62, mix(0.55, valueNoise(xz / 0.55 + vec2<f32>(3.1, 9.4)), mid));
-      let leaf = mix(vec3<f32>(0.045, 0.085, 0.03), vec3<f32>(0.10, 0.15, 0.05), valueNoise(xz / 1.3));
-      let bloom = step(0.86, hash12(floor(xz * 5.0))) * near * clump;
-      let c = mix(vec3<f32>(0.085, 0.064, 0.045) * (0.8 + 0.4 * fine), leaf, clump);
+      let clump = smoothstep(0.2, 0.7, mix(0.6, valueNoise(xz / 0.9 + vec2<f32>(3.1, 9.4)), mid));
+      let leaf = mix(vec3<f32>(0.04, 0.066, 0.026), vec3<f32>(0.075, 0.1, 0.04), valueNoise(xz / 1.7));
+      let bloom = step(0.93, hash12(floor(xz * 7.0))) * near * clump;
+      let c = mix(vec3<f32>(0.058, 0.05, 0.034) * (0.8 + 0.4 * fine), leaf, clump);
       return vec4<f32>(mix(c, vec3<f32>(0.42, 0.24, 0.26), bloom * 0.7), 0.92);
     }
     case PATCH_TRAIL: {
