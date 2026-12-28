@@ -494,6 +494,11 @@ fn apronGround(front: vec4<f32>, paveM: f32, d: f32, px: f32) -> vec4<f32> {
   let slabTone = mix(1.0, 0.84 + 0.32 * hash12(vec2<f32>(floor(slabU), row)), near);
   let gaps = max(joint(toLine(d, 0.6), 0.012, px), joint(toLine(slabU, 1.0) * 0.9, 0.012, px));
   var c = vec3<f32>(0.33, 0.305, 0.265) * slabTone * (0.88 + 0.24 * valueNoise(vec2<f32>(u * 0.4, d * 0.6))) * (1.0 - 0.45 * gaps);
+  if (PROMENADE_SURFACE != LAID_PLAIN) {
+    // `regional-streets` — in the region's own stones, swept paler than a street's; brick keeps its red.
+    let along = vec2<f32>(u, d);
+    c = laidSurface(PROMENADE_SURFACE, along, along, 1.5, px, 0.5, valueNoise(along / 3.1), near) * select(1.35, 1.1, PROMENADE_SURFACE == LAID_BRICK);
+  }
   let coping = 1.0 - smoothstep(COPING_M, COPING_M + max(px, 0.02), d);
   c = mix(c, vec3<f32>(0.43, 0.41, 0.37) * (1.0 - 0.45 * joint(toLine(u, 1.4), 0.014, px)), coping);
   c = mix(c, vec3<f32>(0.39, 0.37, 0.34), smoothstep(paveM - 0.18, paveM - 0.14, d));

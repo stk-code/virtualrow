@@ -19,7 +19,7 @@ import { buildGroundPlane } from '../plan/groundPlane';
 import { BANK_LIFT_METRES, BANK_LIP_METRES, buildBankStrips, indexUpload } from '../plan/bankStrip';
 import type { LakeOutline, WaterFootprint } from '../plan/waterFootprint';
 import { buildLakeShore } from '../plan/lakeShore';
-import { groundPatchWgsl, packGroundPatches } from '../plan/groundPatchGrid';
+import { groundPatchWgsl, streetSurfaceWgsl, packGroundPatches } from '../plan/groundPatchGrid';
 import type { GroundPatch } from '../../scenery/groundPatches';
 import type { StreetStyle } from '../../scenery/streetStyles';
 import { WATER_SURFACE_Y, type WaterEdges } from '../plan/waterStrip';
@@ -217,7 +217,7 @@ export const createBankPass = async ({
       paths: fronts?.bankPathForProgress !== undefined,
       waterY: WATER_SURFACE_Y,
       bankLiftM: BANK_LIFT_METRES,
-    }) + groundPatchWgsl(patchGrid !== null, streetStyle) + bankWgsl;
+    }) + streetSurfaceWgsl(streetStyle) + groundPatchWgsl(patchGrid !== null) + bankWgsl;
   const module = device.createShaderModule({ label: 'bank', code });
   const pipeline = await renderPipelineAsync(device, {
     multisample: sceneMultisample(device),

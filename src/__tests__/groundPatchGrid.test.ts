@@ -1,8 +1,9 @@
+import bankWgsl from '../lib/renderer/passes/bank.wgsl?raw';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../lib/scenery/groundPatches';
 import { LAID_SURFACES, STREET_STYLES } from '../lib/scenery/streetStyles';
-import { CELL_MAX, groundPatchWgsl, packGroundPatches, patchesAt, WAY_WIDEN_MAX_M } from '../lib/renderer/plan/groundPatchGrid';
+import { CELL_MAX, groundPatchWgsl, streetSurfaceWgsl, packGroundPatches, patchesAt, WAY_WIDEN_MAX_M } from '../lib/renderer/plan/groundPatchGrid';
 
 const coordinate = fc.double({ min: -900, max: 900, noNaN: true });
 const step = fc.double({ min: -70, max: 70, noNaN: true });
@@ -53,9 +54,9 @@ describe('groundPatchWgsl', () => {
   });
 
   it('takes its colours and road lines from the region (the laws on them are in streetStyles.test.ts)', () => {
-    const plain = groundPatchWgsl(true);
+    const plain = streetSurfaceWgsl();
     expect(plain).toContain('CENTRE_DASHED: bool = false');
-    const boston = groundPatchWgsl(true, STREET_STYLES['north-east-america']);
+    const boston = streetSurfaceWgsl(STREET_STYLES['north-east-america']);
     expect(boston).toContain('CENTRE_DOUBLE: bool = true');
     expect(boston).not.toBe(plain);
     const colour = (code: string, name: string) => new RegExp(`const STREET_${name}: vec3<f32> = (.*);`).exec(code)?.[1];
@@ -63,11 +64,22 @@ describe('groundPatchWgsl', () => {
     expect(colour(boston, 'CENTRELINE')).not.toBe(colour(plain, 'CENTRELINE'));
   });
 
+  it('paves the promenade as the region paves its streets, and leaves it alone without one', () => {
+    expect(streetSurfaceWgsl()).toContain('PROMENADE_SURFACE: u32 = LAID_PLAIN;');
+    expect(streetSurfaceWgsl(STREET_STYLES['central-europe'])).toContain('PROMENADE_SURFACE: u32 = LAID_SETTS;');
+    expect(bankWgsl).toContain('if (PROMENADE_SURFACE != LAID_PLAIN) {');
+  });
+
+  it('shades from the top down and stops where the ground is covered', () => {
+    expect(groundPatchWgsl(true)).toContain('let at = first + count - 1u - k;');
+    expect(groundPatchWgsl(true)).toContain('if (open < 0.004) { break; }');
+  });
+
   it('carries what a patch is laid in to the shader, plain when it says nothing', () => {
     const at = (surface?: GroundPatch['surface']) => packGroundPatches([{ kind: 'path', ax: 0, az: 0, bx: 10, bz: 0, half: 1, ...(surface ? { surface } : {}) }])!.patches[4 + 6];
     expect(at()).toBe(0);
     LAID_SURFACES.forEach((s, i) => expect(at(s)).toBe(i));
-    LAID_SURFACES.forEach((s, i) => expect(groundPatchWgsl(true)).toContain(`const LAID_${s.toUpperCase()}: u32 = ${i}u;`));
+    LAID_SURFACES.forEach((s, i) => expect(streetSurfaceWgsl()).toContain(`const LAID_${s.toUpperCase()}: u32 = ${i}u;`));
   });
 
   it('files a way as far past its edge as the shader widens it far off', () => {

@@ -134,28 +134,15 @@ const streetConstants = (style: StreetStyle): string => {
 const kindConstants = PATCH_KINDS.map((k, i) => `const PATCH_${k.toUpperCase()}: u32 = ${i}u;`).join('\n');
 
 /**
- * `paintGroundPatches(base, xz, dx, dy)` — the ground's colour with its
- * patches painted over it, and in `a` how much of it they cover. `dx`, `dy`
- * are the screen derivatives of `xz`. Without a grid the base comes back and
- * nothing is bound. `style` is the region's colours and lines.
+ * `laidSurface(surface, uv, ...)` in the region's colours and lines, for the
+ * ground patches and for the promenade behind a quay wall (`bank.wgsl`),
+ * which is paved as the region's pavements are. Without a region both keep
+ * the one look they had.
  */
-export const groundPatchWgsl = (on: boolean, style: StreetStyle = STREET_STYLES.other): string =>
-  on
-    ? /* wgsl */ `
-const GROUND_PATCHES: bool = true;
-@group(3) @binding(0) var<storage, read> groundPatches: array<vec4<f32>>;
-@group(3) @binding(1) var<storage, read> groundCells: array<u32>;
-${kindConstants}
+export const streetSurfaceWgsl = (region?: StreetStyle): string => /* wgsl */ `
 ${surfaceConstants}
-${streetConstants(style)}
-const WALK_M: f32 = ${WALK_M.toFixed(2)};
-const PATCH_CELL_M: f32 = ${CELL_M.toFixed(1)};
-const PATCH_BLOCK: i32 = ${BLOCK_CELLS};
-
-// The share of a pixel \`px\` metres wide at x that lies within \`h\` of 0.
-fn bandCover(x: f32, h: f32, px: f32) -> f32 {
-  return (clamp(x + px * 0.5, -h, h) - clamp(x - px * 0.5, -h, h)) / px;
-}
+${streetConstants(region ?? STREET_STYLES.other)}
+const PROMENADE_SURFACE: u32 = LAID_${(region?.pavement ?? 'plain').toUpperCase()};
 
 // Stones, slabs, bricks, concrete or asphalt laid along \`uv\` (metres). Seen
 // from the boat a joint is finer than a pixel: what is left of the setts then
@@ -203,6 +190,29 @@ fn laidSurface(surface: u32, uv: vec2<f32>, xz: vec2<f32>, half: f32, px: f32, g
       return STREET_ASPHALT * (0.82 + 0.14 * grit + 0.24 * worn) * (1.0 - 0.18 * relaid * mid);
     }
   }
+}
+`;
+
+/**
+ * `paintGroundPatches(base, xz, dx, dy)` — the ground's colour with its
+ * patches painted over it, and in `a` how much of it they cover. `dx`, `dy`
+ * are the screen derivatives of `xz`. Without a grid the base comes back and
+ * nothing is bound. Needs {@link streetSurfaceWgsl} before it.
+ */
+export const groundPatchWgsl = (on: boolean): string =>
+  on
+    ? /* wgsl */ `
+const GROUND_PATCHES: bool = true;
+@group(3) @binding(0) var<storage, read> groundPatches: array<vec4<f32>>;
+@group(3) @binding(1) var<storage, read> groundCells: array<u32>;
+${kindConstants}
+const WALK_M: f32 = ${WALK_M.toFixed(2)};
+const PATCH_CELL_M: f32 = ${CELL_M.toFixed(1)};
+const PATCH_BLOCK: i32 = ${BLOCK_CELLS};
+
+// The share of a pixel \`px\` metres wide at x that lies within \`h\` of 0.
+fn bandCover(x: f32, h: f32, px: f32) -> f32 {
+  return (clamp(x + px * 0.5, -h, h) - clamp(x - px * 0.5, -h, h)) / px;
 }
 
 // One kind's ground: \`uv\` metres along and across the patch, \`inner\` metres
@@ -293,8 +303,9 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
   if (count == 0u) { return vec4<f32>(base, 0.0); }
   let first = entry >> ${COUNT_BITS}u;
   let ragged = valueNoise(xz / 0.8) - 0.5;
-  var col = base;
-  var covered = 0.0;
+  // From the top down: what a road hides is never shaded.
+  var over = vec3<f32>(0.0);
+  var open = 1.0;
   // The patches of one kind are one surface: the pixel takes the piece it is
   // deepest inside, so a path has no seam where two of its pieces meet.
   var kind = 99u;
@@ -309,15 +320,17 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
     var axis = vec4<f32>(0.0);
     var more = vec4<f32>(0.0);
     if (k < count) {
-      axis = groundPatches[1u + (first + k) * 2u];
-      more = groundPatches[2u + (first + k) * 2u];
+      let at = first + count - 1u - k;
+      axis = groundPatches[1u + at * 2u];
+      more = groundPatches[2u + at * 2u];
       next = u32(more.y);
     }
     if (next != kind) {
       if (cover > 0.002) {
         let g = patchGround(kind, surface, xz, uv, inner, span.x, span.y, kindPx);
-        col = mix(col, g.rgb, g.a * cover);
-        covered = max(covered, g.a * cover);
+        over += g.rgb * (g.a * cover * open);
+        open *= 1.0 - g.a * cover;
+        if (open < 0.004) { break; }
       }
       kind = next;
       cover = 0.0;
@@ -347,7 +360,7 @@ fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f3
       kindPx = max(px.x, px.y);
     }
   }
-  return vec4<f32>(col, covered);
+  return vec4<f32>(over + base * open, 1.0 - open);
 }
 `
     : /* wgsl */ `
