@@ -16,9 +16,9 @@ describe('house-shops', () => {
     expect(HOUSE_SHOP_BASES.has('d-osm-residential-large-hip-oriel')).toBe(false);
   });
 
-  it('leaves a varied block, a two-storey house or another model alone', () => {
+  it('leaves a varied block or house, or another model, alone', () => {
     fc.assert(
-      fc.property(fc.constantFrom('d-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-balconies', 'd-osm-residential-medium-low', 'd-osm-commercial-small'), fc.nat(), (other, id) => {
+      fc.property(fc.constantFrom('d-osm-residential-medium-gable-oriel', 'd-osm-residential-medium-balconies', 'd-osm-residential-medium-low-balconies', 'd-osm-commercial-small'), fc.nat(), (other, id) => {
         expect(houseShopId(other, id)).toBe(other);
       }),
     );

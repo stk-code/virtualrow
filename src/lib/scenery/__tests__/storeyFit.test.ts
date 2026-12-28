@@ -53,6 +53,11 @@ describe('storeyLowId', () => {
     const seen = new Set<string>();
     for (let i = 0; i < 300; i += 1) seen.add(buildingSpecToKitInstances({ ...spec, id: i }, lookup, { storeyFit: true, houseDormers: true, oriels: true, houseBalconies: true }).assetId);
     expect(seen).toEqual(new Set(['d-osm-residential-medium-low', 'd-osm-residential-medium-low-dormers', 'd-osm-residential-medium-low-balconies']));
+    // With house-shops, some of those still plain keep a shop below.
+    const shops = new Set<string>();
+    for (let i = 0; i < 300; i += 1) shops.add(buildingSpecToKitInstances({ ...spec, id: i }, lookup, { storeyFit: true, houseDormers: true, houseBalconies: true, houseShops: true }).assetId);
+    expect(shops.has('d-osm-residential-medium-low-shop')).toBe(true);
+    expect([...shops].some((id) => /-(balconies|dormers)-shop$/.test(id))).toBe(false);
     // A taller home keeps the three-storey house.
     expect(buildingSpecToKitInstances({ ...spec, height: 13 }, lookup, { storeyFit: true }).assetId).toBe('d-osm-residential-medium');
   });

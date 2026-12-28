@@ -407,7 +407,8 @@ export const buildingSpecToKitInstances = (
   // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
   const lowVariant = (low: string, vid: number): string => {
     const balconied = options.houseBalconies === true ? houseBalconyId(low, vid) : low;
-    return options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
+    const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
+    return options.houseShops === true ? houseShopId(dormered, vid) : dormered;
   };
   const assetId = lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options);
   const fitY =

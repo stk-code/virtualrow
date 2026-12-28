@@ -16,6 +16,10 @@ export const HOUSE_SHOP_BASES: ReadonlySet<string> = new Set([
   'd-osm-residential-medium',
   'd-osm-residential-medium-gable',
   'd-osm-residential-medium-mansard',
+  // `storey-fit`'s two-storey houses.
+  'd-osm-residential-medium-low',
+  'd-osm-residential-medium-gable-low',
+  'd-osm-residential-medium-mansard-low',
   // The seven-storey perimeter blocks of Prague, Vienna and Hamburg.
   'd-osm-residential-large-hip',
   'd-osm-residential-large-mansard',

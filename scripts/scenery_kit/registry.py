@@ -623,6 +623,18 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `house-shops` on `storey-fit`'s two-storey houses.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_low_shop,
+    d_osm_residential_medium_gable_low_shop,
+    d_osm_residential_medium_mansard_low_shop,
+)
+MODELS.update({
+    "d-osm-residential-medium-low-shop": d_osm_residential_medium_low_shop,
+    "d-osm-residential-medium-gable-low-shop": d_osm_residential_medium_gable_low_shop,
+    "d-osm-residential-medium-mansard-low-shop": d_osm_residential_medium_mansard_low_shop,
+})
+
 # `house-shops` on the seven-storey perimeter block.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_large_hip_shop,
