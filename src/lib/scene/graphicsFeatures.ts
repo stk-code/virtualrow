@@ -900,12 +900,6 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some pitched seven-storey blocks carry wrought-iron balconies up their street front: a long one across the middle of the second storey, single ones above, stone slabs on corbels behind iron railings',
   },
-  'mirror-variety': {
-    minTier: 'low',
-    phase: 3,
-    status: 'experimental',
-    summary: 'Half the buildings are mirrored along their street front, so a corner turret, bay or shop sign sits on either side',
-  },
   'sash-rails': {
     minTier: 'medium',
     phase: 3,
