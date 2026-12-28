@@ -384,6 +384,7 @@
     dormerBalconies: graphicsFlags()['dormer-balconies'],
     lowBowFronts: graphicsFlags()['low-bow-fronts'],
     porchShutters: graphicsFlags()['porch-shutters'],
+    shopFronts: graphicsFlags()['shop-fronts'],
     rusticBases: graphicsFlags()['rusticated-bases'],
     fireEscapes: graphicsFlags()['fire-escapes'],
     courtyardGalleries: graphicsFlags()['courtyard-galleries'],

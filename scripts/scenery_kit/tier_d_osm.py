@@ -1520,6 +1520,58 @@ def d_osm_commercial_small_awning():
     return "d-osm", "12200 x 9100 x 6100mm (OSM commercial small, awning)", p
 # (`d_osm_commercial_small` is already the facade build's, windows and all.)
 
+# `shop-fronts` — two more fronts for the small shop.
+def _small_shop_shell():
+    return [(box(12000, 8000, 5500, (0, 0, 2750)), OSM_COM_WALL)]
+
+def d_osm_commercial_small_twin():
+    """Two shopfronts on stall risers with a street door between them, two
+    signs in their own colours, and four windows upstairs under a dentil
+    course and a parapet."""
+    p = _small_shop_shell()
+    p.append((box(12200, 8200, 600, (0, 0, 5800)), OSM_COM_FASCIA))            # parapet
+    for sx in (-1, 1):
+        x = sx * 3150
+        p.append((box(4900, 140, 450, (x, 4070, 225)), OSM_COM_FASCIA))         # stall riser
+        p.append((box(4700, 80, 2150, (x, 4040, 450 + 1075)), OSM_COM_GLAZE))   # shopfront
+        p.append((box(80, 120, 2150, (x, 4060, 450 + 1075)), OSM_COM_FASCIA))   # mullion
+        p.append((box(5000, 150, 450, (x, 4100, 2850)), OSM_COM_FASCIA))        # fascia
+        p.append((box(4500, 140, 260, (x, 4120, 2850)), PUB_SIGN if sx < 0 else OSM_CH_SPIRE))  # sign
+    p.append((box(1100, 60, 2300, (0, 4030, 1150)), OSM_HOUSE_DOOR))            # street door
+    p.append((box(1100, 80, 350, (0, 4040, 2500)), OSM_COM_GLAZE))              # transom
+    for xo in (-5850, -600, 600, 5850):
+        p.append((box(300, 180, 3100, (xo, 4090, 1550)), OSM_COM_FASCIA))       # pilasters
+    for xo in (-4500, -1500, 1500, 4500):
+        p.append((box(950, 80, 1300, (xo, 4040, 4250)), OSM_COM_GLAZE))         # upstairs windows
+        p.append((box(1150, 160, 110, (xo, 4080, 3550)), OSM_COM_FASCIA))       # sill
+    for xo in range(-5700, 5701, 600):
+        p.append((box(240, 160, 200, (xo, 4080, 5350)), OSM_COM_FASCIA))        # dentils
+    return "d-osm", "12200 x 8200 x 6100mm (OSM commercial small, twin shopfront)", p
+
+def d_osm_commercial_small_false_front():
+    """A main-street false front: the parapet stepped up to a name panel
+    over the middle, a shopfront either side of the door, two tall windows
+    upstairs under hoods."""
+    p = _small_shop_shell()
+    p.append((box(12200, 8200, 600, (0, 0, 5800)), OSM_COM_FASCIA))            # parapet
+    p.append((box(12000, 300, 600, (0, 3850, 6400)), OSM_COM_WALL))             # front raised
+    p.append((box(8400, 300, 700, (0, 3850, 7050)), OSM_COM_WALL))              # first step
+    p.append((box(4400, 300, 600, (0, 3850, 7700)), OSM_COM_WALL))              # crown
+    for w, z in ((12200, 6700), (8600, 7400), (4600, 8000)):
+        p.append((box(w, 420, 120, (0, 3850, z + 60)), OSM_COM_FASCIA))         # copings
+    p.append((box(4000, 120, 900, (0, 4060, 6750)), PUB_SIGN))                  # name panel
+    for sx in (-1, 1):
+        p.append((box(4300, 80, 2300, (sx * 3450, 4040, 300 + 1150)), OSM_COM_GLAZE))  # shopfront
+        p.append((box(4500, 140, 300, (sx * 3450, 4070, 150)), OSM_COM_FASCIA))        # riser
+    p.append((box(1300, 60, 2300, (0, 4030, 1150)), OSM_HOUSE_DOOR))            # entry door
+    p.append((box(1300, 80, 300, (0, 4040, 2500)), OSM_COM_GLAZE))              # transom
+    p.append((box(11200, 150, 400, (0, 4100, 2800)), OSM_COM_FASCIA))           # fascia
+    for xo in (-3000, 3000):
+        p.append((box(1100, 80, 1700, (xo, 4040, 4250)), OSM_COM_GLAZE))        # tall windows
+        p.append((box(1400, 200, 250, (xo, 4100, 5250)), OSM_COM_FASCIA))       # hood
+        p.append((box(1250, 160, 100, (xo, 4080, 3350)), OSM_COM_FASCIA))       # sill
+    return "d-osm", "12200 x 8200 x 8100mm (OSM commercial small, false front)", p
+
 
 # `commercial-lofts` — the four-storey commercial block as a brick loft.
 def d_osm_commercial_medium_loft():  # 20 x 14 x 14

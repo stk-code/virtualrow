@@ -839,6 +839,16 @@ MODELS.update({
     "d-osm-house-small-steep-porch": d_osm_house_small_steep_porch,
 })
 
+# `shop-fronts` — two more fronts for the small shop.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_commercial_small_twin,
+    d_osm_commercial_small_false_front,
+)
+MODELS.update({
+    "d-osm-commercial-small-twin": d_osm_commercial_small_twin,
+    "d-osm-commercial-small-false-front": d_osm_commercial_small_false_front,
+})
+
 # `porch-shutters` — the small homes' portico and shutters together.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_small_porch_shutters,

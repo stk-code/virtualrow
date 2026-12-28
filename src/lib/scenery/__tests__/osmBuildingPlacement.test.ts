@@ -192,6 +192,21 @@ describe('placeOsmBuildings', () => {
     expect(ironwork(true)).toBe(true);
   });
 
+  it('passes `shop-fronts` on to the kit', () => {
+    const fronts = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 6, halfDepth: 4, height: 6, tagKind: 'commercial', id: 33000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'na-east',
+        options: { shopVariants: true, shopFronts: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id === 'd-osm-commercial-small-twin' || g.id === 'd-osm-commercial-small-false-front');
+    expect(fronts(false)).toBe(false);
+    expect(fronts(true)).toBe(true);
+  });
+
   it('passes `porch-shutters` on to the kit', () => {
     const both = (on: boolean): boolean =>
       placeOsmBuildings({
