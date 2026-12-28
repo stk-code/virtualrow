@@ -903,7 +903,7 @@ const FEATURE_INFO = {
   'dormer-balconies': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some three-storey blocks with dormers also carry balconies on the front below them, stone slabs on brackets behind iron railings',
   },
   'balcon-filant': {

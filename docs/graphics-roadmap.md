@@ -1183,6 +1183,22 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### dormer-balconies (2026-12-28, graduated)
+
+After the continuous balconies, the three-storey hip block with dormers (`house-dormers`) led Prague
+at 25 of 884, a bare front under its two dormers. 40 % of the hip and gable ones
+(`scenery/dormerBalconies.ts`, straight after the dormers; not the two-storey houses) draw
+`<base>-dormers-balconies`: the dormers and `house-balconies`' two pairs together. 624 / 700
+triangles. Prague on today's defaults: dormers 15 + 8 plain, 10 + 7 with balconies, 89 → 91 models,
+the commonest model 2.8 % → 2.7 %, GPU +0.1 %, triangles +0.2 %. Pacing, flag built in, two rounds:
+low and high p99 16.9 ms, stall 21 ms. **Ready** from `low`.
+
+Its first street view showed what the older balconies had all along: their closed railing panel in
+the frame grey (`FRAME_STL`) drew as a deep blue box. All eleven balconied three-storey models now
+have the continuous balconies' open iron railing (top and bottom rail, four balusters at the front, a
+rail down each side), and their doors stand on the slab instead of 0.45 m below it;
+`sceneryBalconyDoors.test.ts` holds both.
+
 #### balcon-filant (2026-12-28, graduated)
 
 With the set-back blocks planted, the three-storey block with balconies (`house-balconies`) shared
