@@ -825,7 +825,7 @@ def _oriels(w, d, wall):
             h = 1400
             zl, zh = z - h / 2, z + h / 2
             yf = y0 + depth + out
-            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)]), OSM_COM_GLAZE))
+            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)][::-1]), OSM_COM_GLAZE))   # wound to face the street
             for sx in (-1, 1):
                 # The slanted face from (base/2, 0) to (front/2, depth), its pane at the middle.
                 ax, ay = cx + sx * base / 2, y0
@@ -1077,7 +1077,7 @@ def _cross_gable(w, d, wall, rise):
     for xo in (-800, 800):
         zl, zh = wall + 500, wall + 1600
         y = d / 2 + 20
-        p.append((_pane([(xo + 450, y, zl), (xo - 450, y, zl), (xo - 450, y, zh), (xo + 450, y, zh)][::-1]), OSM_COM_GLAZE))
+        p.append((_pane([(xo + 450, y, zl), (xo - 450, y, zl), (xo - 450, y, zh), (xo + 450, y, zh)]), OSM_COM_GLAZE))   # wound to face the street
     p.append((box(4600, 1000, 160, (0, d / 2 + 500, 5400 - 980)), OSM_RES_TRIM))     # balcony slab
     p.append((box(4600, 60, 900, (0, d / 2 + 970, 5400 - 450)), OSM_RES_TRIM))       # its parapet
     return p
@@ -1245,7 +1245,7 @@ def _block_oriels(w, d, wall):
             h = 1600
             zl, zh = z - h / 2, z + h / 2
             yf = y0 + depth + out
-            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)]), OSM_COM_GLAZE))
+            p.append((_pane([(cx - 450, yf, zl), (cx + 450, yf, zl), (cx + 450, yf, zh), (cx - 450, yf, zh)][::-1]), OSM_COM_GLAZE))   # wound to face the street
             for sx in (-1, 1):
                 ax, ay = cx + sx * base / 2, y0
                 bx, by = cx + sx * front / 2, y0 + depth
