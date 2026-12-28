@@ -7,6 +7,7 @@ import { COMMERCIAL_LOFT_BASES } from '../commercialLofts';
 import { HOUSE_PORCH_BASES } from '../housePorches';
 import { HOUSE_SHOP_BASES } from '../houseShops';
 import { HOUSE_SHUTTER_BASES } from '../houseShutters';
+import { INDUSTRIAL_VARIANTS } from '../industrialVariants';
 import { describe, expect, it } from 'vitest';
 import { APRON_ID } from '../townAprons';
 import { ROOF_PLANTS } from '../roofClutter';
@@ -57,13 +58,14 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const blockOriels = [...BLOCK_ORIEL_BASES].map((base) => `${base}-oriel`);
     const houseDormers = [...HOUSE_DORMER_BASES].map((base) => `${base}-dormers`);
     const storeyLows = [...STOREY_LOW_BASES].map((base) => `${base}-low`);
+    const industrial = Object.entries(INDUSTRIAL_VARIANTS).map(([base, suffix]) => `${base}-${suffix}`);
     const shutters = [...HOUSE_SHUTTER_BASES].map((base) => `${base}-shutters`);
     const houseShops = [...HOUSE_SHOP_BASES].map((base) => `${base}-shop`);
     const porches = [...HOUSE_PORCH_BASES].map((base) => `${base}-porch`);
     const lofts = [...COMMERCIAL_LOFT_BASES].map((base) => `${base}-loft`);
     const shops = [...SHOP_VARIANT_BASES].flatMap((base) => SHOP_VARIANTS.map((v) => `${base}-${v}`));
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...ROOF_PLANTS, APRON_ID].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...ROOF_PLANTS, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

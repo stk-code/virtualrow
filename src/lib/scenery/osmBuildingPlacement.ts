@@ -41,6 +41,7 @@ export interface OsmBuildingOptions {
   readonly housePorches?: boolean | undefined;
   readonly houseShops?: boolean | undefined;
   readonly houseShutters?: boolean | undefined;
+  readonly industrialVariants?: boolean | undefined;
   readonly blockOriels?: boolean | undefined;
   readonly houseDormers?: boolean | undefined;
   readonly storeyFit?: boolean | undefined;
@@ -102,6 +103,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     housePorches: options.housePorches === true,
     houseShops: options.houseShops === true,
     houseShutters: options.houseShutters === true,
+    industrialVariants: options.industrialVariants === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,

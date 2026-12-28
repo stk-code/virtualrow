@@ -52,6 +52,7 @@ import { commercialLoftId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
+import { industrialVariantId } from './industrialVariants';
 import { blockOrielId } from './blockOriels';
 import { houseDormerId } from './houseDormers';
 import { STOREY_LOW_H, storeyLowId } from './storeyFit';
@@ -237,6 +238,8 @@ export interface BuildingKitOptions {
   houseShops?: boolean;
   /** `house-shutters` — shutters beside some small homes' front windows. */
   houseShutters?: boolean;
+  /** `industrial-variants` — sawtooth workshops and brick warehouses among the sheds. */
+  industrialVariants?: boolean;
   /** `block-oriels` — some pitched seven-storey blocks with bay windows up the front. */
   blockOriels?: boolean;
   /** `house-dormers` — some plain hip or gable three-storey houses with dormers on the street roof. */
@@ -286,6 +289,7 @@ export const buildingSpecToKitInstance = (
     housePorches: options.housePorches === true,
     houseShops: options.houseShops === true,
     houseShutters: options.houseShutters === true,
+    industrialVariants: options.industrialVariants === true,
     blockOriels: options.blockOriels === true,
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
@@ -352,7 +356,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-porches` — some small homes take an entrance portico.
   const porch = options.housePorches === true ? housePorchId(shop, id) : shop;
   // `house-shutters` — some of those still plain hang shutters.
-  return options.houseShutters === true ? houseShutterId(porch, id) : porch;
+  const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
+  // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
+  return options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
 };
 
 export const buildingSpecToKitInstances = (

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 11222364,
+  "totalBytes": 11258452,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1877,6 +1877,33 @@
         "triangles": 18
       }
     },
+    "d-osm-industrial-medium-warehouse": {
+      "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium-warehouse.glb",
+      "bytes": 22560,
+      "triangles": 166,
+      "compressed": true,
+      "footprint": {
+        "minX": -15.1,
+        "maxX": 15.1,
+        "minZ": -8.9,
+        "maxZ": 7.52,
+        "extentX": 30.2,
+        "extentZ": 16.42,
+        "radius": 15.1,
+        "centreX": 0,
+        "centreZ": -0.69
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium-warehouse.lod0_hq.glb",
+        "bytes": 76020,
+        "triangles": 5856
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium-warehouse.far.glb",
+        "bytes": 2540,
+        "triangles": 14
+      }
+    },
     "d-osm-industrial-medium": {
       "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium.glb",
       "bytes": 16564,
@@ -1897,6 +1924,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-medium.lod0_hq.glb",
         "bytes": 69840,
         "triangles": 5708
+      }
+    },
+    "d-osm-industrial-small-sawtooth": {
+      "path": "assets/scenery/tier-d-osm/d-osm-industrial-small-sawtooth.glb",
+      "bytes": 13528,
+      "triangles": 114,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.5,
+        "maxX": 7.5,
+        "minZ": -5.16,
+        "maxZ": 5.05,
+        "extentX": 15,
+        "extentZ": 10.21,
+        "radius": 7.5,
+        "centreX": 0,
+        "centreZ": -0.055
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-industrial-small-sawtooth.lod0_hq.glb",
+        "bytes": 29716,
+        "triangles": 1746
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-industrial-small-sawtooth.far.glb",
+        "bytes": 2544,
+        "triangles": 14
       }
     },
     "d-osm-industrial-small": {

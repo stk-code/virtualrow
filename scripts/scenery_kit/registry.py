@@ -623,6 +623,16 @@ MODELS.update({
     "d-osm-residential-medium-mansard-shop": d_osm_residential_medium_mansard_shop,
 })
 
+# `industrial-variants` — a sawtooth workshop and a brick warehouse.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_industrial_small_sawtooth,
+    d_osm_industrial_medium_warehouse,
+)
+MODELS.update({
+    "d-osm-industrial-small-sawtooth": d_osm_industrial_small_sawtooth,
+    "d-osm-industrial-medium-warehouse": d_osm_industrial_medium_warehouse,
+})
+
 # `house-shutters` — shutters beside the small homes' front windows.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_small_shutters,

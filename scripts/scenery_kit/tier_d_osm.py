@@ -1599,3 +1599,61 @@ def d_osm_house_small_gambrel_shutters():
 def d_osm_house_small_steep_shutters():
     _, _, p = d_osm_house_small_steep()
     return "d-osm", "7000 x 6150 x 7100mm (OSM house small, steep roof, shutters)", p + _shutters(6000, 2200)
+
+
+# `industrial-variants` — a sawtooth workshop and a brick warehouse.
+def _tooth(w, y0, depth, z0, h):
+    """One sawtooth: the slope rising from y0 to y0+depth, its vertical
+    face at y0+depth (toward the front, +y), across the width `w`."""
+    prof = (cq.Workplane("YZ").moveTo(y0, z0).lineTo(y0 + depth, z0)
+            .lineTo(y0 + depth, z0 + h).close().extrude(w / 2, both=True))
+    return prof.val()
+
+def d_osm_industrial_small_sawtooth():  # 15 x 10 x 5
+    """The small shed as a workshop under three north-light teeth, their
+    glazed faces to the front, over the same clad walls and roller door."""
+    w, d, wall, rise = 15000, 10000, 3500, 1500
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_IND_WALL)]
+    n = 3
+    t = d / n
+    for i in range(n):
+        y0 = -d / 2 + i * t
+        p.append((_tooth(w, y0, t, wall, rise), OSM_IND_ROOF))
+        pts = [(-w / 2 + 300, y0 + t + 20, wall + 150), (w / 2 - 300, y0 + t + 20, wall + 150),
+               (w / 2 - 300, y0 + t + 20, wall + rise - 150), (-w / 2 + 300, y0 + t + 20, wall + rise - 150)]
+        p.append((_pane(pts[::-1]), OSM_COM_GLAZE))                                   # the north light
+    for xo in (-5000, 0, 5000):
+        p.append((box(200, d + 100, wall, (xo, 0, wall / 2)), OSM_IND_ROOF_RIB))     # wall rib
+    p.append((box(3600, 200, 2600, (0, d / 2 + 60, 1300)), OSM_IND_ROOF_RIB))        # roller door
+    for xo in (-5500, 5500):
+        p.append((box(1600, 80, 1200, (xo, d / 2 + 80, 2200)), OSM_COM_GLAZE))
+    return "d-osm", "15000 x 10000 x 5000mm (OSM industrial small, sawtooth roof)", p
+
+d_osm_industrial_small_sawtooth = _with_facades(d_osm_industrial_small_sawtooth,
+    facade_windows(15000, 10000, (2200,), 1600, 1200, 0, faces="b", xs=(-2500, 2500)))
+
+def d_osm_industrial_medium_warehouse():  # 30 x 15 x 12
+    """The medium hall as a brick riverside warehouse: loading doors stacked
+    up the front gable under a hoist beam, punched windows in two rows, a
+    roof of slate."""
+    w, d, wall, ridge = 30000, 15000, 8000, 12000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), MILL_BRK)]
+    p.append((gable(w, d, wall, ridge, 0, 0, 0), OSM_HOUSE_ROOF))
+    p += _gable_skin(w, d, wall, ridge - wall, MILL_BRK)
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    for ys in (1, -1):
+        for xo in range(-12000, 12001, 3000):
+            if ys == 1 and abs(xo) < 2000:
+                continue
+            for z in (2600, 5700):
+                p.append((pane(xo, ys, z, 1300, 1900), OSM_COM_GLAZE))
+        p.append((pane(0, ys, 9600, 1200, 1200), OSM_COM_GLAZE))                     # the gable's oculus
+    for z in (1300, 4300, 7000):
+        p.append((box(1800, 160, 2200 if z > 1300 else 2600, (0, d / 2 + 60, z)), OSM_HOUSE_DOOR))   # loading doors
+    p.append((box(300, 1400, 300, (0, d / 2 + 700, 10400)), OSM_HOUSE_DOOR))            # hoist beam
+    p.append((box(w + 200, 300, 400, (0, d / 2 + 100, 200)), OSM_IND_ROOF_RIB))         # plinth course
+    return "d-osm", "30000 x 15000 x 12000mm (OSM industrial medium, brick warehouse)", p
+

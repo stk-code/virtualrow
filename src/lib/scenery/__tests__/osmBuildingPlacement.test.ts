@@ -61,6 +61,22 @@ describe('placeOsmBuildings', () => {
     expect([...all].some((id) => id.includes('balconies-shop'))).toBe(false);
   });
 
+  it('turns some small sheds into sawtooth workshops with `industrial-variants`', () => {
+    const sheds: BuildingSpec[] = Array.from({ length: 40 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 7.5, halfDepth: 5, height: 5, tagKind: 'industrial', id: 7000 + i }));
+    const shedIds = (options: OsmBuildingOptions): string[] =>
+      placeOsmBuildings({
+        buildings: sheds,
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options,
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.map((g) => g.id);
+    expect(shedIds({ industrialVariants: true }).some((id) => id.endsWith('-sawtooth'))).toBe(true);
+    expect(shedIds({}).some((id) => id.endsWith('-sawtooth'))).toBe(false);
+  });
+
   it('gives some small homes a porch with `house-porches`', () => {
     const homes: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 30, z: -60, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 4000 + i }));
     const homeIds = (options: OsmBuildingOptions): string[] =>

@@ -894,6 +894,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten seven-storey blocks with a pitched roof carry two bay windows up their street front, from over the ground floor to the eave',
   },
+  'industrial-variants': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the small industrial sheds become sawtooth-roofed workshops and half the medium halls brick riverside warehouses with stacked loading doors',
+  },
   'house-shutters': {
     minTier: 'low',
     phase: 3,
