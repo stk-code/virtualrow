@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, boxIndex, boxPatch, linePatches, patchBox, type GroundPatch, type PatchKind } from '../groundPatches';
 import { BANK_CLEAR_M, BAY_M, BENCH_REACH_M, FURNITURE_REACH_M, parkedCars, planGround, wallPoint, type GroundHouse, type GroundPlanInput } from '../groundPlan';
-import { housesOfModels, housesOfSpecs, isGroundPlant, isTallVerge, keptClear, mownVerge, propModel, CAR_IDS, useOfModel } from '../routeGround';
+import { housesOfModels, housesOfSpecs, isGroundPlant, isTallVerge, keptClear, mownVerge, TRODDEN_REACH_M, propModel, CAR_IDS, useOfModel } from '../routeGround';
 import { packWay } from '../../utils/groundWays';
 
 const HALF = 20;
@@ -324,6 +324,10 @@ describe('the route\'s own data', () => {
     expect(share).toBeLessThan(0.8);
     expect(Array.from({ length: 400 }, (_, i) => mown(i * 5, 20)).some(Boolean)).toBe(false);
     expect(mown(5005, 5)).toBe(true);
+    // A trail is trodden clear beside it too, though not as far.
+    const trodden = mownVerge(linePatches('trail', [[0, 0], [2000, 0]], 0.6), []);
+    expect(Array.from({ length: 400 }, (_, i) => trodden(i * 5, 4)).some(Boolean)).toBe(true);
+    expect(Array.from({ length: 400 }, (_, i) => trodden(i * 5, TRODDEN_REACH_M + 1)).some(Boolean)).toBe(false);
     expect(isTallVerge('f48-grass-margin')).toBe(true);
     expect(isTallVerge('e04-english-oak')).toBe(false);
   });

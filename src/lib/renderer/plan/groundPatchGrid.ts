@@ -165,7 +165,7 @@ fn patchGround(kind: u32, xz: vec2<f32>, uv: vec2<f32>, inner: f32, half: f32, l
     case PATCH_TRAIL: {
       // Bare earth down the middle, thinning into the grass at its edges.
       let bare = smoothstep(0.1, 0.55, inner / max(half, 0.1) + 0.7 * (fine - 0.4));
-      return vec4<f32>(vec3<f32>(0.19, 0.142, 0.088) * (0.78 + 0.3 * grit + 0.18 * worn), 0.85 * mix(0.75, bare, mid));
+      return vec4<f32>(vec3<f32>(0.272, 0.216, 0.142) * (0.78 + 0.3 * grit + 0.18 * worn), 0.92 * mix(0.9, bare, mid));
     }
     case PATCH_GRAVEL: {
       // Rolled stone, paler in the wheel lines, weeds along the middle.

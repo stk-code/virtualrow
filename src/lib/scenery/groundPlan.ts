@@ -111,7 +111,7 @@ export const TRAIL_SHARE: Readonly<Partial<Record<WaterfrontLand, number>>> = {
 export const TRAIL_RUN_M = 240;
 export const TRAIL_INSET_M: readonly [number, number] = [3.4, 7.5];
 const TRAIL_STEP_M = 8;
-const TRAIL_HALF_M = 0.42;
+const TRAIL_HALF_M = 0.6;
 /** A mapped path this near the water does the trail's job, metres. */
 const TRAIL_PATH_CLEAR_M = 26;
 /** No trail within this of a home's wall: that is its garden, metres. */

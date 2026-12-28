@@ -108,6 +108,8 @@ export const isTallVerge = (id: string): boolean => /^(e11|f03|f18|f19|f20|f25|f
 
 /** The verge beside a riverside path is kept short this far from it, metres, in this share of stretches this long. */
 export const MOWN_REACH_M = 9;
+/** Beside a trail it is trodden down this far, metres: to the water, for the most part. */
+export const TRODDEN_REACH_M = 7;
 export const MOWN_SHARE = 0.6;
 export const MOWN_RUN_M = 32;
 /** And always this near a bench: people sit there to see the river, metres. */
@@ -116,12 +118,16 @@ export const BENCH_VIEW_M = 11;
 /** Whether the verge at (x, z) is mown, so the path behind it and the river before it can be seen. */
 export const mownVerge = (patches: readonly GroundPatch[], props: readonly GroundProp[]): ((x: number, z: number) => boolean) => {
   const paths = boxIndex<GroundPatch>();
-  for (const p of patches) if (p.kind === 'path' && p.half >= 0.9) paths.add(patchBox(p), p);
+  const trails = boxIndex<GroundPatch>();
+  for (const p of patches) {
+    if (p.kind === 'path' && p.half >= 0.9) paths.add(patchBox(p), p);
+    if (p.kind === 'trail') trails.add(patchBox(p), p);
+  }
   const benches = boxIndex<GroundProp>();
   for (const b of props) if (b.what === 'bench') benches.add({ x: b.x, z: b.z, yaw: 0, halfAlong: 0, halfAcross: 0 }, b);
   return (x, z) =>
     benches.hit(x, z, BENCH_VIEW_M) !== null
-    || (cellHash(Math.floor(x / MOWN_RUN_M), Math.floor(z / MOWN_RUN_M), 91) < MOWN_SHARE && paths.hit(x, z, MOWN_REACH_M) !== null);
+    || (cellHash(Math.floor(x / MOWN_RUN_M), Math.floor(z / MOWN_RUN_M), 91) < MOWN_SHARE && (paths.hit(x, z, MOWN_REACH_M) !== null || trails.hit(x, z, TRODDEN_REACH_M) !== null));
 };
 
 /** A laid way or a trail this near takes the place of the `bank-paths` line, metres. */

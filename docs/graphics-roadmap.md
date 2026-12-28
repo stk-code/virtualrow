@@ -2295,7 +2295,7 @@ the river and the buildings:
   where the drawn water covers them and ended where they cross the river. Where one runs it replaces the `bank-paths`
   line where the data exists. The published bundles hold footpaths but few streets: the scenery query
   asks for streets and car parks now, so they appear when a bundle is baked again.
-- **field-trails**: a trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
+- **field-trails**: a pale, trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
   most often, then verge, meadow, wood), with spurs to anglers' spots; none in towns, by built edges,
   within 24 m of a mapped way or 14 m of a house.
   Tall planting is left out in stretches of the verge beside a path and before every bench.

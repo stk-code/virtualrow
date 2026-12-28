@@ -65,6 +65,12 @@ describe('groundPatchWgsl', () => {
     expect(Number(path?.[2])).toBeGreaterThan(2 * Number(asphalt?.[1]));
   });
 
+  it('wears a trail to dry earth, paler than the grass it crosses, yet darker than a path', () => {
+    const green = (kind: string) => Number(new RegExp(`case PATCH_${kind}:[\\s\\S]*?vec3<f32>\\(([\\d.]+), ([\\d.]+)`).exec(groundPatchWgsl(true))?.[2]);
+    expect(green('TRAIL')).toBeGreaterThan(0.2);
+    expect(green('TRAIL')).toBeLessThan(green('PATH'));
+  });
+
   it('files a way as far past its edge as the shader widens it far off', () => {
     // Its edge is at z = 10.7; the next cell starts at 12.
     const near = packGroundPatches([{ kind: 'path', ax: 3, az: 9.7, bx: 9, bz: 9.7, half: 1 }])!;
