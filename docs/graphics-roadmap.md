@@ -1183,6 +1183,16 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### mansard-towers (2026-12-29, graduated)
+
+The two-storey mansard house took fewer variants than the gable (no dormers, framing or deckers) and
+became Boston's commonest building, 31 of 1,337. A fifth now raise a Second Empire pavilion 0.8 m
+proud of the front through the roof, under a taller mansard cap with cresting and a dormer, a hood
+over the door (`-mansard-low-tower`, `scenery/mansardTowers.ts`). At a third, first in a chain of
+four more variants, the tower became the commonest model itself (34); at a fifth Boston's commonest
+model is 28 of 1,337 (2.1 %), 139 building models in view. GPU +-0 %, pacing clean on low and high
+(p99 16.8 ms). **Ready** from `low`.
+
 #### masonry-fronts (2026-12-29, graduated)
 
 Once big footprints stood as rows (`small-perimeter`) the masonry commercial block became Boston's

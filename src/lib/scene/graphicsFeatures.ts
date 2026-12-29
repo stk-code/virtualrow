@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'mansard-towers': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A fifth of the two-storey mansard houses raise a Second Empire pavilion through the roof, under a taller mansard cap of its own with a dormer',
   },
   'masonry-fronts': {
