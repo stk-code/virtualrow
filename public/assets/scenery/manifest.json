@@ -1,5 +1,5 @@
 {
-  "totalBytes": 13045732,
+  "totalBytes": 13062432,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2451,6 +2451,50 @@
         "path": "assets/scenery/tier-d-osm/d-osm-industrial-small.far.glb",
         "bytes": 2544,
         "triangles": 14
+      }
+    },
+    "d-osm-outbuilding-garage": {
+      "path": "assets/scenery/tier-d-osm/d-osm-outbuilding-garage.glb",
+      "bytes": 7816,
+      "triangles": 84,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.7801,
+        "maxX": 1.7801,
+        "minZ": -3.11,
+        "maxZ": 3.08,
+        "extentX": 3.5602,
+        "extentZ": 6.19,
+        "radius": 3.095,
+        "centreX": 0,
+        "centreZ": -0.015
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-outbuilding-garage.lod0_hq.glb",
+        "bytes": 9464,
+        "triangles": 144
+      }
+    },
+    "d-osm-outbuilding-shed": {
+      "path": "assets/scenery/tier-d-osm/d-osm-outbuilding-shed.glb",
+      "bytes": 8884,
+      "triangles": 72,
+      "compressed": true,
+      "footprint": {
+        "minX": -1.6501,
+        "maxX": 1.6501,
+        "minZ": -2.1846,
+        "maxZ": 2.1846,
+        "extentX": 3.3003,
+        "extentZ": 4.3691,
+        "radius": 2.1846,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-outbuilding-shed.lod0_hq.glb",
+        "bytes": 10352,
+        "triangles": 132
       }
     },
     "d-osm-pavlac-large": {

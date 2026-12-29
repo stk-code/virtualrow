@@ -447,6 +447,22 @@ describe('placeOsmBuildings', () => {
     expect(copies(true)).toBeGreaterThan(copies(false));
   });
 
+  it('draws a small home lot as a garage or a shed with `outbuildings`, near its own height', () => {
+    const place = (on: boolean) =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 3, halfDepth: 1.8, height: 6, tagKind: 'residential', id: 72000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { outbuildings: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.startsWith('d-osm'));
+    expect(place(false).some((g) => g.id.includes('outbuilding'))).toBe(false);
+    const out = place(true).find((g) => g.id.includes('outbuilding'));
+    expect(out?.instances[0]?.scaleY).toBeLessThanOrEqual(1.25);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

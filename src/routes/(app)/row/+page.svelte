@@ -406,6 +406,7 @@
     terraceTurnFit: graphicsFlags()['terrace-turn-fit'],
     mansardGables: graphicsFlags()['mansard-gables'],
     perimeterReach: graphicsFlags()['perimeter-reach'],
+    outbuildings: graphicsFlags()['outbuildings'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

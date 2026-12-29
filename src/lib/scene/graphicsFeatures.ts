@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'outbuildings': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "A home's lot under 36 m², or one tagged a garage or a shed, draws a garage or a shed, not the small home squeezed to half its width",
+  },
   'perimeter-reach': {
     minTier: 'medium',
     phase: 3,

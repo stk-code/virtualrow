@@ -122,6 +122,8 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-industrial-medium-warehouse': { minX: -15.1, maxX: 15.1, minZ: -8.9, maxZ: 7.52, extentX: 30.2, extentZ: 16.42, radius: 15.1, centreX: 0, centreZ: -0.69 },
   'd-osm-industrial-small': { minX: -7.5, maxX: 7.5, minZ: -5.16, maxZ: 5.05, extentX: 15, extentZ: 10.21, radius: 7.5, centreX: 0, centreZ: -0.055 },
   'd-osm-industrial-small-sawtooth': { minX: -7.5, maxX: 7.5, minZ: -5.16, maxZ: 5.05, extentX: 15, extentZ: 10.21, radius: 7.5, centreX: 0, centreZ: -0.055 },
+  'd-osm-outbuilding-garage': { minX: -1.7801, maxX: 1.7801, minZ: -3.11, maxZ: 3.08, extentX: 3.5602, extentZ: 6.19, radius: 3.095, centreX: 0, centreZ: -0.015 },
+  'd-osm-outbuilding-shed': { minX: -1.6501, maxX: 1.6501, minZ: -2.1846, maxZ: 2.1846, extentX: 3.3003, extentZ: 4.3691, radius: 2.1846, centreX: 0, centreZ: 0 },
   'd-osm-pavlac-large': { minX: -8.5256, maxX: 8.5006, minZ: 0.0004, maxZ: 1.2996, extentX: 17.0262, extentZ: 1.2991, radius: 8.5131, centreX: -0.0125, centreZ: 0.65 },
   'd-osm-pavlac-medium': { minX: -6.525, maxX: 6.5, minZ: 0, maxZ: 1.3, extentX: 13.025, extentZ: 1.3, radius: 6.5125, centreX: -0.0125, centreZ: 0.65 },
   'd-osm-residential-large': { minX: -9.2005, maxX: 9.2005, minZ: -7.34, maxZ: 7.2, extentX: 18.401, extentZ: 14.54, radius: 9.2005, centreX: 0, centreZ: -0.07 },

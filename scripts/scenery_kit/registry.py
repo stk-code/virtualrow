@@ -1129,3 +1129,13 @@ LOD1_MODELS.update({
     "d-osm-residential-large-mansard-gable": d_osm_residential_large_mansard_gable_lod1,
     "d-osm-residential-large-mansard-shop-gable": d_osm_residential_large_mansard_gable_lod1,
 })
+
+# `outbuildings` — a garage or a shed on a lot too small for a house.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_outbuilding_garage,
+    d_osm_outbuilding_shed,
+)
+MODELS.update({
+    "d-osm-outbuilding-garage": d_osm_outbuilding_garage,
+    "d-osm-outbuilding-shed": d_osm_outbuilding_shed,
+})

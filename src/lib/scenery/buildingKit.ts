@@ -61,6 +61,7 @@ import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
+import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
@@ -128,6 +129,9 @@ export interface BuildingSpec {
 /** Height ratio (instance / authored) `scaleY` is clamped to. */
 export const HEIGHT_RATIO_MIN = 0.6;
 export const HEIGHT_RATIO_MAX = 1.6;
+/** `outbuildings` — a garage or a shed stays near its own height, whatever height its footprint was given. */
+export const OUTBUILDING_RATIO_MIN = 0.85;
+export const OUTBUILDING_RATIO_MAX = 1.25;
 /**
  * #1194 FR3 — the ceiling when OSM tags the height: a 78 m tower on the
  * 26 m large band is drawn 78 m, not 42 m. Its footprint still scales to
@@ -301,6 +305,8 @@ export interface BuildingKitOptions {
   mansardGables?: boolean;
   /** `perimeter-reach` — the smaller repeated buildings up to ten by eight round a footprint's edge. */
   perimeterReach?: boolean;
+  /** `outbuildings` — a lot too small for a house as a garage or a shed. */
+  outbuildings?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -408,6 +414,7 @@ export const buildingSpecToKitInstance = (
     terraceTurnFit: options.terraceTurnFit === true,
     mansardGables: options.mansardGables === true,
     perimeterReach: options.perimeterReach === true,
+    outbuildings: options.outbuildings === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -590,8 +597,14 @@ export const buildingSpecToKitInstances = (
           buildingIdFor(spec),
         )
       : null;
-  const row = narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
-  const fp = narrow ? narrowFp : kitFp;
+  // `outbuildings` — a home's lot too small for a house, or a garage's or a shed's, as a garage or a shed.
+  const outId = options.outbuildings === true ? outbuildingFor(4 * spec.halfWidth * spec.halfDepth, spec.tagKind, key.profile, buildingIdFor(spec)) : null;
+  const outFp = outId ? lookup(outId) : undefined;
+  const outbuilding = outId && outFp ? outId : null;
+  // An outbuilding turns its long side with the footprint's (the garage is deeper than wide).
+  const outTurn = outbuilding && outFp ? spec.halfWidth > spec.halfDepth !== outFp.extentX > outFp.extentZ : false;
+  const row = outbuilding ? { count: 1, rows: 1, turn: outTurn } : narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
+  const fp = outbuilding ? outFp : narrow ? narrowFp : kitFp;
   const halfAlong = row.turn ? spec.halfDepth : spec.halfWidth;
   const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
   const single = row.count * row.rows === 1;
@@ -604,7 +617,9 @@ export const buildingSpecToKitInstances = (
         ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
         : null
       : regionForm;
-  const roofedId = narrow
+  const roofedId = outbuilding
+    ? outbuilding
+    : narrow
     ? narrow
     : built && !single
       ? form
@@ -637,8 +652,9 @@ export const buildingSpecToKitInstances = (
   const oneId = lowId === null ? oneFor(buildingIdFor(spec)) : null;
   const assetId = oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
   const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
-  const fitY =
-    ownH === null
+  const fitY = outbuilding
+    ? clamp(Math.max(0.1, spec.height) / OUTBUILDING_H[outbuilding], OUTBUILDING_RATIO_MIN, OUTBUILDING_RATIO_MAX)
+    : ownH === null
       ? scaleY
       : clamp(Math.max(0.1, spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;

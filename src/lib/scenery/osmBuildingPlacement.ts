@@ -70,6 +70,7 @@ export interface OsmBuildingOptions {
   readonly terraceTurnFit?: boolean | undefined;
   readonly mansardGables?: boolean | undefined;
   readonly perimeterReach?: boolean | undefined;
+  readonly outbuildings?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -166,6 +167,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     terraceTurnFit: options.terraceTurnFit === true,
     mansardGables: options.mansardGables === true,
     perimeterReach: options.perimeterReach === true,
+    outbuildings: options.outbuildings === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

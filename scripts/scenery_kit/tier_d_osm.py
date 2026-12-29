@@ -2762,3 +2762,33 @@ def d_osm_residential_large_mansard_shop_gable():
 def d_osm_residential_large_mansard_gable_lod1():
     _, _, p = d_osm_residential_large_mansard_lod1()
     return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, attic gable, LOD1)", p + _attic_gable(pilasters=False)
+
+# `outbuildings`: a garage or a shed on a lot too small for a house. Under 36 m²
+# Boston's footprints took the small home squeezed to half its width.
+def d_osm_outbuilding_garage():
+    """A single garage, 3.4 m by 6 m, 2.7 m high under a flat roof with a
+    fascia, a white up-and-over door to the street (+y), a window at the side."""
+    w, d, h = 3400, 6000, 2500
+    p = [(box(w, d, h, (0, 0, h / 2)), OSM_RES_WALL)]
+    p.append((box(w + 160, d + 160, 220, (0, 0, h + 110)), OSM_RES_ROOF))          # roof and fascia
+    p.append((box(2500, 80, 2050, (0, d / 2 + 40, 1025)), OSM_RES_TRIM))           # up-and-over door
+    for z in (500, 1000, 1500):
+        p.append((box(2500, 30, 40, (0, d / 2 + 95, z)), OSM_IND_ROOF_RIB))         # its panels
+    p.append((box(80, 900, 600, (w / 2 + 40, -1200, 1500)), OSM_COM_GLAZE))        # side window
+    return "d-osm", "3560 x 6160 x 2720mm (OSM outbuilding, garage)", p
+
+def d_osm_outbuilding_shed():
+    """A board shed, 3 m by 4 m, under a mono-pitch roof falling from 2.8 m at
+    the front to 2.2 m at the back, a plank door and a small window."""
+    w, d, hf, hb = 3000, 4000, 2600, 2000
+    p = [(cq.Workplane("YZ").polyline([(-d / 2, 0), (d / 2, 0), (d / 2, hf), (-d / 2, hb)]).close()
+          .extrude(w).val().translate((-w / 2, 0, 0)), OSM_IND_WALL)]
+    import math
+    ang = math.degrees(math.atan2(hf - hb, d))
+    roof = box(w + 300, d + 400, 120, (0, 0, 0)).rotate((0, 0, 0), (1, 0, 0), ang)
+    p.append((roof.translate((0, 0, (hf + hb) / 2 + 80)), OSM_IND_ROOF))
+    p.append((box(900, 70, 1900, (-600, d / 2 + 35, 950)), OSM_HOUSE_DOOR))         # plank door
+    p.append((box(600, 60, 500, (800, d / 2 + 30, 1650)), OSM_COM_GLAZE))           # window
+    for x in (-1450, 1450):
+        p.append((box(90, 90, hb, (x, d / 2 - 45, hb / 2)), OSM_HOUSE_DOOR))        # corner boards
+    return "d-osm", "3300 x 4400 x 2800mm (OSM outbuilding, shed)", p
