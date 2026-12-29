@@ -184,6 +184,15 @@ describe('createRenderTargets fixedSize', () => {
     targets.dispose();
   });
 
+  it('keeps the fixed size through a change of the governor\'s scale and back', () => {
+    const { targets } = buildFixed();
+    targets.resize(0.5, () => undefined);
+    targets.resize(1, () => undefined);
+    expect([targets.width, targets.height]).toEqual([640, 640]);
+    expect([targets.pixelWidth, targets.pixelHeight]).toEqual([640, 640]);
+    targets.dispose();
+  });
+
   it('returns to the canvas-derived size when the fixed size ends', () => {
     const { canvas, targets, toCanvasSize } = buildFixed();
     toCanvasSize();

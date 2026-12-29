@@ -210,7 +210,7 @@
   });
 
   // The chosen route's saved starting direction, so the boat and the row
-  // map set off the way the Row screen's preview shows (Dan, 21 Dec 2026).
+  // map set off the way the Row screen's preview shows (maintainer, 21 Dec 2026).
   $effect(() => {
     const id = routes.selectedRoute?.id;
     if (id) untrack(() => ride.adoptSavedDirection(id));
@@ -361,6 +361,8 @@
     { view: 'route-search', label: 'Routes', href: `${base}/search` },
     { view: 'challenges', label: 'Challenges', href: `${base}/challenges` },
     { view: 'progress', label: 'Progress', href: `${base}/progress` },
+    // #1674 FR10 — training plans and the read-only training calendar.
+    { view: 'training', label: 'Training', href: `${base}/training` },
     // #1143 — regattas and head races.
     { view: 'race', label: 'Race', href: `${base}/race` },
   ] as const;
@@ -432,6 +434,8 @@
       challengeStandingLine={standing ? formatChallengeStandingLine(standing) : null}
       laps={ride.completedLaps}
       race={ride.completedRace}
+      routeOfTheWeekCourseId={routes.selectedRoute?.source === 'rownative' ? (routes.selectedRoute.externalId ?? null) : null}
+      graphicsTier={graphics.quality}
       onFullResults={(id) => {
         ride.sessionDone();
         openRaceResults(id);

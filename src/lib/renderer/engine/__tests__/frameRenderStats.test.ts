@@ -7,6 +7,7 @@ import {
   writePanelStats,
   type FrameRenderInputs,
 } from '../frameRenderStats';
+import { ALL_PERFORMANCE_MODES } from '../../../domain/performanceTier';
 import { overBudget } from '../../renderBudget';
 import type { Rower3DRenderStats } from '../telemetry';
 
@@ -132,6 +133,14 @@ describe('writePanelStats', () => {
     expect(out.shadowDrawCalls).toBe(6);
     expect(out.gpuMs).toBe(14.5);
     expect(overBudget('medium', { gpuMs: out.gpuMs })).toEqual(['gpuMs']);
+  });
+
+  it('shows every tier by its own name, the lowest too', () => {
+    for (const tier of ALL_PERFORMANCE_MODES) {
+      const out = emptyPanelStats();
+      writePanelStats(out, { stats: fresh(), pacing, tier, now: 1 });
+      expect(out.performanceMode).toBe(tier);
+    }
   });
 
   it('leaves GPU time out when the adapter has no timestamp-query', () => {

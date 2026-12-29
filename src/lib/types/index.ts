@@ -329,7 +329,7 @@ export interface WorkoutStreams {
   /**
    * Average and max bpm live here, not in the localStorage summary: heart
    * rate is health data and must not sit in clear-text storage (CodeQL
-   * js/clear-text-storage-of-sensitive-data, Dan 12-11).
+   * js/clear-text-storage-of-sensitive-data, the maintainer 12-11).
    */
   heartRateAvg?: number;
   heartRateMax?: number;
@@ -564,6 +564,9 @@ export interface IntervalBlock {
   /** #1139 FR1 — strokes-per-minute band from the intervals.icu step. */
   targetRateMin?: number;
   targetRateMax?: number;
+  /** #1674 AC16 — heart-rate zone band (1-based) from an intervals.icu `hr_zone` target. */
+  targetHrZoneMin?: number;
+  targetHrZoneMax?: number;
   intensity?: WorkoutSegment['intensity'] | undefined;
 }
 
@@ -716,6 +719,7 @@ declare global {
       | 'medium'
       | 'high'
       | 'extra-high'
+      | 'ultra'
       | 'auto';
     /**
      * The live WorkoutService, exposed only under __PLAYWRIGHT_TESTING so an

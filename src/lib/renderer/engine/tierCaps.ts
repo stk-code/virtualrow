@@ -10,7 +10,8 @@
  *                     still *receive* via `sampleShadow`).
  */
 
-import { DEFAULT_TIER, KNOWN_TIERS, type PerformanceTier } from './shadowConfig';
+import { isPerformanceMode, tierBelow } from '../../domain/performanceTier';
+import { DEFAULT_TIER, type PerformanceTier } from './shadowConfig';
 import type { AntialiasMode } from './msaa';
 
 export interface BuildingTierCaps {
@@ -67,7 +68,7 @@ export interface BuildingTierCaps {
   /**
    * #1184 FR1 — metres out to which kit trees draw their far rung
    * (`<id>.far.glb`) past the mesh distance; 0 draws none. Medium 1 500 m,
-   * high and extra-high 2 000 m. Density stays at today's (Dan, 12-12):
+   * high and extra-high 2 000 m. Density stays at today's (maintainer, 12-12):
    * the same placed trees, only drawn further.
    */
   farTreeMetres: number;
@@ -449,27 +450,67 @@ const CAPS: Record<PerformanceTier, BuildingTierCaps> = {
     maxBackingPixels: 8_300_000,
     antialias: 'msaa+fxaa',
   },
+  // The top tier for a desktop GPU with room to spare (#1650 follow-up):
+  // extra-high's features, drawn further, denser and sharper.
+  ultra: {
+    drawBuildings: true,
+    drawClouds: true,
+    castBuildingShadows: true,
+    drawBuildingGrime: true,
+    drawBuildingNormals: true,
+    drawCrew: true,
+    castCharacterShadows: true,
+    castFloraShadows: true,
+    castSceneryShadows: true,
+    drawBloom: true,
+    drawVignette: true,
+    drawLut: true,
+    drawSsao: true,
+    drawDof: true,
+    drawSceneryHq: true,
+    farTreeMetres: 3000,
+    shadowSceneryHq: true,
+    drawAutoExposure: true,
+    drawChromaticAberration: false,
+    drawRainOverlay: true,
+    drawWakeParticles: true,
+    drawOarSplash: true,
+    drawRecoveryDrips: true,
+    drawWaterWake: true,
+    drawWaterGlitter: true,
+    drawWaterSsr: true,
+    drawSkyModel: true,
+    polygonWaterMaxVertices: 8192,
+    panoramaWidth: 4096,
+    panoramaHeight: 512,
+    rippleGridSize: 256,
+    waterSpectrumSize: 256,
+    shoreFieldSize: 1024,
+    maxBuildingsPerSegment: 96,
+    maxBuildingsPerKm: 1920,
+    maxSkylineInstances: 100,
+    maxRoofForms: Infinity,
+    maxLandmarks: 40,
+    fleetCount: 8,
+    castFleetShadows: true,
+    extraGhostCount: 2,
+    drawShadows: true,
+    leanPasses: false,
+    maxPixelRatio: 2.5,
+    maxBackingPixels: 14_800_000,
+    antialias: 'msaa+fxaa',
+  },
 };
 
-export const tierCapsFor = (tier: string | undefined): BuildingTierCaps => {
-  if (tier && (KNOWN_TIERS as readonly string[]).includes(tier)) {
-    return CAPS[tier as PerformanceTier];
-  }
-  return CAPS[DEFAULT_TIER];
-};
+/** #1149 — the tier a scene draws at: a known tier as given, else the default. */
+export const resolvedTier = (tier: string | undefined): PerformanceTier => (isPerformanceMode(tier) ? tier : DEFAULT_TIER);
+
+export const tierCapsFor = (tier: string | undefined): BuildingTierCaps => CAPS[resolvedTier(tier)];
 
 /**
  * #732: chromatic aberration is off at every tier; a reviewer turns it on
  * with `window.__VIRTUALROW_CHROMATIC_ABERRATION = true` before the ride starts.
  */
-/**
- * `low-clouds` (docs/graphics-roadmap.md phase 1) — the cloud deck on the
- * low tier too: its sky was a flat grey. One full-screen triangle with two
- * octaves of value noise (0.07 ms on the lab's GPU, pass1). Never on basic.
- */
-export const cloudsDrawn = (tier: string | undefined, graphics: { readonly 'low-clouds'?: boolean } | undefined): boolean =>
-  tierCapsFor(tier).drawClouds || (graphics?.['low-clouds'] === true && resolvedTier(tier) === 'low');
-
 export const chromaticAberrationEnabled = (caps: Pick<BuildingTierCaps, 'drawChromaticAberration'>): boolean =>
   caps.drawChromaticAberration ||
   !!(globalThis as unknown as { window?: { __VIRTUALROW_CHROMATIC_ABERRATION?: boolean } }).window
@@ -479,19 +520,5 @@ export const chromaticAberrationEnabled = (caps: Pick<BuildingTierCaps, 'drawChr
  * #1187 — whether there is a tier below this one for the GPU governor to ask the
  * next row for. An unknown tier reads as the default, as {@link tierCapsFor} does.
  */
-/** #1149 — the tier a scene draws at: a known tier as given, else the default. */
-export const resolvedTier = (tier: string | undefined): PerformanceTier =>
-  tier !== undefined && (KNOWN_TIERS as readonly string[]).includes(tier) ? (tier as PerformanceTier) : DEFAULT_TIER;
+export const hasLowerTier = (tier: string | undefined): boolean => tierBelow(resolvedTier(tier)) !== null;
 
-export const hasLowerTier = (tier: string | undefined): boolean => {
-  const known = tier !== undefined && (KNOWN_TIERS as readonly string[]).includes(tier);
-  return KNOWN_TIERS.indexOf(known ? (tier as PerformanceTier) : DEFAULT_TIER) > 0;
-};
-
-/**
- * `water-ssr-low` — the tier's caps with the water's screen-space reflections
- * on wherever the flag is: basic and low drew the water with the sky alone,
- * no bank, bridge or building in it. The same caps object when it is off. Pure.
- */
-export const withWaterSsr = <T extends { drawWaterSsr: boolean }>(caps: T, flags: Readonly<Partial<Record<string, boolean>>> | undefined): T =>
-  flags?.['water-ssr-low'] === true && !caps.drawWaterSsr ? { ...caps, drawWaterSsr: true } : caps;
