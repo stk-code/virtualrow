@@ -1,0 +1,114 @@
+# FORK TEST SERVER ONLY — never merge into maximum-trainer/virtualrow.
+# Previews of single branches (fork-test/README.md, "Previews"):
+#   - every 30 minutes, one per open upstream PR from this fork; removed once it closes
+#   - by hand (Run workflow), any branch on or off
+# GitHub runs schedules and the button only from the default branch: `test`.
+name: Fork branch previews
+
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'on / off: the branch below. sync: check the upstream PRs now'
+        type: choice
+        options: ['on', 'off', sync]
+        default: 'on'
+      branch:
+        description: Branch on this fork (not for sync)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-test-previews
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'stk-code/virtualrow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: test
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Plan
+        id: plan
+        env:
+          ACTION: ${{ inputs.action || 'sync' }}
+          BRANCH: ${{ inputs.branch }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          plan="$(node fork-test/previews.mjs plan "$ACTION" "$BRANCH")"
+          echo "$plan"
+          echo "deploy=$(jq -c .deploy <<<"$plan")" >> "$GITHUB_OUTPUT"
+          echo "remove=$(jq -r '.remove | join(" ")' <<<"$plan")" >> "$GITHUB_OUTPUT"
+      - name: Remove previews
+        if: steps.plan.outputs.remove != ''
+        env:
+          REMOVE: ${{ steps.plan.outputs.remove }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          (cd workers/api && npm ci --no-audit --no-fund)
+          for name in $REMOVE; do node fork-test/previews.mjs remove "$name"; done
+
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.deploy != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        preview: ${{ fromJSON(needs.plan.outputs.deploy) }}
+    name: Preview ${{ matrix.preview.name }}
+    steps:
+      # The scripts come from `test`, the app from the branch: PR branches carry
+      # no fork-only files.
+      - uses: actions/checkout@v7
+        with:
+          ref: test
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.preview.sha }}
+          path: source
+          fetch-depth: 0 # the changelog prebuild reads main's history
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - run: npm ci
+        working-directory: source
+      - name: Build
+        env:
+          LANDSCAPE_REMOTE: https://github.com/maximum-trainer/virtualrow
+        run: tools/fork-test/build-site.sh source
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/workers/api
+      - name: Deploy the preview
+        env:
+          NAME: ${{ matrix.preview.name }}
+          SHA: ${{ matrix.preview.sha }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/fork-test/previews.mjs deploy "$NAME" "$SHA"

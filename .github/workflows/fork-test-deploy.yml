@@ -1,0 +1,42 @@
+# FORK TEST SERVER ONLY — never merge into maximum-trainer/virtualrow.
+# Every push to `test` on the fork builds and publishes it to the fork owner's
+# Cloudflare test server (fork-test/README.md). Needs the repository secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy fork test server
+
+on:
+  push:
+    branches: [test]
+
+permissions:
+  contents: read
+
+# Never cancel a running deploy (it may be migrating D1); a newer push waits.
+concurrency:
+  group: fork-test-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'stk-code/virtualrow'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the changelog prebuild reads main's history
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm ci --no-audit --no-fund
+        working-directory: workers/api
+      - name: Build and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # `origin` is the fork here, which has no landscape-bundles branch.
+          LANDSCAPE_REMOTE: https://github.com/maximum-trainer/virtualrow
+        run: fork-test/deploy.sh

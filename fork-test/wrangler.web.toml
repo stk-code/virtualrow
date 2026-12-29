@@ -5,6 +5,8 @@
 name = "virtualrow-test"
 compatibility_date = "2026-11-01"
 workers_dev = true
+# Required by `wrangler preview` (preview.sh); empty: previews need no own settings.
+previews = {}
 
 [assets]
 directory = ".site"

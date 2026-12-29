@@ -52,3 +52,31 @@ fork-test/deploy.sh      # build + publish (web | api | both)
 
 `refresh.sh` stops at a merge conflict; resolve it, commit, and run it again. When a
 branch lands in upstream `dev`, delete its line from `branches.txt`.
+
+## Automatic deploys
+
+[`fork-test-deploy.yml`](../.github/workflows/fork-test-deploy.yml) runs `deploy.sh` on
+every push to `test` on the fork. Once: enable workflows on the fork's Actions tab, and
+add the repository secrets `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts edit,
+D1 edit, Account Settings read) and `CLOUDFLARE_ACCOUNT_ID`. It does not merge
+feature branches: `refresh.sh` still does that, because conflicts need a person.
+
+## Previews of single branches
+
+[`fork-test-previews.yml`](../.github/workflows/fork-test-previews.yml) publishes one
+branch without merging it into `test`, at
+`https://<name>-virtualrow-test.stk-code.workers.dev/virtualrow/test/`:
+
+| | Name | On | Off |
+|---|---|---|---|
+| Open upstream PR from this fork | `pr-<number>` | automatic, checked every 30 minutes | automatic once the PR closes |
+| Any branch | `br-<branch>` | `gh workflow run fork-test-previews.yml -R stk-code/virtualrow -f action=on -f branch=<branch>` | the same with `action=off` |
+
+Run `action=on` again to update a `br-` preview. `action=sync` checks the PRs at once.
+Stop all automatic previews with `gh workflow disable fork-test-previews.yml -R stk-code/virtualrow`;
+existing ones stay until `node fork-test/previews.mjs remove <name>`.
+
+The fork's default branch must be `test`: GitHub runs schedules and the button only from there.
+Previews are public, and use the API and database of `test`, so a branch's own Worker or
+migration changes are not in its preview. The API accepts them through [`api-entry.ts`](api-entry.ts).
+The free plan keeps 100 previews, and drops the least recently deployed beyond that.
