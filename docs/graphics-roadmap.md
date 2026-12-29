@@ -1298,7 +1298,11 @@ stretched slab reads as a row of separate buildings. Large-model instances on th
 111 -> 215, triangles +4 % in the chase view; GPU +2.1 % over three Boston shots (+3.7 % on the
 bridge). Pacing, two rounds: medium p99 16.85 ms, high 16.8 ms, longest stall 22 ms. **Ready** from
 `high` first; on the two phone shots the same day GPU +1.0 % and pacing clean on low and medium (p99
-16.9 ms), so it now turns on from `medium`.
+16.9 ms), so it now turns on from `medium`. Later that day up to six a side (twenty copies at most): at
+four, the copies round Boston's biggest campus footprints by the water still stood twice as wide as
+tall. Stretched kit buildings within 150 m of the course 31 -> 23 of 165, over the map 426 -> 386;
+large-block instances 116 -> 151, GPU +0.4 % over three Boston shots, pacing clean (medium and high
+p99 16.9 ms).
 
 #### narrow-fronts (2026-12-28, graduated)
 
