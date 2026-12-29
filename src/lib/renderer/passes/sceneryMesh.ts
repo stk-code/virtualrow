@@ -16,6 +16,7 @@ import { KIT_MATERIAL_WGSL, MATERIAL_ATLAS_TILE } from '../../scenery/buildingMa
 import { REGIONAL_MULTIPLIER_WGSL } from '../../scenery/regionalBuildings';
 import { KIT_WEATHERING_WGSL } from '../../scenery/kitWeathering';
 import { INDUSTRIAL_CLADDING_WGSL } from '../../scenery/industrialCladding';
+import { WORKS_COLOURS_WGSL } from '../../scenery/worksColours';
 import { TERRACE_UNITS_WGSL } from '../../scenery/terraceUnits';
 import { WINDOW_SURROUNDS_WGSL } from '../../scenery/windowSurrounds';
 import { EAVE_CORNICE_WGSL } from '../../scenery/eaveCornice';
@@ -629,6 +630,8 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const WALL_VARIETY: bool = ${graphics?.['wall-variety'] === true};\n` +
   // `industrial-cladding` — bays, ribbed panels, clerestory and doors on a works' walls.
   `const INDUSTRIAL_CLADDING: bool = ${graphics?.['industrial-cladding'] === true};\n` +
+  // `works-colours` — a works' walls in a coil-coated sheet colour of its own (needs industrial-cladding).
+  `const WORKS_COLOURS: bool = ${graphics?.['works-colours'] === true};\n` +
   // `terrace-units` — each house of a terrace its own seed.
   `const TERRACE_UNITS: bool = ${graphics?.['terrace-units'] === true};\n` +
   // `window-surrounds` — stone sills, lintels, architraves round historic windows.
@@ -721,7 +724,7 @@ export const createSceneryMeshPass = async ({
   const module = device.createShaderModule({
     label: 'sceneryMesh',
     // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
-    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
+    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + WORKS_COLOURS_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
   });
   const { pipeline, cutoutPipeline, cardsLitPipeline, translucentPipeline } = await createSceneryMeshPipelines(
     device,

@@ -521,6 +521,13 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // `industrial-cladding` — a works' wall shows its frame and skin: bay
       // columns, ribbed panels, a base course, a clerestory, roller doors.
       // Worked out at the top of the shader (`icAffine`), applied here.
+      // `works-colours` — a works' walls in one coil-coated sheet colour of
+      // its own, its shading kept through the luminance; before the
+      // cladding, so the doors and the base course keep theirs. Divided by
+      // the regional multiplier applied further down.
+      if (WORKS_COLOURS && worksI && in.uv.z < 0.5 && !up) {
+        albedo = repaintWorksWall(albedo, in.treeSeed) / regionalWallMul(paint.z);
+      }
       if ((INDUSTRIAL_CLADDING || GROUND_SHOPS || CURTAIN_WALL) && !up) {
         // Its colours are absolute: divided by the wall's regional
         // multiplier, applied further down, so they land as they are.
