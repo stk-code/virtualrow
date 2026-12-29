@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'low-verandas': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In North America and Australia a quarter of the two-storey houses carry a veranda across the front (deck, posts, railing, steps and roof) before their other variants',
+  },
   'house-arcades': {
     minTier: 'low',
     phase: 3,

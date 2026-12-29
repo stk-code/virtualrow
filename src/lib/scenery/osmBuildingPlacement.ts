@@ -7,6 +7,7 @@
  */
 
 import { HALF_TIMBER_CLIMATES } from './halfTimber';
+import { VERANDA_CLIMATES } from './lowVerandas';
 import { RUSTIC_CLIMATES } from './rusticBases';
 import { FIRE_ESCAPE_CLIMATES } from './fireEscapes';
 import { GALLERY_CLIMATES } from './courtyardGalleries';
@@ -50,6 +51,7 @@ export interface OsmBuildingOptions {
   readonly oneStoreyShops?: boolean | undefined;
   readonly blockFacades?: boolean | undefined;
   readonly houseArcades?: boolean | undefined;
+  readonly lowVerandas?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -132,6 +134,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     oneStoreyShops: options.oneStoreyShops === true,
     blockFacades: options.blockFacades === true,
     houseArcades: options.houseArcades === true,
+    lowVerandas: options.lowVerandas === true && VERANDA_CLIMATES.has(climate),
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

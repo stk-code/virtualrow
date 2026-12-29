@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12620724,
+  "totalBytes": 12690564,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -3546,6 +3546,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-gable-low-veranda": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-veranda.glb",
+      "bytes": 28416,
+      "triangles": 408,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.37,
+        "maxX": 7.37,
+        "minZ": -8.1,
+        "maxZ": 5.3001,
+        "extentX": 14.74,
+        "extentZ": 13.4001,
+        "radius": 7.37,
+        "centreX": 0,
+        "centreZ": -1.4
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-veranda.lod0_hq.glb",
+        "bytes": 46696,
+        "triangles": 2940
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low-veranda.far.glb",
+        "bytes": 5084,
+        "triangles": 32
+      }
+    },
     "d-osm-residential-medium-gable-low": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-gable-low.glb",
       "bytes": 18408,
@@ -3870,6 +3897,28 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-low-veranda": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-veranda.glb",
+      "bytes": 22220,
+      "triangles": 328,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.4,
+        "maxX": 7.4,
+        "minZ": -8.1,
+        "maxZ": 5.3998,
+        "extentX": 14.8,
+        "extentZ": 13.4998,
+        "radius": 7.4,
+        "centreX": 0,
+        "centreZ": -1.3501
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low-veranda.lod0_hq.glb",
+        "bytes": 42460,
+        "triangles": 2836
+      }
+    },
     "d-osm-residential-medium-low": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-low.glb",
       "bytes": 10672,
@@ -4084,6 +4133,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-shop.far.glb",
         "bytes": 2880,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-mansard-low-veranda": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-veranda.glb",
+      "bytes": 19204,
+      "triangles": 720,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.15,
+        "maxX": 7.15,
+        "minZ": -8.1001,
+        "maxZ": 5.2003,
+        "extentX": 14.3,
+        "extentZ": 13.3004,
+        "radius": 7.15,
+        "centreX": 0,
+        "centreZ": -1.4499
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-veranda.lod0_hq.glb",
+        "bytes": 57516,
+        "triangles": 4384
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-veranda.far.glb",
+        "bytes": 5396,
+        "triangles": 36
       }
     },
     "d-osm-residential-medium-mansard-low": {

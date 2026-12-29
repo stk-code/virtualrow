@@ -2420,3 +2420,36 @@ def d_osm_residential_medium_gable_arcade():
 def d_osm_residential_medium_mansard_arcade():
     _, _, p = d_osm_residential_medium_mansard()
     return "d-osm", "14400 x 13400 x 14300mm (OSM residential medium, mansard roof, arcade)", p + _house_arcade()
+
+
+# `low-verandas` — the two-storey house of North America and Australia with a
+# veranda across its whole front: a deck on a skirt, six posts, a railing
+# either side of the steps, and a roof over it.
+def _veranda(w=14000, d=10000):
+    p = []
+    y0, dep = d / 2, 2400
+    yc = y0 + dep / 2
+    p.append((box(w, dep, 500, (0, yc, 250)), OSM_RES_TRIM))                   # deck and skirt
+    for i in range(6):
+        x = -w / 2 + 200 + i * (w - 400) / 5
+        p.append((box(200, 200, 2500, (x, y0 + dep - 150, 1750)), OSM_RES_TRIM))   # post
+    for sx in (-1, 1):                                                          # railing beside the steps
+        p.append((box(w / 2 - 1100, 80, 100, (sx * (w / 4 + 550), y0 + dep - 150, 1400)), OSM_RES_TRIM))
+        p.append((box(w / 2 - 1100, 60, 700, (sx * (w / 4 + 550), y0 + dep - 150, 1000)), OSM_HOUSE_DOOR))
+    for k in range(2):                                                          # steps
+        p.append((box(1800, 350, 170, (0, y0 + dep + 175 + k * 350, 330 - k * 170)), OSM_RES_TRIM))
+    p.append((box(w + 300, dep + 400, 180, (0, yc + 150, 3100)), OSM_RES_ROOF))  # the veranda's roof
+    p.append((box(w + 300, 120, 300, (0, y0 + dep + 300, 2950)), OSM_RES_TRIM))  # its fascia
+    return p
+
+def d_osm_residential_medium_low_veranda():
+    _, _, p = d_osm_residential_medium_low()
+    return "d-osm", "14800 x 13200 x 9950mm (OSM residential medium, two storeys, veranda)", p + _veranda()
+
+def d_osm_residential_medium_gable_low_veranda():
+    _, _, p = d_osm_residential_medium_gable_low()
+    return "d-osm", "14600 x 13200 x 11700mm (OSM residential medium, gable roof, two storeys, veranda)", p + _veranda()
+
+def d_osm_residential_medium_mansard_low_veranda():
+    _, _, p = d_osm_residential_medium_mansard_low()
+    return "d-osm", "14300 x 13200 x 11100mm (OSM residential medium, mansard roof, two storeys, veranda)", p + _veranda()

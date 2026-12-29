@@ -46,6 +46,7 @@ import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
+import { verandaId } from './lowVerandas';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
@@ -265,6 +266,8 @@ export interface BuildingKitOptions {
   blockFacades?: boolean;
   /** `house-arcades` — a ground-floor arcade on some three-storey blocks. */
   houseArcades?: boolean;
+  /** `low-verandas` — a veranda on some two-storey houses (the caller gates the climate). */
+  lowVerandas?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -352,6 +355,7 @@ export const buildingSpecToKitInstance = (
     oneStoreyShops: options.oneStoreyShops === true,
     blockFacades: options.blockFacades === true,
     houseArcades: options.houseArcades === true,
+    lowVerandas: options.lowVerandas === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -543,8 +547,10 @@ export const buildingSpecToKitInstances = (
   const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
   // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
   const lowVariant = (low: string, vid: number): string => {
+    // `low-verandas` — in North America and Australia some take a veranda first.
+    const veranda = options.lowVerandas === true ? verandaId(low, vid) : low;
     // `low-bow-fronts` — some take two bows first, and nothing else after.
-    const bowed = options.lowBowFronts === true ? lowBowId(low, vid) : low;
+    const bowed = options.lowBowFronts === true ? lowBowId(veranda, vid) : veranda;
     const balconied = options.houseBalconies === true ? houseBalconyId(bowed, vid) : bowed;
     const dormered = options.houseDormers === true ? houseDormerId(balconied, vid) : balconied;
     const shop = options.houseShops === true ? houseShopId(dormered, vid) : dormered;

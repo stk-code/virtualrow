@@ -252,6 +252,22 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `low-verandas` on to the kit in North America only', () => {
+    const verandas = (on: boolean, climate: 'na-east' | 'oceanic'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 8, tagKind: 'residential', id: 52000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate,
+        options: { regionalRoofs: true, storeyFit: true, lowVerandas: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-veranda'));
+    expect(verandas(false, 'na-east')).toBe(false);
+    expect(verandas(true, 'oceanic')).toBe(false);
+    expect(verandas(true, 'na-east')).toBe(true);
+  });
+
   it('passes `house-arcades` on to the kit', () => {
     const arcades = (on: boolean): boolean =>
       placeOsmBuildings({
