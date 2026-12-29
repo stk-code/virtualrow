@@ -2615,4 +2615,8 @@ def d_osm_residential_medium_gable_stepped():
         p.append((slab.translate((x0, 0, 0)), OSM_RES_WALL))
         for y0, y1, top in cops:
             p.append((box(t + 120, y1 - y0 + 120, 120, (x0 + t / 2, (y0 + y1) / 2, top + 60)), OSM_RES_TRIM))
+        # The attic windows the wall now covers, on its outer face: two, and one above.
+        xo = x0 + t + 20 if sx > 0 else x0 - 20
+        for yo, z in ((-1300, wall + 1300), (1300, wall + 1300), (0, wall + 3000)):
+            p.append((box(80, 900, 1200, (xo, yo, z)), OSM_COM_GLAZE))
     return "d-osm", "14800 x 10600 x 15500mm (OSM residential medium, gable roof, stepped gables)", p
