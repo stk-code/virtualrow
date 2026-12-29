@@ -239,14 +239,17 @@ for (const variant of VARIANTS) {
         focusSpot = focusSpots.get(key) ?? null;
         if (focusSpot === null) {
           const probe = await page.context().newPage();
+          let nearby: string[] = [];
           if ((await openRide(probe, shot)) === 'ready') {
-            focusSpot = await probe.evaluate((id) => {
+            [focusSpot, nearby] = await probe.evaluate((id) => {
               const scenery = (window as unknown as { __ROWER3D_SCENERY?: { focus?: Record<string, FocusSpot> } }).__ROWER3D_SCENERY;
-              return scenery?.focus?.[id] ?? null;
+              // The models that share the asked one's first three name parts, to tell a typo from an absent model.
+              const stem = id.split('-').slice(0, 3).join('-');
+              return [scenery?.focus?.[id] ?? null, Object.keys(scenery?.focus ?? {}).filter((k) => k.startsWith(stem)).slice(0, 12)] as const;
             }, FOCUS);
           }
           await probe.close();
-          if (focusSpot === null) throw new Error(`GFX_FOCUS: no instance of ${FOCUS} on this route`);
+          if (focusSpot === null) throw new Error(`GFX_FOCUS: no instance of ${FOCUS} on this route (alike: ${nearby.join(', ') || 'none'})`);
           focusSpots.set(key, focusSpot);
         }
       }
