@@ -991,9 +991,9 @@ const FEATURE_INFO = {
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
   'works-colours': {
-    minTier: 'low',
+    minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A steel-clad works paints its walls one of ten coil-coated sheet colours (greys, white, blues, greens, oxide red, anthracite) instead of the kit\'s one taupe (needs industrial-cladding)',
   },
   'cornice-fronts': {

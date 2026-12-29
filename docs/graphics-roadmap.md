@@ -1267,6 +1267,17 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### works-colours (2026-12-30, graduated)
+
+Every steel-clad works drew the kit's one taupe (#9A8A7A), its per-building tint a few per cent
+either way: side-on from the boat on Boston's course the riverside halls read as a row of the same
+plywood crate. `works-colours`: a works paints its walls one of ten coil-coated sheet colours by its
+seed (light, grey-white and goose grey, blue-grey and gentian, sage and moss green, oxide red,
+anthracite, light ivory; `worksColours.ts`), the shading and the panels' tones kept through the
+wall's luminance, before the cladding so the roller doors and base course keep theirs, the roof as
+it was. One shader branch, no geometry. GPU +0.3 % on ten side-on points; pacing low p99 16.9 ms,
+high 16.9 ms, longest stall 20.7 ms. **Ready** from `medium`, with `industrial-cladding` it needs.
+
 #### cornice-fronts (2026-12-29, graduated)
 
 Seen side-on from the boat on Boston's course, a row of the three-storey mansard house stood as one
