@@ -172,6 +172,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-medium-gable-oriel': { minX: -7.37, maxX: 7.37, minZ: -5.95, maxZ: 5.3001, extentX: 14.74, extentZ: 11.2501, radius: 7.37, centreX: 0, centreZ: -0.325 },
   'd-osm-residential-medium-gable-rustic': { minX: -7.37, maxX: 7.37, minZ: -5.3001, maxZ: 5.3001, extentX: 14.74, extentZ: 10.6001, radius: 7.37, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-gable-shop': { minX: -7.37, maxX: 7.37, minZ: -5.3099, maxZ: 5.3001, extentX: 14.74, extentZ: 10.61, radius: 7.37, centreX: 0, centreZ: -0.0049 },
+  'd-osm-residential-medium-gable-stepped': { minX: -7.3799, maxX: 7.3799, minZ: -5.3604, maxZ: 5.3604, extentX: 14.7598, extentZ: 10.7207, radius: 7.3799, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-gable-timber': { minX: -7.37, maxX: 7.37, minZ: -5.3001, maxZ: 5.3001, extentX: 14.74, extentZ: 10.6001, radius: 7.37, centreX: 0, centreZ: 0 },
   'd-osm-residential-medium-gable-turret': { minX: -7.37, maxX: 8.35, minZ: -6.35, maxZ: 5.3001, extentX: 15.72, extentZ: 11.6501, radius: 7.86, centreX: 0.49, centreZ: -0.525 },
   'd-osm-residential-medium-low': { minX: -7.4, maxX: 7.4, minZ: -5.3998, maxZ: 5.3998, extentX: 14.8, extentZ: 10.7995, radius: 7.4, centreX: 0, centreZ: 0 },

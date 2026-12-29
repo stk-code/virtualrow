@@ -343,6 +343,21 @@ describe('placeOsmBuildings', () => {
     expect(stepped(true, 'mediterranean')).toBe(false);
   });
 
+  it('steps the gabled blocks under `stepped-gables` too', () => {
+    const stepped = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 120 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', roofShape: 'gabled', id: 61000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { regionalRoofs: true, steppedGables: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id === 'd-osm-residential-medium-gable-stepped');
+    expect(stepped(false)).toBe(false);
+    expect(stepped(true)).toBe(true);
+  });
+
   it('passes `house-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

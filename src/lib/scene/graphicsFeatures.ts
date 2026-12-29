@@ -934,7 +934,7 @@ const FEATURE_INFO = {
     minTier: 'low',
     phase: 3,
     status: 'ready',
-    summary: 'In northern and central Europe some gable-fronted town houses raise their gable walls in steps past the roof under light copings, a sawtooth skyline from the water',
+    summary: 'In northern and central Europe some gable-fronted town houses and gabled three-storey blocks raise their gable walls in steps past the roof under light copings, a sawtooth skyline from the water',
   },
   'house-turrets': {
     minTier: 'low',

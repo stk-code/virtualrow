@@ -2586,3 +2586,33 @@ def d_osm_residential_narrow_stepped():
         for x0, x1, top in cops:
             p.append((box(x1 - x0 + 120, t + 120, 120, ((x0 + x1) / 2, y - t / 2, top + 60)), OSM_RES_TRIM))
     return "d-osm", "7400 x 10500 x 16100mm (OSM narrow town house, stepped gable front)", p
+
+
+# `stepped-gables` on the three-storey gabled block: both end gables (they
+# face +-x) rise in steps past the roof under light copings, the walls
+# thick enough to hide the roof's verge.
+def d_osm_residential_medium_gable_stepped():
+    w, d, wall, rise = 14000, 10000, 10000, 4000
+    _, _, p = d_osm_residential_medium_gable()
+    n, t, half = 3, 400, d / 2 + 300
+    sw = 2 * half / (2 * n + 1)
+    prof, cops = [(-half, wall - 240)], []
+    for k in range(n + 1):
+        y0 = -half + k * sw
+        y1 = half - k * sw if k == n else y0 + sw
+        inner = abs(y1) if k < n else 0.0
+        top = wall - 240 + (rise + 240) * (1 - inner / half) + (600 if k < n else 850)
+        prof += [(y0, top), (y1, top)]
+        cops.append((y0, y1, top))
+    for k in range(n - 1, -1, -1):
+        y0, y1, top = cops[k]
+        prof += [(-y1, top), (-y0, top)]
+        cops.append((-y1, -y0, top))
+    prof.append((half, wall - 240))
+    slab = cq.Workplane("YZ").polyline(prof).close().extrude(t).val()
+    for sx in (-1, 1):
+        x0 = w / 2 + 320 - t if sx > 0 else -w / 2 - 320
+        p.append((slab.translate((x0, 0, 0)), OSM_RES_WALL))
+        for y0, y1, top in cops:
+            p.append((box(t + 120, y1 - y0 + 120, 120, (x0 + t / 2, (y0 + y1) / 2, top + 60)), OSM_RES_TRIM))
+    return "d-osm", "14800 x 10600 x 15500mm (OSM residential medium, gable roof, stepped gables)", p
