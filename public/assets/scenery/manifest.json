@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12439860,
+  "totalBytes": 12474700,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1483,6 +1483,55 @@
         "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-awning.far.glb",
         "bytes": 5028,
         "triangles": 32
+      }
+    },
+    "d-osm-commercial-small-one-parapet": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-parapet.glb",
+      "bytes": 18404,
+      "triangles": 204,
+      "compressed": true,
+      "footprint": {
+        "minX": -6.2,
+        "maxX": 6.2,
+        "minZ": -4.38,
+        "maxZ": 4.19,
+        "extentX": 12.4,
+        "extentZ": 8.57,
+        "radius": 6.2,
+        "centreX": 0,
+        "centreZ": -0.095
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-parapet.lod0_hq.glb",
+        "bytes": 25868,
+        "triangles": 1164
+      }
+    },
+    "d-osm-commercial-small-one-twin": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-twin.glb",
+      "bytes": 16436,
+      "triangles": 180,
+      "compressed": true,
+      "footprint": {
+        "minX": -6.1,
+        "maxX": 6.1,
+        "minZ": -4.26,
+        "maxZ": 4.19,
+        "extentX": 12.2,
+        "extentZ": 8.45,
+        "radius": 6.1,
+        "centreX": 0,
+        "centreZ": -0.035
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-twin.lod0_hq.glb",
+        "bytes": 26060,
+        "triangles": 1248
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-small-one-twin.far.glb",
+        "bytes": 2884,
+        "triangles": 18
       }
     },
     "d-osm-commercial-small-one": {

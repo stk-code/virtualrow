@@ -1598,6 +1598,34 @@ def _one_storey_shop():
 def d_osm_commercial_small_one():
     return "d-osm", "12200 x 8200 x 5050mm (OSM commercial small, one storey)", _one_storey_shop()
 
+def d_osm_commercial_small_one_twin():
+    """Two one-storey shops under one parapet: two shopfronts on risers, a
+    pilaster between them, each its own sign (one in the fascia colour)."""
+    p = [(box(12000, 8000, 3900, (0, 0, 1950)), OSM_COM_WALL)]
+    p.append((box(12200, 8200, 450, (0, 0, 4125)), OSM_COM_FASCIA))            # parapet cap
+    p.append((box(500, 260, 3900, (0, 4130, 1950)), OSM_COM_FASCIA))            # middle pilaster
+    for sx, sign in ((-1, PUB_SIGN), (1, OSM_RES_TRIM)):
+        x = sx * 3000
+        p.append((box(5200, 140, 400, (x, 4070, 200)), OSM_COM_FASCIA))         # stall riser
+        p.append((box(3700, 80, 2300, (x - sx * 700, 4040, 1550)), OSM_COM_GLAZE))   # shopfront
+        p.append((box(1000, 120, 2300, (x + sx * 1800, 4050, 1150)), OSM_COM_GLAZE)) # door
+        p.append((box(5300, 150, 550, (x, 4100, 3075)), OSM_COM_FASCIA))        # fascia
+        p.append((box(4200, 140, 320, (x, 4130, 3075)), sign))                  # sign
+    p.append((box(1000, 200, 2100, (-4000, -4090, 1050)), OSM_HOUSE_DOOR))
+    p.append((box(1800, 1200, 700, (-2500, -1500, 4700)), OSM_IND_ROOF_RIB))
+    return "d-osm", "12200 x 8200 x 5050mm (OSM commercial small, one storey, two shops)", p
+
+def d_osm_commercial_small_one_parapet():
+    """The one-storey shop with a stepped parapet over its front and a raised
+    name panel in the middle, as Main Street's shops of the 1920s."""
+    p = _one_storey_shop()
+    p.append((box(12200, 300, 900, (0, 4150, 4800)), OSM_COM_WALL))          # front parapet, raised
+    p.append((box(5000, 300, 800, (0, 4150, 5650)), OSM_COM_WALL))           # stepped middle
+    p.append((box(5200, 340, 120, (0, 4160, 6110)), OSM_COM_FASCIA))         # its coping
+    p.append((box(12400, 340, 120, (0, 4160, 5300)), OSM_COM_FASCIA))        # coping
+    p.append((box(3600, 120, 500, (0, 4320, 5600)), PUB_SIGN))               # name panel
+    return "d-osm", "12400 x 8400 x 6170mm (OSM commercial small, one storey, stepped parapet)", p
+
 def d_osm_commercial_small_one_awning():
     """The one-storey shop under a canvas awning out over its front."""
     p = _one_storey_shop()

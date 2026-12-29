@@ -21,8 +21,8 @@ describe('oneStoreyShops (one-storey-shops)', () => {
     );
   });
 
-  it('puts awnings over some of them', () => {
+  it('spreads them over all four fronts', () => {
     const ids = new Set(Array.from({ length: 64 }, (_, i) => oneStoreyShopId(ONE_STOREY_BASE, 3, i)));
-    expect(ids.size).toBe(2);
+    expect(ids).toEqual(new Set(ONE_STOREY_IDS));
   });
 });

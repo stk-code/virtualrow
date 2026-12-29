@@ -569,6 +569,8 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_narrow,
     d_osm_commercial_small_one,
     d_osm_commercial_small_one_awning,
+    d_osm_commercial_small_one_twin,
+    d_osm_commercial_small_one_parapet,
     d_osm_residential_narrow_eaves,
 )
 MODELS.update({
@@ -578,6 +580,8 @@ MODELS.update({
     "d-osm-residential-narrow": d_osm_residential_narrow,
     "d-osm-commercial-small-one": d_osm_commercial_small_one,
     "d-osm-commercial-small-one-awning": d_osm_commercial_small_one_awning,
+    "d-osm-commercial-small-one-twin": d_osm_commercial_small_one_twin,
+    "d-osm-commercial-small-one-parapet": d_osm_commercial_small_one_parapet,
     "d-osm-residential-narrow-eaves": d_osm_residential_narrow_eaves,
 })
 
