@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12898884,
+  "totalBytes": 12970600,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1068,6 +1068,60 @@
         "centreZ": 0
       }
     },
+    "d-osm-apartments-large-balconies": {
+      "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-balconies.glb",
+      "bytes": 23100,
+      "triangles": 1272,
+      "compressed": true,
+      "footprint": {
+        "minX": -15.2,
+        "maxX": 15.2,
+        "minZ": -8.8991,
+        "maxZ": 7.6995,
+        "extentX": 30.4,
+        "extentZ": 16.5986,
+        "radius": 15.2,
+        "centreX": 0,
+        "centreZ": -0.5998
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-balconies.lod0_hq.glb",
+        "bytes": 267048,
+        "triangles": 22440
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-balconies.far.glb",
+        "bytes": 2776,
+        "triangles": 18
+      }
+    },
+    "d-osm-apartments-large-ribbons": {
+      "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-ribbons.glb",
+      "bytes": 12500,
+      "triangles": 564,
+      "compressed": true,
+      "footprint": {
+        "minX": -15.2,
+        "maxX": 15.2,
+        "minZ": -7.6995,
+        "maxZ": 7.6995,
+        "extentX": 30.4,
+        "extentZ": 15.399,
+        "radius": 15.2,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-ribbons.lod0_hq.glb",
+        "bytes": 159168,
+        "triangles": 13212
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-large-ribbons.far.glb",
+        "bytes": 2892,
+        "triangles": 18
+      }
+    },
     "d-osm-apartments-large": {
       "path": "assets/scenery/tier-d-osm/d-osm-apartments-large.glb",
       "bytes": 47752,
@@ -1125,6 +1179,60 @@
         "path": "assets/scenery/tier-d-osm/d-osm-apartments-medium.far.glb",
         "bytes": 2384,
         "triangles": 10
+      }
+    },
+    "d-osm-apartments-small-deck": {
+      "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-deck.glb",
+      "bytes": 16744,
+      "triangles": 236,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.1,
+        "maxX": 8.3001,
+        "minZ": -6.2997,
+        "maxZ": 4.6001,
+        "extentX": 15.4001,
+        "extentZ": 10.8998,
+        "radius": 7.7,
+        "centreX": 0.6,
+        "centreZ": -0.8498
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-deck.lod0_hq.glb",
+        "bytes": 41360,
+        "triangles": 2684
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-deck.far.glb",
+        "bytes": 2784,
+        "triangles": 16
+      }
+    },
+    "d-osm-apartments-small-gable": {
+      "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-gable.glb",
+      "bytes": 19372,
+      "triangles": 344,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.3,
+        "maxX": 7.3,
+        "minZ": -6.5,
+        "maxZ": 4.8999,
+        "extentX": 14.6,
+        "extentZ": 11.3999,
+        "radius": 7.3,
+        "centreX": 0,
+        "centreZ": -0.8
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-gable.lod0_hq.glb",
+        "bytes": 44268,
+        "triangles": 2792
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-apartments-small-gable.far.glb",
+        "bytes": 2756,
+        "triangles": 18
       }
     },
     "d-osm-apartments-small": {

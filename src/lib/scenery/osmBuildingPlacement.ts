@@ -62,6 +62,7 @@ export interface OsmBuildingOptions {
   readonly steppedGables?: boolean | undefined;
   readonly terraceTiling?: boolean | undefined;
   readonly loneAprons?: boolean | undefined;
+  readonly apartmentVariants?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -152,6 +153,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     houseTurrets: options.houseTurrets === true,
     steppedGables: options.steppedGables === true && STEPPED_CLIMATES.has(climate),
     terraceTiling: options.terraceTiling === true,
+    apartmentVariants: options.apartmentVariants === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

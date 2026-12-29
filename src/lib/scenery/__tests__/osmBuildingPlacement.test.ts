@@ -389,6 +389,21 @@ describe('placeOsmBuildings', () => {
     expect(aprons(true, 20)).toBe(2);
   });
 
+  it('passes `apartment-variants` on to the kit', () => {
+    const varied = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 40 }, (_, i) => ({ x: i * 80, z: -80, halfWidth: 15, halfDepth: 7.5, height: 28, tagKind: 'apartments', roofShape: 'flat', id: 65000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { apartmentVariants: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.startsWith('d-osm-apartments-large-'));
+    expect(varied(false)).toBe(false);
+    expect(varied(true)).toBe(true);
+  });
+
   it('passes `house-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

@@ -2620,3 +2620,71 @@ def d_osm_residential_medium_gable_stepped():
         for yo, z in ((-1300, wall + 1300), (1300, wall + 1300), (0, wall + 3000)):
             p.append((box(80, 900, 1200, (xo, yo, z)), OSM_COM_GLAZE))
     return "d-osm", "14800 x 10600 x 15500mm (OSM residential medium, gable roof, stepped gables)", p
+
+
+# `apartment-variants` — the post-war apartment blocks had one model a size:
+# on Boston's course the large slab alone was one in twenty buildings.
+def d_osm_apartments_large_ribbons():
+    """The slab in ribbon windows: a glazed band each floor front and back
+    over a solid spandrel, the ground floor glazed behind piers."""
+    p = [(box(30000, 15000, 27000, (0, 0, 13500)), OSM_APT_WALL)]
+    p.append((box(30400, 15400, 800, (0, 0, 27500)), OSM_APT_JOINT))
+    for i in range(1, 9):
+        z = 2000 + i * 2900
+        for y in (7540, -7540):
+            p.append((box(29000, 80, 1500, (0, y, z)), OSM_COM_GLAZE))
+            p.append((box(30100, 160, 300, (0, y, z + 1000)), OSM_APT_JOINT))
+    for y in (7540, -7540):
+        p.append((box(29400, 80, 2600, (0, y - (300 if y > 0 else -300), 1500)), OSM_COM_GLAZE))
+    for xo in range(-14000, 14001, 4000):
+        p.append((box(500, 15300, 3000, (xo, 0, 1500)), OSM_APT_JOINT))
+    for xs in (-1, 1):   # a glazed stair down each end
+        p.append((box(80, 2400, 24000, (xs * 15040, 0, 15000)), OSM_COM_GLAZE))
+    p.append((box(8000, 6000, 2200, (-6000, 0, 28800)), OSM_APT_JOINT))
+    return "d-osm", "30400 x 15400 x 29900mm (OSM apartments large, ribbon windows)", p
+
+def d_osm_apartments_large_balconies():
+    """The slab with balconies stacked in five bays, not a band the full width."""
+    p = [(box(30000, 15000, 27000, (0, 0, 13500)), OSM_APT_WALL)]
+    p.append((box(30400, 15400, 800, (0, 0, 27500)), OSM_APT_JOINT))
+    for i in range(9):
+        z = 2000 + i * 2900
+        for k, xo in enumerate(range(-12000, 12001, 6000)):
+            if i > 0:
+                p.append((box(3600, 1400, 1000, (xo, 8200, z - 500)), OSM_APT_BALC))     # slab and solid parapet
+            p.append((box(2600, 80, 2200 if i > 0 else 1700, (xo, 7550, z + (100 if i > 0 else 0))), OSM_COM_GLAZE))
+        for xo in (-9000, 9000):
+            p.append((box(1200, 80, 1500, (xo, 7550, z)), OSM_COM_GLAZE))
+    p.append((box(12000, 8000, 1800, (4000, 0, 28400)), OSM_APT_JOINT))
+    return "d-osm", "30400 x 16800 x 29300mm (OSM apartments large, stacked balconies)", p
+
+def d_osm_apartments_small_gable():
+    """The two-storey walk-up under a low pitched roof."""
+    p = [(box(14000, 9000, 6500, (0, 0, 3250)), OSM_APT_WALL)]
+    p.append((_block_profile([(-4900, 6300), (0, 8600), (4900, 6300)], 14600), OSM_RES_ROOF))
+    p.append((box(2800, 1600, 2400, (0, 5300, 1200)), OSM_APT_JOINT))
+    p.append((box(3400, 2000, 180, (0, 5500, 2600)), OSM_APT_BALC))
+    for z in (2000, 5000):
+        for xo in range(-6000, 6001, 2400):
+            if z == 2000 and xo == 0:
+                continue
+            for y in (4540, -4540):
+                p.append((box(1200, 80, 1400, (xo, y, z)), OSM_COM_GLAZE))
+    p.append((box(700, 700, 2600, (4000, 0, 8000)), CHIM))
+    return "d-osm", "14600 x 10600 x 9300mm (OSM apartments small, pitched roof)", p
+
+def d_osm_apartments_small_deck():
+    """The walk-up reached by an open deck along the front: a stair at one end,
+    a railing, the doors and windows behind it."""
+    p = [(box(14000, 9000, 6500, (0, 0, 3250)), OSM_APT_WALL)]
+    p.append((box(14200, 9200, 400, (0, 0, 6700)), OSM_APT_JOINT))
+    p.append((box(14000, 1600, 200, (0, 5300, 3300)), OSM_APT_BALC))           # the deck
+    p.append((box(14000, 60, 1000, (0, 6070, 3900)), OSM_APT_BALC))            # railing
+    p.append((box(14200, 1800, 160, (0, 5400, 6500)), OSM_APT_JOINT))          # the deck's roof
+    for xo in (-6800, -2300, 2300, 6800):
+        p.append((box(200, 200, 6500, (xo, 6000, 3250)), OSM_APT_JOINT))      # posts
+    p.append((_block_profile([(4500, 0), (6100, 0), (6100, 3300)], 1200).translate((7700, 0, 0)), OSM_APT_JOINT))   # stair
+    for z, door in ((2000, False), (5000, True)):
+        for xo in range(-6000, 6001, 3000):
+            p.append((box(1000 if door else 1200, 80, 2100 if door else 1400, (xo, 4550, z - (300 if door else 0))), OSM_COM_GLAZE))
+    return "d-osm", "15900 x 12300 x 7100mm (OSM apartments small, access deck)", p

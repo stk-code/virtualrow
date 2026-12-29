@@ -398,6 +398,7 @@
     steppedGables: graphicsFlags()['stepped-gables'],
     terraceTiling: graphicsFlags()['terrace-tiling'],
     loneAprons: graphicsFlags()['lone-aprons'],
+    apartmentVariants: graphicsFlags()['apartment-variants'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

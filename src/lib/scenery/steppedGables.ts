@@ -23,7 +23,7 @@ export const STEPPED_BLOCK_BASE = 'd-osm-residential-medium-gable';
 /** Its stepped sibling. */
 export const STEPPED_BLOCK_ID = 'd-osm-residential-medium-gable-stepped';
 /** The share of the blocks that take it (before their other variants). */
-export const STEPPED_BLOCK_SHARE = 0.15;
+export const STEPPED_BLOCK_SHARE = 0.08;
 /** Where stepped gables are built. */
 export const STEPPED_CLIMATES: ReadonlySet<TreeClimate> = new Set<TreeClimate>(['oceanic', 'continental', 'boreal']);
 

@@ -577,6 +577,8 @@ export interface EngineRouteOptions {
   terraceTiling?: boolean;
   /** `lone-aprons` — a town apron only where another building stands near (`scenery/townAprons.ts`). */
   loneAprons?: boolean;
+  /** `apartment-variants` — the apartment slab and walk-up in other fronts and roofs (`scenery/apartmentVariants.ts`). */
+  apartmentVariants?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
