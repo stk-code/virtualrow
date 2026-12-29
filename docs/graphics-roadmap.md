@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### bundle-tag-kinds (2026-12-29, graduated)
+
+Where a course has a published landscape bundle, as every rower's does, the buildings near the course
+come from the bundle's footprints (`builtFormPlan.ts`), and those reached the kit with a coarse profile
+only: no `building=*` tag, roof shape, colour or material. Every apartment block, house and church
+drew from the residential models; no lab frame on any course had ever shown an apartment, house or
+church kit model. Now the footprint's tag rides on the spec (a bare `yes` keeps the old pick), and the
+footprint keeps the roof shape, colour and material for courses fetched live and for bundles once
+they are baked again. Boston: models 144 -> 189, with 130 apartment blocks, 89 houses and 2
+churches where there were none; Prague gains 7 churches and 14 apartment blocks. GPU -0.5 % on
+three Boston shots. Pacing, two rounds: low p99 16.9 ms, high 16.95 ms. **Ready** from `low`.
+
 #### apartment-variants (2026-12-29, graduated)
 
 The post-war apartment blocks had one model a size: counted by the model each instance draws, the

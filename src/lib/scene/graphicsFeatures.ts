@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'bundle-tag-kinds': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "A landscape bundle's buildings keep their OSM building tag, so apartment blocks, houses and churches draw from their own kit models, not all from the residential ones",
   },
   'apartment-variants': {

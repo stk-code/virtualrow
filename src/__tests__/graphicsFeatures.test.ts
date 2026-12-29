@@ -254,6 +254,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // terrace-tiling from medium (2026-12-29).
     // lone-aprons from low (2026-12-29).
     // apartment-variants from low (2026-12-29).
+    // bundle-tag-kinds from low (2026-12-29).
     // one-storey-shops from low (2026-12-29).
     // block-facades from low (2026-12-29).
     // small-perimeter from medium (2026-12-29).
@@ -263,7 +264,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // mansard-towers from low (2026-12-29).
     // loft-fronts from low (2026-12-29).
     // wide-aprons from low (2026-12-29).
-    expect(ready.length).toBe(183);
+    expect(ready.length).toBe(184);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
