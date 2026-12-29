@@ -2557,3 +2557,32 @@ def d_osm_residential_medium_gable_turret():
 def d_osm_residential_medium_mansard_turret():
     _, _, p = d_osm_residential_medium_mansard()
     return "d-osm", "15100 x 11100 x 18800mm (OSM residential medium, mansard roof, corner turret)", p + _corner_turret()
+
+
+# `stepped-gables` — the narrow town house with its gable to the street, the
+# Hanseatic and Dutch way: each gable wall rises in steps past the roof, a
+# light coping on every step, so a row of them reads as a sawtooth skyline.
+def d_osm_residential_narrow_stepped():
+    w, d, wall, rise = NARROW_W, NARROW_D, NARROW_WALL, 4800
+    _, _, p = d_osm_residential_narrow()
+    n, t = 3, 360
+    sw = w / (2 * n + 1)
+    prof, cops = [(-w / 2, wall)], []
+    for k in range(n + 1):
+        x0 = -w / 2 + k * sw
+        x1 = w / 2 - k * sw if k == n else x0 + sw
+        inner = abs(x1) if k < n else 0.0
+        top = wall + rise * (1 - inner / (w / 2)) + (650 if k < n else 900)
+        prof += [(x0, top), (x1, top)]
+        cops.append((x0, x1, top))
+    for k in range(n - 1, -1, -1):
+        x0, x1, top = cops[k]
+        prof += [(-x1, top), (-x0, top)]
+        cops.append((-x1, -x0, top))
+    prof.append((w / 2, wall))
+    slab = cq.Workplane("XZ").polyline(prof).close().extrude(t).val()
+    for y in (d / 2 + 40, -d / 2 + t - 40):
+        p.append((slab.translate((0, y, 0)), OSM_RES_WALL))
+        for x0, x1, top in cops:
+            p.append((box(x1 - x0 + 120, t + 120, 120, ((x0 + x1) / 2, y - t / 2, top + 60)), OSM_RES_TRIM))
+    return "d-osm", "7400 x 10500 x 16100mm (OSM narrow town house, stepped gable front)", p

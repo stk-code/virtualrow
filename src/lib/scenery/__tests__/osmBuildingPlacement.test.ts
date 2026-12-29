@@ -327,6 +327,22 @@ describe('placeOsmBuildings', () => {
     expect(verandas(true, 'na-east')).toBe(true);
   });
 
+  it('passes `stepped-gables` on to the kit in northern Europe only', () => {
+    const stepped = (on: boolean, climate: 'oceanic' | 'mediterranean'): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 200 }, (_, i) => ({ x: i * 40, z: -80, halfWidth: 3.6, halfDepth: 5.2, height: 13, tagKind: 'residential', id: 59000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate,
+        options: { narrowFronts: true, steppedGables: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id === 'd-osm-residential-narrow-stepped');
+    expect(stepped(false, 'oceanic')).toBe(false);
+    expect(stepped(true, 'oceanic')).toBe(true);
+    expect(stepped(true, 'mediterranean')).toBe(false);
+  });
+
   it('passes `house-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

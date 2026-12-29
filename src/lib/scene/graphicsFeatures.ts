@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'stepped-gables': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In northern and central Europe some gable-fronted town houses raise their gable walls in steps past the roof under light copings, a sawtooth skyline from the water',
+  },
   'house-turrets': {
     minTier: 'low',
     phase: 3,

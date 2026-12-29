@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12861436,
+  "totalBytes": 12880752,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -4603,6 +4603,33 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-eaves.far.glb",
         "bytes": 2760,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-narrow-stepped": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-stepped.glb",
+      "bytes": 19316,
+      "triangles": 756,
+      "compressed": true,
+      "footprint": {
+        "minX": -3.6998,
+        "maxX": 3.6998,
+        "minZ": -5.29,
+        "maxZ": 5.1002,
+        "extentX": 7.3995,
+        "extentZ": 10.3901,
+        "radius": 5.1951,
+        "centreX": 0,
+        "centreZ": -0.0949
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-stepped.lod0_hq.glb",
+        "bytes": 41524,
+        "triangles": 2616
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-narrow-stepped.far.glb",
+        "bytes": 2808,
         "triangles": 18
       }
     },

@@ -47,6 +47,7 @@ import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
 import { houseTurretId } from './houseTurrets';
+import { steppedGableId } from './steppedGables';
 import { verandaId } from './lowVerandas';
 import { mansardTowerId } from './mansardTowers';
 import { balconyId } from './blockBalconies';
@@ -280,6 +281,8 @@ export interface BuildingKitOptions {
   wideAprons?: boolean;
   /** `house-turrets` — a corner turret on some gabled and mansard three-storey blocks. */
   houseTurrets?: boolean;
+  /** `stepped-gables` — a stepped gable on some gable-fronted town houses (climate-gated by the caller). */
+  steppedGables?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -373,6 +376,7 @@ export const buildingSpecToKitInstance = (
     loftFronts: options.loftFronts === true,
     wideAprons: options.wideAprons === true,
     houseTurrets: options.houseTurrets === true,
+    steppedGables: options.steppedGables === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -428,7 +432,9 @@ export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((co
 const variantFor = (baseId: string, id: number, options: BuildingKitOptions): string => {
   // `house-arcades` — a share of the three-storey blocks behind a ground-floor arcade first.
   // `house-turrets` — some gabled and mansard three-storey blocks raise a corner turret first.
-  const turreted = options.houseTurrets === true ? houseTurretId(baseId, id) : baseId;
+  // `stepped-gables` — some gable-fronted town houses step their gables (the caller gates it by climate).
+  const stepped = options.steppedGables === true ? steppedGableId(baseId, id) : baseId;
+  const turreted = options.houseTurrets === true ? houseTurretId(stepped, id) : stepped;
   const arcaded = options.houseArcades === true ? houseArcadeId(turreted, id) : turreted;
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
   const orielled = options.oriels === true ? orielVariantId(arcaded, id) : arcaded;

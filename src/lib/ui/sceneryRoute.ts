@@ -571,6 +571,8 @@ export interface EngineRouteOptions {
   wideAprons?: boolean;
   /** `house-turrets` — a corner turret on some gabled and mansard three-storey blocks (`scenery/houseTurrets.ts`). */
   houseTurrets?: boolean;
+  /** `stepped-gables` — a stepped gable on some gable-fronted town houses (`scenery/steppedGables.ts`). */
+  steppedGables?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
