@@ -211,10 +211,30 @@ const insideRing = (ring: readonly ScenePoint[], x: number, z: number): boolean 
  * Overpass building; a bare `yes` keeps the profile's pick. The roof shape,
  * colour and material ride along where the footprint has them.
  */
-const tagKindOf = (fp: BuiltFootprint, tagKinds: boolean): { tagKind?: string; roofShape?: string; colour?: string; material?: string } =>
+/**
+ * The footprint a tag's own kit models stand on without stretching past
+ * twice their size, in metres: [longest side, shortest side]. A 55 x 63 m
+ * `church` drew Boston's chapel model as a windowless brick hall, a 58 x 70 m
+ * `apartments` block one slab stretched four times deep; past these the tag
+ * is dropped and the footprint takes the residential pick, whose large
+ * blocks stand as a ring of buildings (`large-perimeter`).
+ */
+const TAG_FITS: Readonly<Record<string, readonly [number, number]>> = {
+  church: [40, 24], chapel: [40, 24], cathedral: [40, 24],
+  apartments: [Infinity, 30],
+  house: [30, 24], detached: [30, 24], semidetached_house: [30, 24], bungalow: [30, 24],
+};
+
+/** Whether a footprint of sides `a`, `b` m fits the models of its tag `kind`. */
+export const tagFits = (kind: string, a: number, b: number): boolean => {
+  const fit = TAG_FITS[kind];
+  return fit === undefined || (Math.max(a, b) <= fit[0] && Math.min(a, b) <= fit[1]);
+};
+
+const tagKindOf = (fp: BuiltFootprint, tagKinds: boolean, a = 0, b = 0): { tagKind?: string; roofShape?: string; colour?: string; material?: string } =>
   tagKinds
     ? {
-        ...(fp.kind !== 'yes' && fp.kind !== '' ? { tagKind: fp.kind } : {}),
+        ...(fp.kind !== 'yes' && fp.kind !== '' && tagFits(fp.kind, a, b) ? { tagKind: fp.kind } : {}),
         ...(fp.roofShape ? { roofShape: fp.roofShape } : {}),
         ...(fp.colour ? { colour: fp.colour } : {}),
         ...(fp.material ? { material: fp.material } : {}),
@@ -247,7 +267,7 @@ export const footprintToSpec = (fp: BuiltFootprint, fit = false, tagKinds = fals
         yaw: box.yaw,
         height: fp.heightM ?? DEFAULT_HEIGHT_M[fp.kind] ?? FALLBACK_HEIGHT_M,
         profile: profileFor(fp.kind),
-        ...tagKindOf(fp, tagKinds),
+        ...tagKindOf(fp, tagKinds, 2 * box.halfWidth, 2 * box.halfDepth),
       },
       areaM2,
     };
@@ -260,7 +280,7 @@ export const footprintToSpec = (fp: BuiltFootprint, fit = false, tagKinds = fals
       halfDepth: (maxZ - minZ) / 2,
       height: fp.heightM ?? DEFAULT_HEIGHT_M[fp.kind] ?? FALLBACK_HEIGHT_M,
       profile: profileFor(fp.kind),
-      ...tagKindOf(fp, tagKinds),
+      ...tagKindOf(fp, tagKinds, maxX - minX, maxZ - minZ),
     },
     areaM2,
   };
