@@ -27,8 +27,15 @@ export const takesApron = (assetId: string): boolean => TOWN_PREFIXES.some((p) =
 /** The apron's lift (m) above the building's footing for the building `id`: 2–6 cm in 1 cm steps. */
 export const apronLift = (id: number): number => 0.02 + (hashBuildingId(id ^ 0x3c6ef372) % 5) * 0.01;
 
+/**
+ * `wide-aprons` — at 2 m the paving was a thin grey hem with lawn between
+ * every two blocks. At 4.5 m the aprons of a street's neighbours meet, so the
+ * ground between town buildings reads as pavement and yard.
+ */
+export const WIDE_APRON_MARGIN_M = 4.5;
+
 /** The apron's XZ stretch for a footprint `halfAlong` by `halfAcross` metres. */
-export const apronScale = (halfAlong: number, halfAcross: number): [number, number] => [
-  (halfAlong + APRON_MARGIN_M) / APRON_HALF_M,
-  (halfAcross + APRON_MARGIN_M) / APRON_HALF_M,
+export const apronScale = (halfAlong: number, halfAcross: number, margin = APRON_MARGIN_M): [number, number] => [
+  (halfAlong + margin) / APRON_HALF_M,
+  (halfAcross + margin) / APRON_HALF_M,
 ];

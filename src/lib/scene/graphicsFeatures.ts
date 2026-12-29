@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'wide-aprons': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Town paving reaches 4.5 m beyond the walls instead of 2 m, so the aprons of neighbouring blocks meet as pavement and yard instead of lawn between every two',
+  },
   'loft-fronts': {
     minTier: 'low',
     phase: 3,

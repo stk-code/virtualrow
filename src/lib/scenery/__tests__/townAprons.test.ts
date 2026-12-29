@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, apronLift, apronScale, takesApron } from '../townAprons';
+import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from '../townAprons';
 import { buildingSpecsToSceneryGlbs, extraAnchorOf, type BuildingSpec } from '../buildingKit';
 import { BUILT_IN_FOOTPRINT_LOOKUP } from '../sceneryFootprints';
 import { SCENERY_FOOTPRINTS } from '../sceneryFootprints.generated';
@@ -51,5 +51,12 @@ describe('townAprons (town-aprons)', () => {
     expect(extraAnchorOf(aprons[0]!)).toBeDefined();
     const off = buildingSpecsToSceneryGlbs(specs, BUILT_IN_FOOTPRINT_LOOKUP, { terraces: true });
     expect(off.some((g) => g.id === APRON_ID)).toBe(false);
+  });
+
+  it('reaches the wide margin beyond the walls with wide-aprons', () => {
+    const [sx, sz] = apronScale(10, 6, WIDE_APRON_MARGIN_M);
+    expect(sx * APRON_HALF_M).toBeCloseTo(10 + WIDE_APRON_MARGIN_M);
+    expect(sz * APRON_HALF_M).toBeCloseTo(6 + WIDE_APRON_MARGIN_M);
+    expect(WIDE_APRON_MARGIN_M).toBeGreaterThan(APRON_MARGIN_M);
   });
 });

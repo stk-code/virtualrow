@@ -267,6 +267,20 @@ describe('placeOsmBuildings', () => {
     expect(towers(true)).toBe(true);
   });
 
+  it('passes `wide-aprons` on to the kit', () => {
+    const apronX = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -120, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 56000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { townAprons: true, wideAprons: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-apron')?.instances[0]?.scaleXZ?.[0] ?? 0;
+    expect(apronX(true)).toBeGreaterThan(apronX(false));
+  });
+
   it('passes `loft-fronts` on to the kit', () => {
     const fronts = (on: boolean): boolean =>
       placeOsmBuildings({

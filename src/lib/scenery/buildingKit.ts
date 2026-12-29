@@ -78,7 +78,7 @@ import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
 import { galleryFor } from './courtyardGalleries';
-import { APRON_ID, apronLift, apronScale, takesApron } from './townAprons';
+import { APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -275,6 +275,8 @@ export interface BuildingKitOptions {
   mansardTowers?: boolean;
   /** `loft-fronts` — a water tank or a painted sign on some brick lofts. */
   loftFronts?: boolean;
+  /** `wide-aprons` — town paving 4.5 m beyond the walls, so neighbours' aprons meet. */
+  wideAprons?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -366,6 +368,7 @@ export const buildingSpecToKitInstance = (
     masonryFronts: options.masonryFronts === true,
     mansardTowers: options.mansardTowers === true,
     loftFronts: options.loftFronts === true,
+    wideAprons: options.wideAprons === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -712,7 +715,7 @@ export const buildingSpecToKitInstances = (
   }
   // `town-aprons` — one paved apron under the whole footprint, row or not.
   if (options.aprons === true && takesApron(assetId)) {
-    const [ax, az] = apronScale(halfAlong, halfAcross);
+    const [ax, az] = apronScale(halfAlong, halfAcross, options.wideAprons === true ? WIDE_APRON_MARGIN_M : APRON_MARGIN_M);
     roofs.push({
       assetId: APRON_ID,
       instance: { position: [spec.x, apronLift(id), spec.z], rotationY, scale: 1, scaleXZ: [ax, az], scaleY: 1 },
