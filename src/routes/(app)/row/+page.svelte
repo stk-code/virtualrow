@@ -385,6 +385,7 @@
     lowBowFronts: graphicsFlags()['low-bow-fronts'],
     narrowFronts: graphicsFlags()['narrow-fronts'],
     largePerimeter: graphicsFlags()['large-perimeter'],
+    smallPerimeter: graphicsFlags()['small-perimeter'],
     oneStoreyShops: graphicsFlags()['one-storey-shops'],
     blockFacades: graphicsFlags()['block-facades'],
     porchShutters: graphicsFlags()['porch-shutters'],

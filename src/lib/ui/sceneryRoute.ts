@@ -551,6 +551,8 @@ export interface EngineRouteOptions {
   narrowFronts?: boolean;
   /** `large-perimeter` — a large block up to four a side round the edge of a big footprint (`scenery/largePerimeter.ts`). */
   largePerimeter?: boolean;
+  /** `small-perimeter` — the smaller repeated buildings up to seven by five round a big footprint's edge. */
+  smallPerimeter?: boolean;
   /** `one-storey-shops` — a low small shop as the one-storey shop (`scenery/oneStoreyShops.ts`). */
   oneStoreyShops?: boolean;
   /** `block-facades` — pilasters, loggias or an arcade on some flat large blocks (`scenery/blockFacades.ts`). */

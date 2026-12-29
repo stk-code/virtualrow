@@ -9,6 +9,15 @@
  */
 export const LARGE_PERIMETER_MAX = 4;
 
+/**
+ * `small-perimeter` — the same for the smaller repeated kit buildings (shops,
+ * three-storey blocks, sheds): past four by three in a footprint they were
+ * stretched instead, a 12 m shop drawn 30 m wide. Now up to seven along and
+ * five deep, round the edge once the grid outgrows four by three.
+ */
+export const SMALL_PERIMETER_COUNT = 7;
+export const SMALL_PERIMETER_ROWS = 5;
+
 /** Whether a cell of an `along` x `deep` grid lies on its edge (the courtyard's cells are left out). */
 export const perimeterCell = (k: number, r: number, along: number, deep: number): boolean =>
   k === 0 || r === 0 || k === along - 1 || r === deep - 1;

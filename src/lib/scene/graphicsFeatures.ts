@@ -948,6 +948,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A large block on a city-block footprint stands up to four a side round its edge, a perimeter block round an open courtyard, instead of two by two stretched to four times its width',
   },
+  'small-perimeter': {
+    minTier: 'medium',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A shop, three-storey block or shed on a big footprint stands up to seven by five, round the edge once past four by three, instead of four by three stretched to twice its width',
+  },
   'narrow-fronts': {
     minTier: 'low',
     phase: 3,

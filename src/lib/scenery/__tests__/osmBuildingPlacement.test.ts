@@ -282,6 +282,23 @@ describe('placeOsmBuildings', () => {
     expect(one(true)).toBe(true);
   });
 
+  it('passes `small-perimeter` on to the kit', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        // An 80 x 50 m one-storey shop: four by three stretched, or a ring of more.
+        buildings: [{ x: 0, z: -200, halfWidth: 40, halfDepth: 25, height: 5, tagKind: 'retail', id: 48000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
+        climate: 'oceanic',
+        options: { osmTerraces: true, smallPerimeter: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => !g.id.includes('apron')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(false)).toBeLessThanOrEqual(12);
+    expect(copies(true)).toBeGreaterThan(copies(false));
+    expect(copies(true)).toBeLessThanOrEqual(20);
+  });
+
   it('passes `large-perimeter` on to the kit', () => {
     const copies = (on: boolean): number =>
       placeOsmBuildings({
