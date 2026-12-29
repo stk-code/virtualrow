@@ -146,6 +146,10 @@ const LEAF_TYPES = new Set<string>(['broadleaved', 'needleleaved', 'mixed']);
 export interface BuiltFootprint {
   kind: string;
   heightM?: number;
+  /** `bundle-tag-kinds` — the OSM roof shape, colour and material, for the kit pick and its tint. */
+  roofShape?: string;
+  colour?: string;
+  material?: string;
   points: ScenePoint[];
 }
 
@@ -496,6 +500,9 @@ export const builtFormFromElements = (elements: OverpassElement[], frame: RouteF
     .map((b) => ({
       kind: b.kind ?? 'yes',
       ...(b.heightMeters !== undefined ? { heightM: b.heightMeters } : {}),
+      ...(b.roofShape ? { roofShape: b.roofShape } : {}),
+      ...(b.colour ? { colour: b.colour } : {}),
+      ...(b.material ? { material: b.material } : {}),
       points: toScene(b.footprint, origin),
     }));
 

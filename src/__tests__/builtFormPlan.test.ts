@@ -39,6 +39,9 @@ describe('footprintToSpec (#765 FR1)', () => {
     expect(footprintToSpec(fp('apartments'), false, true)!.spec.tagKind).toBe('apartments');
     expect(footprintToSpec(fp('church'), true, true)!.spec.tagKind).toBe('church');
     expect(footprintToSpec(fp('yes'), false, true)!.spec.tagKind).toBeUndefined();
+    const looked: BuiltFootprint = { kind: 'yes', heightM: 8, roofShape: 'gabled', colour: '#aa3322', material: 'brick', points: square(0, 0, 6) };
+    expect(footprintToSpec(looked, false, true)!.spec).toMatchObject({ roofShape: 'gabled', colour: '#aa3322', material: 'brick' });
+    expect(footprintToSpec(looked)!.spec.roofShape).toBeUndefined();
     const plan = planBuiltForm({ built: { footprints: [fp('house')], places: [], landmarks: [] } as unknown as BuiltForm, course: COURSE, maxSkylines: 0, maxLandmarks: 0, tagKinds: true });
     expect(plan!.buildings[0]!.tagKind).toBe('house');
   });

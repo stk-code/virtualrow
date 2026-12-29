@@ -208,10 +208,18 @@ const insideRing = (ring: readonly ScenePoint[], x: number, z: number): boolean 
 /**
  * `bundle-tag-kinds` — the footprint's own OSM `building=*` tag on the spec, so
  * the kit picks an apartment block, a house or a church as it does for an
- * Overpass building; a bare `yes` keeps the profile's pick.
+ * Overpass building; a bare `yes` keeps the profile's pick. The roof shape,
+ * colour and material ride along where the footprint has them.
  */
-const tagKindOf = (fp: BuiltFootprint, tagKinds: boolean): { tagKind?: string } =>
-  tagKinds && fp.kind !== 'yes' && fp.kind !== '' ? { tagKind: fp.kind } : {};
+const tagKindOf = (fp: BuiltFootprint, tagKinds: boolean): { tagKind?: string; roofShape?: string; colour?: string; material?: string } =>
+  tagKinds
+    ? {
+        ...(fp.kind !== 'yes' && fp.kind !== '' ? { tagKind: fp.kind } : {}),
+        ...(fp.roofShape ? { roofShape: fp.roofShape } : {}),
+        ...(fp.colour ? { colour: fp.colour } : {}),
+        ...(fp.material ? { material: fp.material } : {}),
+      }
+    : {};
 
 export const footprintToSpec = (fp: BuiltFootprint, fit = false, tagKinds = false): { spec: BuildingSpec; areaM2: number } | null => {
   const open = openRing(fp.points);
