@@ -174,7 +174,7 @@ def build_face(st):
     smile = [face(x, -.0615 + 7 * x * x, -.0005) for x in np.linspace(-.019, .019, 7)]
     parts.append(("Head_Mouth", path_loft(smile, [(.0030 * st["lips"] * k, .0030) for k in (.35, .8, 1, 1.1, 1, .8, .35)], (0, 1, 0)), "#8E4A3C"))
     for style in HAIRSTYLES:
-        parts.append((f"Hair_{style}_Carved", build_hair(style, skull), "#2A2320"))
+        parts.append((f"Hair_{style}_Carved", build_hair(style, skull, st.get("knot", (0, .012, -.098))), "#2A2320"))
     return parts
 
 
@@ -182,8 +182,8 @@ def build_face(st):
 HAIRLINE = [(.2, .050), (.066, .053), (.034, .036), (.027, -.010), (.017, -.012), (.014, .009), (-.004, .015), (-.022, .007), (-.030, -.030), (-.048, -.078), (-.2, -.084)]
 
 
-def build_hair(style, skull):
-    """Hair carved in one piece over the skull, cut back to the hairline."""
+def build_hair(style, skull, tied):
+    """Hair carved in one piece over the skull, cut back to the hairline; long hair is tied at `tied` from the head's centre."""
     c = FACE_C
     lift, top = {"Short": (.0085, .016), "Long": (.0095, .013), "Buzz": (.0035, .0035), "Bun": (.0065, .009)}[style]
     # Fuller toward the crown; a flat cap end instead of the skull's point.
@@ -197,7 +197,7 @@ def build_hair(style, skull):
         # Swept to one side over a parting.
         out.append(section_loft(c + v(.044, .078, .038), c + v(-.056, .050, .046), [(0, .012, .008), (.3, .036, .026), (.7, .034, .026), (1, .012, .010)], (0, 0, 1)))
     elif style == "Long":
-        knot = c + v(0, .012, -.098)
+        knot = c + v(*tied)
         out += [ellipsoid(.021, .019, .015, knot),
                 path_loft([knot, knot + v(0, -.020, -.034), knot + v(0, -.080, -.044), knot + v(0, -.150, -.030)], [(.015, .013), (.027, .022), (.025, .019), (.006, .005)], X)]
     elif style == "Bun":
@@ -205,22 +205,22 @@ def build_hair(style, skull):
     return cb.compound(out)
 
 
-def ring_mesh(p):
-    """A smooth face through closed rings of points, `p[ring][around]`, with exactly these triangles:
-    the kernel's own mesher spends 68,000 on a wavy brim."""
+def ring_mesh(p, closed=True):
+    """A smooth face through rings of points, `p[ring][around]`, with exactly these triangles:
+    the kernel's own mesher spends 68,000 on a wavy brim. Open rings make a patch."""
     m, n, _ = p.shape
     along = np.gradient(p, axis=0)
-    around = np.roll(p, -1, 1) - np.roll(p, 1, 1)
+    around = np.roll(p, -1, 1) - np.roll(p, 1, 1) if closed else np.gradient(p, axis=1)
     normal = np.cross(along, around)
     normal /= np.linalg.norm(normal, axis=2, keepdims=True)
-    mesh = Poly_Triangulation(m * n, 2 * (m - 1) * n, False)
+    mesh = Poly_Triangulation(m * n, 2 * (m - 1) * (n if closed else n - 1), False)
     mesh.AddNormals()
     at = lambda i, k: i * n + k % n + 1
     for i in range(m):
         for k in range(n):
             mesh.SetNode(at(i, k), gp_Pnt(*map(float, p[i, k])))
             mesh.SetNormal(at(i, k), gp_Dir(*map(float, normal[i, k])))
-    quads = [(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)) for i in range(m - 1) for k in range(n)]
+    quads = [(at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)) for i in range(m - 1) for k in range(n if closed else n - 1)]
     for q, (a, b, c, d) in enumerate(quads):
         mesh.SetTriangle(2 * q + 1, Poly_Triangle(a, b, c))
         mesh.SetTriangle(2 * q + 2, Poly_Triangle(a, c, d))
@@ -264,42 +264,36 @@ def fitted_hat(kind, st):
     if kind == "Cap":
         return [between(shell(room, top), .046, .004, .3), brim(.046, .050), ellipsoid(.0065, .0045, .0065, c + v(0, top, at(widest)[2]))]
     if kind == "Boonie":
-        # A field hat: a boxy crown in two panels, a soft brim all round, a belt sewn down into loops, a patch.
+        # A field hat: a low crown in two panels with a flat top, close to the head (the hair under it is cut away),
+        # a short soft brim, a belt sewn down into loops, a patch. Tall, domed and stiff it is a pith helmet.
         w, d, z = at(.026)
-        w, d, up = w + room, d + room, .026
-        rise = lambda sin_: .020 * sin_       # worn like the caps: up at the brow
+        w, d, up, height = w + .0085, d + .0085, .026, .083
+        turn = np.linspace(0, 2 * math.pi, 48, endpoint=False)
 
-        def turned(profile, wave, n):
-            """A soft ring round the head: `profile` is (out, up) from its base; `wave(angle, out)` moves it (out, up)."""
-            rows_ = []
-            for q, y in profile:
-                row = []
-                for t in np.linspace(0, 2 * math.pi, n, endpoint=False):
-                    dq, dy = wave(t, q)
-                    row.append((math.cos(t) * (w + q + dq), c[1] + up + rise(math.sin(t)) + y + dy, c[2] + z + math.sin(t) * (d + q + dq)))
-                rows_.append(row)
-            return ring_mesh(np.array(rows_))
+        def on(t, out, y, scale=1.0, tilt=1.0):
+            """A point `out` from the hatband at angle `t`, `y` up; worn like the caps, up at the brow."""
+            return (math.cos(t) * (w * scale + out), c[1] + up + .020 * math.sin(t) * tilt + y, c[2] + z + math.sin(t) * (d * scale + out))
 
-        # The brim droops at the sides and lifts a little at the brow and nape, unevenly, as cloth does.
-        droop = lambda t, q: (0, max(q, 0) / .058 * (.0055 * math.sin(3 * t + .8) - .0125 * math.cos(2 * t + .25)))
-        brim_ = turned([(-.006, .0045), (.014, 0), (.038, -.010), (.0565, -.0195), (.0585, -.0225), (.0550, -.0235), (.036, -.0135), (.012, -.0040), (-.006, .001)], droop, 40)
+        def crown(t, y, lift=0.0):
+            # Straight sides, a soft edge, a flat top; the cloth gives a little.
+            k = float(np.interp(y / height, [0, .40, .66, .82, .92, .98, 1], [1, .985, .950, .895, .80, .62, .35]))
+            return on(t, lift + .0016 * math.sin(5 * t + 1) * min(y / .03, 1) * k * k, y, k, k * (1 - .7 * max(y, 0) / height))
+
+        seam = .044
+        levels = [(-.008, .0014), (.012, .0014), (.030, .0014), (seam - .001, .0014), (seam, 0), *((height * q, 0) for q in (.60, .66, .74, .82, .88, .92, .955, .98, 1))]
+        rows_ = [[crown(t, y, lift) for t in turn] for y, lift in levels]
+        rows_.append([on(t, 0, height + .0005, .02, .006) for t in turn])
+        # The brim falls at the sides, lifts at the brow and nape, and ripples, as cloth does.
+        wave = lambda t, q: max(q, 0) / .042 * (.0045 * math.sin(3 * t + .8) - .0085 * math.cos(2 * t + .25))
+        profile = [(-.004, .004), (.012, .0010), (.028, -.0045), (.040, -.0090), (.0420, -.0110), (.0395, -.0118), (.027, -.0075), (.011, -.0025), (-.004, .001)]
+        brim_ = [[on(t, q, y + wave(t, q)) for t in turn] for q, y in profile]
         # Twelve tacks: between them the webbing stands off the crown.
-        loop = lambda t, q: (.0045 * (.5 - .5 * math.cos(12 * t)) if q > 0 else 0, 0)
-        belt = turned([(-.004, .008), (.0030, .008), (.0038, .010), (.0040, .018), (.0038, .027), (.0030, .029), (-.004, .029)], loop, 72)
-
-        def boxy(lift, crown):
-            out = []
-            for y in [*np.linspace(-.060, widest, 6), *(widest + (crown - widest) * np.array([.25, .5, .7, .84, .93, .98, .999]))]:
-                a, b, m = at(min(y, widest))
-                k = (1 - (max(y - widest, 0) / (crown - widest)) ** 3.4) ** (1 / 3.4)
-                out.append((c[1] + y, (a + lift) * k, (b + lift) * k, c[2] + m))
-            return upright(out)
-
-        side = between(boxy(room + .0018, top + .016), .040, .006, .050)
-        crown = cb.compound([between(boxy(room, top + .003), .046, .006, .3), side])
-        slab = cq.Solid.makeBox(.046, .029, .2, cq.Vector(-.023, c[1] + .070, 0)).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 38)
-        patch = boxy(room + .0036, top + .018).intersect(slab.translate(cq.Vector(0, 0, c[2] + z)))
-        return [crown, brim_, belt, patch]
+        belt = [[crown(t, y, q + (.0040 * (.5 - .5 * math.cos(12 * t)) if q > .001 else 0)) for t in np.linspace(0, 2 * math.pi, 72, endpoint=False)]
+                for q, y in [(-.002, .006), (.0036, .006), (.0044, .008), (.0046, .014), (.0044, .020), (.0036, .022), (-.002, .022)]]
+        # On the front quarter, its edges turned down to the cloth.
+        patch = [[crown(t, y, .0036 if 0 < i < 6 and 0 < k < 6 else 0) for k, t in enumerate([.72, .725, .80, .92, 1.04, 1.115, 1.12])]
+                 for i, y in enumerate([.0265, .027, .034, .042, .049, .0545, .055])]
+        return [ring_mesh(np.array(crowned)) for crowned in (rows_, brim_, belt)] + [ring_mesh(np.array(patch), closed=False)]
     if kind == "Visor":
         return [between(shell(room - .001, top + .02), .042, .022, .026), brim(.044, .052)]
     return [between(shell(room + .001, top + .012), .050, -.004, .3), between(shell(room + .0065, top + .03), .040, -.014, .034)]
@@ -332,9 +326,9 @@ def build_shoe(ankle, s, up=(0, .66, .75)):
     return cb.compound([upper, collar]), sole, strap
 
 
-def figure(name, j=None):
-    """The dressed figure on the rowing joints, or on another pose's (`build_coach.py`)."""
-    st = STYLES[name]
+def figure(name, j=None, own=None):
+    """The dressed figure on the rowing joints, or on another pose's with its `own` style (`build_coach.py`)."""
+    st = {**STYLES[name], **(own or {})}
     j = j or skeleton()
     ak, lk = st["arm"], st["leg"]
     hk, ck, nk = st["hip"], st["cap"], st["neck"]

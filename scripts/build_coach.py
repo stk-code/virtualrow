@@ -199,7 +199,7 @@ def launch():
 def coach(style):
     st = STYLES[style]
     root = cq.Assembly(name="Coach")
-    for child in figure(style, standing()).traverse():
+    for child in figure(style, standing(), {"knot": (0, -.040, -.086)}).traverse():
         name, node = child
         if node.obj is None or any(name.endswith(k) for k in UNSEEN):
             continue
@@ -209,8 +209,9 @@ def coach(style):
             continue
         shape = node.obj
         if name.startswith("Hair_") and "Brows" not in name:
-            # A ponytail comes out from under the brim, not through it.
-            shape = premesh(shape.cut(box(.4, .4, .3, (0, FACE_C[1] - .003 + .2, FACE_C[2] - .085 - .15))))
+            # The hat fits closer than the hair: only what is below it stays. A ponytail is tied under the brim.
+            under = box(.4, .4, .6, (0, .2 + .024, 0)).rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -11).translate(cq.Vector(*FACE_C))
+            shape = premesh(shape.cut(under))
         root.add(shape, name=name, color=node.color)
     # Only the coach has this hat.
     for shape, nm, colour in zip(fitted_hat("Boonie", st), ("Crown", "Brim", "Belt_Accent", "Patch_Trim"), (WHITE, WHITE, ACCENT, TRIM)):

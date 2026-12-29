@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12054196,
+  "totalBytes": 12040284,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -9590,8 +9590,8 @@
     },
     "coach-launch-female": {
       "path": "assets/boat/coach-launch-female.glb",
-      "bytes": 336856,
-      "triangles": 45208,
+      "bytes": 335940,
+      "triangles": 45202,
       "compressed": true,
       "footprint": {
         "minX": -0.0009,
@@ -9607,8 +9607,8 @@
     },
     "coach-launch-male": {
       "path": "assets/boat/coach-launch-male.glb",
-      "bytes": 323352,
-      "triangles": 42934,
+      "bytes": 316772,
+      "triangles": 42021,
       "compressed": true,
       "footprint": {
         "minX": -0.0009,
@@ -9624,8 +9624,8 @@
     },
     "coach-launch-neutral": {
       "path": "assets/boat/coach-launch-neutral.glb",
-      "bytes": 332160,
-      "triangles": 44208,
+      "bytes": 325744,
+      "triangles": 43284,
       "compressed": true,
       "footprint": {
         "minX": -0.0009,
