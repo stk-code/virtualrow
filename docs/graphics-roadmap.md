@@ -1267,6 +1267,17 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### repeat-far (2026-12-29, graduated)
+
+`terraces-near` repeats a kit block's copies along a long footprint only within 250 m of the
+course; beyond, one model stretches over the whole block. Counted as the game draws Prague from
+its landscape bundle, 152 of the 499 buildings 300-600 m off (30 %) were stretched 1.8 times or
+more, the city across the river a run of two-to-four-times-wide slabs. `repeat-far` keeps the
+copies to 500 m (`REPEAT_FAR_METRES`): the stretched share there falls to 13 %, and the far bank
+reads as separate houses under their own roofs. The price is instances, 1,172 -> 2,111 on that
+course; on ten Prague rowing-view points GPU +0.5 %, draw +1.1 %; pacing on high p99 16.85 ms,
+longest stall 20 ms. **Ready** from `high`.
+
 #### row-dormers, tiled-roofs (2026-12-29, graduated)
 
 Counted as the game draws Boston from its landscape bundle (a unit probe through `toEngineRoute`

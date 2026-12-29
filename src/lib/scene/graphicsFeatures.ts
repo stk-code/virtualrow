@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'repeat-far': {
     minTier: 'high',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A long block 250-500 m from the course stands as several kit buildings, as nearer ones do, not one stretched two to four times wide',
   },
   'row-dormers': {
