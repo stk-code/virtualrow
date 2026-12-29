@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'perimeter-reach': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Shops, houses and sheds stand up to ten by eight round the edge of a very large footprint, not seven by five stretched twice as deep as tall',
   },
   'mansard-gables': {

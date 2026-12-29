@@ -1267,6 +1267,19 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### perimeter-reach (2026-12-29, graduated)
+
+The perimeter grid stopped at seven by five for the smaller repeated buildings (`small-perimeter`)
+and six a side for the large blocks (`large-perimeter`). On Boston's biggest footprints by the water
+(a 127 m by 91 m block of three-storey houses, a 69 m by 64 m one of shops, a 144 m campus) every
+copy still stood twice as deep or as wide as tall. `perimeter-reach` goes to ten by eight and eight
+a side, round the edge only (32 and 28 copies at most). Counted as the game draws the courses from
+their landscape bundles, buildings stretched 1.8-2.5 against their height: Boston 115 -> 46,
+1.4-1.8 117 -> 68; Prague 83 -> 63. About 140 more instances on Boston's course. From the boat the
+long blocks by the bridge and the campus read as several buildings in proportion. GPU -0.1 % on
+ten rowing-view points; pacing took three runs (the first two noisy, the baseline stalling too),
+the clean one medium p99 16.95 ms, high 16.8 ms, longest stall 28 ms. **Ready** from `medium`.
+
 #### mansard-gables (2026-12-29, graduated)
 
 Counted as the game draws Prague from its landscape bundle, the seven-storey mansard block with
