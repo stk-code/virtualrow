@@ -908,6 +908,39 @@ def d_osm_residential_large_ribbons():  # 18 x 14 x 25
 d_osm_residential_large_ribbons = _with_facades(d_osm_residential_large_ribbons,
     facade_windows(18000, 14000, [1900 + i * 3200 for i in range(7)], 1100, 1500, 4600, faces="s"))
 
+# `block-facades` — the flat seven-storey block's variants (setbacks,
+# gardens, shops, balconies, ribbons, oriels) were a fifth of Boston's
+# buildings, its commonest models. Three more fronts take a share before
+# them: a classical block of pilasters under a heavy cornice, one with
+# loggias, and one over a ground-floor arcade.
+def d_osm_residential_large_pilasters():
+    _, _, p = d_osm_residential_large()
+    for ys in (-1, 1):
+        for xo in range(-5850, 5851, 2300):
+            p.append((box(420, 160, 21400, (xo, ys * 7090, 13300)), OSM_RES_TRIM))   # pilaster
+        p.append((box(18200, 200, 1400, (0, ys * 7100, 700)), OSM_RES_ROOF))         # rusticated plinth
+    p.append((box(19000, 15000, 900, (0, 0, 23550)), OSM_RES_TRIM))                   # heavy cornice
+    return "d-osm","19000 x 15000 x 24600mm (OSM residential large, pilasters)",p
+
+def d_osm_residential_large_loggias():
+    _, _, p = d_osm_residential_large()
+    # Two stacks a side, floors 2 to 7: the loggias' shade in one strip each,
+    # crossed by the floor bands as their slabs, between two cheeks.
+    for ys in (-1, 1):
+        for xo in (-4700, 4700):
+            p.append((box(2100, 60, 19000, (xo, ys * 7075, 3500 + 9500)), OSM_HOUSE_DOOR))
+            for sx in (-1, 1):
+                p.append((box(150, 180, 19200, (xo + sx * 1150, ys * 7120, 3400 + 9600)), OSM_RES_TRIM))
+    return "d-osm","18400 x 14400 x 24600mm (OSM residential large, loggias)",p
+
+def d_osm_residential_large_arcade():
+    _, _, p = d_osm_residential_large()
+    for xo in range(-7500, 7501, 3000):
+        p.append((box(600, 600, 3600, (xo, 8300, 1800)), OSM_RES_TRIM))         # pier
+    p.append((box(18000, 1900, 600, (0, 7950, 3900)), OSM_RES_TRIM))            # arcade beam and roof
+    p.append((box(18000, 1800, 120, (0, 7950, 40)), OSM_RES_ROOF))              # its paving
+    return "d-osm","18400 x 16900 x 24600mm (OSM residential large, arcade)",p
+
 def d_osm_residential_large_setback():  # 18 x 14 x 25
     """`block-setbacks` — the flat seven-storey block with its top storey
     stepped back 2 m behind a terrace rail: a different roofline in the

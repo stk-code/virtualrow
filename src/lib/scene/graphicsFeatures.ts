@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'block-facades': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some flat seven-storey blocks take one of three more fronts, pilasters under a heavy cornice, loggias, or a ground-floor arcade, before the balconies, setbacks and shops',
+  },
   'one-storey-shops': {
     minTier: 'low',
     phase: 3,

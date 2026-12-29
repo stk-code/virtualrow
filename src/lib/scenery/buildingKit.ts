@@ -44,6 +44,7 @@ import { orielVariantId } from './orielFronts';
 import { crossGableId } from './houseCrossgables';
 import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
+import { blockFacadeId } from './blockFacades';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
@@ -257,6 +258,8 @@ export interface BuildingKitOptions {
   largePerimeter?: boolean;
   /** `one-storey-shops` — a low small shop as the one-storey shop. */
   oneStoreyShops?: boolean;
+  /** `block-facades` — pilasters, loggias or an arcade on some flat large blocks. */
+  blockFacades?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -341,6 +344,7 @@ export const buildingSpecToKitInstance = (
     narrowFronts: options.narrowFronts === true,
     largePerimeter: options.largePerimeter === true,
     oneStoreyShops: options.oneStoreyShops === true,
+    blockFacades: options.blockFacades === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -416,8 +420,10 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   const mason = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
   // `commercial-lofts` — half of those still glass-band as brick lofts.
   const masonry = options.commercialLofts === true ? commercialLoftId(mason, id) : mason;
+  // `block-facades` — some of the flat large blocks take pilasters, loggias or an arcade first.
+  const fronted = options.blockFacades === true ? blockFacadeId(masonry, id) : masonry;
   // `block-setbacks` — a third of the flat large blocks step their top storey back.
-  const setback = options.setbacks === true ? setbackId(masonry, id) : masonry;
+  const setback = options.setbacks === true ? setbackId(fronted, id) : fronted;
   // `block-balconies` — some of the plain flat ones take balcony stacks.
   // `roof-gardens` — some of those plant their terrace.
   const garden = options.roofGardens === true ? roofGardenId(setback, id) : setback;

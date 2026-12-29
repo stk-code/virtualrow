@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12474700,
+  "totalBytes": 12551860,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2286,6 +2286,33 @@
         "triangles": 324
       }
     },
+    "d-osm-residential-large-arcade": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-arcade.glb",
+      "bytes": 25328,
+      "triangles": 1404,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -8.9003,
+        "maxZ": 7.2003,
+        "extentX": 18.401,
+        "extentZ": 16.1007,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": -0.85
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-arcade.lod0_hq.glb",
+        "bytes": 125888,
+        "triangles": 9804
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-arcade.far.glb",
+        "bytes": 2584,
+        "triangles": 14
+      }
+    },
     "d-osm-residential-large-balconies-shop": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-balconies-shop.glb",
       "bytes": 22304,
@@ -2520,6 +2547,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip.far.glb",
         "bytes": 2928,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-large-loggias": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-loggias.glb",
+      "bytes": 25780,
+      "triangles": 1452,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.2005,
+        "maxX": 9.2005,
+        "minZ": -7.3405,
+        "maxZ": 7.2095,
+        "extentX": 18.401,
+        "extentZ": 14.5501,
+        "radius": 9.2005,
+        "centreX": 0,
+        "centreZ": -0.0655
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-loggias.lod0_hq.glb",
+        "bytes": 124636,
+        "triangles": 9852
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-loggias.far.glb",
+        "bytes": 2396,
+        "triangles": 10
       }
     },
     "d-osm-residential-large-mansard-ironwork": {
@@ -2776,6 +2830,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-oriel.far.glb",
         "bytes": 2604,
         "triangles": 14
+      }
+    },
+    "d-osm-residential-large-pilasters": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-pilasters.glb",
+      "bytes": 26052,
+      "triangles": 1488,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.4997,
+        "maxX": 9.4997,
+        "minZ": -7.5008,
+        "maxZ": 7.5008,
+        "extentX": 18.9994,
+        "extentZ": 15.0016,
+        "radius": 9.4997,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-pilasters.lod0_hq.glb",
+        "bytes": 126464,
+        "triangles": 9888
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-pilasters.far.glb",
+        "bytes": 2804,
+        "triangles": 18
       }
     },
     "d-osm-residential-large-ribbons": {
