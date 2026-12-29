@@ -6,8 +6,11 @@
  * stretched four or five times wider than tall, windows and all. Up to four
  * a side now, but only round the edge: the perimeter block, its courtyard
  * open, as such blocks are built — twelve copies at most, none unseen.
+ * Six a side since 2026-12-29 (twenty copies at most): at four, the copies
+ * round Boston's biggest campus footprints by the water still stood twice
+ * as wide as tall.
  */
-export const LARGE_PERIMETER_MAX = 4;
+export const LARGE_PERIMETER_MAX = 6;
 
 /**
  * `small-perimeter` — the same for the smaller repeated kit buildings (shops,

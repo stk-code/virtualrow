@@ -14,12 +14,12 @@ describe('largePerimeter (large-perimeter)', () => {
     expect(perimeterCell(1, 2, 4, 4)).toBe(false);
   });
 
-  it('never keeps more than twelve copies', () => {
+  it('never keeps more than twenty copies (six a side round the edge)', () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: LARGE_PERIMETER_MAX }), fc.integer({ min: 1, max: LARGE_PERIMETER_MAX }), (a, d) => {
         let kept = 0;
         for (let k = 0; k < a; k += 1) for (let r = 0; r < d; r += 1) if (perimeterCell(k, r, a, d)) kept += 1;
-        expect(kept).toBeLessThanOrEqual(12);
+        expect(kept).toBeLessThanOrEqual(20);
         expect(kept).toBe(a * d - Math.max(0, a - 2) * Math.max(0, d - 2));
       }),
     );
