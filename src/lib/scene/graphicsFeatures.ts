@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'bundle-tag-kinds': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "A landscape bundle's buildings keep their OSM building tag, so apartment blocks, houses and churches draw from their own kit models, not all from the residential ones",
+  },
   'apartment-variants': {
     minTier: 'low',
     phase: 3,

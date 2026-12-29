@@ -176,6 +176,8 @@ export interface BuiltFormInput {
   landmarkKit?: boolean;
   /** `footprint-fit` — each outline's own turned box, overlaps trimmed (`footprintFit.ts`). */
   footprintFit?: boolean;
+  /** `bundle-tag-kinds` — each footprint keeps its OSM `building=*` tag for the kit pick. */
+  tagKinds?: boolean;
 }
 
 const profileFor = (kind: string): BuildingProfile =>
@@ -203,7 +205,15 @@ const insideRing = (ring: readonly ScenePoint[], x: number, z: number): boolean 
 };
 
 /** FR1 — a footprint as the engine's prism, with its plan area; null when too small. */
-export const footprintToSpec = (fp: BuiltFootprint, fit = false): { spec: BuildingSpec; areaM2: number } | null => {
+/**
+ * `bundle-tag-kinds` — the footprint's own OSM `building=*` tag on the spec, so
+ * the kit picks an apartment block, a house or a church as it does for an
+ * Overpass building; a bare `yes` keeps the profile's pick.
+ */
+const tagKindOf = (fp: BuiltFootprint, tagKinds: boolean): { tagKind?: string } =>
+  tagKinds && fp.kind !== 'yes' && fp.kind !== '' ? { tagKind: fp.kind } : {};
+
+export const footprintToSpec = (fp: BuiltFootprint, fit = false, tagKinds = false): { spec: BuildingSpec; areaM2: number } | null => {
   const open = openRing(fp.points);
   if (open.length < 3) return null;
   let minX = Infinity;
@@ -229,6 +239,7 @@ export const footprintToSpec = (fp: BuiltFootprint, fit = false): { spec: Buildi
         yaw: box.yaw,
         height: fp.heightM ?? DEFAULT_HEIGHT_M[fp.kind] ?? FALLBACK_HEIGHT_M,
         profile: profileFor(fp.kind),
+        ...tagKindOf(fp, tagKinds),
       },
       areaM2,
     };
@@ -241,6 +252,7 @@ export const footprintToSpec = (fp: BuiltFootprint, fit = false): { spec: Buildi
       halfDepth: (maxZ - minZ) / 2,
       height: fp.heightM ?? DEFAULT_HEIGHT_M[fp.kind] ?? FALLBACK_HEIGHT_M,
       profile: profileFor(fp.kind),
+      ...tagKindOf(fp, tagKinds),
     },
     areaM2,
   };
@@ -269,7 +281,7 @@ export const planBuiltForm = (input: BuiltFormInput): BuiltFormPlan | null => {
   let near = 0;
   let mid = 0;
   for (const fp of built.footprints) {
-    const made = footprintToSpec(fp, input.footprintFit === true);
+    const made = footprintToSpec(fp, input.footprintFit === true, input.tagKinds === true);
     if (!made) continue;
     const { spec, areaM2 } = made;
     const d = nearestOnCourse(course, spec.x, spec.z).distance;

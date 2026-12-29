@@ -33,6 +33,16 @@ const plan = (built: BuiltForm, over: Partial<Parameters<typeof planBuiltForm>[0
 const bearingFrom = (x: number, z: number, at: ScenePoint) => ((Math.atan2(x - at[0], -(z - at[1])) * 180) / Math.PI + 360) % 360;
 
 describe('footprintToSpec (#765 FR1)', () => {
+  it('keeps the footprint\'s OSM tag for the kit with `bundle-tag-kinds`, and not a bare yes', () => {
+    const fp = (kind: string): BuiltFootprint => ({ kind, heightM: 20, points: square(100, 0, 10) });
+    expect(footprintToSpec(fp('apartments'))!.spec.tagKind).toBeUndefined();
+    expect(footprintToSpec(fp('apartments'), false, true)!.spec.tagKind).toBe('apartments');
+    expect(footprintToSpec(fp('church'), true, true)!.spec.tagKind).toBe('church');
+    expect(footprintToSpec(fp('yes'), false, true)!.spec.tagKind).toBeUndefined();
+    const plan = planBuiltForm({ built: { footprints: [fp('house')], places: [], landmarks: [] } as unknown as BuiltForm, course: COURSE, maxSkylines: 0, maxLandmarks: 0, tagKinds: true });
+    expect(plan!.buildings[0]!.tagKind).toBe('house');
+  });
+
   it('takes the tagged height, else a default by kind, and skips slivers', () => {
     expect(footprintToSpec(shed(100, 0, 5, 20))!.spec).toMatchObject({ x: 100, z: 0, halfWidth: 5, halfDepth: 5, height: 20 });
     expect(footprintToSpec(shed(100, 0, 5, undefined, 'apartments'))!.spec.height).toBe(15);

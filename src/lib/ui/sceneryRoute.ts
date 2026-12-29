@@ -579,6 +579,8 @@ export interface EngineRouteOptions {
   loneAprons?: boolean;
   /** `apartment-variants` — the apartment slab and walk-up in other fronts and roofs (`scenery/apartmentVariants.ts`). */
   apartmentVariants?: boolean;
+  /** `bundle-tag-kinds` — a landscape bundle's buildings keep their OSM tag for the kit pick (`scenery/builtFormPlan.ts`). */
+  bundleTagKinds?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
@@ -1178,6 +1180,7 @@ export function* engineRouteSteps(
           maxLandmarks: caps.maxLandmarks,
           landmarkKit: options.landmarkKit === true,
           footprintFit: options.footprintFit === true,
+          tagKinds: options.bundleTagKinds === true,
         })
       : null;
   if (built) {
