@@ -1183,6 +1183,19 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### block-facades (2026-12-29, graduated)
+
+The flat seven-storey block and its variants (setbacks, roof gardens, shops, balconies, ribbons,
+oriels) were a fifth of Boston's buildings and its three commonest models (33, 29, 28 of 1,178).
+A quarter of the plain flat blocks now take one of three more fronts before any of those variants
+(`scenery/blockFacades.ts`): pilasters under a heavy cornice over a rusticated plinth
+(`d-osm-residential-large-pilasters`), loggia stacks (`-loggias`) or a ground-floor arcade on piers
+(`-arcade`). Boston's commonest model 33 -> 27 (2.8 % -> 2.3 %), 129 building models in the chase
+view; GPU +0.1 %, pacing clean on low and high (p99 16.9 ms). **Ready** from `low`.
+
+A trial before it, `block-storeys` (a five-storey block for 17-22 m), was reverted: the height
+sibling took the place of the whole variant chain, so 257 Prague blocks fell to four models.
+
 #### one-storey-shops (2026-12-29, graduated)
 
 The small-band shop is two storeys (5.5 m), and half of Boston's small shops (55 of 115) are one:

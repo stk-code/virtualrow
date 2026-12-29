@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'block-facades': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some flat seven-storey blocks take one of three more fronts, pilasters under a heavy cornice, loggias, or a ground-floor arcade, before the balconies, setbacks and shops',
   },
   'one-storey-shops': {
