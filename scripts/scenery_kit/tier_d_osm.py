@@ -2501,3 +2501,32 @@ def d_osm_residential_medium_mansard_low_tower():
     p.append((box(800, 80, 1100, (0, y0 + pd + 360, wall + 1350)), OSM_COM_GLAZE))
     p.append((box(2400, 900, 150, (0, y0 + pd + 450, 2750)), OSM_RES_TRIM))              # door hood
     return "d-osm", "14200 x 12050 x 11100mm (OSM residential medium, mansard roof, two storeys, tower)", p
+
+
+# `loft-fronts` — the brick loft became Boston's commonest model. Two more:
+# a timber water tank on a steel stand on the roof (the city's lofts all
+# carried one), and a painted wall sign over the upper floors with a blade
+# sign at the corner.
+def d_osm_commercial_medium_loft_tank():
+    _, _, p = d_osm_commercial_medium_loft()
+    x, y, z0 = 4500, -2500, 14000
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.append((box(200, 200, 3000, (x + sx * 1300, y + sy * 1300, z0 + 1500)), OSM_IND_ROOF_RIB))   # leg
+    # Eight-sided, as a stave tank reads from the water, to keep the triangles low.
+    tank = cq.Workplane("XY").polygon(8, 3400).extrude(3400).val().translate((x, y, z0 + 3000))
+    p.append((tank, OSM_HOUSE_DOOR))
+    cone = cq.Workplane("XY").polygon(8, 3700).workplane(offset=1300).polygon(8, 300).loft(ruled=True).val().translate((x, y, z0 + 6400))
+    p.append((cone, OSM_IND_ROOF))
+    return "d-osm", "20600 x 14600 x 21700mm (OSM commercial medium, loft, water tank)", p
+
+def d_osm_commercial_medium_loft_sign():
+    _, _, p = d_osm_commercial_medium_loft()
+    for sx in (-1, 1):   # the painted sign on each end wall, high up, and its lettering band
+        x = sx * (10000 + 20)
+        p.append((box(40, 11000, 3600, (x, 0, 10600)), PUB_SIGN))
+        p.append((box(60, 9000, 700, (x + sx * 10, 0, 11200)), OSM_RES_TRIM))
+        p.append((box(60, 7000, 500, (x + sx * 10, 0, 10000)), OSM_RES_TRIM))
+    p.append((box(250, 1400, 5200, (10200, 6200, 8200)), PUB_SIGN))      # blade sign at the corner
+    p.append((box(300, 1500, 200, (10200, 6200, 10900)), OSM_RES_TRIM))
+    return "d-osm", "20600 x 14600 x 15150mm (OSM commercial medium, loft, painted sign)", p

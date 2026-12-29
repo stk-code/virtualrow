@@ -267,6 +267,21 @@ describe('placeOsmBuildings', () => {
     expect(towers(true)).toBe(true);
   });
 
+  it('passes `loft-fronts` on to the kit', () => {
+    const fronts = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 55000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { commercialLofts: true, loftFronts: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => /-loft-(tank|sign)$/.test(g.id));
+    expect(fronts(false)).toBe(false);
+    expect(fronts(true)).toBe(true);
+  });
+
   it('passes `masonry-fronts` on to the kit', () => {
     const fronts = (on: boolean): boolean =>
       placeOsmBuildings({

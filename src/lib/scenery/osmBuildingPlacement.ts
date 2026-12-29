@@ -54,6 +54,7 @@ export interface OsmBuildingOptions {
   readonly lowVerandas?: boolean | undefined;
   readonly masonryFronts?: boolean | undefined;
   readonly mansardTowers?: boolean | undefined;
+  readonly loftFronts?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -139,6 +140,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     lowVerandas: options.lowVerandas === true && VERANDA_CLIMATES.has(climate),
     masonryFronts: options.masonryFronts === true,
     mansardTowers: options.mansardTowers === true,
+    loftFronts: options.loftFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

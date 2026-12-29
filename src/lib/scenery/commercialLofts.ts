@@ -18,3 +18,14 @@ export const COMMERCIAL_LOFT_SHARE = 0.5;
 /** The model a building of `id` draws with in place of `assetId`. */
 export const commercialLoftId = (assetId: string, id: number): string =>
   COMMERCIAL_LOFT_BASES.has(assetId) && (hashBuildingId(id ^ 0x2b8e61f3) % 1000) / 1000 < COMMERCIAL_LOFT_SHARE ? `${assetId}-loft` : assetId;
+
+/**
+ * `loft-fronts` — the brick loft became Boston's commonest model. A third
+ * each now carry a timber water tank on a steel stand on the roof (`-tank`)
+ * or a painted wall sign with a blade sign at the corner (`-sign`).
+ */
+export const LOFT_FRONTS = ['d-osm-commercial-medium-loft-tank', 'd-osm-commercial-medium-loft-sign'] as const;
+
+/** The model a building of `id` draws in place of `assetId`. */
+export const loftFrontId = (assetId: string, id: number): string =>
+  assetId === 'd-osm-commercial-medium-loft' ? ([assetId, ...LOFT_FRONTS][hashBuildingId(id ^ 0x19c5a7e3) % 3] ?? assetId) : assetId;

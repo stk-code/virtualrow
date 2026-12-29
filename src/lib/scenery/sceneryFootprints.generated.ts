@@ -78,6 +78,8 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-commercial-large-masonry': { minX: -12.85, maxX: 12.85, minZ: -9.3499, maxZ: 9.3499, extentX: 25.7, extentZ: 18.6999, radius: 12.85, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium': { minX: -10.2, maxX: 10.2, minZ: -8.9, maxZ: 7.2001, extentX: 20.4, extentZ: 16.1001, radius: 10.2, centreX: 0, centreZ: -0.8499 },
   'd-osm-commercial-medium-loft': { minX: -10.45, maxX: 10.45, minZ: -7.4506, maxZ: 7.4506, extentX: 20.9, extentZ: 14.9011, radius: 10.45, centreX: 0, centreZ: 0 },
+  'd-osm-commercial-medium-loft-sign': { minX: -10.45, maxX: 10.45, minZ: -7.4506, maxZ: 7.4506, extentX: 20.9, extentZ: 14.9011, radius: 10.45, centreX: 0, centreZ: 0 },
+  'd-osm-commercial-medium-loft-tank': { minX: -10.45, maxX: 10.45, minZ: -7.4506, maxZ: 7.4506, extentX: 20.9, extentZ: 14.9011, radius: 10.45, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium-masonry': { minX: -10.3, maxX: 10.3, minZ: -7.2996, maxZ: 7.2996, extentX: 20.6, extentZ: 14.5992, radius: 10.3, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium-masonry-arched': { minX: -10.5, maxX: 10.5, minZ: -7.5003, maxZ: 7.5003, extentX: 21, extentZ: 15.0006, radius: 10.5, centreX: 0, centreZ: 0 },
   'd-osm-commercial-medium-masonry-piers': { minX: -10.3, maxX: 10.3, minZ: -7.2996, maxZ: 7.2996, extentX: 20.6, extentZ: 14.5992, radius: 10.3, centreX: 0, centreZ: 0 },

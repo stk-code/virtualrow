@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12752620,
+  "totalBytes": 12811248,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1299,6 +1299,55 @@
         "path": "assets/scenery/tier-d-osm/d-osm-commercial-large.far.glb",
         "bytes": 2772,
         "triangles": 18
+      }
+    },
+    "d-osm-commercial-medium-loft-sign": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft-sign.glb",
+      "bytes": 27848,
+      "triangles": 1484,
+      "compressed": true,
+      "footprint": {
+        "minX": -10.45,
+        "maxX": 10.45,
+        "minZ": -7.4506,
+        "maxZ": 7.4506,
+        "extentX": 20.9,
+        "extentZ": 14.9011,
+        "radius": 10.45,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft-sign.lod0_hq.glb",
+        "bytes": 77192,
+        "triangles": 5600
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft-sign.far.glb",
+        "bytes": 2768,
+        "triangles": 18
+      }
+    },
+    "d-osm-commercial-medium-loft-tank": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft-tank.glb",
+      "bytes": 30780,
+      "triangles": 1492,
+      "compressed": true,
+      "footprint": {
+        "minX": -10.45,
+        "maxX": 10.45,
+        "minZ": -7.4506,
+        "maxZ": 7.4506,
+        "extentX": 20.9,
+        "extentZ": 14.9011,
+        "radius": 10.45,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft-tank.lod0_hq.glb",
+        "bytes": 101112,
+        "triangles": 7500
       }
     },
     "d-osm-commercial-medium-loft": {

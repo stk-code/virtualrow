@@ -53,7 +53,7 @@ import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
 import { filantId } from './balconFilant';
 import { shopVariantId } from './shopVariants';
-import { commercialLoftId } from './commercialLofts';
+import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
@@ -273,6 +273,8 @@ export interface BuildingKitOptions {
   masonryFronts?: boolean;
   /** `mansard-towers` — a pavilion through the roof on some two-storey mansard houses. */
   mansardTowers?: boolean;
+  /** `loft-fronts` — a water tank or a painted sign on some brick lofts. */
+  loftFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -363,6 +365,7 @@ export const buildingSpecToKitInstance = (
     lowVerandas: options.lowVerandas === true,
     masonryFronts: options.masonryFronts === true,
     mansardTowers: options.mansardTowers === true,
+    loftFronts: options.loftFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -441,7 +444,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `masonry-fronts` — a third each of those with piers or an arched frieze.
   const mason = options.masonryFronts === true ? masonryFrontId(masonBase, id) : masonBase;
   // `commercial-lofts` — half of those still glass-band as brick lofts.
-  const masonry = options.commercialLofts === true ? commercialLoftId(mason, id) : mason;
+  const lofted = options.commercialLofts === true ? commercialLoftId(mason, id) : mason;
+  // `loft-fronts` — a third each of the lofts with a water tank or a painted sign.
+  const masonry = options.loftFronts === true ? loftFrontId(lofted, id) : lofted;
   // `block-facades` — some of the flat large blocks take pilasters, loggias or an arcade first.
   const fronted = options.blockFacades === true ? blockFacadeId(masonry, id) : masonry;
   // `block-setbacks` — a third of the flat large blocks step their top storey back.

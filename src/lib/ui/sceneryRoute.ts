@@ -565,6 +565,8 @@ export interface EngineRouteOptions {
   masonryFronts?: boolean;
   /** `mansard-towers` — a pavilion through the roof on some two-storey mansard houses (`scenery/mansardTowers.ts`). */
   mansardTowers?: boolean;
+  /** `loft-fronts` — a water tank or a painted sign on some brick lofts (`scenery/commercialLofts.ts`). */
+  loftFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

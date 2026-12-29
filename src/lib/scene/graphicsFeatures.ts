@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'loft-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A third each of the brick lofts carry a timber water tank on a steel stand on the roof, or a painted wall sign with a blade sign at the corner',
+  },
   'mansard-towers': {
     minTier: 'low',
     phase: 3,
