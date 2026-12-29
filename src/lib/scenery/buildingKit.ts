@@ -294,6 +294,8 @@ export interface BuildingKitOptions {
   tiledRoofs?: boolean;
   /** `row-dormers` — some of the small home's gabled rows set dormers on the front slope. */
   rowDormers?: boolean;
+  /** `terrace-turn-fit` — a turned row's copies counted against the model's own proportions. */
+  terraceTurnFit?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -398,6 +400,7 @@ export const buildingSpecToKitInstance = (
     apartmentVariants: options.apartmentVariants === true,
     tiledRoofs: options.tiledRoofs === true,
     rowDormers: options.rowDormers === true,
+    terraceTurnFit: options.terraceTurnFit === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -556,6 +559,8 @@ export const buildingSpecToKitInstances = (
           spec.halfDepth / AUTHORED_HALF_Z(kitFp) / scaleY,
           built ? 3 : key.sizeBand === 'large' ? largeMax : smallCount,
           built ? 2 : key.sizeBand === 'large' ? largeMax : smallRows,
+          // `terrace-turn-fit` — a turned row measured against the model's own proportions.
+          options.terraceTurnFit === true ? AUTHORED_HALF_X(kitFp) / AUTHORED_HALF_Z(kitFp) : 1,
         )
       : { count: 1, rows: 1, turn: false };
   // `narrow-fronts` — a narrow plot's three-storey block (not the two-storey

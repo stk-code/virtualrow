@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'terrace-turn-fit': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "A row turned down a footprint's depth counts its copies against the model's own width, not as if it were square: no more seven narrow shops down a 35 m side",
+  },
   'repeat-far': {
     minTier: 'high',
     phase: 3,

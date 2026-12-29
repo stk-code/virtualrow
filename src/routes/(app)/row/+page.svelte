@@ -403,6 +403,7 @@
     tiledRoofs: graphicsFlags()['tiled-roofs'],
     rowDormers: graphicsFlags()['row-dormers'],
     repeatFar: graphicsFlags()['repeat-far'],
+    terraceTurnFit: graphicsFlags()['terrace-turn-fit'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

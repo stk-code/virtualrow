@@ -404,6 +404,20 @@ describe('placeOsmBuildings', () => {
     expect(copies(true)).toBeGreaterThan(1);
   });
 
+  it('counts a turned shop row against the shop\'s own width with `terrace-turn-fit`', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 22.2, halfDepth: 17.7, height: 3, tagKind: 'retail', id: 69000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { osmTerraces: true, smallPerimeter: true, terraceTurnFit: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.startsWith('d-osm-commercial')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(true)).toBeLessThan(copies(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

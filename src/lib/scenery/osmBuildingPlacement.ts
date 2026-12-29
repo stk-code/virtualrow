@@ -67,6 +67,7 @@ export interface OsmBuildingOptions {
   readonly tiledRoofs?: boolean | undefined;
   readonly rowDormers?: boolean | undefined;
   readonly repeatFar?: boolean | undefined;
+  readonly terraceTurnFit?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -160,6 +161,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     apartmentVariants: options.apartmentVariants === true,
     tiledRoofs: options.tiledRoofs === true,
     rowDormers: options.rowDormers === true,
+    terraceTurnFit: options.terraceTurnFit === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

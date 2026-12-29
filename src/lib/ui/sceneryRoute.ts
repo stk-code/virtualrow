@@ -587,6 +587,8 @@ export interface EngineRouteOptions {
   rowDormers?: boolean;
   /** `repeat-far` — repeated kit blocks keep their copies to 500 m from the course (`scenery/buildingKit.ts`). */
   repeatFar?: boolean;
+  /** `terrace-turn-fit` — a turned row's copies counted against the model's own proportions (`scenery/osmTerraces.ts`). */
+  terraceTurnFit?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

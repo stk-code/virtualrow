@@ -74,3 +74,25 @@ describe('osm-terraces', () => {
     );
   });
 });
+
+describe('chooseTerrace with the model\'s aspect (terrace-turn-fit)', () => {
+  it('stands a 12 m by 8 m shop three times down a 35 m side, not seven', () => {
+    // A 44 m by 35 m footprint, the shop at 0.6 of its height: half-extents over the model's.
+    const aspect = 6.1 / 4.14;
+    const row = chooseTerrace(22.2 / 6.1 / 0.6, 17.7 / 4.14 / 0.6, 7, 5, aspect);
+    const along = row.turn ? 17.7 / (6.1 * 0.6 * row.count) : 22.2 / (6.1 * 0.6 * row.count);
+    const across = row.turn ? 22.2 / (4.14 * 0.6 * row.rows) : 17.7 / (4.14 * 0.6 * row.rows);
+    expect(Math.max(Math.abs(Math.log(along)), Math.abs(Math.log(across)))).toBeLessThan(0.4);
+  });
+
+  it('law: the chosen row\'s worse axis, measured truly, is never worse than with a square model', () => {
+    const misfit = (s: number): number => Math.abs(Math.log(s));
+    const worst = (sx: number, sz: number, k: number, r: { count: number; rows: number; turn: boolean }): number =>
+      r.turn ? Math.max(misfit(sz / k / r.count), misfit((sx * k) / r.rows)) : Math.max(misfit(sx / r.count), misfit(sz / r.rows));
+    fc.assert(
+      fc.property(fc.double({ min: 0.3, max: 8, noNaN: true }), fc.double({ min: 0.3, max: 8, noNaN: true }), fc.double({ min: 0.5, max: 2, noNaN: true }), (sx, sz, k) => {
+        expect(worst(sx, sz, k, chooseTerrace(sx, sz, 7, 5, k))).toBeLessThanOrEqual(worst(sx, sz, k, chooseTerrace(sx, sz, 7, 5)) + 1e-9);
+      }),
+    );
+  });
+});
