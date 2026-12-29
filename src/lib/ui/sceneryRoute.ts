@@ -573,6 +573,8 @@ export interface EngineRouteOptions {
   houseTurrets?: boolean;
   /** `stepped-gables` — a stepped gable on some gable-fronted town houses (`scenery/steppedGables.ts`). */
   steppedGables?: boolean;
+  /** `terrace-tiling` — a stretched built row stands two or three times (`scenery/terraceTiling.ts`). */
+  terraceTiling?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

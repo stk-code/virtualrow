@@ -358,6 +358,21 @@ describe('placeOsmBuildings', () => {
     expect(stepped(true)).toBe(true);
   });
 
+  it('tiles a stretched built row under `terrace-tiling`', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 30, halfDepth: 14, height: 6, tagKind: 'residential', id: 62001 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { osmTerraces: true, terraceTiling: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.includes('-x')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(false)).toBe(1);
+    expect(copies(true)).toBeGreaterThan(1);
+  });
+
   it('passes `house-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

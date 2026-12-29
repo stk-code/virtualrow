@@ -48,6 +48,7 @@ import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
 import { houseTurretId } from './houseTurrets';
 import { steppedGableId } from './steppedGables';
+import { terraceTiles } from './terraceTiling';
 import { verandaId } from './lowVerandas';
 import { mansardTowerId } from './mansardTowers';
 import { balconyId } from './blockBalconies';
@@ -283,6 +284,8 @@ export interface BuildingKitOptions {
   houseTurrets?: boolean;
   /** `stepped-gables` — a stepped gable on some gable-fronted town houses (climate-gated by the caller). */
   steppedGables?: boolean;
+  /** `terrace-tiling` — a built row stretched past half again stands two or three times. */
+  terraceTiling?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -377,6 +380,7 @@ export const buildingSpecToKitInstance = (
     wideAprons: options.wideAprons === true,
     houseTurrets: options.houseTurrets === true,
     steppedGables: options.steppedGables === true,
+    terraceTiling: options.terraceTiling === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -640,8 +644,12 @@ export const buildingSpecToKitInstances = (
   // r is -yaw. With r = yaw every turned building stood at its mirror angle.
   const rotationY = -(spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
-  const along = built ? 1 : row.count;
-  const deep = built ? 1 : row.rows;
+  // `terrace-tiling` — a built row stretched past half again stands two or three times.
+  const tiling = options.terraceTiling === true && built && !single;
+  const tileA = tiling ? terraceTiles(scaleX / fitY) : 1;
+  const tileD = tiling ? terraceTiles(scaleZ / fitY) : 1;
+  const along = built ? tileA : row.count;
+  const deep = built ? tileD : row.rows;
   const perimeterOnly =
     !built &&
     ((options.largePerimeter === true && key.sizeBand === 'large') ||
@@ -666,7 +674,7 @@ export const buildingSpecToKitInstances = (
         scale: 1,
         // Copies overlap a little: the footprint's extent counts the parapet's
         // overhang, so walls spaced by it left a crack of sky between them.
-        scaleXZ: [scaleX * (along > 1 ? REPEAT_OVERLAP : 1), scaleZ * (deep > 1 ? REPEAT_OVERLAP : 1)],
+        scaleXZ: [(scaleX / tileA) * (along > 1 ? REPEAT_OVERLAP : 1), (scaleZ / tileD) * (deep > 1 ? REPEAT_OVERLAP : 1)],
         scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         // `industrial-variants` — a warehouse in brick, not the works cladding.
