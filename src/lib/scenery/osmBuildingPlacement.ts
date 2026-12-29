@@ -49,6 +49,7 @@ export interface OsmBuildingOptions {
   readonly smallPerimeter?: boolean | undefined;
   readonly oneStoreyShops?: boolean | undefined;
   readonly blockFacades?: boolean | undefined;
+  readonly houseArcades?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -130,6 +131,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     smallPerimeter: options.smallPerimeter === true,
     oneStoreyShops: options.oneStoreyShops === true,
     blockFacades: options.blockFacades === true,
+    houseArcades: options.houseArcades === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

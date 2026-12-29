@@ -252,6 +252,21 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `house-arcades` on to the kit', () => {
+    const arcades = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 51000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { regionalRoofs: true, houseArcades: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-arcade'));
+    expect(arcades(false)).toBe(false);
+    expect(arcades(true)).toBe(true);
+  });
+
   it('passes `block-facades` on to the kit', () => {
     const fronts = (on: boolean): boolean =>
       placeOsmBuildings({

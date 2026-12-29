@@ -557,6 +557,8 @@ export interface EngineRouteOptions {
   oneStoreyShops?: boolean;
   /** `block-facades` — pilasters, loggias or an arcade on some flat large blocks (`scenery/blockFacades.ts`). */
   blockFacades?: boolean;
+  /** `house-arcades` — a ground-floor arcade on some three-storey blocks (`scenery/houseArcades.ts`). */
+  houseArcades?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

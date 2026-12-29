@@ -2390,3 +2390,33 @@ def d_osm_pavlac_medium():
 def d_osm_pavlac_large():
     return "d-osm", "17000 x 1300 x 21050mm (OSM courtyard gallery, seven storeys)", _pavlac(17000, [800 + 3200 * i for i in range(1, 7)])
 
+
+
+# `house-arcades` — the three-storey block's front was the same four bays over
+# a door everywhere; a share now stand behind a ground-floor arcade (the
+# podloubí of Bohemian squares, the Laubengang of Bern and Münster): five
+# piers 2.4 m out from the wall under a lintel with keystones, a roof over the
+# walk and its paving.
+def _house_arcade(w=14000, d=10000):
+    p = []
+    y = d / 2 + 2100
+    for xo in range(-6000, 6001, 3000):
+        p.append((box(600, 600, 3300, (xo, y, 1650)), OSM_RES_TRIM))           # pier
+    p.append((box(w + 400, 700, 700, (0, y, 3650)), OSM_RES_TRIM))             # lintel
+    for xo in range(-4500, 4501, 3000):
+        p.append((box(500, 120, 600, (xo, y + 400, 3450)), OSM_RES_WALL))      # keystone
+    p.append((box(w + 400, 2500, 200, (0, d / 2 + 1250, 3900)), OSM_RES_ROOF))  # the walk's roof
+    p.append((box(w, 2400, 100, (0, d / 2 + 1200, 50)), OSM_RES_ROOF))         # its paving
+    return p
+
+def d_osm_residential_medium_arcade():
+    _, _, p = d_osm_residential_medium()
+    return "d-osm", "14400 x 13400 x 13450mm (OSM residential medium, hipped roof, arcade)", p + _house_arcade()
+
+def d_osm_residential_medium_gable_arcade():
+    _, _, p = d_osm_residential_medium_gable()
+    return "d-osm", "14600 x 13400 x 14900mm (OSM residential medium, gable roof, arcade)", p + _house_arcade()
+
+def d_osm_residential_medium_mansard_arcade():
+    _, _, p = d_osm_residential_medium_mansard()
+    return "d-osm", "14400 x 13400 x 14300mm (OSM residential medium, mansard roof, arcade)", p + _house_arcade()

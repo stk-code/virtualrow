@@ -45,6 +45,7 @@ import { crossGableId } from './houseCrossgables';
 import { masonryCommercialId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
+import { houseArcadeId } from './houseArcades';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
@@ -262,6 +263,8 @@ export interface BuildingKitOptions {
   oneStoreyShops?: boolean;
   /** `block-facades` — pilasters, loggias or an arcade on some flat large blocks. */
   blockFacades?: boolean;
+  /** `house-arcades` — a ground-floor arcade on some three-storey blocks. */
+  houseArcades?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -348,6 +351,7 @@ export const buildingSpecToKitInstance = (
     smallPerimeter: options.smallPerimeter === true,
     oneStoreyShops: options.oneStoreyShops === true,
     blockFacades: options.blockFacades === true,
+    houseArcades: options.houseArcades === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -401,8 +405,10 @@ export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((co
 
 /** The variant a building of `id` draws in place of `baseId`, by the switched-on variant flags. */
 const variantFor = (baseId: string, id: number, options: BuildingKitOptions): string => {
+  // `house-arcades` — a share of the three-storey blocks behind a ground-floor arcade first.
+  const arcaded = options.houseArcades === true ? houseArcadeId(baseId, id) : baseId;
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
-  const orielled = options.oriels === true ? orielVariantId(baseId, id) : baseId;
+  const orielled = options.oriels === true ? orielVariantId(arcaded, id) : arcaded;
   // `house-crossgables` — some of those without bays take a cross-gable.
   const crossed = options.crossGables === true ? crossGableId(orielled, id) : orielled;
   // `house-balconies` — some of those still plain take balconies.

@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'house-arcades': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some three-storey blocks stand behind a ground-floor arcade (five piers under a lintel, a roofed and paved walk), the podloubí of a Bohemian square, before the bay windows, cross-gables and shops',
+  },
   'block-facades': {
     minTier: 'low',
     phase: 3,

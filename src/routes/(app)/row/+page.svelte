@@ -388,6 +388,7 @@
     smallPerimeter: graphicsFlags()['small-perimeter'],
     oneStoreyShops: graphicsFlags()['one-storey-shops'],
     blockFacades: graphicsFlags()['block-facades'],
+    houseArcades: graphicsFlags()['house-arcades'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],
