@@ -1183,6 +1183,14 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### loft-fronts (2026-12-29, graduated)
+
+The brick loft became Boston's commonest model (28 of 1,337). A third each now carry an eight-sided
+timber water tank on a steel stand on the roof (`-loft-tank`) or a painted wall sign high on each end
+wall with a blade sign at the corner (`-loft-sign`), `loftFrontId` in `scenery/commercialLofts.ts`.
+Boston's commonest model 27 of 1,337 (2.0 %), 141 building models in view; GPU +0.2 %, pacing clean
+on low and high (p99 16.9 ms). **Ready** from `low`.
+
 #### mansard-towers (2026-12-29, graduated)
 
 The two-storey mansard house took fewer variants than the gable (no dormers, framing or deckers) and

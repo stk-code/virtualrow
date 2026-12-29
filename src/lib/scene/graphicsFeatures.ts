@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'loft-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third each of the brick lofts carry a timber water tank on a steel stand on the roof, or a painted wall sign with a blade sign at the corner',
   },
   'mansard-towers': {
