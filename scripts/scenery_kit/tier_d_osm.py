@@ -1172,6 +1172,26 @@ def _residential_large(form):
             p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
     return p
 
+def _lod1_panes(w, d, ww, wh, zs=tuple(1800 + i * 3200 for i in range(7)), xs=tuple(range(-7000, 7001, 2300))):
+    """The seven-storey block's windows from afar, as flat panes two triangles
+    each on all four walls (the facade build glazes the ends near to; seen
+    end-on from the river a block without them is a blank slab), GLASS_PROUD
+    off the wall so they hold against it out to the far rung."""
+    out = []
+    def quad(pts, flip):
+        return (_pane(pts[::-1] if flip else pts), OSM_COM_GLAZE)
+    for zc in zs:
+        z0, z1 = zc - wh / 2, zc + wh / 2
+        for ys in (1, -1):
+            y = ys * (d / 2 + GLASS_PROUD)
+            for xc in xs:
+                out.append(quad([(xc - ww / 2, y, z0), (xc + ww / 2, y, z0), (xc + ww / 2, y, z1), (xc - ww / 2, y, z1)], ys > 0))
+        for sx in (1, -1):
+            x = sx * (w / 2 + GLASS_PROUD)
+            for yc in _spread(d, 2300):
+                out.append(quad([(x, yc - ww / 2, z0), (x, yc + ww / 2, z0), (x, yc + ww / 2, z1), (x, yc - ww / 2, z1)], sx < 0))
+    return out
+
 def _residential_large_lod1(form):
     """The block from afar: its walls and roof, no dormers or bands (the
     simplifier cannot drop them and keep the silhouette's bounds), and its
@@ -1180,14 +1200,7 @@ def _residential_large_lod1(form):
     without them stood a blank pastel slab."""
     w, d, wall = 18000, 14000, 24000
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
-    ww, wh = LARGE_WINDOW[form]
-    for ys in (1, -1):
-        y = ys * (d / 2 + 20)
-        for i in range(7):
-            zc = 1800 + i * 3200
-            for xc in range(-7000, 7001, 2300):
-                pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
-                p.append((_pane(pts if ys < 0 else pts[::-1]), OSM_COM_GLAZE))
+    p += _lod1_panes(w, d, *LARGE_WINDOW[form])
     if form == "hip":
         p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
         for xo in (-6000, 6000):
@@ -2311,6 +2324,7 @@ def d_osm_residential_large_oriel_ironwork_lod1():
 def d_osm_residential_large_oriel_lod1():
     """From afar: the block's walls and cornice, the bays' prisms."""
     p = [(box(18000, 14000, 24000, (0, 0, 12000)), OSM_RES_WALL), (box(18400, 14400, 600, (0, 0, 24300)), OSM_RES_TRIM)]
+    p += _lod1_panes(18000, 14000, *LARGE_WINDOW["flat"])
     return "d-osm", "18400 x 15950 x 25000mm (OSM residential large, oriels, LOD1)", p + _block_oriels_lod1(14000, 24000)
 
 
