@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { MANSARD_TOWER_BASE, MANSARD_TOWER_SHARE, mansardTowerId } from '../mansardTowers';
 
 describe('mansardTowers (mansard-towers)', () => {
-  it('raises a pavilion on about a third of the two-storey mansard houses', () => {
+  it('raises a pavilion on about a fifth of the two-storey mansard houses', () => {
     const ids = Array.from({ length: 3000 }, (_, i) => mansardTowerId(MANSARD_TOWER_BASE, i));
     const share = ids.filter((id) => id === `${MANSARD_TOWER_BASE}-tower`).length / ids.length;
     expect(share).toBeGreaterThan(MANSARD_TOWER_SHARE - 0.04);
