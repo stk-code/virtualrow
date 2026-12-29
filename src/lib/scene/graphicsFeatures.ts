@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'terrace-turn-fit': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "A row turned down a footprint's depth counts its copies against the model's own width, not as if it were square: no more seven narrow shops down a 35 m side",
   },
   'repeat-far': {

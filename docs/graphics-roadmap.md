@@ -1267,6 +1267,20 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### terrace-turn-fit (2026-12-29, graduated)
+
+`chooseTerrace` weighed a row turned down a footprint's depth as if the model were square, so a
+12 m by 8 m shop on a 44 m by 35 m lot stood seven copies down the 35 m side, each at 0.4 of its
+width and 1.6 of its depth against its height. It now takes the model's aspect (its width over its
+depth) and measures the turned row truly; a fast-check law holds that the true worse axis is never
+worse than before. Counted as the game draws the courses from their landscape bundles (with the
+instance's `scaleY`; an earlier probe divided by `scale` and overstated the stretch), buildings
+whose plan is distorted (one axis 1.8 times the other, or under 0.55 against height): Boston's
+shops 76 -> 20, its three-storey blocks 60 -> 2, Prague's 32 -> 10; stretched 1.4-1.8, Boston
+193 -> 117, Prague 179 -> 107. From the boat the long low strips read as houses in proportion.
+GPU +0.3 % on twenty rowing-view points; pacing (repeated, the first run noisy) low p99 17.05 ms,
+high 17.05 ms, no stall over 34 ms. **Ready** from `low`.
+
 #### repeat-far (2026-12-29, graduated)
 
 `terraces-near` repeats a kit block's copies along a long footprint only within 250 m of the
