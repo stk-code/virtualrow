@@ -435,7 +435,7 @@ TERRACE = os.environ.get("SCENERY_TERRACE") == "1"
 def _shape(s):
     return s.val() if hasattr(s, "val") else s
 
-def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shutters=False):
+def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shutters=False, dormers=False):
     """`n` of the `w`-wide model `fn` side by side along x, and `rows` such
     rows back to back along y (`d` deep), centred: a terrace, and a
     double-pile block where the footprint is deep too. A model whose gable
@@ -480,11 +480,28 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
                 if shutters and r == rows - 1:
                     for s, colour in _shutters(d, 2600):
                         out.append((_shape(s).translate(cq.Vector(dx, dy, 0)), colour))
+                if dormers and r == rows - 1 and roof is not None:
+                    for s, colour in _row_dormer(roof):
+                        out.append((_shape(s).translate(cq.Vector(dx, dy, 0)), colour))
         first, second, rest = desc.split(" x ", 2)
-        label = f"terrace of {n}" + (f", {rows} rows deep" if rows > 1 else "") + ("" if form == "gable" else f", {form} roof") + (", porches" if porch else "") + (", shutters" if shutters else "")
+        label = f"terrace of {n}" + (f", {rows} rows deep" if rows > 1 else "") + ("" if form == "gable" else f", {form} roof") + (", porches" if porch else "") + (", shutters" if shutters else "") + (", dormers" if dormers else "")
         return kind, f"{int(first) * n} x {int(second) * rows} x {rest.replace(')', f', {label})')}", out
-    build.__name__ = f"{fn.__name__}_x{n}" + (f"_d{rows}" if rows > 1 else "") + ("" if form == "gable" else f"_{form}") + ("_porch" if porch else "") + ("_shutters" if shutters else "")
+    build.__name__ = f"{fn.__name__}_x{n}" + (f"_d{rows}" if rows > 1 else "") + ("" if form == "gable" else f"_{form}") + ("_porch" if porch else "") + ("_shutters" if shutters else "") + ("_dormers" if dormers else "")
     return build
+
+def _row_dormer(roof):
+    """`row-dormers` — a gabled dormer on a row house's front slope, its
+    window to the street, its cheeks in the trim, its back sunk in the roof."""
+    colour, rd, eave, ridge = roof
+    t = 0.4
+    yf = rd / 2 * (1 - t)
+    zs = eave + (ridge - eave) * t
+    top = zs + 1000
+    return [
+        (box(1600, 1600, top - zs + 150, (0, yf - 800, (zs - 150 + top) / 2)), OSM_RES_TRIM),
+        (gable(1900, 1800, top, top + 600, 0, yf - 800, 0), colour),
+        (box(800, 80, 700, (0, yf + 40, zs + 480)), OSM_COM_GLAZE),
+    ]
 
 def _row_roof(roof, w, n, dy, form, rows, r):
     """One roof down a row of `n` houses `w` wide, its ridge along the row,
@@ -573,6 +590,12 @@ TERRACE_MODELS.update({
     for kit, (fn, w, d, roof) in TERRACE_KITS.items() if roof is not None
     for rows in (1, 2) for n in (1, 2, 3) if n * rows > 1
     for form in ("gable", "hip", "steep", "gambrel")
+} if TERRACE else {})
+# `row-dormers`: the gabled rows of the small home, a dormer on each house's front slope.
+TERRACE_MODELS.update({
+    f"d-osm-residential-small-x{n}" + ("-d2" if rows == 2 else "") + "-dormers":
+        terrace(*(lambda fn, w, d, roof: (fn, w, n, roof, d, rows, "gable"))(*TERRACE_KITS["d-osm-residential-small"]), dormers=True)
+    for rows in (1, 2) for n in (1, 2, 3) if n * rows > 1
 } if TERRACE else {})
 # `house-shutters`: the New England home's rows, shutters beside each front window.
 TERRACE_MODELS.update({

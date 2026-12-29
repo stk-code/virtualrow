@@ -389,6 +389,42 @@ describe('placeOsmBuildings', () => {
     expect(aprons(true, 20)).toBe(2);
   });
 
+  it('passes `row-dormers` on to the kit', () => {
+    const dormered = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 40 }, (_, i) => ({ x: i * 80, z: -80, halfWidth: 12, halfDepth: 3.6, height: 6, tagKind: 'residential', id: 66000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { osmTerraces: true, rowDormers: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-dormers'));
+    expect(dormered(false)).toBe(false);
+    expect(dormered(true)).toBe(true);
+  });
+
+  it('gives a tiled row\'s copies their own roofs with `tiled-roofs`', () => {
+    const forms = (on: boolean): number => {
+      const ids = new Set<string>();
+      for (let i = 0; i < 16; i += 1) {
+        for (const g of placeOsmBuildings({
+          buildings: [{ x: i * 300, z: -80, halfWidth: 30, halfDepth: 14, height: 6, tagKind: 'residential', id: 67000 + i }],
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { osmTerraces: true, terraceTiling: true, regionalRoofs: true, rowVariety: true, tiledRoofs: on },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups) {
+          if (/-x\d/.test(g.id)) ids.add(`${i}:${g.id.match(/-(hip|gambrel|steep)/)?.[1] ?? 'gable'}`);
+        }
+      }
+      return ids.size;
+    };
+    expect(forms(true)).toBeGreaterThan(forms(false));
+  });
+
   it('passes `apartment-variants` on to the kit', () => {
     const varied = (on: boolean): boolean =>
       placeOsmBuildings({

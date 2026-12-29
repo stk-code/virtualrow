@@ -59,6 +59,7 @@ import { filantId } from './balconFilant';
 import { shopVariantId } from './shopVariants';
 import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
+import { rowDormerId } from './rowDormers';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
@@ -289,6 +290,10 @@ export interface BuildingKitOptions {
   terraceTiling?: boolean;
   /** `apartment-variants` — the apartment slab and walk-up in other fronts and roofs. */
   apartmentVariants?: boolean;
+  /** `tiled-roofs` — each copy of a tiled row wears its own region's roof. */
+  tiledRoofs?: boolean;
+  /** `row-dormers` — some of the small home's gabled rows set dormers on the front slope. */
+  rowDormers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -385,6 +390,8 @@ export const buildingSpecToKitInstance = (
     steppedGables: options.steppedGables === true,
     terraceTiling: options.terraceTiling === true,
     apartmentVariants: options.apartmentVariants === true,
+    tiledRoofs: options.tiledRoofs === true,
+    rowDormers: options.rowDormers === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -489,7 +496,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `shop-fronts` — some of the small shop's looks take another front.
   const shop = options.shopFronts === true ? shopFrontId(shopV, id) : shopV;
   // `house-porches` — some small homes take an entrance portico.
-  const porched = options.housePorches === true ? housePorchId(shop, id) : shop;
+  // `row-dormers` — some of the small home's gabled rows set dormers on the front slope first.
+  const rowDormered = options.rowDormers === true ? rowDormerId(shop, id) : shop;
+  const porched = options.housePorches === true ? housePorchId(rowDormered, id) : rowDormered;
   // `porch-shutters` — some of those hang shutters too.
   const porch = options.porchShutters === true ? porchShutterId(porched, id) : porched;
   // `house-shutters` — some of those still plain hang shutters.
@@ -673,7 +682,12 @@ export const buildingSpecToKitInstances = (
       // its own height, colours and variant, as a street of separate houses.
       const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
-      const ownVariant = own === null ? assetId : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(roofedId, own, options);
+      // `tiled-roofs` — a tiled row's copy wears its own region's roof, as the house of its own it is.
+      const ownRoofed =
+        own !== null && tiling && options.tiledRoofs === true && options.roofs
+          ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, own, spec.roofShape, options.roofForms ?? Infinity))
+          : roofedId;
+      const ownVariant = own === null ? assetId : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(ownRoofed, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,

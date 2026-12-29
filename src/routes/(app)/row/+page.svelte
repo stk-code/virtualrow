@@ -400,6 +400,8 @@
     loneAprons: graphicsFlags()['lone-aprons'],
     apartmentVariants: graphicsFlags()['apartment-variants'],
     bundleTagKinds: graphicsFlags()['bundle-tag-kinds'],
+    tiledRoofs: graphicsFlags()['tiled-roofs'],
+    rowDormers: graphicsFlags()['row-dormers'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

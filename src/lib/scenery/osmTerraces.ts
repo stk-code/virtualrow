@@ -50,8 +50,8 @@ export const TERRACE_KIT_IDS: ReadonlySet<string> = new Set([
 ]);
 
 // `regional-roofs` adds a roof form to a gabled row: `-x2-d2-hip`; `house-porches` a `-porch`,
-// `house-shutters` a `-shutters`.
-const TERRACE_ID = /^(d-osm-[a-z]+-[a-z]+)-x([123])(-d2)?(?:-(?:hip|low|steep|gambrel))?(?:-porch|-shutters)?$/;
+// `house-shutters` a `-shutters`, `row-dormers` a `-dormers`.
+const TERRACE_ID = /^(d-osm-[a-z]+-[a-z]+)-x([123])(-d2)?(?:-(?:hip|low|steep|gambrel))?(?:-porch|-shutters|-dormers)?$/;
 
 /** A terrace's kit building, how many stand in a row, and how many rows deep. */
 export interface Terrace {

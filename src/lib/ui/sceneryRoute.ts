@@ -581,6 +581,10 @@ export interface EngineRouteOptions {
   apartmentVariants?: boolean;
   /** `bundle-tag-kinds` — a landscape bundle's buildings keep their OSM tag for the kit pick (`scenery/builtFormPlan.ts`). */
   bundleTagKinds?: boolean;
+  /** `tiled-roofs` — each copy of a tiled row wears its own region's roof (`scenery/buildingKit.ts`). */
+  tiledRoofs?: boolean;
+  /** `row-dormers` — some of the small home's gabled rows set dormers on the front slope (`scenery/rowDormers.ts`). */
+  rowDormers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
