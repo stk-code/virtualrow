@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'apartment-variants': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A quarter each of the large apartment slabs wear ribbon windows or stacked balconies, a quarter each of the two-storey walk-ups a pitched roof or an open access deck',
   },
   'lone-aprons': {

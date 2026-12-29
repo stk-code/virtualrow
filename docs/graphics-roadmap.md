@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### apartment-variants (2026-12-29, graduated)
+
+The post-war apartment blocks had one model a size: counted by the model each instance draws, the
+large slab was Boston's commonest building (87 of 1,780, 4.9 %), the two-storey walk-up third (57).
+A quarter each of the slabs now wear ribbon windows over a glazed ground floor behind piers, or
+balconies stacked in five bays; a quarter each of the walk-ups a low pitched roof, or an open access
+deck along the front with its stair (`scenery/apartmentVariants.ts`; 236 to 1,272 triangles, no LOD1
+needed). The slab leaves Boston's top four; models 185 -> 189. GPU +0.1 % over three Boston shots.
+Pacing, two rounds: low p99 16.95 ms, high 16.9 ms. **Ready** from `low`. The same commit set the
+stepped gabled block (`stepped-gables`) to 8 %: first in its chain at 15 % it had become Prague's
+second commonest model.
+
 #### lone-aprons (2026-12-29, graduated)
 
 The town apron followed the model alone: a close-up of a lone two-storey house with a veranda in an
