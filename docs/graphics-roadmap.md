@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### terrace-tiling (2026-12-29, graduated)
+
+A built terrace (three by two houses under one roof, one model) stood alone in its footprint however
+big: on Boston's long blocks by the river a row of three was drawn up to four times its width, doors
+and windows with it. A row stretched past half again on an axis now stands two or three times along
+it, each copy its own building (`scenery/terraceTiling.ts`); a row that fits keeps one model (the
+earlier attempt tiled every row: +22 % instances and more stretch). Boston: stretched kit buildings
+386 -> 345, within 150 m of the course 23 -> 20, the rural course 179's 6 -> 2; instances +23 %, GPU
++1.5 % over three Boston shots. From the water one long white row becomes two rows in their own
+colours. Pacing, two rounds: low p99 16.9 ms, high 16.9 ms, longest stall 21 ms. **Ready** from
+`medium`, as `small-perimeter` (the cost of the extra copies on the smallest phones).
+
 #### stepped-gables (2026-12-29, graduated)
 
 The narrow town house with its gable to the street stood under a plain triangle, where Hamburg,

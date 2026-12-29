@@ -251,6 +251,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // large-perimeter from high (2026-12-29), from medium the same day.
     // house-turrets from low (2026-12-29).
     // stepped-gables from low (2026-12-29).
+    // terrace-tiling from medium (2026-12-29).
     // one-storey-shops from low (2026-12-29).
     // block-facades from low (2026-12-29).
     // small-perimeter from medium (2026-12-29).
@@ -260,7 +261,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // mansard-towers from low (2026-12-29).
     // loft-fronts from low (2026-12-29).
     // wide-aprons from low (2026-12-29).
-    expect(ready.length).toBe(180);
+    expect(ready.length).toBe(181);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
