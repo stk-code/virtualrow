@@ -1273,7 +1273,11 @@ The narrow town house with its gable to the street stood under a plain triangle,
 Luebeck or Amsterdam raise the gable wall in steps past the roof. In northern and central Europe 40 %
 of them now step both gables, three steps a side under light copings (`scenery/steppedGables.ts`,
 756 triangles). Rare: two on the Hamburg course, none on Prague's; GPU +0.0 / +0.4 %. Pacing, two
-rounds: low p99 16.9 ms, high 16.85 ms, longest stall 21 ms. **Ready** from `low`.
+rounds: low p99 16.9 ms, high 16.85 ms, longest stall 21 ms. **Ready** from `low`. The same day the
+three-storey gabled block took it too: 15 % of them step both end gables, with attic windows on the
+stepped walls (564 triangles). 33 on the Prague course; pacing against the commit before, low p99
+16.85 ms, high 16.85 ms. From the front the steps show as posts past the roof ends, the whole stair
+from the side and at an angle, as on a Luebeck eaves house.
 
 #### house-turrets (2026-12-29, graduated)
 
