@@ -1139,3 +1139,11 @@ MODELS.update({
     "d-osm-outbuilding-garage": d_osm_outbuilding_garage,
     "d-osm-outbuilding-shed": d_osm_outbuilding_shed,
 })
+
+# `industrial-mills` — the large works as a brick mill.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_industrial_large_mill,
+)
+MODELS.update({
+    "d-osm-industrial-large-mill": d_osm_industrial_large_mill,
+})

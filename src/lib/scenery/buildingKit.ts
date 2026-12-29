@@ -62,6 +62,7 @@ import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
 import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
+import { millId, millMaterialCode } from './industrialMills';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
@@ -307,6 +308,8 @@ export interface BuildingKitOptions {
   perimeterReach?: boolean;
   /** `outbuildings` — a lot too small for a house as a garage or a shed. */
   outbuildings?: boolean;
+  /** `industrial-mills` — half the large works as brick mills. */
+  industrialMills?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -415,6 +418,7 @@ export const buildingSpecToKitInstance = (
     mansardGables: options.mansardGables === true,
     perimeterReach: options.perimeterReach === true,
     outbuildings: options.outbuildings === true,
+    industrialMills: options.industrialMills === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -527,7 +531,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-shutters` — some of those still plain hang shutters.
   const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
   // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
-  const works = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
+  const worksV = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
+  // `industrial-mills` — half the large works as brick mills.
+  const works = options.industrialMills === true ? millId(worksV, id) : worksV;
   // `half-timber` — some gabled blocks still plain framed in oak.
   const framed = options.halfTimber === true ? halfTimberId(works, id) : works;
   // `triple-deckers` — some blocks still plain stack porches up the front.
@@ -737,7 +743,7 @@ export const buildingSpecToKitInstances = (
         scaleY: own === null ? fitY : fitY * rowCopyHeight(own),
         ...(tint ? { osmTint: tint } : {}),
         // `industrial-variants` — a warehouse in brick, not the works cladding.
-        materialCode: industrialMaterialCode(ownVariant) ?? halfTimberMaterialCode(ownVariant) ?? materialCode,
+        materialCode: industrialMaterialCode(ownVariant) ?? millMaterialCode(ownVariant) ?? halfTimberMaterialCode(ownVariant) ?? materialCode,
         ...(ownPaint ? { regionPaint: ownPaint } : {}),
         ...(ownVariant !== assetId ? { variantId: ownVariant } : {}),
       });

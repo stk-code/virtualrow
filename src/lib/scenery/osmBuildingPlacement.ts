@@ -71,6 +71,7 @@ export interface OsmBuildingOptions {
   readonly mansardGables?: boolean | undefined;
   readonly perimeterReach?: boolean | undefined;
   readonly outbuildings?: boolean | undefined;
+  readonly industrialMills?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -168,6 +169,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     mansardGables: options.mansardGables === true,
     perimeterReach: options.perimeterReach === true,
     outbuildings: options.outbuildings === true,
+    industrialMills: options.industrialMills === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

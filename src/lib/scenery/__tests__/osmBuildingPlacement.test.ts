@@ -463,6 +463,21 @@ describe('placeOsmBuildings', () => {
     expect(out?.instances[0]?.scaleY).toBeLessThanOrEqual(1.25);
   });
 
+  it('passes `industrial-mills` on to the kit', () => {
+    const mills = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 20 }, (_, i) => ({ x: i * 200, z: -120, halfWidth: 25, halfDepth: 12.5, height: 22, tagKind: 'industrial', id: 73000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { industrialMills: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-mill'));
+    expect(mills(false)).toBe(false);
+    expect(mills(true)).toBe(true);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

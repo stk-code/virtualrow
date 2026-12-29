@@ -595,6 +595,8 @@ export interface EngineRouteOptions {
   perimeterReach?: boolean;
   /** `outbuildings` — a lot too small for a house as a garage or a shed (`scenery/outbuildings.ts`). */
   outbuildings?: boolean;
+  /** `industrial-mills` — half the large works as brick mills (`scenery/industrialMills.ts`). */
+  industrialMills?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

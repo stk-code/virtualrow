@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'industrial-mills': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the large works draw a five-storey brick mill with a stair tower and a chimney, not the one steel-clad hall in a row by the water',
+  },
   'outbuildings': {
     minTier: 'low',
     phase: 3,

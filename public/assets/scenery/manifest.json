@@ -1,5 +1,5 @@
 {
-  "totalBytes": 13062432,
+  "totalBytes": 13081300,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2321,6 +2321,28 @@
         "path": "assets/scenery/tier-d-osm/d-osm-house-small.far.glb",
         "bytes": 2816,
         "triangles": 18
+      }
+    },
+    "d-osm-industrial-large-mill": {
+      "path": "assets/scenery/tier-d-osm/d-osm-industrial-large-mill.glb",
+      "bytes": 18868,
+      "triangles": 820,
+      "compressed": true,
+      "footprint": {
+        "minX": -25.3,
+        "maxX": 25.3,
+        "minZ": -17.8001,
+        "maxZ": 12.8002,
+        "extentX": 50.6,
+        "extentZ": 30.6002,
+        "radius": 25.3,
+        "centreX": 0,
+        "centreZ": -2.4999
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-industrial-large-mill.lod0_hq.glb",
+        "bytes": 191092,
+        "triangles": 16752
       }
     },
     "d-osm-industrial-large": {

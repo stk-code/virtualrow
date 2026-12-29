@@ -118,6 +118,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-house-small-steep-shutters': { minX: -3.5, maxX: 3.5, minZ: -3.15, maxZ: 3.07, extentX: 7, extentZ: 6.22, radius: 3.5, centreX: 0, centreZ: -0.04 },
   'd-osm-house-small-veranda': { minX: -3.65, maxX: 3.65, minZ: -5.2001, maxZ: 3.1501, extentX: 7.3, extentZ: 8.3502, radius: 4.1751, centreX: 0, centreZ: -1.025 },
   'd-osm-industrial-large': { minX: -25, maxX: 25, minZ: -12.66, maxZ: 13.5003, extentX: 50, extentZ: 26.1603, radius: 25, centreX: 0, centreZ: 0.4202 },
+  'd-osm-industrial-large-mill': { minX: -25.3, maxX: 25.3, minZ: -17.8001, maxZ: 12.8002, extentX: 50.6, extentZ: 30.6002, radius: 25.3, centreX: 0, centreZ: -2.4999 },
   'd-osm-industrial-medium': { minX: -15, maxX: 15, minZ: -7.6599, maxZ: 7.6, extentX: 30, extentZ: 15.2599, radius: 15, centreX: 0, centreZ: -0.03 },
   'd-osm-industrial-medium-warehouse': { minX: -15.1, maxX: 15.1, minZ: -8.9, maxZ: 7.52, extentX: 30.2, extentZ: 16.42, radius: 15.1, centreX: 0, centreZ: -0.69 },
   'd-osm-industrial-small': { minX: -7.5, maxX: 7.5, minZ: -5.16, maxZ: 5.05, extentX: 15, extentZ: 10.21, radius: 7.5, centreX: 0, centreZ: -0.055 },

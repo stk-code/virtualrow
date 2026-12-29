@@ -2792,3 +2792,34 @@ def d_osm_outbuilding_shed():
     for x in (-1450, 1450):
         p.append((box(90, 90, hb, (x, d / 2 - 45, hb / 2)), OSM_HOUSE_DOOR))        # corner boards
     return "d-osm", "3300 x 4400 x 2800mm (OSM outbuilding, shed)", p
+
+# `industrial-mills`: the large hall as a New England brick mill by the river.
+def d_osm_industrial_large_mill():  # 50 x 25 x 24
+    """The large works as a five-storey brick mill: rows of tall windows in
+    every bay on both long sides, a corbelled cornice under a flat roof, a
+    stair tower at one end rising past the roof under a hipped cap, and the
+    boiler-house chimney."""
+    w, d, wall = 50000, 25000, 18000
+    p = [(box(w, d, wall, (0, 0, wall / 2)), MILL_BRK)]
+    p.append((box(w + 600, d + 600, 700, (0, 0, wall + 350)), OSM_RES_TRIM))         # cornice
+    p.append((box(w - 400, d - 400, 400, (0, 0, wall + 900)), OSM_IND_ROOF))          # roof deck
+    def pane(xc, ys, zc, ww, wh):
+        y = ys * (d / 2 + 20)
+        pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+        return _pane(pts if ys < 0 else pts[::-1])
+    for ys in (1, -1):
+        for xo in range(-22000, 22001, 4000):
+            for k in range(5):
+                p.append((pane(xo, ys, 1900 + k * 3500, 1700, 2400), OSM_COM_GLAZE))
+        for xo in range(-24000, 24001, 4000):
+            p.append((box(500, 260, wall, (xo, ys * (d / 2 + 130), wall / 2)), MILL_BRK))   # pilasters between bays
+    for k in range(5):
+        p.append((box(w + 200, d + 200, 180, (0, 0, 3500 * k + 3500)), OSM_IND_ROOF_RIB))  # floor string courses
+    tx, ty = -w / 2 + 3500, d / 2 + 2500
+    p.append((box(6000, 5000, wall + 6000, (tx, ty, (wall + 6000) / 2)), MILL_BRK))     # stair tower
+    p.append((_hip(6600, 5600, wall + 6000, 2800, tx, ty), OSM_HOUSE_ROOF))
+    for k in range(6):
+        p.append((box(900, 80, 1800, (tx, ty + 2540, 2400 + k * 3500)), OSM_COM_GLAZE))   # its stair windows
+    p.append((cyl(1300, 27000, (w / 2 - 3000, -d / 2 + 2000, 13500)), MILL_BRK))        # chimney
+    p.append((box(2200, 200, 3400, (8000, d / 2 + 140, 1700)), OSM_IND_ROOF_RIB))        # loading door, between two bays
+    return "d-osm", "50600 x 30000 x 26800mm (OSM industrial large, brick mill)", p

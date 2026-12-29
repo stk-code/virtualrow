@@ -407,6 +407,7 @@
     mansardGables: graphicsFlags()['mansard-gables'],
     perimeterReach: graphicsFlags()['perimeter-reach'],
     outbuildings: graphicsFlags()['outbuildings'],
+    industrialMills: graphicsFlags()['industrial-mills'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],
