@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'cornice-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some three-storey mansard houses draw an Italianate front instead: a fourth, shorter storey under a flat roof and a deep bracketed cornice, so a street of them breaks its one roofline',
   },
   'industrial-mills': {

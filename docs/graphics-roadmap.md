@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### cornice-fronts (2026-12-29, graduated)
+
+Seen side-on from the boat on Boston's course, a row of the three-storey mansard house stood as one
+roofline: the same four lucarnes at the same height on every house, only the paint changing.
+`cornice-fronts`: 40 % of the plain and shop-fronted mansard houses still plain after every other
+variant draw the Italianate front of the South End and Back Bay (and of Prague's classicist streets):
+a fourth, shorter storey under a flat roof behind a deep bracketed cornice, a hood over every
+window, stacks on the party walls (`_cornice_front`). About 630 triangles, as the mansard house.
+17 of Boston's mansard houses; the riverside row now steps between lucarnes and cornices. GPU
+-0.3 % on ten side-on points; pacing low p99 16.9 ms, high 16.8 ms, longest stall 19.9 ms.
+**Ready** from `low`.
+
 #### industrial-mills (2026-12-29, graduated)
 
 Seen side-on from the boat on Boston's course (the side survey), a dozen of the same steel-clad
