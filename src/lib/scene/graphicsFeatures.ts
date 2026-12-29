@@ -993,13 +993,13 @@ const FEATURE_INFO = {
   'row-dormers': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "Some of the small home's gabled rows set a dormer on each house's front slope, a broken roofline where every row had the same bare roof",
   },
   'tiled-roofs': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "Each copy of a tiled row (terrace-tiling) wears its own region's roof form, not one form repeated down the block",
   },
   'bundle-tag-kinds': {

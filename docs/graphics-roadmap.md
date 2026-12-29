@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### row-dormers, tiled-roofs (2026-12-29, graduated)
+
+Counted as the game draws Boston from its landscape bundle (a unit probe through `toEngineRoute`
+with the bundle's footprints, 1,520 instances against the lab's 1,522), the small home's porched
+three-by-two row was the commonest building: 75, 4.9 %, every gabled row under the same bare roof.
+`row-dormers`: three in ten of the small home's gabled rows set a gabled dormer on each house's
+front slope, its cheeks in the trim (`_row_dormer`, five terrace models in `buildings/terraces/`);
+seen from the river, a broken roofline. `tiled-roofs`: each copy of a tiled row (`terrace-tiling`)
+wears its own region's roof form, not one form down the block. Together the commonest model falls
+to 3.0 %, models 171 -> 176. GPU -0.3 % on three Boston shots; pacing, two rounds, low and high p99
+16.9 ms. **Ready**: `row-dormers` from `low`, `tiled-roofs` from `medium`.
+
 #### bundle-tag-kinds (2026-12-29, graduated)
 
 Where a course has a published landscape bundle, as every rower's does, the buildings near the course
