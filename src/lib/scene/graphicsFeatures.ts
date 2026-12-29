@@ -942,6 +942,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some gabled and mansard three-storey blocks raise an eight-sided corner turret past the eave under a pointed helm, breaking the even roofline of a street',
   },
+  'house-paths': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A lone small house has a paved path from its front door 5 m across the lawn, under its porch or veranda if it has one',
+  },
   'wide-aprons': {
     minTier: 'low',
     phase: 3,

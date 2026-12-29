@@ -39,3 +39,22 @@ export const apronScale = (halfAlong: number, halfAcross: number, margin = APRON
   (halfAlong + margin) / APRON_HALF_M,
   (halfAcross + margin) / APRON_HALF_M,
 ];
+
+/**
+ * `house-paths` — a lone small house stood in an unbroken lawn, no way to its
+ * door. It now has a paved path 1.2 m wide from its front wall 5 m out (the
+ * kit's apron slab, stretched thin), under its porch or veranda if it has one.
+ * A built row (several doors) keeps its lawn.
+ */
+export const PATH_HALF_WIDTH_M = 0.6;
+export const PATH_LENGTH_M = 5;
+const HOUSE_PREFIXES = ['d-osm-residential-small', 'd-osm-house-small', 'd-osm-house-medium'];
+
+/** Whether the kit building `assetId` is a lone house that takes a front path. */
+export const takesPath = (assetId: string): boolean => HOUSE_PREFIXES.some((p) => assetId.startsWith(p)) && !/-x\d/.test(assetId);
+
+/** The path's offset across from the footprint's middle (negative: toward the front) and its XZ stretch. */
+export const pathPlacement = (halfAcross: number): { across: number; scaleXZ: [number, number] } => ({
+  across: -(halfAcross + PATH_LENGTH_M / 2),
+  scaleXZ: [PATH_HALF_WIDTH_M / APRON_HALF_M, PATH_LENGTH_M / 2 / APRON_HALF_M],
+});

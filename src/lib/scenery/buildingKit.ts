@@ -81,7 +81,7 @@ import { STOREY_LOW_H, storeyLowId } from './storeyFit';
 import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
 import { galleryFor } from './courtyardGalleries';
-import { APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from './townAprons';
+import { APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, pathPlacement, takesApron, takesPath } from './townAprons';
 import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
@@ -286,6 +286,8 @@ export interface BuildingKitOptions {
   steppedGables?: boolean;
   /** `terrace-tiling` — a built row stretched past half again stands two or three times. */
   terraceTiling?: boolean;
+  /** `house-paths` — a paved path to a lone house's front door. */
+  housePaths?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -381,6 +383,7 @@ export const buildingSpecToKitInstance = (
     houseTurrets: options.houseTurrets === true,
     steppedGables: options.steppedGables === true,
     terraceTiling: options.terraceTiling === true,
+    housePaths: options.housePaths === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -740,6 +743,21 @@ export const buildingSpecToKitInstances = (
       assetId: APRON_ID,
       instance: { position: [spec.x, apronLift(id), spec.z], rotationY, scale: 1, scaleXZ: [ax, az], scaleY: 1 },
       anchor: { x: spec.x, z: spec.z, baseId: assetId, scaleMax: Math.max(scaleX, scaleZ) },
+    });
+  }
+  // `house-paths` — a lone house's paved path from its front wall.
+  if (options.housePaths === true && single && takesPath(assetId)) {
+    const path = pathPlacement(halfAcross);
+    const c = Math.cos(rotationY);
+    const s = Math.sin(rotationY);
+    const px = spec.x + path.across * s;
+    const pz = spec.z + path.across * c;
+    roofs.push({
+      assetId: APRON_ID,
+      instance: { position: [px, apronLift(id), pz], rotationY, scale: 1, scaleXZ: path.scaleXZ, scaleY: 1 },
+      // Anchored at its own middle: the bank rises from the water, and a path
+      // standing at its house's footing lay buried in the slope toward the street.
+      anchor: { x: px, z: pz, baseId: APRON_ID, scaleMax: Math.max(...path.scaleXZ) },
     });
   }
   return { assetId, instances, roofs };

@@ -397,6 +397,7 @@
     houseTurrets: graphicsFlags()['house-turrets'],
     steppedGables: graphicsFlags()['stepped-gables'],
     terraceTiling: graphicsFlags()['terrace-tiling'],
+    housePaths: graphicsFlags()['house-paths'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],
