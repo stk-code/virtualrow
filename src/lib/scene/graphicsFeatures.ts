@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'mansard-gables': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "Some of the seven-storey mansard blocks carry the middle of their street front up into a shouldered gable framed by pilasters, Prague's štít",
   },
   'terrace-turn-fit': {

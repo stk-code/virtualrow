@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### mansard-gables (2026-12-29, graduated)
+
+Counted as the game draws Prague from its landscape bundle, the seven-storey mansard block with
+shops was the commonest building (83 of 2,069, 4.0 %), every one under the same unbroken roof.
+`mansard-gables`: a third of the plain and the shop-fronted mansard blocks carry the middle three
+bays of the street front up through the roof into a shouldered gable (upright 2.6 m, pitched to
+4.8 m, an arched window under a hood), two pilasters framing those bays from the first floor
+(`_attic_gable`; two models and an authored LOD1 without the pilasters). The shop-fronted block
+falls to 2.6 %, models 124 -> 126. On Prague's course these blocks stand far from the water, so
+from the boat the gables barely show; the gain is in repetition. GPU -0.1 % on ten rowing-view
+points; pacing low p99 17.15 ms, high 16.9 ms, no stall over 38 ms. **Ready** from `low`.
+
 #### terrace-turn-fit (2026-12-29, graduated)
 
 `chooseTerrace` weighed a row turned down a footprint's depth as if the model were square, so a
