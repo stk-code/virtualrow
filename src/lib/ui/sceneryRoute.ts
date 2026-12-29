@@ -589,6 +589,8 @@ export interface EngineRouteOptions {
   repeatFar?: boolean;
   /** `terrace-turn-fit` — a turned row's copies counted against the model's own proportions (`scenery/osmTerraces.ts`). */
   terraceTurnFit?: boolean;
+  /** `mansard-gables` — some mansard blocks carry their street front up into a gable (`scenery/mansardGables.ts`). */
+  mansardGables?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

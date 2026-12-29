@@ -1114,3 +1114,18 @@ from .tier_d_osm import (  # noqa: E402
 MODELS.update({
     "d-osm-apron": d_osm_apron,
 })
+
+# `mansard-gables` — the seven-storey mansard block's street front up into a gable.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_large_mansard_gable,
+    d_osm_residential_large_mansard_shop_gable,
+    d_osm_residential_large_mansard_gable_lod1,
+)
+MODELS.update({
+    "d-osm-residential-large-mansard-gable": d_osm_residential_large_mansard_gable,
+    "d-osm-residential-large-mansard-shop-gable": d_osm_residential_large_mansard_shop_gable,
+})
+LOD1_MODELS.update({
+    "d-osm-residential-large-mansard-gable": d_osm_residential_large_mansard_gable_lod1,
+    "d-osm-residential-large-mansard-shop-gable": d_osm_residential_large_mansard_gable_lod1,
+})

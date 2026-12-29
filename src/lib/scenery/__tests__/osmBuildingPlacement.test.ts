@@ -418,6 +418,21 @@ describe('placeOsmBuildings', () => {
     expect(copies(true)).toBeLessThan(copies(false));
   });
 
+  it('passes `mansard-gables` on to the kit', () => {
+    const gabled = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 80, z: -80, halfWidth: 9, halfDepth: 7, height: 25, tagKind: 'residential', id: 70000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { regionalRoofs: true, mansardGables: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-gable'));
+    expect(gabled(false)).toBe(false);
+    expect(gabled(true)).toBe(true);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

@@ -60,6 +60,7 @@ import { shopVariantId } from './shopVariants';
 import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
+import { mansardGableId } from './mansardGables';
 import { houseShopId } from './houseShops';
 import { houseShutterId } from './houseShutters';
 import { industrialMaterialCode, industrialVariantId } from './industrialVariants';
@@ -296,6 +297,8 @@ export interface BuildingKitOptions {
   rowDormers?: boolean;
   /** `terrace-turn-fit` — a turned row's copies counted against the model's own proportions. */
   terraceTurnFit?: boolean;
+  /** `mansard-gables` — some mansard blocks carry their street front up into a gable. */
+  mansardGables?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -401,6 +404,7 @@ export const buildingSpecToKitInstance = (
     tiledRoofs: options.tiledRoofs === true,
     rowDormers: options.rowDormers === true,
     terraceTurnFit: options.terraceTurnFit === true,
+    mansardGables: options.mansardGables === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -521,7 +525,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `corner-turrets` — some pitched seven-storey blocks still plain crown a corner.
   const turret = options.cornerTurrets === true ? turretId(decker, id) : decker;
   // `rusticated-bases` — some plain three-storey houses still plain take the Gründerzeit base.
-  return options.rusticBases === true ? rusticId(turret, id) : turret;
+  const rustic = options.rusticBases === true ? rusticId(turret, id) : turret;
+  // `mansard-gables` — some mansard blocks still plain or shop-fronted gable their street front.
+  return options.mansardGables === true ? mansardGableId(rustic, id) : rustic;
 };
 
 export const buildingSpecToKitInstances = (

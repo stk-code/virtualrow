@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'mansard-gables': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: "Some of the seven-storey mansard blocks carry the middle of their street front up into a shouldered gable framed by pilasters, Prague's štít",
+  },
   'terrace-turn-fit': {
     minTier: 'low',
     phase: 3,

@@ -2723,3 +2723,42 @@ d_osm_apartments_small_gable = _with_facades(d_osm_apartments_small_gable,
     facade_windows(14000, 9000, (2000, 5000), 1200, 1400, 2400, faces="s"))
 d_osm_apartments_small_deck = _with_facades(d_osm_apartments_small_deck,
     facade_windows(14000, 9000, (2000, 5000), 1200, 1400, 2400))
+
+# `mansard-gables`: Prague's commonest block, the seven-storey mansard, one
+# in four of its street fronts carried up through the roof in a gable.
+def _attic_gable(wall=24000, pilasters=True):
+    """The middle three window columns (x = -2400 .. 2200) of the seven-storey
+    block's street front (+y = 7000) carried up past the cornice into a
+    shouldered gable, the Prague tenement's štít: upright 2.6 m, then pitched
+    to 4.8 m, under a coping, an arched window in it; from the first floor up
+    two pilasters frame those columns."""
+    xc, half, y0, y1 = -100, 3500, 5200, 7400
+    def prism(pts):
+        return cq.Solid.extrudeLinear(cq.Wire.makePolygon([cq.Vector(x, y0, z) for x, z in pts], close=True), [], cq.Vector(0, y1 - y0, 0))
+    sh, top = wall + 2600, wall + 4800
+    p = [(prism([(xc - half, wall - 10), (xc + half, wall - 10), (xc + half, sh), (xc, top), (xc - half, sh)]), OSM_RES_WALL)]
+    for sx in (-1, 1):   # coping along the pitched edges and the shoulders
+        p.append((box(300, y1 - y0 + 200, 2600, (xc + sx * (half + 50), (y0 + y1) / 2, wall + 1300)), OSM_RES_TRIM))
+        import math
+        ang = math.degrees(math.atan2(top - sh, half))
+        L = math.hypot(half, top - sh) + 300
+        c = box(L, y1 - y0 + 200, 260, (0, 0, 0)).rotate((0, 0, 0), (0, 1, 0), sx * ang)
+        p.append((c.translate((xc + sx * half / 2, (y0 + y1) / 2, (sh + top) / 2 + 130)), OSM_RES_TRIM))
+    p.append((box(1300, 80, 1700, (xc, y1 + 40, wall + 1500)), OSM_COM_GLAZE))           # attic window
+    p.append((box(1700, 140, 200, (xc, y1 + 70, wall + 2450)), OSM_RES_TRIM))            # its hood
+    if pilasters:
+        for x in (-3550, 3350):
+            p.append((box(320, 160, wall - 3200, (x, 7080, 3200 + (wall - 3200) / 2)), OSM_RES_TRIM))
+    return p
+
+def d_osm_residential_large_mansard_gable():
+    _, _, p = d_osm_residential_large_mansard()
+    return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, attic gable)", p + _attic_gable()
+
+def d_osm_residential_large_mansard_shop_gable():
+    _, _, p = d_osm_residential_large_mansard_shop()
+    return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, shops, attic gable)", p + _attic_gable()
+
+def d_osm_residential_large_mansard_gable_lod1():
+    _, _, p = d_osm_residential_large_mansard_lod1()
+    return "d-osm", "18200 x 14450 x 29200mm (OSM residential large, mansard roof, attic gable, LOD1)", p + _attic_gable(pilasters=False)
