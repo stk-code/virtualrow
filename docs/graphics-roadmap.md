@@ -1183,6 +1183,21 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### masonry-fronts (2026-12-29, graduated)
+
+Once big footprints stood as rows (`small-perimeter`) the masonry commercial block became Boston's
+commonest model, 35 of 1,337. A third each now take brick piers through the upper floors between deep
+spandrels (`d-osm-commercial-medium-masonry-piers`) or a corbelled frieze under a heavy cornice
+(`-masonry-arched`), `masonryFrontId` in `scenery/masonryCommercial.ts`. Boston's commonest model 35
+-> 31 (2.3 %), 138 building models in view; GPU +-0 %, pacing clean on low and high. **Ready** from `low`.
+
+#### low-verandas (2026-12-29, graduated)
+
+In North America and Australia a quarter of the two-storey houses (`storey-fit`) carry a veranda
+across the whole front before their other variants (`-low-veranda`, `scenery/lowVerandas.ts`): deck
+and skirt, six posts, a railing each side of the steps, roof and fascia. 56 on the Boston course;
+GPU +0.2 %, pacing clean on low and high (p99 17 / 16.9 ms). **Ready** from `low`.
+
 #### house-arcades (2026-12-29, graduated)
 
 On Prague's route the three-storey block's variants each stood near a sixth, the commonest four at

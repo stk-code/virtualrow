@@ -933,13 +933,13 @@ const FEATURE_INFO = {
   'masonry-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A third each of the masonry commercial blocks take brick piers through the upper floors or a corbelled frieze under a heavy cornice',
   },
   'low-verandas': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In North America and Australia a quarter of the two-storey houses carry a veranda across the front (deck, posts, railing, steps and roof) before their other variants',
   },
   'house-arcades': {
