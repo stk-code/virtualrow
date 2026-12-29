@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'house-turrets': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some gabled and mansard three-storey blocks raise an eight-sided corner turret past the eave under a pointed helm, breaking the even roofline of a street',
   },
   'wide-aprons': {

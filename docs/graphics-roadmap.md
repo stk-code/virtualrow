@@ -1267,6 +1267,14 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### house-turrets (2026-12-29, graduated)
+
+A street of three-storey blocks stood to one even roofline, from the water a band of one height.
+12 % of the gabled and mansard ones now raise an eight-sided corner oriel from the first floor past
+the eave under a pointed helm, glazed at each floor (`scenery/houseTurrets.ts`, before their other
+variants; 460 and 774 triangles). On Prague 27 such blocks; GPU -0.3 % (noise) over two shots.
+Pacing, two rounds: low p99 17.05 ms, high 16.9 ms, longest stall 21 ms. **Ready** from `low`.
+
 #### large-perimeter (2026-12-29, graduated)
 
 A large block (a slab, a seven-storey city block) stands at most two by two in its footprint
