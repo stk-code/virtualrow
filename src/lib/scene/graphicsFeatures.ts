@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'stepped-gables': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In northern and central Europe some gable-fronted town houses raise their gable walls in steps past the roof under light copings, a sawtooth skyline from the water',
   },
   'house-turrets': {

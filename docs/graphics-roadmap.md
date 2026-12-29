@@ -1267,6 +1267,14 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### stepped-gables (2026-12-29, graduated)
+
+The narrow town house with its gable to the street stood under a plain triangle, where Hamburg,
+Luebeck or Amsterdam raise the gable wall in steps past the roof. In northern and central Europe 40 %
+of them now step both gables, three steps a side under light copings (`scenery/steppedGables.ts`,
+756 triangles). Rare: two on the Hamburg course, none on Prague's; GPU +0.0 / +0.4 %. Pacing, two
+rounds: low p99 16.9 ms, high 16.85 ms, longest stall 21 ms. **Ready** from `low`.
+
 #### house-turrets (2026-12-29, graduated)
 
 A street of three-storey blocks stood to one even roofline, from the water a band of one height.
