@@ -10,6 +10,7 @@
  * last fifth of its distance (`sceneryMesh.wgsl`), so nothing pops.
  */
 
+import { isPerformanceMode, type PerformanceMode } from '../../domain/performanceTier';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from '../../scenery/sceneryFootprints';
 import { silhouetteRowOf } from '../../scenery/distantSilhouettes';
 import { WOODLAND_BLOCK_IDS } from '../../scenery/woodlandBlockPlan';
@@ -128,18 +129,17 @@ export const sceneryCastsShadowFor = (id: string): boolean =>
  * #1184 FR7 — the View distance setting scales how far trees draw: × 0.6 on
  * basic / low, × 1 on medium (and unset), × 1.4 on high / extra-high.
  */
-export const viewDistanceScaleFor = (distanceTier?: string): number => {
-  switch (distanceTier) {
-    case 'basic':
-    case 'low':
-      return 0.6;
-    case 'high':
-    case 'extra-high':
-      return 1.4;
-    default:
-      return 1;
-  }
+const VIEW_DISTANCE_SCALE: Readonly<Record<PerformanceMode, number>> = {
+  basic: 0.6,
+  low: 0.6,
+  medium: 1,
+  high: 1.4,
+  'extra-high': 1.4,
+  ultra: 1.8,
 };
+
+export const viewDistanceScaleFor = (distanceTier?: string): number =>
+  isPerformanceMode(distanceTier) ? VIEW_DISTANCE_SCALE[distanceTier] : 1;
 
 /** #1184 FR1 — the share of the mesh distance over which a near tree cross-fades into its far rung (the shader's last fifth). */
 export const TREE_CROSSFADE_SHARE = 0.2;
@@ -160,18 +160,6 @@ export const treeDistancesFor = (
   const farMetres = farTreeMetres > 0 ? Math.max(farTreeMetres * scale, meshMetres) : 0;
   return { meshMetres, farMetres, farStartMetres: farMetres > 0 ? meshMetres * (1 - TREE_CROSSFADE_SHARE) : 0 };
 };
-
-/**
- * `low-far-trees` — basic and low draw no far tree rung, so every tree is
- * gone past 240 m and the far banks stand bare (reports/gfx/fcs1). The far
- * rung is 26 triangles; with the flag those tiers draw it to this far
- * (540 m at their View distance).
- */
-export const LOW_FAR_TREE_METRES = 900;
-
-/** The tier's far-tree cap, or {@link LOW_FAR_TREE_METRES} where it has none and `lowFarTrees` is on. */
-export const farTreeCapFor = (capMetres: number, lowFarTrees: boolean): number =>
-  capMetres <= 0 && lowFarTrees ? LOW_FAR_TREE_METRES : capMetres;
 
 /** #1184 FR7 — `sceneryDrawDistanceFor`, with kit trees at the View distance's mesh distance. */
 export const sceneryDrawDistanceAt = (id: string, distanceTier?: string): number => {

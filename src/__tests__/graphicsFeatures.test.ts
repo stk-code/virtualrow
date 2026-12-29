@@ -5,6 +5,7 @@ import {
   GRAPHICS_FEATURES,
   GRAPHICS_FEATURE_IDS,
   GRAPHICS_FEATURES_STORAGE_KEY,
+  OVERHAUL_MIN_TIER,
   applyGraphicsFeatureSpec,
   enabledGraphicsFeatures,
   graphicsFeaturesForTier,
@@ -16,6 +17,7 @@ import {
   writeStoredGraphicsFeatures,
   type GraphicsFeatureFlags,
 } from '../lib/scene/graphicsFeatures';
+import { ALL_PERFORMANCE_MODES, tierAtLeast } from '../lib/domain/performanceTier';
 import { publishGraphicsFeatures, readGraphicsFeatures } from '../lib/adapters/graphicsFeatureSource';
 
 const flagsArb: fc.Arbitrary<GraphicsFeatureFlags> = fc
@@ -116,22 +118,39 @@ describe('formatGraphicsFeatureSpec', () => {
 });
 
 describe('graphicsFeaturesForTier', () => {
-  const tierArb = fc.constantFrom('basic', 'low', 'medium', 'high', 'extra-high', 'auto', undefined);
+  const tierArb = fc.constantFrom<string | undefined>(...ALL_PERFORMANCE_MODES, 'auto', undefined);
 
-  it('law: a tier only ever turns on ready features at or above their minTier', () => {
-    const order = ['basic', 'low', 'medium', 'high', 'extra-high'];
+  it('law: a tier only ever turns on ready features, and only from high up but for the player\'s own look', () => {
     fc.assert(
       fc.property(tierArb, (tier) => {
-        for (const id of enabledGraphicsFeatures(graphicsFeaturesForTier(tier))) {
+        const enabled = enabledGraphicsFeatures(graphicsFeaturesForTier(tier));
+        for (const id of enabled) {
           expect(GRAPHICS_FEATURES[id].status).toBe('ready');
-          expect(order.indexOf(GRAPHICS_FEATURES[id].minTier)).toBeLessThanOrEqual(order.indexOf(tier ?? ''));
+          if (GRAPHICS_FEATURES[id].everyTier) continue;
+          const floor = GRAPHICS_FEATURES[id].minTier ?? OVERHAUL_MIN_TIER;
+          expect(tierAtLeast(tier, floor)).toBe(true);
+          expect(tierAtLeast(tier, OVERHAUL_MIN_TIER)).toBe(true);
         }
       }),
     );
   });
 
+  it('leaves basic, low and medium as they were before the overhaul, but for the rower the player chose', () => {
+    for (const tier of ['basic', 'low', 'medium'] as const) {
+      expect(enabledGraphicsFeatures(graphicsFeaturesForTier(tier))).toEqual(['puppet-rower']);
+    }
+  });
+
+  it('turns every ready feature on at high, extra-high and ultra', () => {
+    const ready = GRAPHICS_FEATURE_IDS.filter((id) => GRAPHICS_FEATURES[id].status === 'ready');
+    expect(ready.length).toBeGreaterThan(100);
+    for (const tier of ['high', 'extra-high', 'ultra'] as const) {
+      expect(enabledGraphicsFeatures(graphicsFeaturesForTier(tier))).toEqual(ready);
+    }
+  });
+
   it('law: raising the tier never turns a feature off', () => {
-    const order = ['basic', 'low', 'medium', 'high', 'extra-high'] as const;
+    const order = ALL_PERFORMANCE_MODES;
     for (let i = 1; i < order.length; i += 1) {
       const lower = graphicsFeaturesForTier(order[i - 1]);
       const higher = graphicsFeaturesForTier(order[i]);
@@ -141,7 +160,7 @@ describe('graphicsFeaturesForTier', () => {
 
   it('turns nothing on for an unknown or missing tier', () => {
     expect(graphicsFeaturesForTier(undefined)).toEqual(DEFAULT_GRAPHICS_FEATURES);
-    expect(graphicsFeaturesForTier('ultra')).toEqual(DEFAULT_GRAPHICS_FEATURES);
+    expect(graphicsFeaturesForTier('hyper')).toEqual(DEFAULT_GRAPHICS_FEATURES);
   });
 });
 
@@ -185,7 +204,7 @@ describe('resolveGraphicsFeatures', () => {
 });
 
 describe('graduated defaults (group 1 of the proposal)', () => {
-  it('turns each ready flag on from its minTier and never below it', () => {
+  it('turns each ready flag on from high; below it only the rower the player chose', () => {
     const ready = GRAPHICS_FEATURE_IDS.filter((id) => GRAPHICS_FEATURES[id].status === 'ready');
     // regional group (2026-12-24): building-variety, regional-roofs, regional-reeds, regional-trees, regional-hedgerows, garden-boundaries.
     // landscape variety group (2026-12-24): treeline-ridge, treeline-variants, townscape-variants, woodland-stands, margin-variants, card-core-shade, card-ground.
@@ -194,7 +213,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // building look group (2026-12-24): regional-buildings, kit-facades, kit-textured, kit-weathering.
     // card tree group (2026-12-24): foliage-cards, treeline-cards.
     // older candidates (2026-12-24): bank-ashore, venue-facing, lake-clear, landmark-clear, grade-contrast, canopy-depth, ring-townscape, skyline-heights, landmark-kit.
-    // light and sky group (2026-12-24): camera-framing, sky-ibl, scenery-pbr, low-sun-lift, taa-sharpen, upscale-sharp, low-clouds, meter-horizon, sky-offcentre-ray, sky-chroma, highlight-hue, ground-climate.
+    // light and sky group (2026-12-24): camera-framing, sky-ibl, scenery-pbr, taa-sharpen, upscale-sharp, low-clouds, meter-horizon, sky-offcentre-ray, sky-chroma, highlight-hue, ground-climate.
     // water group (2026-12-24): water-reflections, water-shoreline, water-body, wake-natural, water-caustics, hull-contact, water-capillary, water-glint, water-scatter, water-fine-ripples, water-crest-ripples, water-clouds-coarse, water-ssr-cull, water-far-calm, water-diffuse-light, water-caustics-warp, water-ssr-reach, water-scatter-graze, water-glint-smooth, water-caustics-shallow, water-glint-crests, water-canal-olive, water-ssr-contact, water-short-crests, water-ssr-low.
     // scenery five (2026-12-24): baked-ao, bank-fringe, leaf-photo, bank-grass, sprite-trees-off.
     // terraces pair (2026-12-24): osm-terraces, terraces-near.
@@ -238,14 +257,16 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // rusticated-bases from low (standing go-ahead, 2026-12-28).
     // fire-escapes from low (standing go-ahead, 2026-12-28).
     // courtyard-galleries from low (standing go-ahead, 2026-12-28).
-    expect(ready.length).toBe(176);
-    expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
-      ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
-    );
-    for (const id of ready) {
-      expect(graphicsFeaturesForTier('extra-high')[id]).toBe(true);
-      expect(graphicsFeaturesForTier(GRAPHICS_FEATURES[id].minTier)[id]).toBe(true);
-    }
+    // Gated to high and up (maintainer, 2026-12-26): low-clouds, water-ssr-low and
+    // low-far-trees, which only changed basic and low, are gone.
+    // Dead switches removed (maintainer, 2026-12-27): low-sun-lift and sky-sun-world
+    // acted only where a tier lacked auto-exposure or the sky model; every
+    // tier has both.
+    // rower and boat group (2026-12-27): puppet-rower, boat-float, oar-water, ao-reach.
+    expect(ready.length).toBe(175);
+    // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
+    expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium'))).toEqual(['puppet-rower']);
+    for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);
   });
 });
 
@@ -315,29 +336,3 @@ describe('browser access', () => {
   });
 });
 
-// `osm-terraces` costs up to 0.3 ms in building-heavy frames on desktop
-// high, but only 0.03-0.07 ms on the medium phone (it draws fewer buildings
-// there) and 0.12-0.22 ms on the low: it comes on from medium, not below.
-describe('osm-terraces tier', () => {
-  it('turns on from medium, not below', () => {
-    expect(GRAPHICS_FEATURES['osm-terraces'].minTier).toBe('medium');
-  });
-});
-
-// `foliage-cards` costs +0.23 ms on desktop high near a bridge, 0-0.05 ms on
-// the medium phone, nothing measurable on the low (lab fc-171): it comes on
-// from medium, where the leafy crowns read best for what they cost.
-describe('foliage-cards tier', () => {
-  it('turns on from medium', () => {
-    expect(GRAPHICS_FEATURES['foliage-cards'].minTier).toBe('medium');
-  });
-});
-
-// `sky-ibl` and `scenery-pbr` cost nothing measurable on the low phone
-// (lab mt-171, si-61) and turn its grey facades to brick: from low.
-describe('sky-ibl and scenery-pbr tier', () => {
-  it('turn on from low', () => {
-    expect(GRAPHICS_FEATURES['sky-ibl'].minTier).toBe('low');
-    expect(GRAPHICS_FEATURES['scenery-pbr'].minTier).toBe('low');
-  });
-});

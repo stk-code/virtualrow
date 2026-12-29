@@ -184,10 +184,10 @@ with the others.
 | Flag | What | Notes |
 |---|---|---|
 | `camera-framing` | Horizon height and camera pitch per aspect ratio | Portrait phones first; no GPU cost at all |
-| `low-sun-lift` | A third of a stop more exposure for a low sun where there is no auto-exposure (added) | Phones look down at dark water in golden light; no GPU cost |
+| `low-sun-lift` | A third of a stop more exposure for a low sun where there is no auto-exposure (added; **removed 2026-12-27**: every tier meters) | Phones look down at dark water in golden light; no GPU cost |
 | `taa-sharpen` | A clamped sharpen after the TAA resolve (added) | TAA's blend of jittered frames softens a still frame; +0.03 ms |
 | `water-glint` | The near sun glint as sparkles from tilted facets (added) | A phone looking down into the glint saw one soft blob; +0.02 ms |
-| `sky-sun-world` | The low tiers' sun disc where the sun is (added) | A screen-space disc: same spot at any heading, stretched tall in portrait, at the horizon at midday; no cost |
+| `sky-sun-world` | The low tiers' sun disc where the sun is (added; **removed 2026-12-27**: every tier draws the sky model) | A screen-space disc: same spot at any heading, stretched tall in portrait, at the horizon at midday; no cost |
 | `tonemap-agx` | AgX tone map, exposure per condition | Fixes saturated, plasticky highlights; almost free |
 | `scenery-pbr` | GGX specular from kit roughness/metalness | The kit already carries the values (#1132 hygiene) |
 | `sky-ibl` | Ambient and specular from the sky dome (SH + prefiltered cube) | Ties scenery to the sky; biggest single "grounding" win |
@@ -490,6 +490,90 @@ own camera-following grid, joined to the strip without a seam, with the
 boat on it. That is a large engine feature for a ±0.27 m swell that adds
 little over the waves the shading already draws. Recommended instead:
 graduate `water-flat-strip` once art direction accepts losing the tilt.
+
+#### The puppet crew, the boat afloat and the blades' water (2026-12-27)
+
+| Flag | What |
+|---|---|
+| `puppet-rower` | A person or a carved puppet rows a wood-decked shell; the rower chooses who (below) |
+| `boat-float` | The hull lies in the water, heaves, pitches and rocks with the crew sliding in it |
+| `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
+| `ao-reach` | Ambient shading only between surfaces close in depth: a head no longer wears a dark outline against the water behind it. No GPU cost |
+
+`boat-float`, `oar-water` and `ao-reach` are **ready**, from `high` like the
+rest of the overhaul. `puppet-rower` is on at **every tier** (2026-12-29): what
+a rower picks has to show whatever the device. It is the one exception to the
+overhaul's floor (`everyTier`), and it may cost the low tiers no more than the
+first crews did. Below high the crew, the boat, the coach and the launch come
+from light models (`*.lod1.glb`, `scripts/build-light-boats.mjs`): the same parts
+and colours, at most 15,000 triangles a model against 41,700 for a first crew.
+High draws the full crew and the light coach, extra-high and ultra the full
+models of both. The same script trims the full ones of what no view shows (surfaces
+move about 1 mm at most on the crew, 0.2 mm on cloth, under 2 mm on the launch): a crew went from 54,000 triangles to
+32,000, and the 6 to 8 % that high and up had cost over `dev` went with them.
+GPU time per frame against `dev`, coach included (Radeon VII, 1280 x 720):
+
+| Tier | `dev` | this crew |
+|---|---|---|
+| basic | 0.84 ms | 0.83 ms |
+| low | 0.93 ms | 0.91 ms |
+| medium | 1.44 ms | 1.39 ms |
+| medium, phone portrait | 1.35 ms | 1.26 ms |
+| high | 2.95 ms | 2.94 ms |
+| extra-high | 3.53 ms | 3.49 ms |
+| ultra | 3.77 ms | 3.73 ms |
+
+The profile page offers the crew the next row will
+draw, so it follows the quality setting too.
+
+The first crews slid 9 cm, swung the oars through 55 degrees and never
+feathered or cleared the water. `plan/puppetRig.ts` rows a 43 cm slide and 98
+degrees of oar, with the hands on the handles all the way; the blade squares,
+buries, lifts and feathers (`plan/oarBlade.ts`). `scripts/build_puppet.py`
+makes every figure on one skeleton, so they share the stroke, the kit and the
+picker's slots.
+
+**Who rows** is two choices in the appearance preference (2026-12-28), and one
+model per build serves both looks:
+
+- `figure`, the build: `neutral` (the default), `female` or `male`. They differ
+  in shoulders, jaw and brows only; each has a face, four hairstyles, and a cap,
+  visor or beanie shaped on its own head.
+- `look`: a `human` (the default since 2026-12-29) with skin, or, for fun, a
+  `puppet` of carved wood with a ball at each elbow, wrist and knee. Each keeps
+  its own tone: nine skin tones, eight woods.
+
+A first jointed figure with an egg of a head, and felt and vinyl versions, were
+tried and dropped: the carved people's heads looked better on the puppet too.
+
+The wood is shaded procedurally: long veins that turn from honey to red-brown
+(no rings), and shallow gouge marks that catch the light. Skin is smooth and
+matt, a little red where it turns from the sun.
+
+A man or woman meets both in the fleet and among live rowers; with the neutral
+build everyone rows as that one. The others take the player's look. Live
+rowers' frames do not carry tone, trim, look or build, so tone and trim are
+seeded from who they are.
+
+**Clothes and boat**: a t-shirt or a jacket, shorts or trousers; cloth tones
+beside the flag colours; a trim colour through kit and boat; a deck in four
+woods or four paints (paint shows no grain); blades in their own colour or the
+hat's (the top's with no hat on); and eight matching kits that set every colour
+at once (`scene/appearanceKits.ts`).
+
+**The coach** of a structured workout is in the same style (2026-12-28):
+`scripts/build_coach.py` stands the crew's figure at the helm of a small open
+launch, one GLB per build, and `plan/coachCrew.ts` paints it by the crew's
+slots. The coach takes the player's look and build but is no second rower: the
+kit is turned over (the rower's trousers colour as jacket, the shirt's as
+trousers, collar and chest band; a one-colour kit gives its trim to the
+jacket), the hair is grey, and the hat is the coach's alone: a white boonie,
+charcoal where the blades are white. The blades' colour marks the hat's belt,
+life jacket, megaphone rim, hull stripe and pennant, so blades
+that match the rower's hat carry to the launch as well. The hull says "COACH". The
+launch, the coach and the megaphone arm are a mesh each, fetched when a workout
+first brings the launch out. Without `puppet-rower` the kit's launch and coach
+stay.
 
 ### Phase 5: Textured kit, ongoing
 
@@ -1198,7 +1282,9 @@ Found on the way: no lamp had ever lit at dusk. The decoder marked the glass, an
 dropped the marks of any model without window panes (`rungKeepsUvs`). A quay's promenade is paved
 in the region's stone too: it is the paving a rower sees best.
 
-`ready` since 2026-12-28 (streets from basic, lamps and cars from low). The surfaces cost 0.11 ms on
+`ready` since 2026-12-28 (streets from basic, lamps and cars from low). Since the merge with `dev` they
+start at high like the rest of the overhaul (`OVERHAUL_MIN_TIER`); the tiers named here are the
+ones they were measured for. The surfaces cost 0.11 ms on
 Boston at first; the ground is now painted from the top down and stops where it is covered, which
 brought all three flags to 2.912 → 2.913 ms on Boston, 2.795 → 2.805 on Prague (both with other load
 on the machine) and 3.360 → 3.364 on the demo course. Frame pacing on low, medium and high: p95

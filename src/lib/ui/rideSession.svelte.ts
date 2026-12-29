@@ -57,8 +57,9 @@ import { OnWaterRide, storedOnWaterSettings, type OnWaterSettings } from './onWa
 import { progressForFinishedRow } from './progressOnFinish';
 import type { RowProgress } from '../adapters/progressStore';
 import { shipGameSession, type DeviceKind, type Outcome } from '../adapters/gameSessionTelemetry';
+import { telemetryDeviceKind } from '../domain/telemetryDeviceKind';
 import { beginRowPerformance, readRowPerformance, type RowPerformanceSummary } from '../renderer/rowPerformance';
-import { demoteAutoTier } from '../adapters/autoTierStore';
+import { demoteAutoTier, promoteAutoTierCandidate, rowConfirmsCandidate } from '../adapters/autoTierStore';
 import { StartSequenceStore, isStrokeReading } from './startSequence.svelte';
 import type { SessionState, RowerType } from './sessionStore.svelte';
 import type { GhostChoice } from './ghostChoice';
@@ -93,6 +94,8 @@ interface RowerEventSource {
 /** The slice of {@link SessionStore} this store reads and drives. */
 export interface RideSessionSession {
   activeRowerType: RowerType;
+  /** The name the connected FTMS rower advertised, so telemetry can tell a PM5 over FTMS. */
+  readonly ftmsDeviceName?: string | null;
   isDemoMode: boolean;
   /** #1522 (UX-14) FR1 — put the device panel back as the real devices are. */
   endDemo(): void;
@@ -177,6 +180,8 @@ export interface RideSessionDeps {
   rowPerformance: { begin(): void; read(): RowPerformanceSummary | null };
   /** #1187 FR5 — start the next `auto` row a tier below this one. */
   demoteAutoTier: (from: RowPerformanceSummary['tier']) => void;
+  /** #1691 FR5 — a smooth row at `tier`: start the next one at a phone's held-back pick, if one waits. */
+  promoteAutoTier?: (tier: RowPerformanceSummary['tier']) => void;
   /** #1145 — Erg / On-water mode, factor and headwind (the stored choices by default). */
   onWaterSettings: () => OnWaterSettings;
   /**
@@ -202,6 +207,7 @@ const defaultDeps = (): RideSessionDeps => ({
   shipGameSession,
   rowPerformance: { begin: beginRowPerformance, read: readRowPerformance },
   demoteAutoTier: (from) => demoteAutoTier(from),
+  promoteAutoTier: (tier) => void promoteAutoTierCandidate(tier),
   onWaterSettings: storedOnWaterSettings,
   onPageHide: (cb) => {
     if (typeof window === 'undefined') return () => undefined;
@@ -397,7 +403,7 @@ export class RideSessionStore {
 
   /**
    * Where the rower is on the row screen's map (0-100), measured from the
-   * start they set off from (Dan, 21 Dec 2026): a row begun part-way counts
+   * start they set off from (maintainer, 21 Dec 2026): a row begun part-way counts
    * from there, each lap of a closed or looped course starts again, and a
    * row that turns at the finish comes back along the route — the same
    * mapping as the recorded GPS trace.
@@ -1010,6 +1016,7 @@ export class RideSessionStore {
     // #1187 FR5 — the governor spent its cheaper steps: the next row on
     // `auto` starts a tier lower rather than rebuilding this one mid-row.
     if (perf?.tierDropDue) this.#deps.demoteAutoTier(perf.tier);
+    else if (perf && rowConfirmsCandidate(perf)) this.#deps.promoteAutoTier?.(perf.tier);
 
     if (completed.isGuest) {
       this.guestCompletedSession = completed;
@@ -1057,13 +1064,12 @@ export class RideSessionStore {
    */
   #shipRow(row: WorkoutSession, wasDemo: boolean, outcome: Outcome): RowPerformanceSummary | null {
     try {
-      const deviceKind: DeviceKind = wasDemo
-        ? 'demo'
-        : row.rowerType === 'ftms'
-          ? 'ftms-ble'
-          : row.rowerType === 'pm5'
-            ? 'pm5-ble'
-            : 'unknown';
+      // A PM5 joined over FTMS is told apart by the name it advertised.
+      const deviceKind: DeviceKind = telemetryDeviceKind({
+        wasDemo,
+        rowerType: row.rowerType,
+        ftmsDeviceName: this.#session.ftmsDeviceName ?? null,
+      });
       const startedAt = row.startTime.getTime();
       // Wall-clock time: `deps.now` is a monotonic frame clock, not epoch ms.
       const endedAt = Math.max(startedAt, row.endTime ? row.endTime.getTime() : Date.now());
@@ -1177,7 +1183,7 @@ export class RideSessionStore {
     }
     return {
       paceSPer500: scene.paceSPer500,
-      // #1139 D1 (Dan 12-12) — the boat keeps following PM5 metres on a rest.
+      // #1139 D1 (maintainer 12-12) — the boat keeps following PM5 metres on a rest.
       distanceMeters: race && metres !== null ? race.boatMetres(metres) : scene.metres,
       cadence: (r?.spm as number | undefined) ?? null,
       isPlaying: this.#session.sessionActive && this.#session.sessionState === 'active',

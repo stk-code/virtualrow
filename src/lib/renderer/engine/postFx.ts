@@ -82,6 +82,8 @@ export interface PostFxOptions {
   meterHorizon?: boolean;
   /** `highlight-hue`: ease highlights under 1 before the LUT, so they keep their hue. */
   highlightHue?: boolean;
+  /** `ao-reach`: ambient shade only from what is near in depth, not from anything in front. */
+  aoReach?: boolean;
 }
 
 /** The composite shader with its auto-exposure key set (`exposureKeyFor`). */
@@ -113,8 +115,7 @@ export interface PostFxHandle {
    * #730 VP-12 — stops of exposure the rower's conditions add before
    * tone-mapping. 0 (the default) leaves the composite untouched.
    */
-  /** `shadowLift` (`low-sun-lift`): stops for the shadows only, 0 by default. */
-  setExposureBias(stops: number, shadowLift?: number): void;
+  setExposureBias(stops: number): void;
   dispose(): void;
   /** For testing: counts of sub-passes recorded on the most recent frame. */
   readonly stats: { encoded: number; mipsEncoded: number };
@@ -215,12 +216,10 @@ export const createPostFx = async (opts: PostFxOptions): Promise<PostFxHandle> =
   // `grade-contrast`: the luminance curve about middle grey; 0 leaves it off.
   compositeScratch[9] = Number.isFinite(opts.contrast) ? (opts.contrast ?? 0) : 0;
   device.queue.writeBuffer(compositeUniforms, 0, compositeScratch as BufferSource);
-  const setExposureBias = (stops: number, shadowLift = 0): void => {
+  const setExposureBias = (stops: number): void => {
     const next = Number.isFinite(stops) ? stops : 0;
-    const lift = Number.isFinite(shadowLift) ? shadowLift : 0;
-    if (compositeScratch[6] === next && compositeScratch[8] === lift) return;
+    if (compositeScratch[6] === next) return;
     compositeScratch[6] = next;
-    compositeScratch[8] = lift;
     device.queue.writeBuffer(compositeUniforms, 0, compositeScratch as BufferSource);
   };
 
@@ -285,6 +284,8 @@ export const createPostFx = async (opts: PostFxOptions): Promise<PostFxHandle> =
     const b = new Float32Array(4);
     b[0] = 0.01; // radiusUV
     b[1] = depthTunedUniforms(near).ssaoStrength; // 4 at the 0.1 m near plane
+    b[2] = opts.aoReach === true ? near : 0;
+    b[3] = CAMERA_FAR_M;
     device.queue.writeBuffer(ssaoUniforms, 0, b as BufferSource);
   };
   writeSsaoUniforms(CAMERA_NEAR_M);

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { MAX_GHOST_SLOTS } from '../../../ui/ghostSlotsStore';
-import { chromaticAberrationEnabled, hasLowerTier, tierCapsFor, withWaterSsr } from '../tierCaps';
-import { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } from '../../../scene/graphicsFeatures';
+import { chromaticAberrationEnabled, hasLowerTier, tierCapsFor } from '../tierCaps';
 
 // Full-shape expected caps for each tier so a new flag is caught in one
 // place rather than drifting between the implementation and the test.
@@ -270,6 +266,25 @@ describe('tierCaps (P6 D8 + P7 D9 + P8 D8)', () => {
     expect(tierCapsFor('extra-high')).toEqual(extraHigh);
   });
 
+  it('ultra keeps everything extra-high draws, and draws no less of it (law)', () => {
+    const ultra = tierCapsFor('ultra');
+    const xh = tierCapsFor('extra-high');
+    for (const [key, value] of Object.entries(xh)) {
+      const mine: unknown = Reflect.get(ultra, key);
+      if (typeof value === 'boolean') expect(mine, key).toBe(value);
+      else if (typeof value === 'number') expect(mine, key).toBeGreaterThanOrEqual(value);
+      else expect(mine, key).toEqual(value);
+    }
+  });
+
+  it('ultra draws trees, water and towns further and denser than extra-high', () => {
+    const ultra = tierCapsFor('ultra');
+    const xh = tierCapsFor('extra-high');
+    expect(ultra.farTreeMetres).toBeGreaterThan(xh.farTreeMetres);
+    expect(ultra.maxBuildingsPerKm).toBeGreaterThan(xh.maxBuildingsPerKm);
+    expect(ultra.maxBackingPixels).toBeGreaterThan(xh.maxBackingPixels);
+  });
+
   it('an unknown tier string falls back to the default (medium) caps', () => {
     expect(tierCapsFor('fancy')).toEqual(tierCapsFor('medium'));
   });
@@ -386,7 +401,7 @@ describe('hasLowerTier (#1187)', () => {
 
   it('reads an unknown or missing tier as the default', () => {
     expect(hasLowerTier(undefined)).toBe(true);
-    expect(hasLowerTier('ultra')).toBe(true);
+    expect(hasLowerTier('hyper')).toBe(true);
   });
 });
 
@@ -397,52 +412,6 @@ describe('resolvedTier (#1149)', () => {
     expect(resolvedTier('high')).toBe('high');
     expect(resolvedTier('basic')).toBe('basic');
     expect(resolvedTier(undefined)).toBe(DEFAULT_TIER);
-    expect(resolvedTier('ultra')).toBe(DEFAULT_TIER);
-  });
-});
-
-// `low-clouds` (docs/graphics-roadmap.md phase 1): the low tier's sky was a
-// flat grey; the cloud deck is one full-screen triangle (0.07 ms, pass1).
-describe('cloudsDrawn (low-clouds)', () => {
-  it('follows the tier without the flag', async () => {
-    const { cloudsDrawn } = await import('../tierCaps');
-    for (const tier of ['basic', 'low', 'medium', 'high', 'extra-high']) {
-      expect(cloudsDrawn(tier, undefined)).toBe(tierCapsFor(tier).drawClouds);
-      expect(cloudsDrawn(tier, { 'low-clouds': false })).toBe(tierCapsFor(tier).drawClouds);
-    }
-  });
-
-  it('adds the deck on low with the flag, never on basic', async () => {
-    const { cloudsDrawn } = await import('../tierCaps');
-    expect(cloudsDrawn('low', { 'low-clouds': true })).toBe(true);
-    expect(cloudsDrawn('basic', { 'low-clouds': true })).toBe(false);
-    expect(cloudsDrawn('medium', { 'low-clouds': true })).toBe(true);
-  });
-});
-
-// `water-ssr-low` — the low tiers' water reflects only the sky: the bank,
-// bridges and buildings leave no trace in it (reports/gfx/all1 phone-chase-low).
-describe('withWaterSsr', () => {
-  it('turns the screen-space reflections on for every tier while the flag is on', () => {
-    const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'water-ssr-low').flags;
-    for (const tier of ['basic', 'low', 'medium', 'high', 'extra-high']) {
-      expect(withWaterSsr(tierCapsFor(tier), on).drawWaterSsr).toBe(true);
-    }
-  });
-
-  it('is applied alike in renderTargets and the scene, so the capture texture can be sampled', () => {
-    // renderTargets gives the SSR target TEXTURE_BINDING only when its caps draw
-    // SSR; a scene that drew SSR with targets that did not would fail validation.
-    const dir = path.dirname(fileURLToPath(import.meta.url));
-    for (const file of ['../renderTargets.ts', '../rideScene.ts']) {
-      expect(fs.readFileSync(path.join(dir, file), 'utf8')).toContain('withWaterSsr(tierCapsFor(opts.tier), opts.graphicsFeatures)');
-    }
-  });
-
-  it('leaves the tier as it is with the flag off', () => {
-    for (const tier of ['basic', 'low', 'medium']) {
-      expect(withWaterSsr(tierCapsFor(tier), DEFAULT_GRAPHICS_FEATURES)).toBe(tierCapsFor(tier));
-      expect(withWaterSsr(tierCapsFor(tier), undefined)).toBe(tierCapsFor(tier));
-    }
+    expect(resolvedTier('hyper')).toBe(DEFAULT_TIER);
   });
 });
