@@ -188,6 +188,7 @@ export const SCENERY_FOOTPRINTS: Readonly<Record<string, SceneryModelFootprint>>
   'd-osm-residential-medium-mansard-low-balconies': { minX: -7.1, maxX: 7.1, minZ: -5.9003, maxZ: 5.1999, extentX: 14.2, extentZ: 11.1003, radius: 7.1, centreX: 0, centreZ: -0.3502 },
   'd-osm-residential-medium-mansard-low-oriel': { minX: -7.1, maxX: 7.1, minZ: -5.9498, maxZ: 5.1999, extentX: 14.2, extentZ: 11.1497, radius: 7.1, centreX: 0, centreZ: -0.3749 },
   'd-osm-residential-medium-mansard-low-shop': { minX: -7.1, maxX: 7.1, minZ: -5.3099, maxZ: 5.1999, extentX: 14.2, extentZ: 10.5099, radius: 7.1, centreX: 0, centreZ: -0.055 },
+  'd-osm-residential-medium-mansard-low-tower': { minX: -7.1, maxX: 7.1, minZ: -6.7, maxZ: 5.2003, extentX: 14.2, extentZ: 11.9003, radius: 7.1, centreX: 0, centreZ: -0.7499 },
   'd-osm-residential-medium-mansard-low-veranda': { minX: -7.15, maxX: 7.15, minZ: -8.1001, maxZ: 5.2003, extentX: 14.3, extentZ: 13.3004, radius: 7.15, centreX: 0, centreZ: -1.4499 },
   'd-osm-residential-medium-mansard-oriel': { minX: -7.1, maxX: 7.1, minZ: -5.9498, maxZ: 5.1999, extentX: 14.2, extentZ: 11.1497, radius: 7.1, centreX: 0, centreZ: -0.3749 },
   'd-osm-residential-medium-mansard-rustic': { minX: -7.1, maxX: 7.1, minZ: -5.29, maxZ: 5.1999, extentX: 14.2, extentZ: 10.4899, radius: 7.1, centreX: 0, centreZ: -0.045 },

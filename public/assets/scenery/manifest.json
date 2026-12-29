@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12734604,
+  "totalBytes": 12752620,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -4187,6 +4187,33 @@
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-shop.far.glb",
         "bytes": 2880,
         "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-mansard-low-tower": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-tower.glb",
+      "bytes": 18016,
+      "triangles": 652,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.1,
+        "maxX": 7.1,
+        "minZ": -6.7,
+        "maxZ": 5.2003,
+        "extentX": 14.2,
+        "extentZ": 11.9003,
+        "radius": 7.1,
+        "centreX": 0,
+        "centreZ": -0.7499
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-tower.lod0_hq.glb",
+        "bytes": 57520,
+        "triangles": 4452
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-low-tower.far.glb",
+        "bytes": 5248,
+        "triangles": 32
       }
     },
     "d-osm-residential-medium-mansard-low-veranda": {

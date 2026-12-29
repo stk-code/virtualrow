@@ -563,6 +563,8 @@ export interface EngineRouteOptions {
   lowVerandas?: boolean;
   /** `masonry-fronts` — piers or an arched frieze on some masonry commercial blocks (`scenery/masonryCommercial.ts`). */
   masonryFronts?: boolean;
+  /** `mansard-towers` — a pavilion through the roof on some two-storey mansard houses (`scenery/mansardTowers.ts`). */
+  mansardTowers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

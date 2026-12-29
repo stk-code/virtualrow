@@ -391,6 +391,7 @@
     houseArcades: graphicsFlags()['house-arcades'],
     lowVerandas: graphicsFlags()['low-verandas'],
     masonryFronts: graphicsFlags()['masonry-fronts'],
+    mansardTowers: graphicsFlags()['mansard-towers'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

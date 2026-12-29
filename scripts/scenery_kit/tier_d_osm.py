@@ -2479,3 +2479,25 @@ def d_osm_commercial_medium_masonry_arched():
         p.append((box(20000, 160, 300, (0, ys * 7080, 3250)), OSM_RES_TRIM))      # sign cornice
     p.append((box(21000, 15000, 400, (0, 0, 13700)), OSM_RES_TRIM))               # heavy cornice
     return "d-osm", "21000 x 15000 x 15150mm (OSM commercial medium, masonry, arched frieze)", p
+
+
+# `mansard-towers` — the two-storey mansard house, Boston's commonest building
+# once the others took their variants, as the Second Empire house builds it:
+# a central pavilion 0.8 m proud of the front rising through the roof under a
+# taller mansard cap of its own with a dormer, and a door hood.
+def d_osm_residential_medium_mansard_low_tower():
+    _, _, p = d_osm_residential_medium_mansard_low()
+    wall, y0, pw, pd = 6800, 5000, 4000, 800
+    yc = y0 + pd / 2 - 400
+    p.append((box(pw, pd + 800, wall, (0, yc, wall / 2)), OSM_RES_WALL))                  # pavilion
+    for z in (2200, 5400):
+        p.append((box(900, 80, 1400, (0, y0 + pd + 20, z)), OSM_COM_GLAZE))
+    p.append((box(pw + 300, pd + 1100, 250, (0, yc, wall + 50)), OSM_RES_TRIM))          # its cornice
+    cap = (cq.Workplane("XY").rect(pw + 200, pd + 1000).workplane(offset=3800).rect(pw - 1000, pd - 200)
+           .loft(ruled=True).val().translate((0, yc, wall + 175)))
+    p.append((cap, OSM_RES_ROOF))
+    p.append((box(pw - 800, pd, 300, (0, yc, wall + 4100)), OSM_RES_TRIM))               # cresting
+    p.append((box(1200, 600, 1700, (0, y0 + pd + 50, wall + 1400)), OSM_RES_TRIM))       # dormer
+    p.append((box(800, 80, 1100, (0, y0 + pd + 360, wall + 1350)), OSM_COM_GLAZE))
+    p.append((box(2400, 900, 150, (0, y0 + pd + 450, 2750)), OSM_RES_TRIM))              # door hood
+    return "d-osm", "14200 x 12050 x 11100mm (OSM residential medium, mansard roof, two storeys, tower)", p

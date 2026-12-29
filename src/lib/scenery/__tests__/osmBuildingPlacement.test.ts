@@ -252,6 +252,21 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `mansard-towers` on to the kit', () => {
+    const towers = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 120 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 8, tagKind: 'residential', id: 54000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { regionalRoofs: true, storeyFit: true, mansardTowers: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-tower'));
+    expect(towers(false)).toBe(false);
+    expect(towers(true)).toBe(true);
+  });
+
   it('passes `masonry-fronts` on to the kit', () => {
     const fronts = (on: boolean): boolean =>
       placeOsmBuildings({

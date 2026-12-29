@@ -47,6 +47,7 @@ import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
 import { verandaId } from './lowVerandas';
+import { mansardTowerId } from './mansardTowers';
 import { balconyId } from './blockBalconies';
 import { ribbonId } from './blockRibbons';
 import { houseBalconyId } from './houseBalconies';
@@ -270,6 +271,8 @@ export interface BuildingKitOptions {
   lowVerandas?: boolean;
   /** `masonry-fronts` — piers or an arched frieze on some masonry commercial blocks. */
   masonryFronts?: boolean;
+  /** `mansard-towers` — a pavilion through the roof on some two-storey mansard houses. */
+  mansardTowers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -359,6 +362,7 @@ export const buildingSpecToKitInstance = (
     houseArcades: options.houseArcades === true,
     lowVerandas: options.lowVerandas === true,
     masonryFronts: options.masonryFronts === true,
+    mansardTowers: options.mansardTowers === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -553,7 +557,9 @@ export const buildingSpecToKitInstances = (
   // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
   const lowVariant = (low: string, vid: number): string => {
     // `low-verandas` — in North America and Australia some take a veranda first.
-    const veranda = options.lowVerandas === true ? verandaId(low, vid) : low;
+    const verandaed = options.lowVerandas === true ? verandaId(low, vid) : low;
+    // `mansard-towers` — some mansard houses raise a Second Empire pavilion first.
+    const veranda = options.mansardTowers === true ? mansardTowerId(verandaed, vid) : verandaed;
     // `low-bow-fronts` — some take two bows first, and nothing else after.
     const bowed = options.lowBowFronts === true ? lowBowId(veranda, vid) : veranda;
     const balconied = options.houseBalconies === true ? houseBalconyId(bowed, vid) : bowed;
