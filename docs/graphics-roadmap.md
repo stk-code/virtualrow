@@ -1278,6 +1278,10 @@ footprint keeps the roof shape, colour and material for courses fetched live and
 they are baked again. Boston: models 144 -> 189, with 130 apartment blocks, 89 houses and 2
 churches where there were none; Prague gains 7 churches and 14 apartment blocks. GPU -0.5 % on
 three Boston shots. Pacing, two rounds: low p99 16.9 ms, high 16.95 ms. **Ready** from `low`.
+Seen from the boat, the bank then showed tall windowless brick walls: a 55 x 63 m church footprint
+drew the chapel model stretched into a hall, 58 x 70 m apartment footprints one slab four times
+deep. A church, house or apartment tag is now kept only where the footprint is within about twice
+its models' size (`tagFits`); the apartment variants also gained windows on every wall.
 
 #### apartment-variants (2026-12-29, graduated)
 
