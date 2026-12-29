@@ -2688,3 +2688,15 @@ def d_osm_apartments_small_deck():
         for xo in range(-6000, 6001, 3000):
             p.append((box(1000 if door else 1200, 80, 2100 if door else 1400, (xo, 4550, z - (300 if door else 0))), OSM_COM_GLAZE))
     return "d-osm", "15900 x 12300 x 7100mm (OSM apartments small, access deck)", p
+
+# The facade build glazes the walls a rower sees from the river behind or
+# beside a block, as it does for the blocks these vary.
+d_osm_apartments_large_ribbons = _with_facades(d_osm_apartments_large_ribbons,
+    facade_windows(30000, 15000, [2000 + i * 2900 for i in range(1, 9)], 1300, 1700, 2200, faces="s"))
+d_osm_apartments_large_balconies = _with_facades(d_osm_apartments_large_balconies,
+    facade_windows(30000, 15000, [2000 + i * 2900 for i in range(9)], 1300, 1700, 2200,
+                   xs=list(range(-13500, 13501, 2700))))
+d_osm_apartments_small_gable = _with_facades(d_osm_apartments_small_gable,
+    facade_windows(14000, 9000, (2000, 5000), 1200, 1400, 2400, faces="s"))
+d_osm_apartments_small_deck = _with_facades(d_osm_apartments_small_deck,
+    facade_windows(14000, 9000, (2000, 5000), 1200, 1400, 2400))
