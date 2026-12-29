@@ -27,7 +27,7 @@
  */
 
 import type { FigureId } from './rowerAppearance';
-import { isPerformanceMode, tierRank, type PerformanceMode } from '../domain/performanceTier';
+import { ALL_PERFORMANCE_MODES, isPerformanceMode, tierRank, type PerformanceMode } from '../domain/performanceTier';
 
 export type GraphicsFeatureStatus = 'experimental' | 'ready';
 
@@ -45,6 +45,12 @@ export interface GraphicsFeatureInfo {
    * {@link OVERHAUL_MIN_TIER} when not given, and never below it.
    */
   readonly minTier?: PerformanceMode;
+  /**
+   * On at every tier, below the overhaul's floor too: for what the user chose
+   * in the picker, which has to show whatever the device. Such a feature must
+   * cost the low tiers no more than what it replaces.
+   */
+  readonly everyTier?: true;
   readonly summary: string;
 }
 
@@ -52,12 +58,14 @@ export interface GraphicsFeatureInfo {
  * The weakest tier the overhaul draws at: high. Basic, low and medium keep
  * the look and the GPU cost they had before it, so the low-end phones and
  * laptops they are for keep their frame budget (Dan, 26 Dec 2026). A
- * feature may start higher (`minTier`), never lower.
+ * feature may start higher (`minTier`), never lower, unless it is the
+ * player's own choice of look (`everyTier`).
  */
 export const OVERHAUL_MIN_TIER: PerformanceMode = 'high';
 
 /** The tier from which a feature is on by default. */
 const featureFloor = (info: GraphicsFeatureInfo): PerformanceMode =>
+  info.everyTier ? ALL_PERFORMANCE_MODES[0] :
   info.minTier !== undefined && tierRank(info.minTier) > tierRank(OVERHAUL_MIN_TIER) ? info.minTier : OVERHAUL_MIN_TIER;
 
 /** Every flag, declared once: its id is the key. */
@@ -641,8 +649,10 @@ const FEATURE_INFO = {
     summary: 'A racing shell\'s faint, short wake instead of a white foam trail like a launch\'s',
   },
   'puppet-rower': {
+    // Below high from the light models (`*.lod1.glb`): a third of the first crews' triangles.
     phase: 4,
     status: 'ready',
+    everyTier: true,
     summary: 'A carved puppet or a person in rowing kit rows a cedar-decked shell: full slide, 98 degrees of oar, hands on the handles, blades that square, bury, lift and feather',
   },
   'boat-float': {

@@ -145,9 +145,12 @@ def launch():
     # The cockpit: square aft, drawn in toward the foredeck.
     cockpit = (cq.Workplane("XZ", origin=(0, 2.0, 0)).moveTo(-.66, -2.12).lineTo(.66, -2.12).lineTo(.68, .75).lineTo(.55, 1.45).lineTo(-.55, 1.45).lineTo(-.68, .75).close()
                .extrude(2.0 - FLOOR_Y).edges("|Y").fillet(.10).val())
-    put("Hull", hull.cut(cockpit), SHELL)
+    # The boot top is a slice of the hull, not a skin over it: the export's
+    # facets would let the white hull through anything that thin.
+    waterline = cq.Workplane("XY").box(3, .10, 6).val().translate((0, .035, 0))
+    put("Hull", hull.cut(cockpit).cut(waterline), SHELL)
     put("Stripe_Accent", skin.intersect(between_heights(.235, .105, -2.54, 2.60)), ACCENT)
-    put("Boot", skin.intersect(cq.Workplane("XY").box(3, .10, 6).val().translate((0, .035, 0))), RUBBER)
+    put("Boot", launch_hull(.003).intersect(waterline), RUBBER)
     word = cb.compound([
         cq.Workplane(cq.Plane(origin=(0, .315, -1.15), xDir=(0, 0, -s), normal=(s, 0, 0))).text("COACH", .30, 1.2, kind="bold").val() for s in (-1, 1)])
     put("Name", cb.compound([q for q in skin.intersect(word).Solids()]), RUBBER)

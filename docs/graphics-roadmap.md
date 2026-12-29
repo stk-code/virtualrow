@@ -494,11 +494,23 @@ graduate `water-flat-strip` once art direction accepts losing the tilt.
 | `oar-water` | Drops, a faint wash and puddles start where the blades enter, pull and leave |
 | `ao-reach` | Ambient shading only between surfaces close in depth: a head no longer wears a dark outline against the water behind it. No GPU cost |
 
-`puppet-rower`, `boat-float` and `oar-water` are **ready**, from `high` like the
-rest of the overhaul; basic, low and medium keep the first crews
-(2026-12-27): frame pacing over 90 s rows is unchanged (p95 16.8 ms before and
-after at low, medium and high, two rounds each), the wooden boat draws 7.7% fewer
-triangles than the first crews', and GPU time is within 0.1%. The profile page offers the crew the next row will
+`boat-float`, `oar-water` and `ao-reach` are **ready**, from `high` like the
+rest of the overhaul. `puppet-rower` is on at **every tier** (2026-12-29): what
+a rower picks has to show whatever the device. It is the one exception to the
+overhaul's floor (`everyTier`), and it may cost the low tiers no more than the
+first crews did. Below high the crew, the boat, the coach and the launch come
+from light models (`*.lod1.glb`, `scripts/build-light-boats.mjs`): the same parts
+and colours, at most 15,000 triangles a model against 41,700 for a first crew.
+GPU time per frame against `main`, coach included (Radeon VII, 1280 x 720):
+
+| Tier | `main` | light crew |
+|---|---|---|
+| basic | 0.84 ms | 0.83 ms |
+| low | 0.93 ms | 0.92 ms |
+| medium | 1.43 ms | 1.38 ms |
+| medium, phone portrait | 1.35 ms | 1.26 ms |
+
+The profile page offers the crew the next row will
 draw, so it follows the quality setting too.
 
 The first crews slid 9 cm, swung the oars through 55 degrees and never

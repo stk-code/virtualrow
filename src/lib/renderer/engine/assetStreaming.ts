@@ -12,6 +12,7 @@
 
 /// <reference types="@webgpu/types" />
 
+import { isPerformanceMode, tierAtLeast } from '../../domain/performanceTier';
 import { lod1Wanted } from '../plan/lifeLod';
 import { BUILDING_FAR_PATHS } from '../../scenery/buildingFarPaths.generated';
 import { TREELINE_MODEL_ID, treelineBaseId } from '../../scenery/treelinePlan';
@@ -225,6 +226,8 @@ export interface SceneryLoaderDeps {
   kitTextured?: boolean | undefined;
   /** `puppet-rower` — the player's figure (`puppetFigureFor`); the others' too, but for a man's and a woman's mixed field. */
   puppet?: FigureId | null | undefined;
+  /** The tier: below high the puppet crews and the coach come from their light models. */
+  tier?: string | undefined;
   /** Whether they are carved puppets or people: what their bodies are made of. */
   look?: RowerLook | undefined;
   glbDecoderPool?: GlbDecoderPoolOptions | undefined;
@@ -272,9 +275,13 @@ export const loaderDistanceRules = (
   return { drawFor, farBand, visibleFor: (id: string): number => farBand(id)?.drawMetres ?? drawFor(id) };
 };
 
+/** Which rung of a puppet scull or coach launch a tier draws: the light one below high (`scripts/build-light-boats.mjs`). */
+export const boatRung = (tier: string | undefined): '.glb' | '.lod1.glb' =>
+  isPerformanceMode(tier) && !tierAtLeast(tier, 'high') ? '.lod1.glb' : '.glb';
+
 /** The scull GLB a crew rows: with a man or a woman aboard, each crew has its own; the neutral build rows for both. */
-export const crewGlbFor = (puppet: FigureId | null | undefined, crew: 'male' | 'female'): string =>
-  puppet ? `scull-puppet-${otherPuppetFigure(puppet) ? crew : puppet}.glb` : `scull-${crew}.glb`;
+export const crewGlbFor = (puppet: FigureId | null | undefined, crew: 'male' | 'female', tier?: string): string =>
+  puppet ? `scull-puppet-${otherPuppetFigure(puppet) ? crew : puppet}${boatRung(tier)}` : `scull-${crew}.glb`;
 
 export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
   const { device, sceneryMeshPass, tierCaps } = deps;
@@ -320,7 +327,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     paint: boolean,
   ): Promise<void> => {
   try {
-    const crewGlb = crewGlbFor(deps.puppet, crewName);
+    const crewGlb = crewGlbFor(deps.puppet, crewName, deps.tier);
     // #729 FR4 — fetched and decoded in the decoder pool's worker, like the
     // scenery kit, so the main thread only registers the buffers.
     {
@@ -628,7 +635,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     loadScull,
     /** `puppet-rower` — the coach's launch, coach aboard, for the player's build. */
     loadCoach: (figure: FigureId) =>
-      decoderPool.decodeModel(assetUrl(`/assets/boat/coach-launch-${figure}.glb`), { preserveNodeTransforms: true }),
+      decoderPool.decodeModel(assetUrl(`/assets/boat/coach-launch-${figure}${boatRung(deps.tier)}`), { preserveNodeTransforms: true }),
     loadSceneryModel,
     registerSceneryModel,
     dispose,

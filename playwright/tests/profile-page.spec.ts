@@ -25,9 +25,9 @@ async function installMocks(page: Page) {
 }
 
 test.describe('profile page', () => {
-  test('from high up it offers the puppet crews, and the choice persists', async ({ page }) => {
+  test('it offers the puppet crews on a modest device too, and the choice persists', async ({ page }) => {
     await installMocks(page);
-    await pinTier(page, 'high');
+    await pinTier(page, 'low');
     await page.goto('./profile');
     const human = page.getByRole('radio', { name: 'Human', exact: true });
     const female = page.getByRole('radio', { name: 'Female', exact: true });
@@ -41,8 +41,6 @@ test.describe('profile page', () => {
 
   test('a guest reaches it from the header and the choice persists', async ({ page }) => {
     await installMocks(page);
-    // Below high the first crews row (`puppet-rower`).
-    await pinTier(page, 'medium');
     await page.goto('./');
     await page.waitForSelector('.app-header', { timeout: 10_000 });
 
@@ -67,7 +65,11 @@ test.describe('profile page', () => {
     const female = page.getByRole('radio', { name: 'Female', exact: true });
     await female.click();
     await expect(female).toHaveAttribute('aria-checked', 'true');
-    expect(await page.evaluate(() => localStorage.getItem('virtualrow:crew'))).toBe('female');
+    const figure = await page.evaluate((): unknown => {
+      const stored: { figure?: unknown } = JSON.parse(localStorage.getItem('virtualrow:appearance:v2') ?? '{}');
+      return stored.figure;
+    });
+    expect(figure).toBe('female');
 
     // Back to the Row screen and in again: the choice survived.
     await page.locator('.profile-page__back').click();

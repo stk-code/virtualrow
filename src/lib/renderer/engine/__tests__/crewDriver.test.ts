@@ -71,6 +71,10 @@ describe('the puppet flag', () => {
     expect([crewGlbFor('male', 'male'), crewGlbFor('male', 'female')]).toEqual(['scull-puppet-male.glb', 'scull-puppet-female.glb']);
     expect([crewGlbFor('neutral', 'male'), crewGlbFor('neutral', 'female')]).toEqual(['scull-puppet-neutral.glb', 'scull-puppet-neutral.glb']);
     expect([crewGlbFor(null, 'male'), crewGlbFor(undefined, 'female')]).toEqual(['scull-male.glb', 'scull-female.glb']);
+    // Below high the same crews come from their light models; the first crews have none.
+    for (const tier of ['basic', 'low', 'medium']) expect(crewGlbFor('neutral', 'male', tier)).toBe('scull-puppet-neutral.lod1.glb');
+    for (const tier of ['high', 'extra-high', 'ultra', undefined]) expect(crewGlbFor('neutral', 'male', tier)).toBe('scull-puppet-neutral.glb');
+    expect(crewGlbFor(null, 'male', 'low')).toBe('scull-male.glb');
     expect([otherPuppetFigure('male'), otherPuppetFigure('female'), otherPuppetFigure('neutral')]).toEqual(['female', 'male', null]);
   });
 

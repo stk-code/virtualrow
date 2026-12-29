@@ -184,14 +184,17 @@ export const presenceBoatFromPreference = (preference: RowerAppearancePreference
   };
 };
 
-/** #1083 D5 + #1142 — the whole appearance the local rower publishes. */
+/**
+ * #1083 D5 + #1142 — the whole appearance the local rower publishes. The build
+ * chosen says who the others see; the neutral one leaves it to `crew`.
+ */
 export const presenceAppearanceFromPreference = (
   preference: RowerAppearancePreference,
   crew: 'male' | 'female',
 ): PresenceAppearance => {
   const palette = paletteFromPreference(preference);
   return {
-    crew,
+    crew: preference.figure === 'neutral' ? crew : preference.figure,
     top: [palette.top[0], palette.top[1], palette.top[2]],
     shorts: [palette.shorts[0], palette.shorts[1], palette.shorts[2]],
     shoes: [palette.shoes[0], palette.shoes[1], palette.shoes[2]],

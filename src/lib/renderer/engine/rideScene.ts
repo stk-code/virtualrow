@@ -460,6 +460,7 @@ export const createRideScene = async (
     instanceCountFor: (id: string) => course.sceneryInstanceMats.get(id)?.length ?? 0,
     ...sceneryLoaderFeatures(opts.graphicsFeatures, currentAppearance.figure),
     look: currentAppearance.look,
+    tier: opts.tier,
     glbDecoderPool: opts.glbDecoderPool,
     appearance: () => currentAppearance,
     onBuildingMaterials: (kind) => { telemetry.buildings.materials = kind; },

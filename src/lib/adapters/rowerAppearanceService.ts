@@ -176,6 +176,23 @@ const sanitizeBoat = (raw: Partial<Record<BoatSlot, unknown>>): Record<BoatSlot,
   return out;
 };
 
+/** Where the choice of a man or a woman was kept before there was a build (`CREW_PREFERENCE_STORAGE_KEY`). */
+const EARLIER_CREW_STORAGE_KEY = 'virtualrow:crew';
+
+/**
+ * A stored or synced appearance. One from before there was a build to choose
+ * rows as the man or woman the rower had picked then, not as the neutral one.
+ */
+export const storedAppearance = (value: unknown): RowerAppearancePreference => {
+  const appearance = sanitizeAppearance(value);
+  if (typeof value === 'object' && value !== null && 'figure' in value) return appearance;
+  try {
+    return { ...appearance, figure: optionId(FIGURE_OPTIONS, localStorage.getItem(EARLIER_CREW_STORAGE_KEY)) };
+  } catch {
+    return appearance;
+  }
+};
+
 export interface RowerAppearanceService {
   read(): RowerAppearancePreference;
   write(appearance: RowerAppearancePreference): void;
@@ -196,11 +213,11 @@ export const createLocalStorageRowerAppearanceService = (): RowerAppearanceServi
   read: () => {
     try {
       const raw = localStorage.getItem(ROWER_APPEARANCE_STORAGE_KEY);
-      if (raw) return sanitizeAppearance(JSON.parse(raw));
+      if (raw) return storedAppearance(JSON.parse(raw));
       // #650 D7-a — lift a v1 choice onto v2 once, then drop the v1 key.
       const v1 = localStorage.getItem(ROWER_APPEARANCE_V1_STORAGE_KEY);
-      if (!v1) return { ...DEFAULT_ROWER_APPEARANCE };
-      const upgraded = sanitizeAppearance(JSON.parse(v1));
+      if (!v1) return storedAppearance(null);
+      const upgraded = storedAppearance(JSON.parse(v1));
       localStorage.setItem(ROWER_APPEARANCE_STORAGE_KEY, JSON.stringify(upgraded));
       localStorage.removeItem(ROWER_APPEARANCE_V1_STORAGE_KEY);
       return upgraded;
