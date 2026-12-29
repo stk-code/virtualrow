@@ -16,3 +16,17 @@ export const TILE_MAX = 3;
 /** How many copies of the built row stand along an axis it would be stretched `scale` times on. */
 export const terraceTiles = (scale: number): number =>
   scale > TILE_FROM ? Math.min(TILE_MAX, Math.max(2, Math.round(scale))) : 1;
+
+/**
+ * `tiling-reach` — a row on a footprint more than three times its size (a
+ * block of terraced houses mapped as one polygon) still stood three copies a
+ * side, each drawn two or three times its size, squat and wide-windowed by
+ * the water. Up to {@link TILE_REACH_MAX} copies a side now; past
+ * {@link TILE_MAX} only round the edge (`perimeterCell`), the courtyard left
+ * open as a block of rows leaves it.
+ */
+export const TILE_REACH_MAX = 8;
+
+/** {@link terraceTiles} with the reach of `tiling-reach`. */
+export const terraceTilesReach = (scale: number): number =>
+  scale > TILE_FROM ? Math.min(TILE_REACH_MAX, Math.max(2, Math.round(scale))) : 1;

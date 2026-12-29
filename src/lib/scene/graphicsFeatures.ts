@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'tiling-reach': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A terrace on a footprint more than three times its size stands up to eight copies a side round the edge, not three drawn squat and wide-windowed (needs terrace-tiling)',
+  },
   'works-colours': {
     minTier: 'medium',
     phase: 3,

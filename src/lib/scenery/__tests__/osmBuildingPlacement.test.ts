@@ -373,6 +373,21 @@ describe('placeOsmBuildings', () => {
     expect(copies(true)).toBeGreaterThan(1);
   });
 
+  it('tiles a row on a block-sized footprint round its edge under `tiling-reach`', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 70, halfDepth: 50, height: 6, tagKind: 'residential', id: 62002 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { osmTerraces: true, terraceTiling: true, tilingReach: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.includes('-x')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(false)).toBeLessThanOrEqual(9);
+    expect(copies(true)).toBeGreaterThan(9);
+  });
+
   it('drops the apron of a lone town building under `lone-aprons`, keeps it in a street', () => {
     const aprons = (on: boolean, spacing: number): number =>
       placeOsmBuildings({

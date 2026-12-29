@@ -49,7 +49,7 @@ import { houseArcadeId } from './houseArcades';
 import { houseTurretId } from './houseTurrets';
 import { steppedGableId } from './steppedGables';
 import { apartmentVariantId } from './apartmentVariants';
-import { terraceTiles } from './terraceTiling';
+import { TILE_MAX, terraceTiles, terraceTilesReach } from './terraceTiling';
 import { verandaId } from './lowVerandas';
 import { mansardTowerId } from './mansardTowers';
 import { balconyId } from './blockBalconies';
@@ -313,6 +313,8 @@ export interface BuildingKitOptions {
   industrialMills?: boolean;
   /** `cornice-fronts` — some mansard houses as Italianate cornice fronts. */
   corniceFronts?: boolean;
+  /** `tiling-reach` — a built row tiled up to eight times a side, round the edge past three. */
+  tilingReach?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -423,6 +425,7 @@ export const buildingSpecToKitInstance = (
     outbuildings: options.outbuildings === true,
     industrialMills: options.industrialMills === true,
     corniceFronts: options.corniceFronts === true,
+    tilingReach: options.tilingReach === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -712,14 +715,17 @@ export const buildingSpecToKitInstances = (
   // A built terrace is one model; a repeated kit building, one per cell.
   // `terrace-tiling` — a built row stretched past half again stands two or three times.
   const tiling = options.terraceTiling === true && built && !single;
-  const tileA = tiling ? terraceTiles(scaleX / fitY) : 1;
-  const tileD = tiling ? terraceTiles(scaleZ / fitY) : 1;
+  // `tiling-reach` — up to eight a side, round the edge past three.
+  const tilesOf = options.tilingReach === true ? terraceTilesReach : terraceTiles;
+  const tileA = tiling ? tilesOf(scaleX / fitY) : 1;
+  const tileD = tiling ? tilesOf(scaleZ / fitY) : 1;
   const along = built ? tileA : row.count;
   const deep = built ? tileD : row.rows;
   const perimeterOnly =
-    !built &&
+    (built && tiling && (tileA > TILE_MAX || tileD > TILE_MAX)) ||
+    (!built &&
     ((options.largePerimeter === true && key.sizeBand === 'large') ||
-      (options.smallPerimeter === true && key.sizeBand !== 'large' && (along > REPEAT_MAX_COUNT || deep > REPEAT_MAX_ROWS)));
+      (options.smallPerimeter === true && key.sizeBand !== 'large' && (along > REPEAT_MAX_COUNT || deep > REPEAT_MAX_ROWS))));
   const c = Math.cos(rotationY);
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];

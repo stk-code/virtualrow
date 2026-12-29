@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { TILE_FROM, TILE_MAX, terraceTiles } from '../terraceTiling';
+import { TILE_FROM, TILE_MAX, TILE_REACH_MAX, terraceTiles, terraceTilesReach } from '../terraceTiling';
 
 describe('terraceTiling (terrace-tiling)', () => {
   it('keeps a row that fits, or nearly, as one model', () => {
@@ -25,5 +25,17 @@ describe('terraceTiling (terrace-tiling)', () => {
         if (scale <= TILE_MAX * 1.5) expect(scale / n).toBeLessThanOrEqual(1.5);
       }),
     );
+  });
+
+  it('law (tiling-reach): agrees with terrace-tiling up to three, then reaches on to eight', () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0.25, max: 20, noNaN: true }), (scale) => {
+        const t = terraceTilesReach(scale);
+        if (terraceTiles(scale) < TILE_MAX) expect(t).toBe(terraceTiles(scale));
+        expect(t).toBeGreaterThanOrEqual(terraceTiles(scale));
+        expect(t).toBeLessThanOrEqual(TILE_REACH_MAX);
+      }),
+    );
+    expect(terraceTilesReach(6.6)).toBe(7);
   });
 });

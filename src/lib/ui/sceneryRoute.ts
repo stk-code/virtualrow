@@ -599,6 +599,8 @@ export interface EngineRouteOptions {
   industrialMills?: boolean;
   /** `cornice-fronts` — some mansard houses as Italianate cornice fronts (`scenery/corniceFronts.ts`). */
   corniceFronts?: boolean;
+  /** `tiling-reach` — a built row tiled up to eight times a side (`scenery/terraceTiling.ts`). */
+  tilingReach?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
