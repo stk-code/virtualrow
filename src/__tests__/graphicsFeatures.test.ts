@@ -248,7 +248,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // block-shops from low (2026-12-28).
     // sash-rails from medium (2026-12-28).
     // narrow-fronts from low (2026-12-28).
-    // large-perimeter from high (2026-12-29).
+    // large-perimeter from high (2026-12-29), from medium the same day.
     // one-storey-shops from low (2026-12-29).
     // block-facades from low (2026-12-29).
     // small-perimeter from medium (2026-12-29).

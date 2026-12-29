@@ -1277,7 +1277,8 @@ an open courtyard, twelve copies at most, each with `row-variety`'s own colours 
 stretched slab reads as a row of separate buildings. Large-model instances on the Boston course
 111 -> 215, triangles +4 % in the chase view; GPU +2.1 % over three Boston shots (+3.7 % on the
 bridge). Pacing, two rounds: medium p99 16.85 ms, high 16.8 ms, longest stall 22 ms. **Ready** from
-`high` only: the cost is real for a phone, the gain local to big footprints.
+`high` first; on the two phone shots the same day GPU +1.0 % and pacing clean on low and medium (p99
+16.9 ms), so it now turns on from `medium`.
 
 #### narrow-fronts (2026-12-28, graduated)
 
