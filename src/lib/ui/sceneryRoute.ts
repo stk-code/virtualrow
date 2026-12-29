@@ -575,8 +575,6 @@ export interface EngineRouteOptions {
   steppedGables?: boolean;
   /** `terrace-tiling` — a stretched built row stands two or three times (`scenery/terraceTiling.ts`). */
   terraceTiling?: boolean;
-  /** `house-paths` — a paved path to a lone house's front door (`scenery/townAprons.ts`). */
-  housePaths?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

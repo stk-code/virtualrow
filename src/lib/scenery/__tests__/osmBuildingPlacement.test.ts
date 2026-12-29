@@ -267,21 +267,6 @@ describe('placeOsmBuildings', () => {
     expect(towers(true)).toBe(true);
   });
 
-  it('passes `house-paths` on to the kit', () => {
-    const paths = (on: boolean): number =>
-      placeOsmBuildings({
-        buildings: [{ x: 0, z: -120, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 57000 }],
-        course: null,
-        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
-        climate: 'oceanic',
-        options: { housePaths: on },
-        footing: null,
-        halfWidthAt: () => 30,
-      }).groups.find((g) => g.id === 'd-osm-apron')?.instances.length ?? 0;
-    expect(paths(false)).toBe(0);
-    expect(paths(true)).toBe(1);
-  });
-
   it('passes `wide-aprons` on to the kit', () => {
     const apronX = (on: boolean): number =>
       placeOsmBuildings({
@@ -386,23 +371,6 @@ describe('placeOsmBuildings', () => {
       }).groups.filter((g) => g.id.includes('-x')).reduce((n, g) => n + g.instances.length, 0);
     expect(copies(false)).toBe(1);
     expect(copies(true)).toBeGreaterThan(1);
-  });
-
-  it('stands a house path on the bank at its own spot, not at its house\'s footing', () => {
-    const groups = placeOsmBuildings({
-      buildings: [{ x: 0, z: -120, halfWidth: 4, halfDepth: 3.5, height: 6, tagKind: 'house', id: 57000, yaw: 0.3 }],
-      course: null,
-      caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
-      climate: 'oceanic',
-      options: { housePaths: true, bankFooting: true },
-      footing: (x, z) => 0.05 * x - 0.1 * z,
-      halfWidthAt: () => 30,
-    }).groups;
-    const house = groups.find((g) => g.id.startsWith('d-osm-house-small'))!.instances[0]!;
-    const path = groups.find((g) => g.id === 'd-osm-apron')!.instances[0]!;
-    const ground = (x: number, z: number): number => 0.05 * x - 0.1 * z;
-    expect(path.position[1]).toBeCloseTo(ground(path.position[0], path.position[2]), 1);
-    expect(Math.abs(path.position[1] - house.position[1])).toBeGreaterThan(0.2);
   });
 
   it('passes `house-turrets` on to the kit', () => {
