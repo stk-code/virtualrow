@@ -2530,3 +2530,30 @@ def d_osm_commercial_medium_loft_sign():
     p.append((box(250, 1400, 5200, (10200, 6200, 8200)), PUB_SIGN))      # blade sign at the corner
     p.append((box(300, 1500, 200, (10200, 6200, 10900)), OSM_RES_TRIM))
     return "d-osm", "20600 x 14600 x 15150mm (OSM commercial medium, loft, painted sign)", p
+
+
+# `corner-turrets` — the three-storey block under a gable or mansard with a
+# corner turret: an eight-sided oriel on the front corner from the first floor
+# up past the eave under a pointed helm, glazed at each floor. It breaks the
+# roofline, so a street of the blocks reads apart from the water too.
+def _corner_turret(w=14000, d=10000, wall=10000, top=4500):
+    p = []
+    x, y, r = w / 2 - 300, d / 2 - 300, 1500
+    body = cq.Workplane("XY").polygon(8, 2 * r).extrude(wall + top - 3400).val().translate((x, y, 3400))
+    p.append((body, OSM_RES_WALL))
+    p.append((cq.Workplane("XY").polygon(8, 2 * r).workplane(offset=-1000).polygon(8, 600).loft(ruled=True).val().translate((x, y, 3400)), OSM_RES_TRIM))   # corbel
+    p.append((cq.Workplane("XY").polygon(8, 2 * r + 300).extrude(250).val().translate((x, y, wall + top)), OSM_RES_TRIM))   # cornice
+    p.append((cq.Workplane("XY").polygon(8, 2 * r + 300).workplane(offset=3800).polygon(8, 120).loft(ruled=True).val().translate((x, y, wall + top + 250)), OSM_RES_ROOF))   # helm
+    for z in (5400, 8600, wall + 1800):
+        for a in (0.0, 1.5708):   # a window toward the street and one toward the side
+            gx, gy = (x, y + r * 0.93) if a else (x + r * 0.93, y)
+            p.append((box(800 if a else 80, 80 if a else 800, 1300, (gx, gy, z)), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_medium_gable_turret():
+    _, _, p = d_osm_residential_medium_gable()
+    return "d-osm", "15100 x 11100 x 18800mm (OSM residential medium, gable roof, corner turret)", p + _corner_turret()
+
+def d_osm_residential_medium_mansard_turret():
+    _, _, p = d_osm_residential_medium_mansard()
+    return "d-osm", "15100 x 11100 x 18800mm (OSM residential medium, mansard roof, corner turret)", p + _corner_turret()

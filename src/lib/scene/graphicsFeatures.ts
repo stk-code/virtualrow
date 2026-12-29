@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'house-turrets': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some gabled and mansard three-storey blocks raise an eight-sided corner turret past the eave under a pointed helm, breaking the even roofline of a street',
+  },
   'wide-aprons': {
     minTier: 'low',
     phase: 3,
