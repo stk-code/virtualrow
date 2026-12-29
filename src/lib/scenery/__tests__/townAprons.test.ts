@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, PATH_LENGTH_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, pathPlacement, takesApron, takesPath } from '../townAprons';
+import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from '../townAprons';
 import { buildingSpecsToSceneryGlbs, extraAnchorOf, type BuildingSpec } from '../buildingKit';
 import { BUILT_IN_FOOTPRINT_LOOKUP } from '../sceneryFootprints';
 import { SCENERY_FOOTPRINTS } from '../sceneryFootprints.generated';
@@ -58,18 +58,5 @@ describe('townAprons (town-aprons)', () => {
     expect(sx * APRON_HALF_M).toBeCloseTo(10 + WIDE_APRON_MARGIN_M);
     expect(sz * APRON_HALF_M).toBeCloseTo(6 + WIDE_APRON_MARGIN_M);
     expect(WIDE_APRON_MARGIN_M).toBeGreaterThan(APRON_MARGIN_M);
-  });
-
-  it('gives a lone house, not a built row, a front path', () => {
-    expect(takesPath('d-osm-residential-small')).toBe(true);
-    expect(takesPath('d-osm-house-small-hip-porch')).toBe(true);
-    expect(takesPath('d-osm-residential-small-x3-d2-porch')).toBe(false);
-    expect(takesPath('d-osm-residential-medium')).toBe(false);
-  });
-
-  it('runs the path from the front wall out, toward the front', () => {
-    const p = pathPlacement(4);
-    expect(p.across).toBeCloseTo(-(4 + PATH_LENGTH_M / 2));
-    expect(p.scaleXZ[1] * APRON_HALF_M * 2).toBeCloseTo(PATH_LENGTH_M);
   });
 });

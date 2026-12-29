@@ -569,8 +569,6 @@ export interface EngineRouteOptions {
   loftFronts?: boolean;
   /** `wide-aprons` — town paving 4.5 m beyond the walls (`scenery/townAprons.ts`). */
   wideAprons?: boolean;
-  /** `house-paths` — a paved path to a lone house's front door (`scenery/townAprons.ts`). */
-  housePaths?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

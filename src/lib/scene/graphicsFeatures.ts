@@ -930,12 +930,6 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
-  'house-paths': {
-    minTier: 'low',
-    phase: 3,
-    status: 'experimental',
-    summary: 'A lone small house has a paved path from its front door 5 m across the lawn, under its porch or veranda if it has one',
-  },
   'wide-aprons': {
     minTier: 'low',
     phase: 3,

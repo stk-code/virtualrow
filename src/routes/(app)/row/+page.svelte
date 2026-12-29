@@ -394,7 +394,6 @@
     mansardTowers: graphicsFlags()['mansard-towers'],
     loftFronts: graphicsFlags()['loft-fronts'],
     wideAprons: graphicsFlags()['wide-aprons'],
-    housePaths: graphicsFlags()['house-paths'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

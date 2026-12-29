@@ -56,7 +56,6 @@ export interface OsmBuildingOptions {
   readonly mansardTowers?: boolean | undefined;
   readonly loftFronts?: boolean | undefined;
   readonly wideAprons?: boolean | undefined;
-  readonly housePaths?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -144,7 +143,6 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     mansardTowers: options.mansardTowers === true,
     loftFronts: options.loftFronts === true,
     wideAprons: options.wideAprons === true,
-    housePaths: options.housePaths === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
