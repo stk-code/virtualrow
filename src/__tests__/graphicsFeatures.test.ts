@@ -251,7 +251,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // large-perimeter from high (2026-12-29).
     // one-storey-shops from low (2026-12-29).
     // block-facades from low (2026-12-29).
-    expect(ready.length).toBe(171);
+    // small-perimeter from medium (2026-12-29).
+    expect(ready.length).toBe(172);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );

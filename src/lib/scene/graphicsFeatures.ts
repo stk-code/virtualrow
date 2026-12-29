@@ -951,7 +951,7 @@ const FEATURE_INFO = {
   'small-perimeter': {
     minTier: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A shop, three-storey block or shed on a big footprint stands up to seven by five, round the edge once past four by three, instead of four by three stretched to twice its width',
   },
   'narrow-fronts': {

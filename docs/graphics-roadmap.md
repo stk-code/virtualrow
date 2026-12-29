@@ -1183,6 +1183,16 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### small-perimeter (2026-12-29, graduated)
+
+A repeated kit building below the large band (a shop, the three-storey block, a shed) stood at most
+four by three in its footprint (`REPEAT_MAX_COUNT` / `REPEAT_MAX_ROWS`); past that it was stretched,
+a 12 m shop drawn 30 m wide under a vast empty roof. On the Boston fixture 193 buildings stood more
+than twice as wide and deep as their height allowed. They now stand up to seven by five, only round
+the edge once the grid outgrows four by three (`SMALL_PERIMETER_*` in `scenery/largePerimeter.ts`):
+stretched instances 528 -> 426, wider than twice 193 -> 139, 132 more copies. GPU +0.7 % over three
+Boston shots; pacing clean on medium and high (p99 16.9 / 16.85 ms). **Ready** from `medium`.
+
 #### block-facades (2026-12-29, graduated)
 
 The flat seven-storey block and its variants (setbacks, roof gardens, shops, balconies, ribbons,
