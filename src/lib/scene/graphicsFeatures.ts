@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'industrial-mills': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Half the large works draw a five-storey brick mill with a stair tower and a chimney, not the one steel-clad hall in a row by the water',
   },
   'outbuildings': {

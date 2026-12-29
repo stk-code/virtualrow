@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### industrial-mills (2026-12-29, graduated)
+
+Seen side-on from the boat on Boston's course (the side survey), a dozen of the same steel-clad
+large works stood in a row by the water, one cladding and one colour, a wall of ribs; the large
+works was the one industrial model without a variant. `industrial-mills`: half of them, building
+by building and copy by copy, draw the five-storey brick mill of the New England rivers (rows of
+tall windows in every bay, string courses, a corbelled cornice under a flat roof, a stair tower
+under a hipped cap, the boiler-house chimney), drawn in brick rather than dressed in the works
+cladding (`millMaterialCode`). 1,256 triangles, no LOD1. 6 of Boston's 12 large works; from the
+boat the riverside wall of cladding now alternates with brick mills. GPU +0.2 %, draw +1.0 % on ten
+side-on points; pacing low p99 17 ms, high 17 ms, longest stall 21.5 ms. **Ready** from `low`.
+
 #### outbuildings (2026-12-29, graduated)
 
 Counted as the game draws Boston from its landscape bundle, one footprint in thirteen is under
