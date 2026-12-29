@@ -1173,10 +1173,21 @@ def _residential_large(form):
     return p
 
 def _residential_large_lod1(form):
-    """The block from afar: its walls and roof, no windows, dormers or bands
-    (the simplifier cannot drop them and keep the silhouette's bounds)."""
+    """The block from afar: its walls and roof, no dormers or bands (the
+    simplifier cannot drop them and keep the silhouette's bounds), and its
+    windows as flat panes on the two long fronts, two triangles each: drawn
+    from 120 m out, which from the river is most of the time, a block
+    without them stood a blank pastel slab."""
     w, d, wall = 18000, 14000, 24000
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    ww, wh = LARGE_WINDOW[form]
+    for ys in (1, -1):
+        y = ys * (d / 2 + 20)
+        for i in range(7):
+            zc = 1800 + i * 3200
+            for xc in range(-7000, 7001, 2300):
+                pts = [(xc - ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc - wh / 2), (xc + ww / 2, y, zc + wh / 2), (xc - ww / 2, y, zc + wh / 2)]
+                p.append((_pane(pts if ys < 0 else pts[::-1]), OSM_COM_GLAZE))
     if form == "hip":
         p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
         for xo in (-6000, 6000):

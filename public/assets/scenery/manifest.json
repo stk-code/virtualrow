@@ -2652,8 +2652,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.lod1.glb",
-        "bytes": 10632,
-        "triangles": 208
+        "bytes": 14116,
+        "triangles": 404
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-ironwork.lod0_hq.glb",
@@ -2684,8 +2684,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel-ironwork.lod1.glb",
-        "bytes": 9860,
-        "triangles": 136
+        "bytes": 13400,
+        "triangles": 332
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel-ironwork.lod0_hq.glb",
@@ -2716,8 +2716,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod1.glb",
-        "bytes": 8084,
-        "triangles": 88
+        "bytes": 11596,
+        "triangles": 284
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-oriel.lod0_hq.glb",
@@ -2780,8 +2780,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.lod1.glb",
-        "bytes": 9420,
-        "triangles": 192
+        "bytes": 12836,
+        "triangles": 388
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-turret.lod0_hq.glb",
@@ -2812,8 +2812,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip.lod1.glb",
-        "bytes": 6184,
-        "triangles": 64
+        "bytes": 9520,
+        "triangles": 260
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip.lod0_hq.glb",
@@ -2871,8 +2871,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-gable.lod1.glb",
-        "bytes": 11104,
-        "triangles": 188
+        "bytes": 12848,
+        "triangles": 384
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-gable.lod0_hq.glb",
@@ -2903,8 +2903,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.lod1.glb",
-        "bytes": 11616,
-        "triangles": 244
+        "bytes": 15072,
+        "triangles": 440
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-ironwork.lod0_hq.glb",
@@ -2935,8 +2935,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel-ironwork.lod1.glb",
-        "bytes": 10424,
-        "triangles": 172
+        "bytes": 13964,
+        "triangles": 368
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel-ironwork.lod0_hq.glb",
@@ -2967,8 +2967,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod1.glb",
-        "bytes": 8644,
-        "triangles": 124
+        "bytes": 12164,
+        "triangles": 320
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.lod0_hq.glb",
@@ -2999,8 +2999,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-shop-gable.lod1.glb",
-        "bytes": 11104,
-        "triangles": 188
+        "bytes": 12848,
+        "triangles": 384
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-shop-gable.lod0_hq.glb",
@@ -3063,8 +3063,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.lod1.glb",
-        "bytes": 9936,
-        "triangles": 228
+        "bytes": 13352,
+        "triangles": 424
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-turret.lod0_hq.glb",
@@ -3095,8 +3095,8 @@
       },
       "lod1": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard.lod1.glb",
-        "bytes": 7684,
-        "triangles": 100
+        "bytes": 11024,
+        "triangles": 296
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard.lod0_hq.glb",
