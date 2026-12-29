@@ -1267,6 +1267,14 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### lone-aprons (2026-12-29, graduated)
+
+The town apron followed the model alone: a close-up of a lone two-storey house with a veranda in an
+open Boston field showed it on a paved square in the lawn. An apron is now kept only where another
+building stands within 12 m of its own, wall to wall (`hasNeighbour` in `scenery/townAprons.ts`, a grid
+so it stays near linear). Boston 211 -> 203 aprons, the rural course 179 3 -> 0; the house stands on
+its lawn. GPU -0.7 %. Pacing, two rounds: low p99 16.9 ms, high 16.95 ms. **Ready** from `low`.
+
 #### terrace-tiling (2026-12-29, graduated)
 
 A built terrace (three by two houses under one roof, one model) stood alone in its footprint however

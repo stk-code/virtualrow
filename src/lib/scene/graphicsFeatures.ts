@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'lone-aprons': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A town building keeps its paved apron only where another building stands within 12 m of it: a lone house in an open field no longer stands on a paved square in the lawn',
   },
   'terrace-tiling': {
