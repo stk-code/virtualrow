@@ -373,6 +373,22 @@ describe('placeOsmBuildings', () => {
     expect(copies(true)).toBeGreaterThan(1);
   });
 
+  it('drops the apron of a lone town building under `lone-aprons`, keeps it in a street', () => {
+    const aprons = (on: boolean, spacing: number): number =>
+      placeOsmBuildings({
+        buildings: [0, 1].map((i) => ({ x: i * spacing, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 63000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { townAprons: true, loneAprons: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.find((g) => g.id === 'd-osm-apron')?.instances.length ?? 0;
+    expect(aprons(false, 200)).toBe(2);
+    expect(aprons(true, 200)).toBe(0);
+    expect(aprons(true, 20)).toBe(2);
+  });
+
   it('passes `house-turrets` on to the kit', () => {
     const turrets = (on: boolean): boolean =>
       placeOsmBuildings({

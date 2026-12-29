@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from '../townAprons';
+import { APRON_HALF_M, APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, hasNeighbour, NEIGHBOUR_GAP_M, takesApron } from '../townAprons';
 import { buildingSpecsToSceneryGlbs, extraAnchorOf, type BuildingSpec } from '../buildingKit';
 import { BUILT_IN_FOOTPRINT_LOOKUP } from '../sceneryFootprints';
 import { SCENERY_FOOTPRINTS } from '../sceneryFootprints.generated';
@@ -58,5 +58,26 @@ describe('townAprons (town-aprons)', () => {
     expect(sx * APRON_HALF_M).toBeCloseTo(10 + WIDE_APRON_MARGIN_M);
     expect(sz * APRON_HALF_M).toBeCloseTo(6 + WIDE_APRON_MARGIN_M);
     expect(WIDE_APRON_MARGIN_M).toBeGreaterThan(APRON_MARGIN_M);
+  });
+});
+
+describe('hasNeighbour (lone-aprons)', () => {
+  it('finds a neighbour within the gap, wall to wall, and not the building itself', () => {
+    const owner = { x: 0, z: 0, r: 6 };
+    expect(hasNeighbour([owner], [owner])).toEqual([false]);
+    expect(hasNeighbour([owner], [owner, { x: 20, z: 0, r: 6 }])).toEqual([true]);
+    expect(hasNeighbour([owner], [owner, { x: 40, z: 0, r: 6 }])).toEqual([false]);
+  });
+
+  it('agrees with a brute-force search', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.record({ x: fc.double({ min: -300, max: 300, noNaN: true }), z: fc.double({ min: -300, max: 300, noNaN: true }), r: fc.double({ min: 1, max: 20, noNaN: true }) }), { maxLength: 40 }),
+        (bs) => {
+          const brute = bs.map((o) => bs.some((b) => { const d = Math.hypot(b.x - o.x, b.z - o.z); return d >= 0.5 && d - b.r - o.r < NEIGHBOUR_GAP_M; }));
+          expect(hasNeighbour(bs, bs)).toEqual(brute);
+        },
+      ),
+    );
   });
 });

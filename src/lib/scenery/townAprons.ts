@@ -39,3 +39,51 @@ export const apronScale = (halfAlong: number, halfAcross: number, margin = APRON
   (halfAlong + margin) / APRON_HALF_M,
   (halfAcross + margin) / APRON_HALF_M,
 ];
+
+/**
+ * `lone-aprons` — the apron is a town's paving, but it followed the model
+ * alone: a lone two-storey house in an open field stood on a paved square
+ * in the lawn. An apron is kept only where another building stands within
+ * `NEIGHBOUR_GAP_M` of its own, wall to wall (footprint radii apart).
+ */
+export const NEIGHBOUR_GAP_M = 12;
+
+/** A building's centre and footprint radius (m). */
+export interface Reach {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+}
+
+/**
+ * Whether each of `owners` (an apron's building) has another of `buildings`
+ * within `gap` of it, wall to wall. A building at the owner's own centre is
+ * the owner itself and does not count. A grid of `cell` metres keeps it near
+ * linear.
+ */
+export const hasNeighbour = (owners: readonly Reach[], buildings: readonly Reach[], gap = NEIGHBOUR_GAP_M): boolean[] => {
+  const maxR = buildings.reduce((m, b) => Math.max(m, b.r), 0);
+  const cell = Math.max(1, gap + 2 * maxR);
+  const grid = new Map<string, Reach[]>();
+  const key = (cx: number, cz: number): string => `${cx},${cz}`;
+  for (const b of buildings) {
+    const k = key(Math.floor(b.x / cell), Math.floor(b.z / cell));
+    const list = grid.get(k);
+    if (list) list.push(b);
+    else grid.set(k, [b]);
+  }
+  return owners.map((o) => {
+    const cx = Math.floor(o.x / cell);
+    const cz = Math.floor(o.z / cell);
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dz = -1; dz <= 1; dz += 1) {
+        for (const b of grid.get(key(cx + dx, cz + dz)) ?? []) {
+          const d = Math.hypot(b.x - o.x, b.z - o.z);
+          if (d < 0.5) continue;
+          if (d - b.r - o.r < gap) return true;
+        }
+      }
+    }
+    return false;
+  });
+};

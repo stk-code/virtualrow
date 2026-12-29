@@ -9,6 +9,7 @@
 import { HALF_TIMBER_CLIMATES } from './halfTimber';
 import { VERANDA_CLIMATES } from './lowVerandas';
 import { STEPPED_CLIMATES } from './steppedGables';
+import { APRON_ID, hasNeighbour } from './townAprons';
 import { RUSTIC_CLIMATES } from './rusticBases';
 import { FIRE_ESCAPE_CLIMATES } from './fireEscapes';
 import { GALLERY_CLIMATES } from './courtyardGalleries';
@@ -60,6 +61,7 @@ export interface OsmBuildingOptions {
   readonly houseTurrets?: boolean | undefined;
   readonly steppedGables?: boolean | undefined;
   readonly terraceTiling?: boolean | undefined;
+  readonly loneAprons?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -182,7 +184,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax,
   ];
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
-  const groups = kitGroups.map((group) => {
+  const footed = kitGroups.map((group) => {
     if (options.bankFooting !== true || !footing) {
       return {
         ...group,
@@ -207,6 +209,8 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
       }),
     };
   });
+  // `lone-aprons` — a town apron only where another building stands near its own.
+  const groups = options.loneAprons === true ? dropLoneAprons(footed) : footed;
   if (options.gardenBoundaries !== true || !course) return { groups, gardens: [] };
   const homes = kitGroups
     .filter((g) => isGardenHome(g.id))
@@ -220,4 +224,20 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     y: footing ? footing(b.x, b.z) : 0,
   }));
   return { groups, gardens };
+};
+
+/** `lone-aprons` — drop the aprons whose building has no other building near it. */
+const dropLoneAprons = <G extends { readonly id: string; readonly instances: readonly { readonly position: readonly [number, number, number]; readonly scaleXZ?: readonly [number, number] | undefined; readonly anchorAt?: readonly [number, number, number] | undefined }[] }>(
+  groups: readonly G[],
+): G[] => {
+  const buildings = groups.flatMap((g) => {
+    const radius = footprintRadiusFor(g.id, BUILT_IN_FOOTPRINT_LOOKUP);
+    return g.instances.filter((i) => !i.anchorAt).map((i) => ({ x: i.position[0], z: i.position[2], r: radius * Math.max(...(i.scaleXZ ?? [1, 1])) }));
+  });
+  return groups.map((g) => {
+    if (g.id !== APRON_ID) return g;
+    const owners = g.instances.map((i) => (i.anchorAt ? { x: i.anchorAt[0], z: i.anchorAt[1], r: i.anchorAt[2] } : { x: i.position[0], z: i.position[2], r: 0 }));
+    const near = hasNeighbour(owners, buildings);
+    return { ...g, instances: g.instances.filter((_, k) => near[k]) };
+  });
 };

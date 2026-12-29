@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'lone-aprons': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A town building keeps its paved apron only where another building stands within 12 m of it: a lone house in an open field no longer stands on a paved square in the lawn',
+  },
   'terrace-tiling': {
     minTier: 'medium',
     phase: 3,
