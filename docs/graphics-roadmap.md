@@ -1183,6 +1183,15 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### house-arcades (2026-12-29, graduated)
+
+On Prague's route the three-storey block's variants each stood near a sixth, the commonest four at
+19 to 23 of 896 buildings. Before any of them 15 % of the blocks, under each of their roofs (hip,
+gable, mansard), now stand behind a ground-floor arcade (`d-osm-residential-medium-*arcade`, the
+podloubí of a Bohemian square): five piers 2.4 m out under a lintel with keystones, a roofed and
+paved walk (`scenery/houseArcades.ts`). Prague's commonest model 2.6 % -> 2.2 %, 105 building models
+in view; GPU -0.5 %, pacing clean on low and high (p99 16.9 ms). **Ready** from `low`.
+
 #### small-perimeter (2026-12-29, graduated)
 
 A repeated kit building below the large band (a shop, the three-storey block, a shed) stood at most

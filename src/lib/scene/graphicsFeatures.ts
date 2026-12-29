@@ -933,7 +933,7 @@ const FEATURE_INFO = {
   'house-arcades': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Some three-storey blocks stand behind a ground-floor arcade (five piers under a lintel, a roofed and paved walk), the podloubí of a Bohemian square, before the bay windows, cross-gables and shops',
   },
   'block-facades': {
