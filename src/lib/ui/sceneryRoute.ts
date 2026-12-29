@@ -553,8 +553,6 @@ export interface EngineRouteOptions {
   largePerimeter?: boolean;
   /** `one-storey-shops` — a low small shop as the one-storey shop (`scenery/oneStoreyShops.ts`). */
   oneStoreyShops?: boolean;
-  /** `block-storeys` — a five-storey large block as the five-storey block (`scenery/blockStoreys.ts`). */
-  blockStoreys?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

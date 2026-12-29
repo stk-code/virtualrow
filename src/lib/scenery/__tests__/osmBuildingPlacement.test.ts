@@ -252,21 +252,6 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
-  it('passes `block-storeys` on to the kit', () => {
-    const five = (on: boolean): boolean =>
-      placeOsmBuildings({
-        buildings: Array.from({ length: 20 }, (_, i) => ({ x: i * 60, z: -120, halfWidth: 9, halfDepth: 7, height: 19, tagKind: 'residential', id: 45000 + i })),
-        course: null,
-        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 1 },
-        climate: 'oceanic',
-        options: { blockStoreys: on },
-        footing: null,
-        halfWidthAt: () => 30,
-      }).groups.some((g) => g.id.includes('-five'));
-    expect(five(false)).toBe(false);
-    expect(five(true)).toBe(true);
-  });
-
   it('passes `one-storey-shops` on to the kit', () => {
     const one = (on: boolean): boolean =>
       placeOsmBuildings({

@@ -930,12 +930,6 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
-  'block-storeys': {
-    minTier: 'low',
-    phase: 3,
-    status: 'experimental',
-    summary: 'A five-storey city block draws a five-storey block in its own roof, some with balconies, instead of the seven-storey block squashed to storeys of 2.1 m',
-  },
   'one-storey-shops': {
     minTier: 'low',
     phase: 3,
