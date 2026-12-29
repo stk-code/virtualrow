@@ -389,6 +389,21 @@ describe('placeOsmBuildings', () => {
     expect(aprons(true, 20)).toBe(2);
   });
 
+  it('keeps a repeated block\'s copies to 500 m from the course with `repeat-far`', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 500, z: -400, halfWidth: 40, halfDepth: 8, height: 12, tagKind: 'residential', id: 68000 }],
+        course: [[0, 0], [1000, 0]],
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { osmTerraces: true, terracesNear: true, repeatFar: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.startsWith('d-osm') && !/apron|roof/.test(g.id)).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(false)).toBe(1);
+    expect(copies(true)).toBeGreaterThan(1);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

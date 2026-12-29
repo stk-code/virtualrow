@@ -585,6 +585,8 @@ export interface EngineRouteOptions {
   tiledRoofs?: boolean;
   /** `row-dormers` — some of the small home's gabled rows set dormers on the front slope (`scenery/rowDormers.ts`). */
   rowDormers?: boolean;
+  /** `repeat-far` — repeated kit blocks keep their copies to 500 m from the course (`scenery/buildingKit.ts`). */
+  repeatFar?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

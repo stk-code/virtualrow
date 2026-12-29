@@ -350,6 +350,12 @@ export interface BuildingKitOptions {
 
 /** `terraces-near` — how near the course a repeated kit block keeps its copies. */
 export const REPEAT_NEAR_METRES = 250;
+/**
+ * `repeat-far` — how near with that flag: a city across the river stands
+ * 250-600 m off, and on Prague's course a third of its blocks there drew one
+ * kit block stretched two to four times wide.
+ */
+export const REPEAT_FAR_METRES = 500;
 
 /** `building-variety` — the share an untagged building's height varies either way. */
 export const VARIETY_HEIGHT = 0.12;

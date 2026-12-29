@@ -19,6 +19,7 @@ import { ROUTE_SEGMENT_LENGTH_METERS } from '../adapters/routeEnrichmentService'
 import type { SceneryGlbGroup } from '../ui/sceneryRoute';
 import {
   REPEAT_NEAR_METRES,
+  REPEAT_FAR_METRES,
   applyMaxBuildingsPerSegment,
   buildingSpecsToSceneryGlbs,
   extraAnchorOf,
@@ -65,6 +66,7 @@ export interface OsmBuildingOptions {
   readonly apartmentVariants?: boolean | undefined;
   readonly tiledRoofs?: boolean | undefined;
   readonly rowDormers?: boolean | undefined;
+  readonly repeatFar?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -128,7 +130,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     terraces: options.osmTerraces === true,
     style: options.regionalBuildings === true ? buildingStyleFor(climate) : null,
     variety: options.buildingVariety === true,
-    ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= REPEAT_NEAR_METRES } : {}),
+    ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
     oriels: options.orielFronts === true,

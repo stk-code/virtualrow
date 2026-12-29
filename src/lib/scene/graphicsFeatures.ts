@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'repeat-far': {
+    minTier: 'high',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A long block 250-500 m from the course stands as several kit buildings, as nearer ones do, not one stretched two to four times wide',
+  },
   'row-dormers': {
     minTier: 'low',
     phase: 3,
