@@ -1183,6 +1183,14 @@ over 884 buildings, GPU ±0, triangles +0.1 %. Pacing, flag built in: low p99 16
 high first showed a frame over 50 ms, two rounds again held p99 16.9 ms, stall 21 ms. **Ready** from
 `low`.
 
+#### wide-aprons (2026-12-29, graduated)
+
+A town building's apron (`town-aprons`) reached 2 m beyond its walls: a thin grey hem, lawn between
+every two blocks. It now reaches 4.5 m (`WIDE_APRON_MARGIN_M` in `scenery/townAprons.ts`), so the
+aprons of a street's neighbours meet and the ground in front of a Prague row reads as one pavement.
+Nothing reaches the water on the Boston bank shot; GPU -0.1 %, pacing clean on low and high (p99
+16.85 / 16.9 ms). **Ready** from `low`.
+
 #### loft-fronts (2026-12-29, graduated)
 
 The brick loft became Boston's commonest model (28 of 1,337). A third each now carry an eight-sided

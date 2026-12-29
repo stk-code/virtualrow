@@ -257,7 +257,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // masonry-fronts from low (2026-12-29).
     // mansard-towers from low (2026-12-29).
     // loft-fronts from low (2026-12-29).
-    expect(ready.length).toBe(177);
+    // wide-aprons from low (2026-12-29).
+    expect(ready.length).toBe(178);
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('basic'))).toEqual(
       ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'basic'),
     );
