@@ -597,6 +597,8 @@ export interface EngineRouteOptions {
   outbuildings?: boolean;
   /** `industrial-mills` — half the large works as brick mills (`scenery/industrialMills.ts`). */
   industrialMills?: boolean;
+  /** `cornice-fronts` — some mansard houses as Italianate cornice fronts (`scenery/corniceFronts.ts`). */
+  corniceFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

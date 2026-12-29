@@ -408,6 +408,7 @@
     perimeterReach: graphicsFlags()['perimeter-reach'],
     outbuildings: graphicsFlags()['outbuildings'],
     industrialMills: graphicsFlags()['industrial-mills'],
+    corniceFronts: graphicsFlags()['cornice-fronts'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

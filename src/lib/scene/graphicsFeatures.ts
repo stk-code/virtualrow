@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'cornice-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Some three-storey mansard houses draw an Italianate front instead: a fourth, shorter storey under a flat roof and a deep bracketed cornice, so a street of them breaks its one roofline',
+  },
   'industrial-mills': {
     minTier: 'low',
     phase: 3,

@@ -1147,3 +1147,13 @@ from .tier_d_osm import (  # noqa: E402
 MODELS.update({
     "d-osm-industrial-large-mill": d_osm_industrial_large_mill,
 })
+
+# `cornice-fronts` — the three-storey mansard house as an Italianate front.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_medium_mansard_cornice,
+    d_osm_residential_medium_mansard_shop_cornice,
+)
+MODELS.update({
+    "d-osm-residential-medium-mansard-cornice": d_osm_residential_medium_mansard_cornice,
+    "d-osm-residential-medium-mansard-shop-cornice": d_osm_residential_medium_mansard_shop_cornice,
+})

@@ -478,6 +478,21 @@ describe('placeOsmBuildings', () => {
     expect(mills(true)).toBe(true);
   });
 
+  it('passes `cornice-fronts` on to the kit', () => {
+    const cornices = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 74000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { regionalRoofs: true, corniceFronts: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => g.id.endsWith('-cornice'));
+    expect(cornices(false)).toBe(false);
+    expect(cornices(true)).toBe(true);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

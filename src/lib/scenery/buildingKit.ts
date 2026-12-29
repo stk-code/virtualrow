@@ -61,6 +61,7 @@ import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
+import { corniceId } from './corniceFronts';
 import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
 import { millId, millMaterialCode } from './industrialMills';
 import { houseShopId } from './houseShops';
@@ -310,6 +311,8 @@ export interface BuildingKitOptions {
   outbuildings?: boolean;
   /** `industrial-mills` — half the large works as brick mills. */
   industrialMills?: boolean;
+  /** `cornice-fronts` — some mansard houses as Italianate cornice fronts. */
+  corniceFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -419,6 +422,7 @@ export const buildingSpecToKitInstance = (
     perimeterReach: options.perimeterReach === true,
     outbuildings: options.outbuildings === true,
     industrialMills: options.industrialMills === true,
+    corniceFronts: options.corniceFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -543,7 +547,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `rusticated-bases` — some plain three-storey houses still plain take the Gründerzeit base.
   const rustic = options.rusticBases === true ? rusticId(turret, id) : turret;
   // `mansard-gables` — some mansard blocks still plain or shop-fronted gable their street front.
-  return options.mansardGables === true ? mansardGableId(rustic, id) : rustic;
+  const gabled = options.mansardGables === true ? mansardGableId(rustic, id) : rustic;
+  // `cornice-fronts` — some mansard houses still plain or shop-fronted as Italianate fronts.
+  return options.corniceFronts === true ? corniceId(gabled, id) : gabled;
 };
 
 export const buildingSpecToKitInstances = (

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 13081300,
+  "totalBytes": 13117940,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -4390,6 +4390,33 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-medium-mansard-cornice": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-cornice.glb",
+      "bytes": 17396,
+      "triangles": 636,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.3,
+        "maxX": 7.3,
+        "minZ": -5.5498,
+        "maxZ": 5.5498,
+        "extentX": 14.6,
+        "extentZ": 11.0996,
+        "radius": 7.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-cornice.lod0_hq.glb",
+        "bytes": 64088,
+        "triangles": 4536
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-cornice.far.glb",
+        "bytes": 2872,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-medium-mansard-cross": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-cross.glb",
       "bytes": 36052,
@@ -4657,6 +4684,33 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-rustic.far.glb",
         "bytes": 2884,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-medium-mansard-shop-cornice": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-shop-cornice.glb",
+      "bytes": 19244,
+      "triangles": 648,
+      "compressed": true,
+      "footprint": {
+        "minX": -7.3,
+        "maxX": 7.3,
+        "minZ": -5.5498,
+        "maxZ": 5.5498,
+        "extentX": 14.6,
+        "extentZ": 11.0996,
+        "radius": 7.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-shop-cornice.lod0_hq.glb",
+        "bytes": 65284,
+        "triangles": 4500
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-medium-mansard-shop-cornice.far.glb",
+        "bytes": 2872,
         "triangles": 18
       }
     },

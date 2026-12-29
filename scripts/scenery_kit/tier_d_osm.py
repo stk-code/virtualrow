@@ -2848,3 +2848,43 @@ def d_osm_industrial_large_mill():  # 50 x 25 x 24
     p.append((cyl(1300, 27000, (w / 2 - 3000, -d / 2 + 2000, 13500)), MILL_BRK))        # chimney
     p.append((box(2200, 200, 3400, (8000, d / 2 + 140, 1700)), OSM_IND_ROOF_RIB))        # loading door, between two bays
     return "d-osm", "50600 x 30000 x 26800mm (OSM industrial large, brick mill)", p
+
+
+# `cornice-fronts` (2026-12-29) — seen side-on from the boat on Boston's
+# course, a row of the three-storey mansard house stood as one roofline: the
+# same four lucarnes at the same height on every house of the street. The
+# South End and Back Bay mix it with the Italianate front: a fourth, shorter
+# storey under a flat roof and a deep cornice on brackets, a hood over every
+# window.
+def _cornice_front(shop=False):
+    w, d, wall = 14000, 10000, 13200
+    xs = (-5000, -1700, 1700, 5000)
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    for i, z in enumerate((2200, 5400, 8600, 11500)):
+        if shop and i == 0:
+            continue
+        h = 1400 if i < 3 else 1000
+        for xo in xs:
+            p.append((box(900, 80, h, (xo, 5020, z)), OSM_COM_GLAZE))
+            p.append((box(1250, 220, 200, (xo, 5090, z + h / 2 + 180)), OSM_RES_TRIM))   # hood
+    p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
+    p.append((box(1400, 200, 2300, (0, 5190, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(w + 100, d + 100, 600, (0, 0, wall - 300)), OSM_RES_TRIM))            # frieze
+    for xo in range(-6600, 6601, 1100):
+        p.append((box(220, 480, 520, (xo, d / 2 + 290, wall - 260)), OSM_RES_TRIM))   # bracket
+    p.append((box(w + 600, d + 1100, 320, (0, 0, wall + 160)), OSM_RES_TRIM))          # cornice
+    p.append((box(w - 200, d - 200, 100, (0, 0, wall + 370)), OSM_RES_ROOF))
+    for xo in (-6400, 6400):                                                            # party-wall stacks
+        p.append((box(900, 1600, 2400, (xo, -1200, wall + 1200)), CHIM))
+    return p
+
+def d_osm_residential_medium_mansard_cornice():
+    return "d-osm", "14600 x 11100 x 15600mm (OSM residential medium, Italianate cornice front)", _cornice_front()
+
+def d_osm_residential_medium_mansard_shop_cornice():
+    return "d-osm", "14600 x 11100 x 15600mm (OSM residential medium, Italianate cornice front, shop)", _cornice_front(True) + _house_shop()
+
+d_osm_residential_medium_mansard_cornice = _with_facades(d_osm_residential_medium_mansard_cornice,
+    facade_windows(14000, 10000, (2200, 5400, 8600, 11500), 900, 1400, 3300))
+d_osm_residential_medium_mansard_shop_cornice = _with_facades(d_osm_residential_medium_mansard_shop_cornice,
+    facade_windows(14000, 10000, (2200, 5400, 8600, 11500), 900, 1400, 3300))
