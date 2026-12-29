@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'outbuildings': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "A home's lot under 36 m², or one tagged a garage or a shed, draws a garage or a shed, not the small home squeezed to half its width",
   },
   'perimeter-reach': {

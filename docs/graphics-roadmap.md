@@ -1267,6 +1267,19 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### outbuildings (2026-12-29, graduated)
+
+Counted as the game draws Boston from its landscape bundle, one footprint in thirteen is under
+40 m² (garages, sheds, kiosks, most only tagged `yes`), and a small one among the homes took the
+small home squeezed to half its width, a doll's house by the river. `outbuildings`: a home's lot
+under 36 m², or one tagged a garage or a shed up to 60 m², draws the kit's new garage (3.4 m by 6 m,
+an up-and-over door under a flat roof) or board shed (a mono-pitch roof, a plank door), turned
+with the footprint's long side (the garage is deeper than wide) and kept within 0.85-1.25 of its
+own height whatever height the footprint was given. 41 of them on Boston's course; distorted
+buildings within 300 m of the course 56 -> 43, stretched 1.8-2.5 overall 46 -> 36. From the boat
+they hardly show, small and behind the houses. GPU +0.0 %; pacing (repeated, the first run noisy)
+low p99 16.9 ms, high 16.85 ms, longest stall 20.6 ms. **Ready** from `low`.
+
 #### perimeter-reach (2026-12-29, graduated)
 
 The perimeter grid stopped at seven by five for the smaller repeated buildings (`small-perimeter`)
