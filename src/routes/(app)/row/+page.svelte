@@ -390,6 +390,7 @@
     blockFacades: graphicsFlags()['block-facades'],
     houseArcades: graphicsFlags()['house-arcades'],
     lowVerandas: graphicsFlags()['low-verandas'],
+    masonryFronts: graphicsFlags()['masonry-fronts'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

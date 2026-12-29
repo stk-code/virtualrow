@@ -561,6 +561,8 @@ export interface EngineRouteOptions {
   houseArcades?: boolean;
   /** `low-verandas` — a veranda on some two-storey houses in North America and Australia (`scenery/lowVerandas.ts`). */
   lowVerandas?: boolean;
+  /** `masonry-fronts` — piers or an arched frieze on some masonry commercial blocks (`scenery/masonryCommercial.ts`). */
+  masonryFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

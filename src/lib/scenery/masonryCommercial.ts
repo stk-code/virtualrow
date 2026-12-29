@@ -29,3 +29,15 @@ const shareOf = (assetId: string): number => (assetId === 'd-osm-commercial-medi
 /** The model a building of `id` draws with in place of `assetId`. */
 export const masonryCommercialId = (assetId: string, id: number): string =>
   MASONRY_COMMERCIAL_BASES.has(assetId) && (hashBuildingId(id ^ 0x71d3c2e9) % 1000) / 1000 < shareOf(assetId) ? `${assetId}-masonry` : assetId;
+
+/**
+ * `masonry-fronts` — the masonry commercial block became Boston's commonest
+ * model once big footprints stood as rows of it (`small-perimeter`). A third
+ * each now take brick piers through the upper floors (`-piers`) or a corbelled
+ * frieze under a heavy cornice (`-arched`).
+ */
+export const MASONRY_FRONTS = ['d-osm-commercial-medium-masonry-piers', 'd-osm-commercial-medium-masonry-arched'] as const;
+
+/** The model a building of `id` draws in place of `assetId`. */
+export const masonryFrontId = (assetId: string, id: number): string =>
+  assetId === 'd-osm-commercial-medium-masonry' ? ([assetId, ...MASONRY_FRONTS][hashBuildingId(id ^ 0x3c81f6b5) % 3] ?? assetId) : assetId;

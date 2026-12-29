@@ -930,6 +930,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Some small homes with an entrance portico also hang a pair of shutters beside each front window',
   },
+  'masonry-fronts': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A third each of the masonry commercial blocks take brick piers through the upper floors or a corbelled frieze under a heavy cornice',
+  },
   'low-verandas': {
     minTier: 'low',
     phase: 3,

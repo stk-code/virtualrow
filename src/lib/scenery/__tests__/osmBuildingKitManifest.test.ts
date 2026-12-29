@@ -7,6 +7,7 @@ import { ONE_STOREY_IDS } from '../oneStoreyShops';
 import { BLOCK_FACADES, BLOCK_FACADE_BASE } from '../blockFacades';
 import { ARCADE_BASES } from '../houseArcades';
 import { VERANDA_BASES } from '../lowVerandas';
+import { MASONRY_FRONTS } from '../masonryCommercial';
 import { HOUSE_PORCH_BASES as PORCH_SHUTTER_BASES } from '../housePorches';
 import { SHOP_FRONTS } from '../shopFronts';
 import { BLOCK_SHOP_BASES } from '../blockShops';
@@ -84,7 +85,7 @@ describe('osmBuildingKit <-> tier-d-osm/ (#890 FR3)', () => {
     const lofts = [...COMMERCIAL_LOFT_BASES].map((base) => `${base}-loft`);
     const shops = [...SHOP_VARIANT_BASES].flatMap((base) => SHOP_VARIANTS.map((v) => `${base}-${v}`));
     // `roof-clutter` — and the pieces stood on flat roofs.
-    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...[...TURRET_BASES].map((b) => `${b}-turret`), ...[...IRONWORK_BASES, ...IRONWORK_ORIEL_BASES].map((b) => `${b}-ironwork`), ...[...RUSTIC_BASES].map((b) => `${b}-rustic`), ...[...ROOF_GARDEN_BASES].map((b) => `${b}-garden`), ...[...FILANT_BASES].map((b) => `${b}-filant`), ...[...DORMER_BALCONY_BASES].map((b) => `${b}-dormers-balconies`), ...[...LOW_BOW_BASES].map((b) => `${b}-oriel`), ...[...PORCH_SHUTTER_BASES].map((b) => `${b}-porch-shutters`), ...SHOP_FRONTS.map((f) => `d-osm-commercial-small-${f}`), ...[...BLOCK_SHOP_BASES].map((b) => `${b}-shop`), ...NARROW_IDS, ...ONE_STOREY_IDS, ...BLOCK_FACADES.map((f) => `${BLOCK_FACADE_BASE}-${f}`), ...[...ARCADE_BASES].map((b) => `${b}-arcade`), ...[...VERANDA_BASES].map((b) => `${b}-veranda`), ...ROOF_PLANTS, FIRE_ESCAPE_ID, GALLERY_PIECES.medium.id, GALLERY_PIECES.large.id, APRON_ID].sort());
+    expect(files).toEqual([...OSM_BUILDING_KIT_IDS, ...variants, ...oriels, ...masonry, ...setbacks, ...balconies, ...ribbons, ...crosses, ...houseBalconies, ...blockOriels, ...houseDormers, ...storeyLows, ...shops, ...lofts, ...porches, ...houseShops, ...shutters, ...industrial, ...[...HALF_TIMBER_BASES].map((b) => `${b}-timber`), ...[...DECKER_BASES].map((b) => `${b}-decker`), ...[...TURRET_BASES].map((b) => `${b}-turret`), ...[...IRONWORK_BASES, ...IRONWORK_ORIEL_BASES].map((b) => `${b}-ironwork`), ...[...RUSTIC_BASES].map((b) => `${b}-rustic`), ...[...ROOF_GARDEN_BASES].map((b) => `${b}-garden`), ...[...FILANT_BASES].map((b) => `${b}-filant`), ...[...DORMER_BALCONY_BASES].map((b) => `${b}-dormers-balconies`), ...[...LOW_BOW_BASES].map((b) => `${b}-oriel`), ...[...PORCH_SHUTTER_BASES].map((b) => `${b}-porch-shutters`), ...SHOP_FRONTS.map((f) => `d-osm-commercial-small-${f}`), ...[...BLOCK_SHOP_BASES].map((b) => `${b}-shop`), ...NARROW_IDS, ...ONE_STOREY_IDS, ...BLOCK_FACADES.map((f) => `${BLOCK_FACADE_BASE}-${f}`), ...[...ARCADE_BASES].map((b) => `${b}-arcade`), ...[...VERANDA_BASES].map((b) => `${b}-veranda`), ...MASONRY_FRONTS, ...ROOF_PLANTS, FIRE_ESCAPE_ID, GALLERY_PIECES.medium.id, GALLERY_PIECES.large.id, APRON_ID].sort());
   });
 
   it('lists every kit id in the scenery manifest, under tier-d-osm/', () => {

@@ -1,5 +1,5 @@
 {
-  "totalBytes": 12690564,
+  "totalBytes": 12734604,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -1326,6 +1326,60 @@
         "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-loft.far.glb",
         "bytes": 2768,
         "triangles": 18
+      }
+    },
+    "d-osm-commercial-medium-masonry-arched": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-arched.glb",
+      "bytes": 12452,
+      "triangles": 604,
+      "compressed": true,
+      "footprint": {
+        "minX": -10.5,
+        "maxX": 10.5,
+        "minZ": -7.5003,
+        "maxZ": 7.5003,
+        "extentX": 21,
+        "extentZ": 15.0006,
+        "radius": 10.5,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-arched.lod0_hq.glb",
+        "bytes": 95088,
+        "triangles": 7516
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-arched.far.glb",
+        "bytes": 2780,
+        "triangles": 18
+      }
+    },
+    "d-osm-commercial-medium-masonry-piers": {
+      "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-piers.glb",
+      "bytes": 31588,
+      "triangles": 448,
+      "compressed": true,
+      "footprint": {
+        "minX": -10.3,
+        "maxX": 10.3,
+        "minZ": -7.2996,
+        "maxZ": 7.2996,
+        "extentX": 20.6,
+        "extentZ": 14.5992,
+        "radius": 10.3,
+        "centreX": 0,
+        "centreZ": 0
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-piers.lod0_hq.glb",
+        "bytes": 95280,
+        "triangles": 7360
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-commercial-medium-masonry-piers.far.glb",
+        "bytes": 2392,
+        "triangles": 10
       }
     },
     "d-osm-commercial-medium-masonry": {

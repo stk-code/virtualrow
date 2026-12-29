@@ -252,6 +252,21 @@ describe('placeOsmBuildings', () => {
     expect(bows(true)).toBe(true);
   });
 
+  it('passes `masonry-fronts` on to the kit', () => {
+    const fronts = (on: boolean): boolean =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 10, halfDepth: 7, height: 14, tagKind: 'commercial', id: 53000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { masonryCommercial: true, masonryFronts: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.some((g) => /-masonry-(piers|arched)$/.test(g.id));
+    expect(fronts(false)).toBe(false);
+    expect(fronts(true)).toBe(true);
+  });
+
   it('passes `low-verandas` on to the kit in North America only', () => {
     const verandas = (on: boolean, climate: 'na-east' | 'oceanic'): boolean =>
       placeOsmBuildings({

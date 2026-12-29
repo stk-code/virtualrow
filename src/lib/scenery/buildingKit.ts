@@ -42,7 +42,7 @@ import { packTerraceUnits } from './terraceUnits';
 import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { orielVariantId } from './orielFronts';
 import { crossGableId } from './houseCrossgables';
-import { masonryCommercialId } from './masonryCommercial';
+import { masonryCommercialId, masonryFrontId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
@@ -268,6 +268,8 @@ export interface BuildingKitOptions {
   houseArcades?: boolean;
   /** `low-verandas` — a veranda on some two-storey houses (the caller gates the climate). */
   lowVerandas?: boolean;
+  /** `masonry-fronts` — piers or an arched frieze on some masonry commercial blocks. */
+  masonryFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -356,6 +358,7 @@ export const buildingSpecToKitInstance = (
     blockFacades: options.blockFacades === true,
     houseArcades: options.houseArcades === true,
     lowVerandas: options.lowVerandas === true,
+    masonryFronts: options.masonryFronts === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -430,7 +433,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `house-shops` — some of those still plain keep a shop on the ground floor.
   const oriel = options.houseShops === true ? houseShopId(dormer, id) : dormer;
   // `masonry-commercial` — half the commercial blocks in masonry.
-  const mason = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
+  const masonBase = options.masonryCommercial === true ? masonryCommercialId(oriel, id) : oriel;
+  // `masonry-fronts` — a third each of those with piers or an arched frieze.
+  const mason = options.masonryFronts === true ? masonryFrontId(masonBase, id) : masonBase;
   // `commercial-lofts` — half of those still glass-band as brick lofts.
   const masonry = options.commercialLofts === true ? commercialLoftId(mason, id) : mason;
   // `block-facades` — some of the flat large blocks take pilasters, loggias or an arcade first.

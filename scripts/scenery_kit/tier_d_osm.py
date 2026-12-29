@@ -2453,3 +2453,29 @@ def d_osm_residential_medium_gable_low_veranda():
 def d_osm_residential_medium_mansard_low_veranda():
     _, _, p = d_osm_residential_medium_mansard_low()
     return "d-osm", "14300 x 13200 x 11100mm (OSM residential medium, mansard roof, two storeys, veranda)", p + _veranda()
+
+
+# `masonry-fronts` — the masonry commercial block became Boston's commonest
+# model once big footprints stood as rows of it. Two more fronts: brick piers
+# rising through the upper floors between deep spandrels (the Chicago-school
+# store block), and a top storey under a corbelled arcade frieze and heavy cornice.
+def d_osm_commercial_medium_masonry_piers():
+    _, _, p = d_osm_commercial_medium_masonry()
+    for ys in (1, -1):
+        y = ys * (7000 + 110)
+        for xo in range(-9600, 9601, 2400):
+            p.append((box(500, 220, 9400, (xo, y, 8400)), OSM_RES_WALL))          # pier
+        for z in (3500, 6200, 9200):
+            p.append((box(19000, 180, 500, (0, ys * 7090, z)), OSM_RES_ROOF))     # spandrel
+    return "d-osm", "20600 x 14600 x 15150mm (OSM commercial medium, masonry, piers)", p
+
+def d_osm_commercial_medium_masonry_arched():
+    _, _, p = d_osm_commercial_medium_masonry()
+    for ys in (1, -1):
+        y = ys * (7000 + 100)
+        p.append((box(20000, 200, 700, (0, y, 12350)), OSM_RES_TRIM))             # the frieze band
+        for xo in range(-9000, 9001, 1200):
+            p.append((box(260, 260, 380, (xo, ys * 7150, 12000)), OSM_RES_TRIM))  # corbel
+        p.append((box(20000, 160, 300, (0, ys * 7080, 3250)), OSM_RES_TRIM))      # sign cornice
+    p.append((box(21000, 15000, 400, (0, 0, 13700)), OSM_RES_TRIM))               # heavy cornice
+    return "d-osm", "21000 x 15000 x 15150mm (OSM commercial medium, masonry, arched frieze)", p
