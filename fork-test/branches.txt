@@ -3,3 +3,4 @@
 # branch has landed in upstream dev (the dev merge then brings it in anyway).
 claude/graphics-overhaul
 webxr-support
+rower-and-boat-improvement
