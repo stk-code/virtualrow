@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'perimeter-reach': {
+    minTier: 'medium',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Shops, houses and sheds stand up to ten by eight round the edge of a very large footprint, not seven by five stretched twice as deep as tall',
+  },
   'mansard-gables': {
     minTier: 'low',
     phase: 3,

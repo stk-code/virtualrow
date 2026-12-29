@@ -20,6 +20,17 @@ export const LARGE_PERIMETER_MAX = 6;
  */
 export const SMALL_PERIMETER_COUNT = 7;
 export const SMALL_PERIMETER_ROWS = 5;
+/**
+ * `perimeter-reach` — further still: on Boston's two biggest low footprints
+ * by the water (a 127 m by 91 m block of three-storey houses, a 69 m by 64 m
+ * one of shops) seven by five still stretched every copy twice as deep as
+ * tall. Ten along and eight deep, round the edge: 32 copies at most. The
+ * large blocks eight a side (28 copies at most): at six, Boston's biggest
+ * campus footprint still stood its seven-storey blocks twice as wide as tall.
+ */
+export const REACH_LARGE_MAX = 8;
+export const REACH_PERIMETER_COUNT = 10;
+export const REACH_PERIMETER_ROWS = 8;
 
 /** Whether a cell of an `along` x `deep` grid lies on its edge (the courtyard's cells are left out). */
 export const perimeterCell = (k: number, r: number, along: number, deep: number): boolean =>

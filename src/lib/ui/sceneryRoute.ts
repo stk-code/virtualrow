@@ -591,6 +591,8 @@ export interface EngineRouteOptions {
   terraceTurnFit?: boolean;
   /** `mansard-gables` — some mansard blocks carry their street front up into a gable (`scenery/mansardGables.ts`). */
   mansardGables?: boolean;
+  /** `perimeter-reach` — the smaller repeated buildings up to ten by eight round a footprint's edge (`scenery/largePerimeter.ts`). */
+  perimeterReach?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

@@ -433,6 +433,20 @@ describe('placeOsmBuildings', () => {
     expect(gabled(true)).toBe(true);
   });
 
+  it('stands more copies round a very large footprint with `perimeter-reach`', () => {
+    const copies = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 63.7, halfDepth: 45.6, height: 12, tagKind: 'residential', id: 71000 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { osmTerraces: true, smallPerimeter: true, largePerimeter: true, perimeterReach: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.startsWith('d-osm-residential')).reduce((n, g) => n + g.instances.length, 0);
+    expect(copies(true)).toBeGreaterThan(copies(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

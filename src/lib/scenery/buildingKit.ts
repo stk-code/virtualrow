@@ -75,7 +75,7 @@ import { houseDormerId } from './houseDormers';
 import { dormerBalconyId } from './dormerBalconies';
 import { lowBowId } from './lowBowFronts';
 import { NARROW_BASE, NARROW_IDS, narrowFrontFor } from './narrowFronts';
-import { LARGE_PERIMETER_MAX, SMALL_PERIMETER_COUNT, SMALL_PERIMETER_ROWS, perimeterCell } from './largePerimeter';
+import { LARGE_PERIMETER_MAX, REACH_LARGE_MAX, REACH_PERIMETER_COUNT, REACH_PERIMETER_ROWS, SMALL_PERIMETER_COUNT, SMALL_PERIMETER_ROWS, perimeterCell } from './largePerimeter';
 import { ONE_STOREY_H, oneStoreyShopId } from './oneStoreyShops';
 import { porchShutterId } from './porchShutters';
 import { shopFrontId } from './shopFronts';
@@ -299,6 +299,8 @@ export interface BuildingKitOptions {
   terraceTurnFit?: boolean;
   /** `mansard-gables` — some mansard blocks carry their street front up into a gable. */
   mansardGables?: boolean;
+  /** `perimeter-reach` — the smaller repeated buildings up to ten by eight round a footprint's edge. */
+  perimeterReach?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -405,6 +407,7 @@ export const buildingSpecToKitInstance = (
     rowDormers: options.rowDormers === true,
     terraceTurnFit: options.terraceTurnFit === true,
     mansardGables: options.mansardGables === true,
+    perimeterReach: options.perimeterReach === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -554,10 +557,13 @@ export const buildingSpecToKitInstances = (
   const built = TERRACE_KIT_IDS.has(key.assetId);
   const repeated = options.repeat !== false && REPEATED_KIT_IDS.has(key.assetId);
   // `large-perimeter` — a large block round the edge of a big footprint, up to four a side.
-  const largeMax = options.largePerimeter === true ? LARGE_PERIMETER_MAX : REPEAT_MAX_LARGE;
+  // `perimeter-reach` — eight a side.
+  const largeMax = options.largePerimeter === true ? (options.perimeterReach === true ? REACH_LARGE_MAX : LARGE_PERIMETER_MAX) : REPEAT_MAX_LARGE;
   // `small-perimeter` — the smaller repeated ones up to seven by five, round the edge past four by three.
-  const smallCount = options.smallPerimeter === true ? SMALL_PERIMETER_COUNT : REPEAT_MAX_COUNT;
-  const smallRows = options.smallPerimeter === true ? SMALL_PERIMETER_ROWS : REPEAT_MAX_ROWS;
+  // `perimeter-reach` — further, ten by eight.
+  const reach = options.smallPerimeter === true && options.perimeterReach === true;
+  const smallCount = reach ? REACH_PERIMETER_COUNT : options.smallPerimeter === true ? SMALL_PERIMETER_COUNT : REPEAT_MAX_COUNT;
+  const smallRows = reach ? REACH_PERIMETER_ROWS : options.smallPerimeter === true ? SMALL_PERIMETER_ROWS : REPEAT_MAX_ROWS;
   const terraceRow =
     options.terraces === true && kitFp && (built || repeated)
       ? chooseTerrace(
