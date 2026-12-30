@@ -230,7 +230,9 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // rower and boat group (2026-12-27): puppet-rower, boat-float, oar-water, ao-reach.
     // The buildings push (2026-12-24 to 2026-12-30, merged 2026-12-30): its
     // flags graduated on low and now start at high like every other one.
-    expect(ready.length).toBe(204);
+    // The ways and roads push (merged 2026-12-30): its flora, bank, ground and
+    // street flags likewise start at high.
+    expect(ready.length).toBe(224);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium'))).toEqual(['puppet-rower']);
     for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);

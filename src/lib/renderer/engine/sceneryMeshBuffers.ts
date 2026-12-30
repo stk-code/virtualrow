@@ -18,7 +18,7 @@ import {
   LEAF_CARD_MARK,
   LEAF_CODE_DECIDUOUS,
   LEAF_CODE_EVERGREEN,
-  barkColour, crownColour,
+  barkColour, crownColour, speciesLuminance,
   isLeafColour,
 } from '../../scenery/vegetationPalette';
 
@@ -175,6 +175,8 @@ export const vegetationLook = (
    * wood vertex (uv.z 1) divides by it, so texel × colour averages the bark.
    */
   barkTextureMean?: readonly [number, number, number],
+  /** `species-tone` — crowns as dark or light as their species ({@link speciesLuminance}). */
+  speciesTone = false,
 ): { colors: Float32Array; uvs: Float32Array } => {
   const outColors = new Float32Array(colors.length);
   const outUvs = new Float32Array(uvs);
@@ -183,7 +185,7 @@ export const vegetationLook = (
     const c: [number, number, number] = [colors[v * 4]!, colors[v * 4 + 1]!, colors[v * 4 + 2]!];
     const leaf = isLeafVertex(roles, v, c);
     const out = leaf
-      ? crownColour(c)
+      ? speciesTone ? crownColour(c, speciesLuminance(c)) : crownColour(c)
       : barkNatural && roles?.[v] === LEAF_ROLE_WOOD
         ? barkNaturalColour(c, uvs[v * 3 + 2] === BARK_TEXTURED_MARK ? barkTextureMean : undefined)
         : [c[0] * VEGETATION_ALBEDO_GAIN, c[1] * VEGETATION_ALBEDO_GAIN, c[2] * VEGETATION_ALBEDO_GAIN];

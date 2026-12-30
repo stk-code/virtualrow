@@ -429,6 +429,26 @@ describe('markLampGlass', () => {
   });
 });
 
+describe('species-tone', () => {
+  const luma = (c: ArrayLike<number>) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+  // The kit's own leaf colours.
+  const spruce = [0.149, 0.29, 0.188];
+  const oak = [0.278, 0.42, 0.161];
+  const birch = [0.71, 0.769, 0.29];
+
+  it('orders the crowns as the kit does, inside the jitter range, and makes them one without the flag', async () => {
+    const { vegetationLook, LEAF_ROLE_LEAF } = await import('../sceneryMeshBuffers');
+    const crown = (leaf: readonly number[], tone: boolean) =>
+      vegetationLook(new Float32Array([...leaf, 1]), new Float32Array(3), false, new Uint8Array([LEAF_ROLE_LEAF]), false, undefined, tone).colors;
+    const [s, o, b] = [spruce, oak, birch].map((c) => luma(crown(c, true)));
+    expect(s!).toBeLessThan(o!);
+    expect(o!).toBeLessThan(b!);
+    expect(s!).toBeGreaterThanOrEqual(0.14);
+    expect(b!).toBeLessThanOrEqual(0.26);
+    for (const c of [spruce, oak, birch]) expect(luma(crown(c, false))).toBeCloseTo(0.2, 5);
+  });
+});
+
 // `eave-cornices`: the shader draws a cornice under a wall's eave, so the
 // decoder marks each wall vertex with how far below its face's eave it is.
 describe('markWallEaves', () => {

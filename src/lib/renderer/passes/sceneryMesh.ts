@@ -41,6 +41,7 @@ import {
   SHADOW_UNIFORMS_WGSL,
   SKY_COLOUR_WGSL,
 } from '../engine/shaderSnippets';
+import { grassHueWgsl } from '../../scenery/grassHue';
 import { defaultLightingUniformBuffer } from '../engine/uniforms';
 import { buildCellLayout, frustumPlanes, maxScale, meshRadius, visibleRuns, type CellLayout } from '../plan/instanceCells';
 import { ALWAYS_REVEALED, packRevealUniform, SCENERY_REVEAL_UNIFORM_BYTES } from './sceneryReveal';
@@ -616,6 +617,13 @@ export interface CreateSceneryMeshPassOptions {
 }
 
 /** The WGSL constants the graphics-overhaul flags compile to in `sceneryMesh.wgsl`. */
+/**
+ * `card-shade` — the leaf photos average 0.60 in linear light, and the clamp
+ * drew them at a mean of 0.150 of the crown's 0.2: this gain keeps that mean
+ * with the shading back in.
+ */
+export const CARD_SHADE_GAIN = 1.26;
+
 export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, sampleCount = 1): string =>
   `const SKY_IBL: bool = ${graphics?.['sky-ibl'] === true};\n` +
   `const SCENERY_PBR: bool = ${graphics?.['scenery-pbr'] === true};\n` +
@@ -666,6 +674,11 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const GROUND_CLIMATE: bool = ${graphics?.['ground-climate'] === true};\n` +
   // `canopy-depth` — leaves square their baked AO: the crown's shell stays lit, its inside goes into shade.
   `const CANOPY_DEPTH: bool = ${graphics?.['canopy-depth'] === true};\n` +
+  // `card-shade` — a leaf card keeps the light and dark painted in it.
+  `const CARD_SHADE: bool = ${graphics?.['card-shade'] === true};\n` +
+  `const CARD_SHADE_GAIN: f32 = ${CARD_SHADE_GAIN.toFixed(2)};\n` +
+  // `card-edge` — a leaf card seen edge-on fades instead of smearing.
+  `const CARD_EDGE: bool = ${graphics?.['card-edge'] === true};\n` +
   // `kit-ground-season` — the kit grass takes the bank's seasonal ground tint.
   `const KIT_GROUND_SEASON: bool = ${graphics?.['kit-ground-season'] === true};\n` +
   // `winter-bare` — fewer winter leaf cells near the camera, darkened to twigs.
@@ -727,7 +740,7 @@ export const createSceneryMeshPass = async ({
   const module = device.createShaderModule({
     label: 'sceneryMesh',
     // #725 FR6 — the shared aerial fog, in the sky's horizon colour.
-    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + WORKS_COLOURS_WGSL + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
+    code: sceneryFeatureWgsl(graphics, sceneMultisample(device).count ?? 1) + sceneryShadowWgsl(receiveShadows) + lightingBindingWgsl(1) + SKY_COLOUR_WGSL + AERIAL_FOG_WGSL + HORIZON_HAZE_WGSL + VEGETATION_WGSL + SEASONAL_GROUND_WGSL + SCENERY_SWAY_WGSL + BLADE_PATTERN_WGSL + KIT_MATERIAL_WGSL + REGIONAL_MULTIPLIER_WGSL + KIT_WEATHERING_WGSL + WALL_VARIETY_WGSL + INDUSTRIAL_CLADDING_WGSL + WORKS_COLOURS_WGSL + grassHueWgsl(graphics?.['grass-hue'] === true) + TERRACE_UNITS_WGSL + WINDOW_SURROUNDS_WGSL + `const WALL_EAVE_MARK: f32 = ${WALL_EAVE_MARK.toFixed(1)};\n` + EAVE_CORNICE_WGSL + GROUND_SHOPS_WGSL + STREET_DOORS_WGSL + CURTAIN_WALL_WGSL + FLAT_ROOFS_WGSL + WINDOW_CURTAINS_WGSL + STOREY_BANDS_WGSL + MASONRY_PALETTE_WGSL + WINDOW_DETAIL_WGSL + KIT_GRASS_WGSL + sceneryMeshWgsl,
   });
   const { pipeline, cutoutPipeline, cardsLitPipeline, translucentPipeline } = await createSceneryMeshPipelines(
     device,

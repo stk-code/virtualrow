@@ -172,8 +172,9 @@ const FEATURE_INFO = {
     summary: 'Centimetre ripples (noise slope) on the water near the camera, so the water under a phone camera is ruffled instead of an out-of-focus smear',
   },
   'bark-natural': {
+    minTier: 'basic',
     phase: 5,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Tree trunks decoded from their authored sRGB colour and held near their crown, not lifted into glowing orange poles',
   },
   'ramp-turf': {
@@ -229,7 +230,7 @@ const FEATURE_INFO = {
   },
   'wood-drawn-ground': {
     phase: 2,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Park and wood trees stand on the ground the scene draws, not floating at a map height nothing draws past the bank',
   },
   'sprite-trees-off': {
@@ -311,6 +312,66 @@ const FEATURE_INFO = {
     phase: 3,
     status: 'ready',
     summary: 'Auto-exposure meters the banks and water round the horizon, not the frame\'s lower part, so a portrait phone does not meter the water under the boat and blow out the sky',
+  },
+  waterfront: {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'The bank\'s edge follows the map: a stone promenade or quay in town, sheet piling and concrete at a harbour, boards along gardens, grass and reeds elsewhere',
+  },
+  'bank-planting': {
+    minTier: 'low',
+    phase: 2,
+    status: 'ready',
+    summary: 'The bank grows what the map says is there: drifts of tall grass in a meadow, fern and bramble under a wood, reeds at a wetland; rails on a promenade, bollards on a quay',
+  },
+  'meadow-flowers': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'Drifts of white, yellow and violet flowers and buff seed heads painted over meadow ground, in spring and summer',
+  },
+  'shore-wet': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'A tidal flat is brown mud and a beach is dark and wet at the water, not a white strip along the bank',
+  },
+  'card-edge': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'ready',
+    summary: 'A leaf card seen nearly edge-on fades out instead of smearing its leaves into one long blade',
+  },
+  'species-tone': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'ready',
+    summary: 'A birch is paler than an oak and a spruce darker: each species keeps its own brightness instead of one for all',
+  },
+  'card-shade': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'ready',
+    summary: 'Leaves, reeds and grass keep the light and dark painted in their cards instead of one flat brightness',
+  },
+  'mixed-reeds': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'ready',
+    summary: 'Reeds with stems and buff plumes, and uncut grass in green, olive and straw with seed heads, not blocks of one green',
+  },
+  'grass-hue': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'Grass and leaves no greener than a plant is: the red and blue a real one reflects, at the same brightness, instead of neon',
+  },
+  'bank-paths': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'The map\'s riverside footways and cycleways are drawn on the bank where they run',
   },
   'bank-berm': {
     phase: 2,
@@ -619,6 +680,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'The venue landmarks on the bank face the river: seawalls show their stone, boathouses their bays and docks, instead of their backs',
   },
+  'mapped-houses': {
+    minTier: 'basic',
+    phase: 2,
+    status: 'ready',
+    summary: 'Where the map has the buildings, only its buildings stand on the bank: no invented houses at the water beside them',
+  },
   'landmark-clear': {
     phase: 3,
     status: 'ready',
@@ -705,6 +772,48 @@ const FEATURE_INFO = {
     phase: 3,
     status: 'ready',
     summary: 'Town buildings (shops, blocks, apartments) stand on a paved apron with a kerb, not straight on the lawn',
+  },
+  'house-grounds': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'Every house has a terrace, a planted bed and a way to it: drives, shared lanes, and car parks by big buildings',
+  },
+  'mapped-ways': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'The map\'s paths, streets, tracks and car parks drawn on the ground where they run',
+  },
+  'field-trails': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'Trodden trails and anglers\' spots on natural banks where people walk and no path was built',
+  },
+  'way-furniture': {
+    minTier: 'low',
+    phase: 3,
+    status: 'ready',
+    summary: 'Parked cars on drives and in car parks; benches, bins, lamps, fingerposts, road signs and poles along the ways',
+  },
+  'regional-streets': {
+    minTier: 'basic',
+    phase: 3,
+    status: 'ready',
+    summary: 'Streets by region: setts, slabs, brick or concrete from the map or the region, pavements with kerbs, road lines, local stone and earth colours',
+  },
+  'regional-lamps': {
+    minTier: 'low',
+    phase: 3,
+    status: 'ready',
+    summary: 'The region\'s lamps: lanterns, flat-hat path lights, twin globes, acorn globes, slim masts and cobra heads',
+  },
+  'regional-cars': {
+    minTier: 'low',
+    phase: 3,
+    status: 'ready',
+    summary: 'The cars people park there: city cars round the Mediterranean, pickups and SUVs in America, estates in central Europe',
   },
   'flat-roofs': {
     minTier: 'low',

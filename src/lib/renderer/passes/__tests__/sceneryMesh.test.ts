@@ -775,11 +775,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     const { sceneryFeatureWgsl } = await import('../sceneryMesh');
     const { DEFAULT_GRAPHICS_FEATURES, applyGraphicsFeatureSpec } = await import('../../../scene/graphicsFeatures');
     expect(sceneryFeatureWgsl(undefined)).toBe(
-      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst SASH_RAILS: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst WORKS_COLOURS: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst GLASS_OCCLUSION: bool = false;\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\nconst FLAT_ROOFS: bool = false;\nconst FLAT_ROOF_MIN_NY: f32 = 0.995;\nconst WINDOW_CURTAINS: bool = false;\nconst BRICK_TONES: bool = false;\nconst STREET_DOORS: bool = false;\nconst CURTAIN_WALL: bool = false;\nconst SURROUND_FIT: bool = false;\nconst SHOP_FIT: bool = false;\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\nconst SHOP_GLASS: bool = false;\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\nconst WALL_BOUNCE: bool = false;\nconst WALL_BOUNCE_K: f32 = 0.24;\nconst ROOF_PALETTE: bool = false;\nconst STONE_TRIM: bool = false;\nconst STONE_TRIM_MIN: f32 = 0.66;\nconst ROOF_GARDENS: bool = false;\nconst PLANT_G_OVER_R: f32 = 1.5;\nconst PLANT_G_OVER_B: f32 = 2;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst TIMBER_TRIM: bool = false;\nconst TIMBER_CODE: u32 = 11u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = false;\nconst SCENERY_PBR: bool = false;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst SASH_RAILS: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst WORKS_COLOURS: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst GLASS_OCCLUSION: bool = false;\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\nconst FLAT_ROOFS: bool = false;\nconst FLAT_ROOF_MIN_NY: f32 = 0.995;\nconst WINDOW_CURTAINS: bool = false;\nconst BRICK_TONES: bool = false;\nconst STREET_DOORS: bool = false;\nconst CURTAIN_WALL: bool = false;\nconst SURROUND_FIT: bool = false;\nconst SHOP_FIT: bool = false;\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\nconst SHOP_GLASS: bool = false;\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\nconst WALL_BOUNCE: bool = false;\nconst WALL_BOUNCE_K: f32 = 0.24;\nconst ROOF_PALETTE: bool = false;\nconst STONE_TRIM: bool = false;\nconst STONE_TRIM_MIN: f32 = 0.66;\nconst ROOF_GARDENS: bool = false;\nconst PLANT_G_OVER_R: f32 = 1.5;\nconst PLANT_G_OVER_B: f32 = 2;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst TIMBER_TRIM: bool = false;\nconst TIMBER_CODE: u32 = 11u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst CARD_EDGE: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     const on = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'sky-ibl,scenery-pbr').flags;
     expect(sceneryFeatureWgsl(on)).toBe(
-      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst SASH_RAILS: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst WORKS_COLOURS: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst GLASS_OCCLUSION: bool = false;\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\nconst FLAT_ROOFS: bool = false;\nconst FLAT_ROOF_MIN_NY: f32 = 0.995;\nconst WINDOW_CURTAINS: bool = false;\nconst BRICK_TONES: bool = false;\nconst STREET_DOORS: bool = false;\nconst CURTAIN_WALL: bool = false;\nconst SURROUND_FIT: bool = false;\nconst SHOP_FIT: bool = false;\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\nconst SHOP_GLASS: bool = false;\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\nconst WALL_BOUNCE: bool = false;\nconst WALL_BOUNCE_K: f32 = 0.24;\nconst ROOF_PALETTE: bool = false;\nconst STONE_TRIM: bool = false;\nconst STONE_TRIM_MIN: f32 = 0.66;\nconst ROOF_GARDENS: bool = false;\nconst PLANT_G_OVER_R: f32 = 1.5;\nconst PLANT_G_OVER_B: f32 = 2;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst TIMBER_TRIM: bool = false;\nconst TIMBER_CODE: u32 = 11u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
+      'const SKY_IBL: bool = true;\nconst SCENERY_PBR: bool = true;\nconst CARD_A2C: bool = false;\nconst KIT_GRASS: bool = false;\nconst TEMPORAL_DITHER: bool = false;\nconst GLASS_VARIETY: bool = false;\nconst WINDOW_DETAIL: bool = false;\nconst SASH_RAILS: bool = false;\nconst KIT_WEATHERING: bool = false;\nconst WALL_VARIETY: bool = false;\nconst INDUSTRIAL_CLADDING: bool = false;\nconst WORKS_COLOURS: bool = false;\nconst TERRACE_UNITS: bool = false;\nconst GROUND_SHOPS: bool = false;\nconst MASONRY_PALETTE: bool = false;\nconst GLASS_OCCLUSION: bool = false;\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\nconst FLAT_ROOFS: bool = false;\nconst FLAT_ROOF_MIN_NY: f32 = 0.995;\nconst WINDOW_CURTAINS: bool = false;\nconst BRICK_TONES: bool = false;\nconst STREET_DOORS: bool = false;\nconst CURTAIN_WALL: bool = false;\nconst SURROUND_FIT: bool = false;\nconst SHOP_FIT: bool = false;\nconst SHOP_FIT_MIN: f32 = 0.85;\nconst SHOP_FIT_MAX: f32 = 1.2;\nconst SHOP_FIT_LIGHT: f32 = 0.32;\nconst SHOP_GLASS: bool = false;\nconst SHOP_ROOM_LIGHT: f32 = 0.45;\nconst SHOP_ROOM_DAYLIGHT: f32 = 0.25;\nconst SHOP_ROOM_GLOW: f32 = 1.6;\nconst SHOP_REFLECT_MIN: f32 = 0.12;\nconst WALL_BOUNCE: bool = false;\nconst WALL_BOUNCE_K: f32 = 0.24;\nconst ROOF_PALETTE: bool = false;\nconst STONE_TRIM: bool = false;\nconst STONE_TRIM_MIN: f32 = 0.66;\nconst ROOF_GARDENS: bool = false;\nconst PLANT_G_OVER_R: f32 = 1.5;\nconst PLANT_G_OVER_B: f32 = 2;\nconst STOREY_BANDS: bool = false;\nconst EAVE_CORNICES: bool = false;\nconst TIMBER_TRIM: bool = false;\nconst TIMBER_CODE: u32 = 11u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\nconst WINDOW_SURROUNDS: bool = false;\nconst GROUND_CLIMATE: bool = false;\nconst CANOPY_DEPTH: bool = false;\nconst CARD_SHADE: bool = false;\nconst CARD_SHADE_GAIN: f32 = 1.26;\nconst CARD_EDGE: bool = false;\nconst KIT_GROUND_SEASON: bool = false;\nconst WINTER_BARE: bool = false;\n',
     );
     // `glass-variety`: a pane's look keyed on its decoder id and the building's seed, not a world cell.
     const glass = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'scenery-pbr,glass-variety').flags;
@@ -1655,12 +1655,12 @@ describe('kit trees (#847 FR3, FR4, FR5, FR10)', () => {
     expect(sceneryMeshWgsl).toContain('let kitGround = meshParams.motion.w < 0.5 && !leaf && paint.x < 0.5 && paint.w < 0.5;');
     // Every place that asks for grass asks for ground first.
     const asks = sceneryMeshWgsl.split('\n').filter((l) => l.includes('isKitGrass(albedo)'));
-    expect(asks).toHaveLength(3);
+    expect(asks).toHaveLength(4);
     for (const line of asks) expect(line).toContain('kitGround && ');
   });
 
   it('jitters, seasons, cools and rims the leaves the decoder flagged', () => {
-    expect(sceneryMeshWgsl).toContain('seasonalCrown(jitterCrown(albedo, in.treeSeed), season, in.treeSeed, evergreen)');
+    expect(sceneryMeshWgsl).toContain('seasonalCrown(jitterCrown(crownBase, in.treeSeed), season, in.treeSeed, evergreen)');
     expect(sceneryMeshWgsl).toContain('shadeCrown(lit, 1.0 - halfLambert * mix(1.0, sunLit, FOLIAGE_SHADOW_STRENGTH))');
     expect(sceneryMeshWgsl).toContain('rimLight(abs(rimNDotV))');
   });
@@ -1751,5 +1751,35 @@ describe('canopy-depth', () => {
     const wgsl = readFileSync(join(__dirname, '..', 'sceneryMesh.wgsl'), 'utf8');
     expect(wgsl).toContain('let aoBaked = select(aoRaw, aoRaw * aoRaw, CANOPY_DEPTH && leaf);');
     expect(wgsl).toContain('let aoMul = mix(1.0, aoBaked, clamp(vegetation.z, 0.0, 1.0));');
+  });
+});
+
+describe('card-shade', () => {
+  it('clamps the crown colour, then lays the card over it, so the painted light and dark survive', () => {
+    const from = sceneryMeshWgsl.indexOf('let crownBase = select(albedo, in.color.rgb, CARD_SHADE && card);');
+    const clamp = sceneryMeshWgsl.indexOf('seasonalCrown(jitterCrown(crownBase, in.treeSeed)');
+    const card = sceneryMeshWgsl.indexOf('if (CARD_SHADE && card) { albedo = albedo * texel * CARD_SHADE_GAIN; }');
+    expect(from).toBeGreaterThan(0);
+    expect(clamp).toBeGreaterThan(from);
+    expect(card).toBeGreaterThan(clamp);
+  });
+});
+
+describe('card-edge', () => {
+  it('cuts an edge-on card alike in the depth pre-pass and the lit pass, and only under the flag', () => {
+    const calls = sceneryMeshWgsl.match(/cardEdgeOn\(/g) ?? [];
+    expect(calls).toHaveLength(3); // the function, the shared cut, the lit pass
+    expect(sceneryMeshWgsl).toContain('if (!CARD_EDGE) { return false; }');
+    // Reeds and grass (evergreen cards) stand upright: they keep every blade.
+    expect(sceneryMeshWgsl.match(/!evergreen && cardEdgeOn\(/g)).toHaveLength(2);
+  });
+
+  it('starts well past a card facing the eye', () => {
+    // A card turned by an angle: its texels stretch by 1 / cos, so the ratio is cos + 1 / cos.
+    const stretch = (degrees: number) => Math.cos((degrees * Math.PI) / 180) + 1 / Math.cos((degrees * Math.PI) / 180);
+    const from = Number(/CARD_EDGE_FROM: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
+    const to = Number(/CARD_EDGE_TO: f32 = ([\d.]+)/.exec(sceneryMeshWgsl)![1]);
+    expect(stretch(75)).toBeLessThan(from);
+    expect(stretch(87)).toBeGreaterThan(to);
   });
 });

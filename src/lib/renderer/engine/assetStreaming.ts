@@ -17,6 +17,7 @@ import { lod1Wanted } from '../plan/lifeLod';
 import { BUILDING_FAR_PATHS } from '../../scenery/buildingFarPaths.generated';
 import { TREELINE_MODEL_ID, treelineBaseId } from '../../scenery/treelinePlan';
 import { SCENERY_FOOTPRINTS } from '../../scenery/sceneryFootprints.generated';
+import { LAMP_GLASS_CODE } from './sceneryMeshBuffers';
 import { LOD1_REFERENCE_RADIUS_M, lodBySizeInput } from '../plan/sceneryLod';
 import { loadBuildingAtlas, type BuildingAtlas } from './buildingAtlasLoader';
 import { kitModelMaterial } from '../../scenery/buildingMaterials';
@@ -76,7 +77,7 @@ import { createDecodeReuse } from './decodeReuse';
 import { createKitAlbedoCache, loadKitAlbedo, withLeafPhotoAtlas } from './kitTextureLoader';
 import { START_FETCH_CONCURRENCY, mapWithLimit } from './mapWithLimit';
 import { addSceneryClearance, emptySceneryClearance, measureSceneryClearance } from './sceneryClearance';
-import { farRungSuffix, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor, sceneryLookFor } from './sceneryFolder';
+import { farRungSuffix, isTreeCardDir, ownFarSuffix, sceneryAssetDirFor, sceneryFolderFor, sceneryLookFor } from './sceneryFolder';
 import { TREE_CARD_IDS } from '../../scenery/treeCardIds';
 import {
   createRegistrationQueue,
@@ -162,17 +163,17 @@ export type DecodedScenery = Awaited<ReturnType<GlbDecoderPool['decode']>>;
  * card rung draws its cards as solid squares. Pure.
  */
 export const rungKeepsUvs = (id: string, rung: Partial<Pick<DecodedScenery, 'albedo' | 'uvs'>>): boolean =>
-  !!rung.albedo || sceneryFolderFor(id) === 'tier-e' || (rung.uvs !== undefined && carriesPaneMarks(rung.uvs));
+  !!rung.albedo || sceneryFolderFor(id) === 'tier-e' || (rung.uvs !== undefined && carriesGlassMarks(rung.uvs));
 
 /**
  * `glass-variety` / `window-detail` — a flat rung (no texture) whose decoder
  * marked window panes (`markWindowPanes`: a pane's flat vertex, uv.z 0, has
  * its id and (u, v) in uv.xy). Without its UVs every pane reads the zero
- * buffer: one id, no frame, no room.
+ * buffer: one id, no frame, no room; and a lamp's glass (`markLampGlass`) never lights.
  */
-const carriesPaneMarks = (uvs: Float32Array): boolean => {
+const carriesGlassMarks = (uvs: Float32Array): boolean => {
   for (let i = 0; i + 2 < uvs.length; i += 3) {
-    if (uvs[i + 2] === 0 && (uvs[i] !== 0 || uvs[i + 1] !== 0)) return true;
+    if (uvs[i + 2] === LAMP_GLASS_CODE || (uvs[i + 2] === 0 && (uvs[i] !== 0 || uvs[i + 1] !== 0))) return true;
   }
   return false;
 };
@@ -187,6 +188,8 @@ export interface SceneryLoaderDeps {
   distanceTier?: string | undefined;
   /** `foliage-cards` — load the trees that have one from their leaf-card build. */
   foliageCards?: boolean | undefined;
+  /** `mixed-reeds` — reeds and grass on whole-plant cards. */
+  mixedReeds?: boolean | undefined;
   /** `kit-facades` — load the OSM buildings from their facade build. */
   facades?: boolean | undefined;
   /** `kit-ridges` — load the backdrop hills from their ridge build. */
@@ -227,6 +230,8 @@ export interface SceneryLoaderDeps {
   instanceCountFor?: ((id: string) => number) | undefined;
   /** `bark-natural` — trunks decoded from their sRGB hex, not lifted 3.5×. */
   barkNatural?: boolean | undefined;
+  /** `species-tone` — each species' crown at its own brightness. */
+  speciesTone?: boolean | undefined;
   /** `ramp-turf` — the bridge embankment in the bank's grass, not waterline algae. */
   rampTurf?: boolean | undefined;
   /** `card-ground` — the reed fringe's sedge mat lit as ground. */
@@ -316,7 +321,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
         ? treelineFarDistances(deps.treelineFarNear === true)
         : // A terrace row switches where one of its houses would.
           buildingFarDistances(SCENERY_FOOTPRINTS[terraceOf(id)?.kit ?? id]?.radius ?? 7, deps.distanceTier);
-  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true);
+  const assetDirFor = (id: string): string => sceneryAssetDirFor(id, deps.foliageCards === true, TREE_CARD_IDS, deps.facades === true, deps.ridges === true, deps.treeline ?? false, deps.woodhill ?? false, deps.bridgeDetail === true, deps.launchHull === true, deps.pylon === true, deps.mooredHulls === true, deps.bankPlants === true, deps.mixedReeds === true);
   const SCULL_INSTANCES = scullInstanceCount(tierCaps.fleetCount);
   const boatScullMeshIds: string[] = [];
   const boatScullPrimitives: BoatScullPrimitive[] = [];
@@ -467,7 +472,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     const dir = assetDirFor(base);
     const url = assetUrl(`/assets/${dir}/${base}.glb`);
     const folder = sceneryFolderFor(base);
-    const look = sceneryLookFor(folder, deps.barkNatural === true, base, deps.rampTurf === true, deps.cardGround === true, deps.coreShade === true);
+    const look = sceneryLookFor(folder, deps.barkNatural === true, base, deps.rampTurf === true, deps.cardGround === true, deps.coreShade === true, deps.speciesTone === true);
     // Decode + merge off-thread. Tier-E vegetation is lifted inside the
     // worker via `VEGETATION_ALBEDO_GAIN` (#847), tier-F distant landscape
     // via `TIER_F_ROCK_GAIN` and the shared `crownColour` on its leaf
@@ -593,7 +598,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
       // `lod-by-size` — a card shrub takes its LOD1 where an oak at 120 m would.
       // The split is decided per cull cell, so the cells shrink with it (a
       // 120 m cell reaches nearly to the eye from 60 m away).
-      ...(deps.lodBySize === true && assetDirFor(silhouetteBaseId(id)) === 'flora/tree-cards'
+      ...(deps.lodBySize === true && isTreeCardDir(assetDirFor(silhouetteBaseId(id)))
         ? lodBySizeInput(SCENERY_FOOTPRINTS[silhouetteBaseId(id)]?.radius ?? LOD1_REFERENCE_RADIUS_M)
         : {}),
       // #727 FR4 — drawn for the cells beyond 120 m.

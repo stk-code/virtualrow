@@ -25,6 +25,12 @@ palette, metalness and no-texture rules in any folder
 
 What is left, in order:
 
+The flora and bank group (2026-12-27: `waterfront`, `bank-paths`,
+`bank-planting`, `meadow-flowers`, `shore-wet`, `grass-hue`, `card-shade`,
+`mixed-reeds`; 2026-12-28: `species-tone`, `card-edge`, `wood-drawn-ground`,
+`bark-natural`, `mapped-houses`) is `ready` on its branch, for the owner's
+review: 119 in all.
+
 1. **Before promotion to `main`.** Re-record the visual baselines (they date
    from 2026-12-18, and the shipped defaults change every frame): the
    `visual-baseline` label on the PR. Decide the art direction for
@@ -39,14 +45,14 @@ What is left, in order:
    Cuyahoga, the bare V-trunked tree (Cambridge). The kit swaps waiting on
    it: `kit-pylon`, `kit-launch-hull`, `kit-moored-hulls`,
    `kit-bridge-detail`, `kit-bank-plants`, `town-furniture`, `bank-berm`,
-   `ramp-turf`, `bark-natural`.
+   `ramp-turf`.
 4. **Experimental flags with a result but no decision.**
-   `wood-drawn-ground` (the experiment log says it graduates with
-   `parkland`, which is ready from low: park trees float without it) and
    `building-far` (-18 % GPU on the low phone, no rejection recorded).
    Candidates for deletion, each needing the owner's word: `ground-photo`
-   (next to no visible change), `bank-detail` (a stopgap until `bank-grass`,
-   now ready; it also carries `KIT_GRASS`), `far-cards` (at the noise floor).
+   (next to no visible change), `far-cards` (at the noise floor). `bank-detail`
+   was on this list; the flora and bank work (2026-12-27) speaks for keeping
+   it: it textures the steep embankments and removes the tile's camouflage
+   blotches for about 0.01 ms.
 5. **Water.** Spectrum and glint tuning sits with #1600-#1602 on `dev`;
    agree it with their owner before touching the water passes.
 6. **Retire graduated flags** (below, "How every change ships", step 4):
@@ -293,7 +299,7 @@ from before the crowns had their own rule): a luminance near 1, five times
 the tree's own crown. And a leaf-card tree's trunk also samples its bark
 texture, which carries the same brown again, so the tint is applied twice.
 
-`bark-natural` (experimental, from `low`) decodes the hex to linear, halves
+`bark-natural` (`ready` from basic since 2026-12-28) decodes the hex to linear, halves
 its saturation, gives it a gain of 1.25 and holds it in [0.06, 0.45]; a
 textured trunk then divides by its texture's linear mean
 (`BARK_TEXTURE_MEAN`, which a test recomputes from the PNGs), so
@@ -1813,6 +1819,37 @@ in the chase view, +0.2 % head-on, triangles ±0; the bays and bands stand out s
 wall, as stucco trim does on a Prague or Vienna facade. Pacing, flag built in, two rounds (the lab
 busy with other builds): low p99 17.15 ms, stall 22 ms; high p99 16.9 ms, stall 31 ms; no frame
 over 50 ms. **Ready** from `basic`.
+#### `regional-streets`, `regional-lamps`, `regional-cars` (2026-12-28)
+
+Every course had one street: grey asphalt with a solid white line, grey slabs, an embankment
+lantern and a European car mix. `src/lib/scenery/streetStyles.ts` now says per region what
+pavements, small streets, terraces and drives are laid in, the colours of asphalt, stone, brick,
+concrete, gravel and earth, the road lines, the lamps and the cars. The tables and the rules are in
+[art-direction.md](art-direction.md#streets-by-region).
+
+- **Streets.** The map's `surface` tag now travels with a way (`WaySurface` in `groundWays.ts`):
+  in the published data 185 ways round Prague are setts and 423 round Hamburg paving stones. The
+  ground shader draws setts in arcs, brick, slabs, poured concrete and asphalt, in the region's
+  colours. A street with buildings within 22 m gets a pavement with a kerb, painted under the
+  street's own box.
+- **Lamps.** Five new kit models beside the lantern: a slim mast and a cobra head for streets, an
+  acorn globe, twin globes and a flat hat for paths. Their glass lights at dusk as the lantern's.
+- **Cars.** All parked cars are rebuilt from one lofted shell (tapered nose and tail, round arches,
+  windows between pillars, bumpers, lamps, plates, mirrors), about 980 triangles, with an authored
+  far form under 300. New: SUV, pickup, city car. The rebuild itself is not behind a flag.
+
+Found on the way: no lamp had ever lit at dusk. The decoder marked the glass, and the stream then
+dropped the marks of any model without window panes (`rungKeepsUvs`). A quay's promenade is paved
+in the region's stone too: it is the paving a rower sees best.
+
+`ready` since 2026-12-28 (streets from basic, lamps and cars from low). Since the merge with `dev` they
+start at high like the rest of the overhaul (`OVERHAUL_MIN_TIER`); the tiers named here are the
+ones they were measured for. The surfaces cost 0.11 ms on
+Boston at first; the ground is now painted from the top down and stops where it is covered, which
+brought all three flags to 2.912 → 2.913 ms on Boston, 2.795 → 2.805 on Prague (both with other load
+on the machine) and 3.360 → 3.364 on the demo course. Frame pacing on low, medium and high: p95
+16.8 ms, longest stall 21 ms. From mid-river the joints are far too fine to see; lamps, cars and the
+tone of the ground carry the difference.
 
 #### Bay fronts glazed (2026-12-28, fix)
 
@@ -2916,3 +2953,35 @@ at rest), so a 5 s window could not judge it and only delayed the scale
 step. Still over budget, the next step follows at the next evaluation;
 between rows the scale is given back first, so a device the detail alone
 holds keeps its full scale.
+
+#### house-grounds, mapped-ways, field-trails, way-furniture (2026-12-28)
+
+All four **ready** (`house-grounds`, `mapped-ways`, `field-trails` from `basic`, `way-furniture`
+from `low`). GPU on the Boston course: 2.569 ms without, 2.568 ms with; 2.666 and 2.681 ms after
+paths were widened far off, on a busy machine. Triangles fall by 3 to 7 %, for the plants cleared off
+the ways. 90 s rows at low, medium and high: p95 16.8 ms with and without, longest stall 20.6 ms. Houses stood straight in the grass. `scenery/groundPlan.ts` now plans the ground between
+the river and the buildings:
+
+- **house-grounds**: a home gets a planted bed, a terrace ring and a deeper terrace to the water; a
+  block paving, a works asphalt. A drive runs straight out from a wall to the nearest mapped way no
+  other house blocks (60 m at most); homes without one share a lane laid behind them, which leaves
+  inland; a home alone has a gravel drive. About two thirds of the buildings over 260 m² get a car
+  park on a free side.
+  Shrub borders run along the walls the river sees, some riverside blocks have a café terrace, homes
+  a raised stone terrace to the water, planted along its edge, some with a parasol and table, and their
+  `garden-boundaries` hedge or fence turns the corners and leaves a gate.
+- **mapped-ways**: OSM footways, cycleways, tracks, streets and car parks within 110 m of the shore
+  (`utils/groundWays.ts`, a new `groundWays` field in the enrichment, cache v11), moved onto the bank
+  where the drawn water covers them and ended where they cross the river. Where one runs it replaces the `bank-paths`
+  line where the data exists. The published bundles hold footpaths but few streets: the scenery query
+  asks for streets and car parks now, so they appear when a bundle is baked again.
+- **field-trails**: a pale, trodden line 3 to 8 m from the water on natural banks, by the bank's land (park
+  most often, then verge, meadow, wood), with spurs to anglers' spots; none in towns, by built edges,
+  within 24 m of a mapped way or 14 m of a house.
+  Tall planting is left out in stretches of the verge beside a path and before every bench.
+- **way-furniture**: parked cars, benches facing the river, bins, lamps in towns and parks,
+  fingerposts where paths meet, road signs, poles along country lanes. Cars, signs and the fingerpost
+  are a new kit tier, `tier-s` (`scripts/scenery_kit/tier_s.py`).
+
+The surfaces are boxes painted by the bank shader (`plan/groundPatchGrid.ts`), found through a sparse
+grid in two storage buffers; without a flag neither the code nor the buffers exist.

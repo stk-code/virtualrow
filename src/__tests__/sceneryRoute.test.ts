@@ -15,6 +15,15 @@ const LANDFORM_IDS: ReadonlySet<string> = new Set(Object.keys(RELIEF_MODELS));
  * acts on a route that is a `SceneryRoute` (has a `pools` array); the adapter
  * gives it that plus the curve + real length so the boat follows the route.
  */
+/** A built-up river, whose layout invents houses. */
+const RESIDENTIAL = {
+  source: 'network', waterBodyType: 'river', waterWidthMeters: 80, elevations: [], elevationSource: 'unavailable', buildings: [],
+  segmentProfiles: Array.from({ length: 11 }, () => ({
+    scenery: 'residential', leftScenery: 'residential', rightScenery: 'residential',
+    treeDensity: 0.4, vegetationDensity: 0.4, buildingDensity: 0.9, objectScale: 1, waterWidthMeters: 80,
+  })),
+} as never;
+
 const makeRoute = (over: Partial<WaterRoute> = {}): WaterRoute =>
   ({
     id: 'r1',
@@ -742,6 +751,21 @@ describe('woodland kit trees grounded on terrain (#886 FR3)', () => {
     }
   });
 
+  // mapped-houses — the layout's invented facades stood at the water's edge
+  // beside the map's own houses, which keep well back from it.
+  it('mapped-houses: with the map\'s buildings none is invented; without them the layout still fills in', () => {
+    const land = (source: 'network' | 'unavailable') =>
+      ({ ...(landscape(8) as object), built: { source, ms: 0, count: 0, data: source === 'network' ? { footprints: [], places: [], landmarks: [] } : null } }) as never;
+    const houses = (source: 'network' | 'unavailable', mappedHouses: boolean) =>
+      (toEngineRoute(makeRoute(), RESIDENTIAL, 'medium', land(source), { mappedHouses })?.sceneryGlbs ?? [])
+        .filter((g) => g.id.startsWith('d-osm-'))
+        .reduce((n, g) => n + g.instances.length, 0);
+    expect(houses('network', false)).toBeGreaterThan(0);
+    expect(houses('network', true)).toBe(0);
+    expect(houses('unavailable', true)).toBe(houses('unavailable', false));
+    expect(houses('unavailable', true)).toBeGreaterThan(0);
+  });
+
   // wood-drawn-ground — no ground is drawn at the DEM's height past the
   // 60 m bank: a park tree on an 8 m plateau with no kit hill over it
   // floated in the sky above course 1's far shore. On the flag it stands
@@ -999,5 +1023,44 @@ describe('toEngineRoute (bank-berm)', () => {
     const rest = (r: ReturnType<typeof toEngineRoute>) =>
       JSON.stringify((r?.sceneryGlbs ?? []).filter((g) => g.id !== 'f49-grassy-berm'));
     expect(rest(toEngineRoute(long(), wide, 'medium', null, { bankBerm: true }))).toBe(rest(toEngineRoute(long(), wide, 'medium')));
+  });
+});
+
+// `waterfront`, `bank-paths` — the map's bank edges handed to the engine
+// (`rideSceneTypes.ts`), and the scenery cleared from and lifted onto them.
+describe('toEngineRoute (waterfront)', () => {
+  const long = () => makeRoute({ coordinates: [{ lat: 0, lng: 0 }, { lat: 0, lng: 0.02 }] });
+  const steps = Math.ceil((0.02 * 111_320) / 25) + 1;
+  const town = {
+    waterWidthMeters: 40, segmentProfiles: [], elevations: [], buildings: null, crossings: null, waterBodyType: 'river',
+    waterfronts: { stepMeters: 25, left: 'p'.repeat(steps), right: 's'.repeat(steps), leftPath: '', rightPath: '', leftLand: 't'.repeat(steps), rightLand: 'w'.repeat(steps) },
+  } as unknown as Parameters<typeof toEngineRoute>[1];
+  const layout = (waterfront: boolean) => toEngineRoute(long(), town, 'medium', null, { waterfront, bankGrass: true });
+
+  it('hands over the edge only under the flag', () => {
+    expect(layout(false)?.waterfrontForProgress).toBeUndefined();
+    const on = layout(true);
+    expect(on?.waterfrontForProgress?.(0.5, 'left').kind).toBe('promenade');
+    expect(on?.waterfrontForProgress?.(0.5, 'right')).toEqual({ kind: 'soft', liftM: 0 });
+    expect(on?.bankPathForProgress).toBeUndefined();
+    expect(toEngineRoute(long(), town, 'medium', null, { bankPaths: true })?.bankPathForProgress?.(0.5, 'left')).toBeNull();
+  });
+
+  it('takes the grass margin off the promenade and keeps it on the soft bank', () => {
+    const margin = (r: ReturnType<typeof layout>) =>
+      (r?.sceneryGlbs ?? []).filter((g) => g.id.startsWith('f48-')).reduce((n, g) => n + g.instances.length, 0);
+    expect(margin(layout(true))).toBeGreaterThan(0);
+    expect(margin(layout(true))).toBeLessThan(margin(layout(false)));
+  });
+
+  it('bank-planting: ferns under the wood on the right, rails on the promenade on the left, nothing without it', () => {
+    const plant = (bankPlanting: boolean) => toEngineRoute(long(), town, 'high', null, { waterfront: true, bankPlanting });
+    const at = (r: ReturnType<typeof plant>, id: string) => (r?.sceneryGlbs ?? []).find((g) => g.id === id)?.instances ?? [];
+    // Along the x axis eastward: the right bank is +z.
+    const [off, on] = [plant(false), plant(true)];
+    expect(at(on, 'f26-fern-clump').length).toBeGreaterThan(at(off, 'f26-fern-clump').length + 20);
+    const rails = at(on, 'a11-bank-railing').filter((i) => i.position[2] < 0);
+    expect(rails.length).toBeGreaterThan(100);
+    for (const rail of rails.slice(20, 40)) expect(rail.position[1]).toBeCloseTo(1, 3);
   });
 });

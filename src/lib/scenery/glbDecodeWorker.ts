@@ -11,6 +11,7 @@
  * main thread only pays for `createBuffer` / `writeBuffer`.
  */
 
+import { LAMP_IDS } from './streetStyles';
 import { loadGlb, type GlbModel, type GlbTextureRef } from './glbLoader';
 import { markLampGlass, markWallEaves, markWindowPanes, mergeSceneryPrimitives, tierFLook, vegetationLook } from '../renderer/engine/sceneryMeshBuffers';
 import { regrassColours } from './bridgeRamps';
@@ -24,9 +25,11 @@ const barkMeanFor = (kitId: string): readonly [number, number, number] | undefin
 };
 
 /** #1132 — which tone-aware pass a scenery GLB goes through on decode. */
+/** `-tone` is the `species-tone` flag's crowns, on either trunk. */
+export type VegetationLook = 'vegetation' | 'vegetation-bark' | 'vegetation-tone' | 'vegetation-bark-tone';
 /** `vegetation-bark` is `vegetation` with the `bark-natural` flag's trunks. */
 /** `turf` is the `ramp-turf` flag's bridge embankment, regrassed. */
-export type SceneryLook = 'none' | 'vegetation' | 'vegetation-bark' | TierFLook | 'turf';
+export type SceneryLook = 'none' | VegetationLook | TierFLook | 'turf';
 /** The tier-F look, with `card-ground` and `card-core-shade` as they are set. */
 export type TierFLook = 'tier-f' | 'tier-f-ground' | 'tier-f-core' | 'tier-f-ground-core';
 const TIER_F_LOOKS: readonly string[] = ['tier-f', 'tier-f-ground', 'tier-f-core', 'tier-f-ground-core'];
@@ -136,8 +139,8 @@ export const decodeSceneryGlb = async (
   // tier-e, stone/scree gets a milder TIER_F_ROCK_GAIN so the hills stop
   // reading as a blotchy, ACES-crushed halftone against the sky.
   const toned =
-    look === 'vegetation' || look === 'vegetation-bark'
-      ? vegetationLook(merged.colors, merged.uvs, EVERGREEN_KIT_IDS.includes(kitBaseId(id)), merged.leafRoles, look === 'vegetation-bark', barkMeanFor(kitBaseId(id)))
+    look === 'vegetation' || look === 'vegetation-bark' || look === 'vegetation-tone' || look === 'vegetation-bark-tone'
+      ? vegetationLook(merged.colors, merged.uvs, EVERGREEN_KIT_IDS.includes(kitBaseId(id)), merged.leafRoles, look.startsWith('vegetation-bark'), barkMeanFor(kitBaseId(id)), look.endsWith('-tone'))
       : look === 'turf'
         ? { colors: regrassColours(merged.colors), uvs: merged.uvs }
         : TIER_F_LOOKS.includes(look)
@@ -150,8 +153,8 @@ export const decodeSceneryGlb = async (
     // `eave-cornices` — a building's walls marked with their depth below the eave.
     markWallEaves(merged);
   }
-  // `town-furniture` — the lamp post's lantern glass lights at dusk.
-  if (kitBaseId(id) === 'f38-lamp-post') markLampGlass(merged.colors, toned.uvs);
+  // `town-furniture` — the lamps' glass lights at dusk.
+  if (LAMP_IDS.has(kitBaseId(id))) markLampGlass(merged.colors, toned.uvs);
   const colors = toned.colors;
   const baseColor = (model.primitives[0]?.baseColor ?? [1, 1, 1, 1]) as [
     number,

@@ -35,6 +35,7 @@ import type { CrewPalette } from '../plan/crewPalette';
 import { figurePose, phaseStep } from '../../scenery/figurePose';
 import { BANK_LIFT_METRES } from '../plan/bankStrip';
 import { bankReliefAt } from '../plan/bankRelief';
+import { waterfrontLiftAt, type WaterfrontForProgress } from '../../scenery/waterfront';
 import {
   BIRD_KIT_IDS,
   WILDLIFE_DRAW_AHEAD_M,
@@ -73,6 +74,8 @@ export interface SceneLifeInput {
   tier: string;
   waterEdgesForProgress?: ((progress: number) => { left: number; right: number }) | undefined;
   reliefForProgress?: ((progress: number) => number) | undefined;
+  /** `waterfront` — people walk on top of a built edge. */
+  waterfrontForProgress?: WaterfrontForProgress | undefined;
   towpathForProgress?: ((progress: number, side: 'left' | 'right') => TowpathSample | null) | undefined;
   rowingClubs?: readonly RowingClub[] | undefined;
   telemetry: Pick<TelemetryHandles, 'wildlife' | 'coachLaunch' | 'figures'>;
@@ -152,9 +155,11 @@ export const createSceneLife = (input: SceneLifeInput): SceneLife => {
       const progress = Math.max(0, Math.min(1, s / totalDistanceMeters));
       const edge = edgeOn(input.waterEdgesForProgress, progress, side);
       const out = Math.max(offsetMeters, edge + 1.5);
+      const front = input.waterfrontForProgress?.(progress, side);
       return {
         d: side === 'left' ? -out : out,
-        y: BANK_LIFT_METRES + bankReliefAt(input.reliefForProgress?.(progress) ?? 0, out - edge),
+        y: BANK_LIFT_METRES + bankReliefAt(input.reliefForProgress?.(progress) ?? 0, out - edge)
+          + (front ? waterfrontLiftAt(front, out - edge) : 0),
       };
     },
     tier: input.tier,

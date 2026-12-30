@@ -22,20 +22,17 @@ else
   echo "database_id = $id (commit fork-test/wrangler.api.toml)"
 fi
 
-echo "== Pages project $CF_PAGES_PROJECT"
-wr pages project list 2>/dev/null | grep -q "$CF_PAGES_PROJECT" \
-  || wr pages project create "$CF_PAGES_PROJECT" --production-branch main
-
 echo "== Worker: migrate, first deploy, secrets"
 wr d1 migrations apply virtualrow-test --remote -c "$here/wrangler.api.toml"
-out="$(wr deploy -c "$here/wrangler.api.toml" 2>&1 | tee /dev/stderr)"
+out="$(wr deploy -c "$here/wrangler.api.toml" --var "ALLOWED_ORIGINS:http://localhost:5180" 2>&1 | tee /dev/stderr)"
 url="$(grep -oE 'https://virtualrow-api-test\.[a-z0-9-]+\.workers\.dev' <<<"$out" | head -1)"
 if [ -n "$url" ]; then
-  sed -i "s#^TEST_API_URL=.*#TEST_API_URL=$url#" "$here/test.env"
-  echo "TEST_API_URL=$url (commit fork-test/test.env)"
+  web="${url/virtualrow-api-test./virtualrow-test.}"
+  sed -i "s#^TEST_API_URL=.*#TEST_API_URL=$url#; s#^TEST_WEB_URL=.*#TEST_WEB_URL=$web#" "$here/test.env"
+  echo "TEST_API_URL=$url TEST_WEB_URL=$web (commit fork-test/test.env)"
 fi
 existing="$(wr secret list -c "$here/wrangler.api.toml" 2>/dev/null || true)"
 for s in TOKEN_ENCRYPTION_KEY PRESENCE_ID_KEY; do
   grep -q "\"$s\"" <<<"$existing" || openssl rand -base64 32 | wr secret put "$s" -c "$here/wrangler.api.toml"
 done
-echo "Setup done. Next: fork-test/deploy.sh"
+echo "Setup done. Next: fork-test/deploy.sh (redeploys the API with the right ALLOWED_ORIGINS)"

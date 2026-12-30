@@ -20,7 +20,9 @@ const on = (flags: Flags, id: GraphicsFeature): boolean => flags?.[id] === true;
 export type SceneryLoaderFeatureOptions = Pick<
   SceneryLoaderDeps,
   | 'foliageCards'
+  | 'mixedReeds'
   | 'barkNatural'
+  | 'speciesTone'
   | 'rampTurf'
   | 'cardGround'
   | 'coreShade'
@@ -53,7 +55,9 @@ export const hullSitFor = (flags: Flags): number | undefined => (puppetFigureFor
 /** What the scenery GLB loader (`assetStreaming.ts`) takes from the flags. */
 export const sceneryLoaderFeatures = (flags: Flags, figure?: FigureId): SceneryLoaderFeatureOptions => ({
   foliageCards: on(flags, 'foliage-cards'),
+  mixedReeds: on(flags, 'mixed-reeds'),
   barkNatural: on(flags, 'bark-natural'),
+  speciesTone: on(flags, 'species-tone'),
   rampTurf: on(flags, 'ramp-turf'),
   cardGround: on(flags, 'card-ground'),
   coreShade: on(flags, 'card-core-shade'),

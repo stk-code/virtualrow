@@ -11,7 +11,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "virtualrow-test"
-database_id = "REPLACE_ME_setup_sh_fills_this"
+database_id = "b901f946-64ef-42ea-8f34-8defe56f85d2"
 migrations_dir = "../db/migrations"
 
 [[durable_objects.bindings]]
@@ -33,5 +33,4 @@ new_sqlite_classes = ["RaceRoom"]
 [triggers]
 crons = ["17 3 * * *"]
 
-[vars]
-ALLOWED_ORIGINS = "https://virtualrow-test.pages.dev,http://localhost:5180"
+# ALLOWED_ORIGINS comes from test.env via --var on every deploy (deploy.sh).

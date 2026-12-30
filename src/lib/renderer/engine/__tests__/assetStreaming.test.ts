@@ -18,6 +18,7 @@ import {
   type DecodedSceneryLods,
   type SceneryStreamingDeps,
 } from '../assetStreaming';
+import { LAMP_GLASS_CODE } from '../sceneryMeshBuffers';
 import { createCameraRig } from '../camera';
 import { createPlacement } from '../characterPlacement';
 import { MAX_EXTRA_GHOSTS } from '../scullPosing';
@@ -153,6 +154,11 @@ describe('rung UVs', () => {
     expect(rungKeepsUvs('d-osm-house-small', { uvs: marked })).toBe(true);
     expect(rungKeepsUvs('d-osm-house-small', { uvs: new Float32Array(6) })).toBe(false);
     expect(rungKeepsUvs('d-osm-house-small', {})).toBe(false);
+  });
+
+  // The same drop kept every lamp dark at dusk: a lamp has no pane, only glass.
+  it('keeps the UVs of a lamp whose glass the decoder marked', () => {
+    expect(rungKeepsUvs('s23-lamp-acorn', { uvs: new Float32Array([0, 0, 0, 0, 0, LAMP_GLASS_CODE]) })).toBe(true);
   });
 });
 

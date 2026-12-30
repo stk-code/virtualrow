@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { RouteCurve } from '../../math/curve';
 import { vec3 } from '../../math/vec3';
 import { createSceneLife, type SceneLifeModel } from '../sceneLife';
+import type { SceneryInstance } from '../../passes/sceneryMesh';
 import { BIRD_KIT_IDS } from '../wildlifeScene';
 import { COACH_FIGURE_KIT_IDS, FIGURE_KIT_IDS } from '../figuresScene';
 import { COACH_LAUNCH_MESH_ID, LAUNCH_COCKPIT_M } from '../../plan/coachLaunch';
@@ -295,5 +296,32 @@ describe('life-lod', () => {
   it('changes nothing with the flag off', async () => {
     const { ids } = await run(false);
     expect(ids.filter((id) => id.endsWith('.lod1'))).toEqual([]);
+  });
+});
+
+describe('sceneLife with a waterfront', () => {
+  const headHeights = async (liftM: number | null): Promise<number[]> => {
+    const life = createSceneLife({
+      routeCurve: straight(), totalDistanceMeters: 2000, routeKey: 'r', tier: 'medium', telemetry: telemetry(),
+      waterEdgesForProgress: () => ({ left: 20, right: 20 }),
+      towpathForProgress: (_p, side) => (side === 'right' ? { offsetMeters: 24, kind: 'foot' } : null),
+      ...(liftM === null ? {} : { waterfrontForProgress: () => ({ kind: 'promenade' as const, liftM }) }),
+    });
+    const heads: number[] = [];
+    const setInstances = vi.fn((id: string, mats: readonly SceneryInstance[]) => {
+      if (id === FIGURE_KIT_IDS.head) for (const m of mats) heads.push(('model' in m ? m.model : m)[13] ?? NaN);
+    });
+    life.loadKits(async () => model, { register: vi.fn() }, () => false);
+    await flush();
+    life.update({ time: 0, boatS: 0, direction: 1, structuredWorkout: false, finished: false }, { setInstances });
+    return heads;
+  };
+
+  it('stands people on top of the promenade', async () => {
+    const soft = await headHeights(null);
+    const raised = await headHeights(1);
+    expect(soft.length).toBeGreaterThan(0);
+    expect(raised).toHaveLength(soft.length);
+    raised.forEach((y, i) => expect(y - (soft[i] ?? NaN)).toBeCloseTo(1, 4));
   });
 });
