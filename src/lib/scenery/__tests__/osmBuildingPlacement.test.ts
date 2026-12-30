@@ -536,6 +536,22 @@ describe('placeOsmBuildings', () => {
     expect(scaleY(true)).toBe(scaleY(false));
   });
 
+  it('stands mansard rows as narrow row houses in north-eastern North America under `narrow-rows`', () => {
+    const narrow = (on: boolean, climate: 'na-east' | 'continental'): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 40 }, (_, i) => ({ x: i * 120, z: -80, halfWidth: 21, halfDepth: 5, height: 13, heightTagged: true, roofShape: 'mansard', tagKind: 'residential', id: 76000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate,
+        options: { osmTerraces: true, regionalRoofs: true, narrowRows: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.includes('-narrow-')).reduce((n, g) => n + g.instances.length, 0);
+    expect(narrow(false, 'na-east')).toBe(0);
+    expect(narrow(true, 'continental')).toBe(0);
+    expect(narrow(true, 'na-east')).toBeGreaterThan(0);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

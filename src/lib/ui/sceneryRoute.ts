@@ -603,6 +603,8 @@ export interface EngineRouteOptions {
   tilingReach?: boolean;
   /** `eave-heights` — a pitched home's height below its model's read as its eaves (`scenery/eaveHeights.ts`). */
   eaveHeights?: boolean;
+  /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (`scenery/narrowRows.ts`). */
+  narrowRows?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

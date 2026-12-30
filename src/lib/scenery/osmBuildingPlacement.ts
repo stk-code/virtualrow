@@ -7,6 +7,7 @@
  */
 
 import { HALF_TIMBER_CLIMATES } from './halfTimber';
+import { NARROW_ROW_CLIMATES } from './narrowRows';
 import { VERANDA_CLIMATES } from './lowVerandas';
 import { STEPPED_CLIMATES } from './steppedGables';
 import { APRON_ID, hasNeighbour } from './townAprons';
@@ -75,6 +76,7 @@ export interface OsmBuildingOptions {
   readonly corniceFronts?: boolean | undefined;
   readonly tilingReach?: boolean | undefined;
   readonly eaveHeights?: boolean | undefined;
+  readonly narrowRows?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -176,6 +178,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
+    narrowRows: options.narrowRows === true && NARROW_ROW_CLIMATES.has(climate),
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

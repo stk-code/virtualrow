@@ -1157,3 +1157,17 @@ MODELS.update({
     "d-osm-residential-medium-mansard-cornice": d_osm_residential_medium_mansard_cornice,
     "d-osm-residential-medium-mansard-shop-cornice": d_osm_residential_medium_mansard_shop_cornice,
 })
+
+# `narrow-rows` — the narrow row house under a mansard, half with a bowfront.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_narrow_mansard,
+    d_osm_residential_narrow_mansard_bow,
+    d_osm_residential_narrow_cornice,
+    d_osm_residential_narrow_cornice_bow,
+)
+MODELS.update({
+    "d-osm-residential-narrow-mansard": d_osm_residential_narrow_mansard,
+    "d-osm-residential-narrow-mansard-bow": d_osm_residential_narrow_mansard_bow,
+    "d-osm-residential-narrow-cornice": d_osm_residential_narrow_cornice,
+    "d-osm-residential-narrow-cornice-bow": d_osm_residential_narrow_cornice_bow,
+})

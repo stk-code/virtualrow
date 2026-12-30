@@ -411,6 +411,7 @@
     corniceFronts: graphicsFlags()['cornice-fronts'],
     tilingReach: graphicsFlags()['tiling-reach'],
     eaveHeights: graphicsFlags()['eave-heights'],
+    narrowRows: graphicsFlags()['narrow-rows'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

@@ -2888,3 +2888,88 @@ d_osm_residential_medium_mansard_cornice = _with_facades(d_osm_residential_mediu
     facade_windows(14000, 10000, (2200, 5400, 8600, 11500), 900, 1400, 3300))
 d_osm_residential_medium_mansard_shop_cornice = _with_facades(d_osm_residential_medium_mansard_shop_cornice,
     facade_windows(14000, 10000, (2200, 5400, 8600, 11500), 900, 1400, 3300))
+
+
+# `narrow-rows` (2026-12-30) — a row of the 14 m three-storey mansard house
+# stood along Boston's river as double-wide barracks, four windows a floor
+# spread over a frontage that is two or three row houses there. The narrow
+# row house of the South End and Back Bay: 7 m, three storeys and a mansard
+# with two lucarnes, a brownstone stoop to the door; half with the swell
+# bowfront up the whole height beside it.
+def _narrow_mansard(bow):
+    w, d, wall = NARROW_W, NARROW_D, NARROW_WALL
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    xs = (-1600, 1600) if bow else (-2200, 0, 2200)
+    p += _narrow_front(w, wall, xs)
+    p.append((box(w + 60, 400, 450, (0, d / 2 + 150, wall - 225)), OSM_RES_TRIM))            # cornice
+    p.append((cq.Workplane("XY").rect(w + 100, d + 100).workplane(offset=2600).rect(w - 1400, d - 1400)
+              .loft(ruled=True).val().translate((0, 0, wall)), OSM_RES_ROOF))
+    p.append((_hip(w - 1400, d - 1400, wall + 2600, 500), OSM_RES_ROOF))
+    for side in (-1, 1):
+        for xo in (-1500, 1500):
+            p.append((box(1200, 1100, 1700, (xo, side * (d / 2 - 450), wall + 1050)), OSM_RES_TRIM))
+            p.append((_hip(1400, 1300, wall + 1900, 450, xo, side * (d / 2 - 450)), OSM_RES_ROOF))
+            p.append((box(700, 80, 1000, (xo, side * (d / 2 + 120), wall + 1000)), OSM_COM_GLAZE))
+    for sx in (-1, 1):                                                                       # party-wall stacks
+        p.append((box(600, 1600, 3400, (sx * (w / 2 - 300), -1800, wall + 1700)), CHIM))
+    door_x = xs[-1]
+    p.append((box(1700, 1300, 700, (door_x, d / 2 + 650, 350)), OSM_RES_TRIM))              # stoop
+    if bow:
+        cx, base, front, depth, z0 = -1600, 2800, 1700, 900, 300
+        y0 = d / 2
+        prof = [(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)]
+        p.append((cq.Workplane("XY").polyline(prof).close().extrude(wall - 450 - z0).val().translate((0, 0, z0)), OSM_RES_WALL))
+        yf = y0 + depth + 20
+        for z in (2200, 5400, 8600):
+            p.append((_pane([(cx - 450, yf, z - 700), (cx + 450, yf, z - 700), (cx + 450, yf, z + 700), (cx - 450, yf, z + 700)][::-1]), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_narrow_mansard():
+    return "d-osm", "7200 x 11500 x 12600mm (OSM narrow row house, mansard)", _narrow_mansard(False)
+
+def d_osm_residential_narrow_mansard_bow():
+    return "d-osm", "7200 x 11500 x 12600mm (OSM narrow row house, mansard, bowfront)", _narrow_mansard(True)
+
+def _narrow_cornice(bow):
+    """The narrow row house as an Italianate front: four storeys, the top one
+    shorter, a flat roof behind a bracketed cornice, a hood over each window."""
+    w, d, wall = NARROW_W, NARROW_D, 13200
+    p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
+    xs = (-1600, 1600) if bow else (-2200, 0, 2200)
+    door_x = xs[-1]
+    for back in (False, True):
+        y = -(d / 2 + 20) if back else d / 2 + 20
+        for i, z in enumerate((2200, 5400, 8600, 11500)):
+            h = 1400 if i < 3 else 1000
+            for xo in xs:
+                if i == 0 and xo == door_x and not back:
+                    continue
+                p.append((box(900, 80, h, (xo, y, z)), OSM_COM_GLAZE))
+                if not back:
+                    p.append((box(1200, 220, 180, (xo, d / 2 + 90, z + h / 2 + 170)), OSM_RES_TRIM))   # hood
+    p.append((box(1500, 300, 2700, (door_x, d / 2 + 100, 1350)), OSM_RES_TRIM))
+    p.append((box(1100, 200, 2300, (door_x, d / 2 + 190, 1150)), OSM_HOUSE_DOOR))
+    p.append((box(1700, 1300, 700, (door_x, d / 2 + 650, 350)), OSM_RES_TRIM))              # stoop
+    p.append((box(w + 60, d + 60, 550, (0, 0, wall - 275)), OSM_RES_TRIM))                   # frieze
+    for xo in (-3000, -1500, 0, 1500, 3000):
+        p.append((box(200, 450, 480, (xo, d / 2 + 260, wall - 240)), OSM_RES_TRIM))          # bracket
+    p.append((box(w + 200, d + 900, 300, (0, 0, wall + 150)), OSM_RES_TRIM))                 # cornice
+    p.append((box(w - 200, d - 200, 100, (0, 0, wall + 350)), OSM_RES_ROOF))
+    for sx in (-1, 1):
+        p.append((box(600, 1600, 2200, (sx * (w / 2 - 300), -1800, wall + 1100)), CHIM))
+    if bow:
+        cx, base, front, depth, z0 = -1600, 2800, 1700, 900, 300
+        y0 = d / 2
+        prof = [(cx - base / 2, y0), (cx + base / 2, y0), (cx + front / 2, y0 + depth), (cx - front / 2, y0 + depth)]
+        p.append((cq.Workplane("XY").polyline(prof).close().extrude(wall - 600 - z0).val().translate((0, 0, z0)), OSM_RES_WALL))
+        yf = y0 + depth + 20
+        for z in (2200, 5400, 8600, 11500):
+            h = 1400 if z < 11000 else 1000
+            p.append((_pane([(cx - 450, yf, z - h / 2), (cx + 450, yf, z - h / 2), (cx + 450, yf, z + h / 2), (cx - 450, yf, z + h / 2)][::-1]), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_narrow_cornice():
+    return "d-osm", "7200 x 11500 x 13650mm (OSM narrow row house, Italianate cornice)", _narrow_cornice(False)
+
+def d_osm_residential_narrow_cornice_bow():
+    return "d-osm", "7200 x 11500 x 13650mm (OSM narrow row house, Italianate cornice, bowfront)", _narrow_cornice(True)

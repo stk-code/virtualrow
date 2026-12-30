@@ -62,6 +62,7 @@ import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
 import { corniceId } from './corniceFronts';
+import { NARROW_ROW_BASE, NARROW_ROW_IDS, narrowRowCount, narrowRowId, narrowRowTakes } from './narrowRows';
 import { EAVE_WALL_FOR_BAND, EAVE_WALL_LOW, eaveHeight } from './eaveHeights';
 import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
 import { millId, millMaterialCode } from './industrialMills';
@@ -318,6 +319,8 @@ export interface BuildingKitOptions {
   tilingReach?: boolean;
   /** `eave-heights` — a pitched home's height below its model's read as its eaves. */
   eaveHeights?: boolean;
+  /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (gated by climate by the caller). */
+  narrowRows?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -430,6 +433,7 @@ export const buildingSpecToKitInstance = (
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
+    narrowRows: options.narrowRows === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -627,11 +631,11 @@ export const buildingSpecToKitInstances = (
   const outbuilding = outId && outFp ? outId : null;
   // An outbuilding turns its long side with the footprint's (the garage is deeper than wide).
   const outTurn = outbuilding && outFp ? spec.halfWidth > spec.halfDepth !== outFp.extentX > outFp.extentZ : false;
-  const row = outbuilding ? { count: 1, rows: 1, turn: outTurn } : narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
-  const fp = outbuilding ? outFp : narrow ? narrowFp : kitFp;
-  const halfAlong = row.turn ? spec.halfDepth : spec.halfWidth;
-  const halfAcross = row.turn ? spec.halfWidth : spec.halfDepth;
-  const single = row.count * row.rows === 1;
+  const row0 = outbuilding ? { count: 1, rows: 1, turn: outTurn } : narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
+  const fp0 = outbuilding ? outFp : narrow ? narrowFp : kitFp;
+  const halfAlong = row0.turn ? spec.halfDepth : spec.halfWidth;
+  const halfAcross = row0.turn ? spec.halfWidth : spec.halfDepth;
+  const single = row0.count * row0.rows === 1;
   // `regional-roofs` — a home, or a row of them under one roof, wears its region's roof form.
   const regionForm = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
   // The seven-storey block is flat but in Europe's perimeter blocks (`largeBlockForm`).
@@ -647,14 +651,18 @@ export const buildingSpecToKitInstances = (
     ? narrow
     : built && !single
       ? form
-        ? roofedTerraceId(key.assetId, row.count, row.rows, form)
-        : terraceId(key.assetId, row.count, row.rows)
+        ? roofedTerraceId(key.assetId, row0.count, row0.rows, form)
+        : terraceId(key.assetId, row0.count, row0.rows)
       : form
         ? roofVariantId(key.assetId, form)
         : key.assetId;
   // `storey-fit` — a low home draws the two-storey house, scaled from its own height:
   // alone, or each copy of a repeated row (a built terrace is one model of its own).
   const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
+  // `narrow-rows` — a row of the three-storey mansard house as narrow row houses (the caller gates it by climate).
+  const narrowRowFp = options.narrowRows === true && !built && !single && lowId === null && roofedId === NARROW_ROW_BASE && narrowRowTakes(buildingIdFor(spec)) ? lookup(NARROW_ROW_IDS[0]) : undefined;
+  const row = narrowRowFp ? { count: narrowRowCount(halfAlong, AUTHORED_HALF_X(narrowRowFp), scaleY), rows: row0.rows, turn: row0.turn } : row0;
+  const fp = narrowRowFp ?? fp0;
   // A two-storey house skips the three-storey variants but may take balconies, or else dormers.
   const lowVariant = (low: string, vid: number): string => {
     // `low-verandas` — in North America and Australia some take a veranda first.
@@ -674,7 +682,7 @@ export const buildingSpecToKitInstances = (
   // `one-storey-shops` — a low small shop (alone or each copy of a row) one storey high.
   const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null);
   const oneId = lowId === null ? oneFor(buildingIdFor(spec)) : null;
-  const assetId = oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
+  const assetId = narrowRowFp ? narrowRowId(buildingIdFor(spec)) : oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
   const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
   const fitY = outbuilding
     ? clamp(Math.max(0.1, spec.height) / OUTBUILDING_H[outbuilding], OUTBUILDING_RATIO_MIN, OUTBUILDING_RATIO_MAX)
@@ -753,7 +761,7 @@ export const buildingSpecToKitInstances = (
         own !== null && tiling && options.tiledRoofs === true && options.roofs
           ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, own, spec.roofShape, options.roofForms ?? Infinity))
           : roofedId;
-      const ownVariant = own === null ? assetId : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(ownRoofed, own, options);
+      const ownVariant = own === null ? assetId : narrowRowFp ? narrowRowId(own) : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(ownRoofed, own, options);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,

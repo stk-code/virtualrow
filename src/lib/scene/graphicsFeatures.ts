@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'narrow-rows': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In north-eastern North America a row of the 14 m mansard house stands as 7 m row houses under mansards, half with a bowfront, not double-wide barracks',
+  },
   'eave-heights': {
     minTier: 'low',
     phase: 3,
