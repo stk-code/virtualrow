@@ -448,12 +448,20 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
     house gets its chimney on the ridge in place of the model's. `porch`
     (`house-porches`) sets a portico before each door of the front row;
     `shutters` (`house-shutters`) a pair of boards beside each of its front
-    windows."""
+    windows. Two rows back to back turn the back one round: each faces its
+    own street with its doors, porches, shutters and dormers, as a double
+    row does, not the back of the house to the world."""
     def build():
         kind, desc, p = fn()
         out = []
         for r in range(rows):
             dy = (r - (rows - 1) / 2) * (d or 0)
+            # The back row of two faces -y: its houses turned round about their own centre.
+            turned = rows == 2 and r == 0
+            def place(s):
+                s = _shape(s)
+                return s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180) if turned else s
+            fronts = r == rows - 1 or turned
             if roof is not None:
                 out.extend(_row_roof(roof, w, n, dy, form, rows, r))
             for k in range(n):
@@ -463,7 +471,7 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
                         continue
                     if form != "gable" and colour == CHIM:
                         continue
-                    s = _shape(s)
+                    s = place(s)
                     # The single home's attic windows sit in gables the row's roof turns away.
                     if roof is not None and colour in (OSM_COM_GLAZE, OSM_RES_TRIM, OSM_RES_WALL, OSM_HOUSE_WALL) and s.BoundingBox().center.z > roof[2]:
                         continue
@@ -474,15 +482,15 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
                         if rows > 1 and ((r > 0 and c.y < -d / 2 + 500) or (r < rows - 1 and c.y > d / 2 - 500)):
                             continue
                     out.append((s.translate(cq.Vector(dx, dy, 0)), colour))
-                if porch and r == rows - 1:
+                if porch and fronts:
                     for s, colour in _porch(d, roof[0]):
-                        out.append((_shape(s).translate(cq.Vector(dx, dy, 0)), colour))
-                if shutters and r == rows - 1:
+                        out.append((place(s).translate(cq.Vector(dx, dy, 0)), colour))
+                if shutters and fronts:
                     for s, colour in _shutters(d, 2600):
-                        out.append((_shape(s).translate(cq.Vector(dx, dy, 0)), colour))
-                if dormers and r == rows - 1 and roof is not None:
+                        out.append((place(s).translate(cq.Vector(dx, dy, 0)), colour))
+                if dormers and fronts and roof is not None:
                     for s, colour in _row_dormer(roof):
-                        out.append((_shape(s).translate(cq.Vector(dx, dy, 0)), colour))
+                        out.append((place(s).translate(cq.Vector(dx, dy, 0)), colour))
         first, second, rest = desc.split(" x ", 2)
         label = f"terrace of {n}" + (f", {rows} rows deep" if rows > 1 else "") + ("" if form == "gable" else f", {form} roof") + (", porches" if porch else "") + (", shutters" if shutters else "") + (", dormers" if dormers else "")
         return kind, f"{int(first) * n} x {int(second) * rows} x {rest.replace(')', f', {label})')}", out
