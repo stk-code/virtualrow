@@ -1267,6 +1267,16 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### tiling-reach (2026-12-30, graduated)
+
+A terrace on a footprint more than three times its size (a block of rows mapped as one polygon)
+stood three copies a side under `terrace-tiling`, each drawn two or three times its size: squat,
+wide-windowed houses, Boston's commonest distortion near the course. `tiling-reach`: up to eight
+copies a side, past three only round the edge (`perimeterCell`), the courtyard left open
+(`terraceTilesReach`). Boston near-course distorted buildings 46 to 29 (stretch 1.8-2.5: 36 to 18)
+for 33 more instances; Prague 59 to 44 for 18. GPU -0.1 % on ten side-on points; pacing low p99
+17.2 ms, high 16.9 ms, longest stall 20.7 ms. **Ready** from `medium`, with `terrace-tiling`.
+
 #### works-colours (2026-12-30, graduated)
 
 Every steel-clad works drew the kit's one taupe (#9A8A7A), its per-building tint a few per cent
