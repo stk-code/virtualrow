@@ -6,7 +6,7 @@
 import type { StreetStyle } from './streetStyles';
 import { cellHash } from './seededRandom';
 import { buildingKitKeyForSpec, type BuildingSpec } from './buildingKit';
-import { patchBox, boxIndex, type GroundPatch } from './groundPatches';
+import { patchBox, boxDistance, boxIndex, type Box, type GroundPatch } from './groundPatches';
 import type { GroundHouse, GroundProp, HouseUse } from './groundPlan';
 import { SCENERY_FOOTPRINTS } from './sceneryFootprints.generated';
 
@@ -63,6 +63,54 @@ export const housesOfModels = (models: readonly PlacedModel[]): GroundHouse[] =>
     // The model's +X lies along (cos r, -sin r), its +Z along (sin r, cos r).
     return [{ x: m.x + c * cx + s * cz, z: m.z - s * cx + c * cz, yaw: -m.rotationY, halfAlong: (fp.extentX * m.scale) / 2, halfAcross: (fp.extentZ * m.scale) / 2, use }];
   });
+
+/** A kit group as the route lists it: model units, `scaleXZ` absolute where given (metres per metre × `ASSET_SCALE`). */
+export interface KitGroupLike {
+  readonly id: string;
+  readonly instances: ReadonlyArray<{ readonly position: readonly [number, number, number]; readonly rotationY: number; readonly scale: number; readonly scaleXZ?: readonly [number, number] | undefined }>;
+}
+
+/** A prop this deep inside a drawn kit building stands in its wall, metres (`insideKitBuildings`). */
+export const PROP_IN_WALL_M = 0.3;
+
+const KIT_UNITS = 0.001;
+const KIT_CELL_M = 32;
+
+/**
+ * Whether (x, z) stands at least `depth` metres inside a drawn OSM kit
+ * building (`d-osm-*`, its yard pieces aside), by the model's own footprint:
+ * a mill's loading front, a block's risalit or a bay reaches past the map's
+ * outline that `housesOfSpecs` lays the ground round, and a lamp or a car
+ * set by that outline would stand in the wall.
+ */
+export const insideKitBuildings = (groups: readonly KitGroupLike[]): ((x: number, z: number, depth: number) => boolean) => {
+  const cells = new Map<string, Box[]>();
+  for (const g of groups) {
+    if (!g.id.startsWith('d-osm-') || /apron|roof-plant|outbuilding/.test(g.id)) continue;
+    const fp = footprints[g.id];
+    if (!fp) continue;
+    for (const i of g.instances) {
+      const sx = (i.scaleXZ?.[0] ?? i.scale) / KIT_UNITS;
+      const sz = (i.scaleXZ?.[1] ?? i.scale) / KIT_UNITS;
+      const c = Math.cos(i.rotationY);
+      const s = Math.sin(i.rotationY);
+      const cx = fp.centreX * sx;
+      const cz = fp.centreZ * sz;
+      // The model's +X lies along (cos r, -sin r), its +Z along (sin r, cos r).
+      const box: Box = { x: i.position[0] + c * cx + s * cz, z: i.position[2] - s * cx + c * cz, yaw: -i.rotationY, halfAlong: (fp.extentX * sx) / 2, halfAcross: (fp.extentZ * sz) / 2 };
+      const reach = Math.hypot(box.halfAlong, box.halfAcross);
+      for (let a = Math.floor((box.x - reach) / KIT_CELL_M); a <= Math.floor((box.x + reach) / KIT_CELL_M); a += 1) {
+        for (let b = Math.floor((box.z - reach) / KIT_CELL_M); b <= Math.floor((box.z + reach) / KIT_CELL_M); b += 1) {
+          const key = `${a},${b}`;
+          const list = cells.get(key);
+          if (list) list.push(box);
+          else cells.set(key, [box]);
+        }
+      }
+    }
+  }
+  return (x, z, depth) => (cells.get(`${Math.floor(x / KIT_CELL_M)},${Math.floor(z / KIT_CELL_M)}`) ?? []).some((box) => boxDistance(box, x, z) < -depth);
+};
 
 /** Whether (x, z) lies within `margin` metres of ground that is kept clear: everything but beds and trails. */
 export const keptClear = (patches: readonly GroundPatch[]): ((x: number, z: number, margin: number) => boolean) => {

@@ -127,7 +127,7 @@ import { clashesWithWaterfront, waterfrontForProgress, waterfrontLiftAt, type Wa
 import { placeBeside, planBankPlanting } from '../scenery/bankPlanting';
 import type { GroundPatch } from '../scenery/groundPatches';
 import { planGround } from '../scenery/groundPlan';
-import { housesOfModels, housesOfSpecs, isGardenBoundary, isGroundPlant, isTerrace, isTallVerge, keptClear, mownVerge, PLANT_WAY_CLEAR_M, propModel, wayLaidNear } from '../scenery/routeGround';
+import { housesOfModels, housesOfSpecs, insideKitBuildings, isGardenBoundary, isGroundPlant, isTerrace, isTallVerge, keptClear, mownVerge, PLANT_WAY_CLEAR_M, PROP_IN_WALL_M, propModel, wayLaidNear } from '../scenery/routeGround';
 import { bankPathAt, waterfrontAt, waterfrontLandAt } from '../utils/waterfronts';
 import { streetStyleFor, type StreetStyle } from '../scenery/streetStyles';
 import { TOWN_LAMP_ID } from '../scenery/townFurniture';
@@ -1645,7 +1645,12 @@ export function* engineRouteSteps(
       .filter((g) => g.instances.length > 0);
   }
   // The terraces belong to the houses' grounds, the rest is `way-furniture`.
-  const props = (ground?.props ?? []).filter((p) => (isTerrace(p) ? options.houseGrounds === true : options.wayFurniture === true));
+  // A kit building's own front (a mill's loading bay, a risalit, a bay) can reach
+  // past the map's outline the ground was laid round: nothing stands in its wall.
+  const inKit = ground && ground.props.length > 0 ? insideKitBuildings(sceneryGlbsResult) : null;
+  const props = (ground?.props ?? []).filter(
+    (p) => (isTerrace(p) ? options.houseGrounds === true : options.wayFurniture === true) && !(inKit?.(p.x, p.z, PROP_IN_WALL_M) ?? false),
+  );
   if (props.length > 0) {
     const footing = bankFootingAt({ course: reliefClearance.course, lengthM: courseLengthM, halfWidthAt: waterHalfWidthAt, reliefAt: (p) => getTerrainReliefForProgress(routeTerrain, p) });
     const propStyle = { lamps: options.regionalLamps === true ? streets : undefined, cars: options.regionalCars === true ? streets.cars : undefined };
