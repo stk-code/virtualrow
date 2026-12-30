@@ -3,6 +3,7 @@ import { KIT_INDUSTRIAL_BIT, packKitMaterial } from '../buildingMaterials';
 import { describe, expect, it } from 'vitest';
 import type { BuildingSpec } from '../buildingKit';
 import { placeOsmBuildings, type OsmBuildingOptions } from '../osmBuildingPlacement';
+import { facesPoint } from '../buildingKit';
 
 const blocks: BuildingSpec[] = Array.from({ length: 60 }, (_, i) => ({ x: i * 40, z: -60, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 1000 + i }));
 
@@ -651,6 +652,27 @@ describe('placeOsmBuildings', () => {
       }).groups.filter((g) => g.id.endsWith('-risalit')).reduce((n, g) => n + g.instances.length, 0);
     expect(risalits(false)).toBe(0);
     expect(risalits(true)).toBeGreaterThan(0);
+  });
+
+  it('turns every building near the course to face it under `fronts-to-water`', () => {
+    const facing = (on: boolean): number => {
+      const groups = placeOsmBuildings({
+        buildings: Array.from({ length: 30 }, (_, i) => ({ x: i * 40 - 600, z: i % 2 === 0 ? -60 : 60, halfWidth: 7, halfDepth: 5, height: 10, tagKind: 'residential', id: 83000 + i })),
+        course: [
+          [-1000, 0],
+          [1000, 0],
+        ],
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { buildingVariety: true, frontsToWater: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups;
+      const all = groups.filter((g) => g.id.startsWith('d-osm-') && !g.id.includes('apron')).flatMap((g) => g.instances);
+      return all.filter((i) => facesPoint(i.rotationY ?? 0, i.position[0], i.position[2], [i.position[0], 0])).length / all.length;
+    };
+    expect(facing(true)).toBe(1);
+    expect(facing(false)).toBeLessThan(0.9);
   });
 
   it('passes `row-dormers` on to the kit', () => {

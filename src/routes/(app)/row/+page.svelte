@@ -418,6 +418,7 @@
     moreDormers: graphicsFlags()['more-dormers'],
     turretCorners: graphicsFlags()['turret-corners'],
     blockRisalit: graphicsFlags()['block-risalit'],
+    frontsToWater: graphicsFlags()['fronts-to-water'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

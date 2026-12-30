@@ -332,6 +332,8 @@ export interface BuildingKitOptions {
   turretCorners?: boolean;
   /** `block-risalit` — some pitched seven-storey blocks still plain bring their middle forward under a pediment. */
   blockRisalit?: boolean;
+  /** `fronts-to-water` — the course's nearest point to (x, z) within reach, or null: a building there turns its street front to it. */
+  waterFacing?: (x: number, z: number) => readonly [number, number] | null;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -777,7 +779,10 @@ export const buildingSpecToKitInstances = (
   // A spec's long axis runs along (cos yaw, sin yaw) in x/z; the instance
   // matrix (`mat4FromRotationY`) turns the model's +X to (cos r, -sin r), so
   // r is -yaw. With r = yaw every turned building stood at its mirror angle.
-  const rotationY = -(spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0) + (endForEnd ? Math.PI : 0);
+  const baseY = -(spec.yaw ?? 0) + (row.turn ? Math.PI / 2 : 0);
+  // `fronts-to-water` — near the course a building turns its street front to the water.
+  const water = options.waterFacing ? options.waterFacing(spec.x, spec.z) : null;
+  const rotationY = water ? baseY + (facesPoint(baseY, spec.x, spec.z, water) ? 0 : Math.PI) : baseY + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
   // `terrace-tiling` — a built row stretched past half again stands two or three times.
   const tiling = options.terraceTiling === true && built && !single;
@@ -989,6 +994,46 @@ export const applyMaxBuildingsPerSegment = (
 };
 
 /** The distance from (x, z) to the course polyline; only the segments near it are measured (#729 FR6). */
+/** `fronts-to-water` — how far (m) from the course a building still turns its front to the water. */
+export const FRONTS_TO_WATER_METRES = 200;
+
+/**
+ * `fronts-to-water` — the course's nearest point to (x, z), where it lies
+ * within `FRONTS_TO_WATER_METRES`; otherwise null.
+ */
+export const courseNearestWithin =
+  (course: ReadonlyArray<readonly [number, number]>, within: number = FRONTS_TO_WATER_METRES) =>
+  (x: number, z: number): readonly [number, number] | null => {
+    let best = Infinity;
+    let at: readonly [number, number] | null = null;
+    visitNearSegments(course, x, z, (k) => {
+      const [x0, z0] = course[k]!;
+      const [x1, z1] = course[Math.min(k + 1, course.length - 1)]!;
+      const dx = x1 - x0;
+      const dz = z1 - z0;
+      const len2 = dx * dx + dz * dz;
+      const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / len2)) : 0;
+      const px = x0 + t * dx;
+      const pz = z0 + t * dz;
+      const d = Math.hypot(x - px, z - pz);
+      if (d < best) {
+        best = d;
+        at = [px, pz];
+      }
+      return best;
+    });
+    return best <= within ? at : null;
+  };
+
+/**
+ * `fronts-to-water` — whether a kit model turned by `rotationY` faces its
+ * street front (the authored +y, glTF -z) toward `point` from (x, z): the
+ * instance matrix (`mat4FromRotationY`) takes the model's -z to
+ * (-sin r, -cos r) in x/z.
+ */
+export const facesPoint = (rotationY: number, x: number, z: number, point: readonly [number, number]): boolean =>
+  -Math.sin(rotationY) * (point[0] - x) - Math.cos(rotationY) * (point[1] - z) >= 0;
+
 export const courseDistance =
   (course: ReadonlyArray<readonly [number, number]>) =>
   (x: number, z: number): number => {

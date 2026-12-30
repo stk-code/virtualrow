@@ -617,6 +617,8 @@ export interface EngineRouteOptions {
   turretCorners?: boolean;
   /** `block-risalit` — some pitched seven-storey blocks bring their middle forward under a pediment (`scenery/blockRisalits.ts`). */
   blockRisalit?: boolean;
+  /** `fronts-to-water` — a building near the course turns its street front to the water (`scenery/buildingKit.ts`). */
+  frontsToWater?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

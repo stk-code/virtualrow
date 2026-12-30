@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'fronts-to-water': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A building within 200 m of the course turns its street front, with its doors, bays, balconies and shops, to the water, not its back in one case in two',
+  },
   'block-risalit': {
     minTier: 'low',
     phase: 3,

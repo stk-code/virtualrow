@@ -25,6 +25,7 @@ import {
   buildingSpecsToSceneryGlbs,
   extraAnchorOf,
   courseDistance,
+  courseNearestWithin,
   rankBuildingsByVisibility,
   type BuildingSpec,
 } from './buildingKit';
@@ -83,6 +84,7 @@ export interface OsmBuildingOptions {
   readonly moreDormers?: boolean | undefined;
   readonly turretCorners?: boolean | undefined;
   readonly blockRisalit?: boolean | undefined;
+  readonly frontsToWater?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -151,6 +153,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
           ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate)?.roofs ?? [] }
           : buildingStyleFor(climate),
     variety: options.buildingVariety === true,
+    ...(options.frontsToWater === true && course ? { waterFacing: courseNearestWithin(course) } : {}),
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
