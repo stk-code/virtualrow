@@ -585,6 +585,27 @@ describe('placeOsmBuildings', () => {
     expect(colours(true)).toBeGreaterThan(2);
   });
 
+  it('stops a row\'s neighbouring copies drawing the same variant under `row-unique`', () => {
+    const repeats = (on: boolean): number => {
+      const groups = placeOsmBuildings({
+        buildings: Array.from({ length: 30 }, (_, i) => ({ x: i * 200, z: -80, halfWidth: 40, halfDepth: 6, height: 14, tagKind: 'residential', id: 79000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { osmTerraces: true, rowVariety: true, rowUnique: on, houseBalconies: true, houseDormers: true, houseShops: true },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups;
+      const inst = groups.flatMap((g) => g.instances.map((i) => ({ v: g.id, x: i.position[0], z: i.position[2] })));
+      let n = 0;
+      for (let a = 0; a < inst.length; a += 1)
+        for (let b = a + 1; b < inst.length; b += 1)
+          if (inst[a]!.v === inst[b]!.v && Math.hypot(inst[a]!.x - inst[b]!.x, inst[a]!.z - inst[b]!.z) < 25) n += 1;
+      return n;
+    };
+    expect(repeats(true)).toBeLessThan(repeats(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'row-unique': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'No copy of a repeated row draws the same building variant as the copy beside it, so twin houses stop standing in pairs (needs row-variety)',
+  },
   'shop-walls': {
     minTier: 'low',
     phase: 3,

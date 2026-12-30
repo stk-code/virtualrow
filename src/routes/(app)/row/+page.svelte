@@ -414,6 +414,7 @@
     narrowRows: graphicsFlags()['narrow-rows'],
     pastelFronts: graphicsFlags()['pastel-fronts'],
     shopWalls: graphicsFlags()['shop-walls'],
+    rowUnique: graphicsFlags()['row-unique'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

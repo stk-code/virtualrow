@@ -323,6 +323,8 @@ export interface BuildingKitOptions {
   narrowRows?: boolean;
   /** `shop-walls` — a small shop wears the region's walls, each copy of a row its own. */
   shopWalls?: boolean;
+  /** `row-unique` — no copy of a row draws the same variant as the copy before it. */
+  rowUnique?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -437,6 +439,7 @@ export const buildingSpecToKitInstance = (
     eaveHeights: options.eaveHeights === true,
     narrowRows: options.narrowRows === true,
     shopWalls: options.shopWalls === true,
+    rowUnique: options.rowUnique === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -484,6 +487,19 @@ export const extraAnchorOf = (instance: object): ExtraAnchor | undefined => EXTR
 
 /** `row-variety` — the id of a row's copy (k along, r deep): its own hash of the building's. */
 export const rowCopyId = (id: number, k: number, r: number): number => hashBuildingId(id ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(r + 1, 0x85ebca77));
+/** `row-unique` — draws a copy again, at most this often, while it repeats the copy before it. */
+export const ROW_UNIQUE_TRIES = 3;
+/**
+ * `row-unique` — the copy id of a row's copy that does not draw `previous`'s
+ * variant, where one of `ROW_UNIQUE_TRIES` further draws avoids it (a model with
+ * no variants keeps its own id).
+ */
+export const rowUniqueCopy = (copyId: number, previous: string | undefined, variantOf: (copy: number) => string): number => {
+  let copy = copyId;
+  for (let t = 0; t < ROW_UNIQUE_TRIES && previous !== undefined && variantOf(copy) === previous; t += 1) copy = hashBuildingId(copy ^ 0x6a09e667);
+  return previous !== undefined && variantOf(copy) === previous ? copyId : copy;
+};
+
 /** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
 export const ROW_HEIGHT = 0.08;
 export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((copyId >>> 3) & 0xff) / 0xff) * 2 - 1);
@@ -751,6 +767,8 @@ export const buildingSpecToKitInstances = (
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];
   const roofs: KitExtra[] = [];
+  // `row-unique` — the variant each copy drew, by its depth row, so the next differs.
+  const lastVariant = new Map<number, string>();
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
       if (perimeterOnly && !perimeterCell(k, r, along, deep)) continue;
@@ -758,14 +776,20 @@ export const buildingSpecToKitInstances = (
       const b = ((r - (deep - 1) / 2) * 2 * halfAcross) / deep;
       // `row-variety` — each copy of a row past the first is its own building:
       // its own height, colours and variant, as a street of separate houses.
-      const own = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
+      const own0 = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
+      const variantOf = (copy: number | null): string => {
+        if (copy === null) return assetId;
+        const roofedCopy =
+          tiling && options.tiledRoofs === true && options.roofs
+            ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, copy, spec.roofShape, options.roofForms ?? Infinity))
+            : roofedId;
+        return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : variantFor(roofedCopy, copy, options);
+      };
+      const own = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, lastVariant.get(r), variantOf) : own0;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
       // `tiled-roofs` — a tiled row's copy wears its own region's roof, as the house of its own it is.
-      const ownRoofed =
-        own !== null && tiling && options.tiledRoofs === true && options.roofs
-          ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, own, spec.roofShape, options.roofForms ?? Infinity))
-          : roofedId;
-      const ownVariant = own === null ? assetId : narrowRowFp ? narrowRowId(own) : oneId !== null ? oneFor(own)! : lowId !== null ? lowVariant(lowId, own) : variantFor(ownRoofed, own, options);
+      const ownVariant = variantOf(own);
+      lastVariant.set(r, ownVariant);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,
