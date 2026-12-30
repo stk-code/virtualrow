@@ -74,6 +74,7 @@ export interface OsmBuildingOptions {
   readonly industrialMills?: boolean | undefined;
   readonly corniceFronts?: boolean | undefined;
   readonly tilingReach?: boolean | undefined;
+  readonly eaveHeights?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -174,6 +175,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     industrialMills: options.industrialMills === true,
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
+    eaveHeights: options.eaveHeights === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

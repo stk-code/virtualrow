@@ -410,6 +410,7 @@
     industrialMills: graphicsFlags()['industrial-mills'],
     corniceFronts: graphicsFlags()['cornice-fronts'],
     tilingReach: graphicsFlags()['tiling-reach'],
+    eaveHeights: graphicsFlags()['eave-heights'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

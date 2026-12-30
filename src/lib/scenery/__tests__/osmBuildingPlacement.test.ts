@@ -508,6 +508,20 @@ describe('placeOsmBuildings', () => {
     expect(cornices(true)).toBe(true);
   });
 
+  it('stands a one-storey cottage near its own size under `eave-heights`', () => {
+    const scaleY = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 4, halfDepth: 3.5, height: 3, heightTagged: true, tagKind: 'house', id: 75001 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { eaveHeights: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.flatMap((g) => g.instances)[0]!.scaleY ?? 1;
+    expect(scaleY(true)).toBeGreaterThan(scaleY(false) * 1.4);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

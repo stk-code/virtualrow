@@ -62,6 +62,7 @@ import { housePorchId } from './housePorches';
 import { rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
 import { corniceId } from './corniceFronts';
+import { EAVE_WALL_FOR_BAND, EAVE_WALL_LOW, eaveHeight } from './eaveHeights';
 import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
 import { millId, millMaterialCode } from './industrialMills';
 import { houseShopId } from './houseShops';
@@ -315,6 +316,8 @@ export interface BuildingKitOptions {
   corniceFronts?: boolean;
   /** `tiling-reach` — a built row tiled up to eight times a side, round the edge past three. */
   tilingReach?: boolean;
+  /** `eave-heights` — a pitched home's height below its model's read as its eaves. */
+  eaveHeights?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -426,6 +429,7 @@ export const buildingSpecToKitInstance = (
     industrialMills: options.industrialMills === true,
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
+    eaveHeights: options.eaveHeights === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -568,9 +572,12 @@ export const buildingSpecToKitInstances = (
   // set an untagged height.
   const varietyHash = options.variety === true ? hashBuildingId(buildingIdFor(spec) ^ 0x2545f491) : null;
   const heightJitter = varietyHash !== null && spec.heightTagged !== true ? 1 + VARIETY_HEIGHT * ((((varietyHash >>> 1) & 0xff) / 0xff) * 2 - 1) : 1;
+  // `eave-heights` — a pitched home's height below its model's read as its eaves.
+  const eaves = options.eaveHeights === true && key.sizeBand !== 'large';
+  const fitHeight = eaves ? eaveHeight(Math.max(0.1, spec.height), authoredH, EAVE_WALL_FOR_BAND[key.sizeBand === 'small' ? 'small' : 'medium']) : spec.height;
   const scaleY =
     clamp(
-      Math.max(0.1, spec.height) / authoredH,
+      Math.max(0.1, fitHeight) / authoredH,
       HEIGHT_RATIO_MIN,
       spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX,
     ) * heightJitter;
@@ -671,7 +678,7 @@ export const buildingSpecToKitInstances = (
     ? clamp(Math.max(0.1, spec.height) / OUTBUILDING_H[outbuilding], OUTBUILDING_RATIO_MIN, OUTBUILDING_RATIO_MAX)
     : ownH === null
       ? scaleY
-      : clamp(Math.max(0.1, spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
+      : clamp(Math.max(0.1, eaves && lowId !== null ? eaveHeight(Math.max(0.1, spec.height), ownH, EAVE_WALL_LOW) : spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
   const scaleX = fp ? clamp(halfAlong / (AUTHORED_HALF_X(fp) * row.count), 0.25, 4) : 1;
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;

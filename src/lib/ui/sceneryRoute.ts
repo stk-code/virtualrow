@@ -601,6 +601,8 @@ export interface EngineRouteOptions {
   corniceFronts?: boolean;
   /** `tiling-reach` — a built row tiled up to eight times a side (`scenery/terraceTiling.ts`). */
   tilingReach?: boolean;
+  /** `eave-heights` — a pitched home's height below its model's read as its eaves (`scenery/eaveHeights.ts`). */
+  eaveHeights?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
