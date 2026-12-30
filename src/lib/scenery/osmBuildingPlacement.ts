@@ -82,6 +82,7 @@ export interface OsmBuildingOptions {
   readonly rowUnique?: boolean | undefined;
   readonly moreDormers?: boolean | undefined;
   readonly turretCorners?: boolean | undefined;
+  readonly blockRisalit?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -193,6 +194,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     rowUnique: options.rowUnique === true,
     moreDormers: options.moreDormers === true,
     turretCorners: options.turretCorners === true,
+    blockRisalit: options.blockRisalit === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

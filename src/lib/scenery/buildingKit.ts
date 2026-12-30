@@ -72,6 +72,7 @@ import { industrialMaterialCode, industrialVariantId } from './industrialVariant
 import { halfTimberId, halfTimberMaterialCode } from './halfTimber';
 import { deckerId } from './tripleDeckers';
 import { turretId } from './cornerTurrets';
+import { risalitId } from './blockRisalits';
 import { ironworkId } from './ironBalconies';
 import { roofGardenId } from './roofGardens';
 import { rusticId } from './rusticBases';
@@ -329,6 +330,8 @@ export interface BuildingKitOptions {
   moreDormers?: boolean;
   /** `turret-corners` — a corner turret only on a block's corners and a row's ends. */
   turretCorners?: boolean;
+  /** `block-risalit` — some pitched seven-storey blocks still plain bring their middle forward under a pediment. */
+  blockRisalit?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -446,6 +449,7 @@ export const buildingSpecToKitInstance = (
     rowUnique: options.rowUnique === true,
     moreDormers: options.moreDormers === true,
     turretCorners: options.turretCorners === true,
+    blockRisalit: options.blockRisalit === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -602,7 +606,9 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `mansard-gables` — some mansard blocks still plain or shop-fronted gable their street front.
   const gabled = options.mansardGables === true ? mansardGableId(rustic, id) : rustic;
   // `cornice-fronts` — some mansard houses still plain or shop-fronted as Italianate fronts.
-  return options.corniceFronts === true ? corniceId(gabled, id) : gabled;
+  const corniced = options.corniceFronts === true ? corniceId(gabled, id) : gabled;
+  // `block-risalit` — some pitched seven-storey blocks still plain bring their middle forward.
+  return options.blockRisalit === true ? risalitId(corniced, id) : corniced;
 };
 
 export const buildingSpecToKitInstances = (

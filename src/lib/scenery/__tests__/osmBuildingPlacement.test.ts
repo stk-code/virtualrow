@@ -638,6 +638,21 @@ describe('placeOsmBuildings', () => {
     expect(turrets(true)).toBe(turrets(false));
   });
 
+  it('brings some pitched blocks\' middles forward under `block-risalit`', () => {
+    const risalits = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 40 }, (_, i) => ({ x: i * 300, z: -80, halfWidth: 9, halfDepth: 7, height: 26, roofShape: 'mansard', tagKind: 'residential', id: 82000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { regionalRoofs: true, blockRisalit: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.endsWith('-risalit')).reduce((n, g) => n + g.instances.length, 0);
+    expect(risalits(false)).toBe(0);
+    expect(risalits(true)).toBeGreaterThan(0);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

@@ -3004,3 +3004,68 @@ def d_osm_residential_narrow_cornice():
 
 def d_osm_residential_narrow_cornice_bow():
     return "d-osm", "7200 x 11500 x 13650mm (OSM narrow row house, Italianate cornice, bowfront)", _narrow_cornice(True)
+
+# `block-risalit` — the seven-storey block with a central risalit.
+def _risalit(form):
+    """The Gründerzeit block's central risalit on its street front (+y, the
+    wall at y = 7000): the three middle window columns (x = -2300, 0, 2300)
+    stand 600 mm proud of the wall from the ground to the eave between quoined
+    edges, their windows on its face, the entrance in a portal at its foot, a
+    cornice over it and a pediment rising from it into the roof."""
+    w, depth, wall = 7400, 600, 24000
+    y0 = 7000
+    yf = y0 + depth
+    win = LARGE_WINDOW[form]
+    p = [(box(w, depth, wall, (0, y0 + depth / 2, wall / 2)), OSM_RES_WALL)]
+    for sx in (-1, 1):
+        p.append((box(350, depth + 60, wall - 300, (sx * (w / 2 - 175), y0 + depth / 2 + 30, wall / 2 - 150)), OSM_RES_TRIM))   # quoins
+    for i in range(7):
+        z = 1800 + i * 3200
+        p.append((box(w + 80, depth + 120, 200, (0, y0 + depth / 2 + 60, z + 1500)), OSM_RES_ROOF))   # floor band
+        for xo in (-2300, 0, 2300):
+            if i == 0 and xo == 0:
+                continue
+            p.append((box(win[0], 80, win[1], (xo, yf + 40, z)), OSM_COM_GLAZE))
+            if i in (1, 2):
+                p.append((box(win[0] + 400, 200, 220, (xo, yf + 100, z + win[1] / 2 + 200)), OSM_RES_TRIM))   # hoods
+    p.append((box(2800, 350, 3000, (0, yf + 175, 1500)), OSM_RES_TRIM))       # portal
+    p.append((box(1800, 200, 2400, (0, yf + 300, 1200)), OSM_HOUSE_DOOR))
+    p.append((box(w + 400, depth + 500, 450, (0, y0 + depth / 2 + 250, wall + 225)), OSM_RES_TRIM))   # cornice
+    p.append((gable(w + 200, 1400, wall + 450, wall + 3000, 0, yf - 700, 0), OSM_RES_TRIM))            # pediment
+    p.append((gable(w - 600, 60, wall + 700, wall + 2600, 0, yf + 20, 0), OSM_RES_WALL))               # tympanum
+    p.append((box(1000, 80, 1000, (0, yf + 70, wall + 1450)), OSM_COM_GLAZE))                           # oculus
+    return p
+
+def d_osm_residential_large_mansard_risalit():
+    _, _, p = d_osm_residential_large_mansard()
+    return "d-osm", "18200 x 15050 x 29200mm (OSM residential large, mansard roof, central risalit)", p + _risalit("mansard")
+
+def d_osm_residential_large_hip_risalit():
+    _, _, p = d_osm_residential_large_hip()
+    return "d-osm", "18800 x 15050 x 28600mm (OSM residential large, hipped roof, central risalit)", p + _risalit("hip")
+
+def _risalit_lod1(form):
+    """The risalit from afar: its body, cornice and pediment, and the windows
+    of its face as flat panes (it stands over the wall's own)."""
+    w, depth, wall = 7400, 600, 24000
+    y0 = 7000
+    yf = y0 + depth + GLASS_PROUD
+    ww, wh = LARGE_WINDOW[form]
+    p = [(box(w, depth, wall, (0, y0 + depth / 2, wall / 2)), OSM_RES_WALL),
+         (box(w + 400, depth + 500, 450, (0, y0 + depth / 2 + 250, wall + 225)), OSM_RES_TRIM),
+         (gable(w + 200, 1400, wall + 450, wall + 3000, 0, y0 + depth - 700, 0), OSM_RES_TRIM)]
+    for i in range(7):
+        zc = 1800 + i * 3200
+        for xc in (-2300, 0, 2300):
+            if i == 0 and xc == 0:
+                continue
+            p.append((_pane([(xc - ww / 2, yf, zc - wh / 2), (xc + ww / 2, yf, zc - wh / 2), (xc + ww / 2, yf, zc + wh / 2), (xc - ww / 2, yf, zc + wh / 2)][::-1]), OSM_COM_GLAZE))
+    return p
+
+def d_osm_residential_large_mansard_risalit_lod1():
+    _, _, p = d_osm_residential_large_mansard_lod1()
+    return "d-osm", "18200 x 15050 x 29200mm (OSM residential large, mansard roof, central risalit, LOD1)", p + _risalit_lod1("mansard")
+
+def d_osm_residential_large_hip_risalit_lod1():
+    _, _, p = d_osm_residential_large_hip_lod1()
+    return "d-osm", "18800 x 15050 x 28600mm (OSM residential large, hipped roof, central risalit, LOD1)", p + _risalit_lod1("hip")

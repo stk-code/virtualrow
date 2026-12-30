@@ -1164,10 +1164,20 @@ from .tier_d_osm import (  # noqa: E402
     d_osm_residential_narrow_mansard_bow,
     d_osm_residential_narrow_cornice,
     d_osm_residential_narrow_cornice_bow,
+    d_osm_residential_large_mansard_risalit,
+    d_osm_residential_large_hip_risalit,
+    d_osm_residential_large_mansard_risalit_lod1,
+    d_osm_residential_large_hip_risalit_lod1,
 )
 MODELS.update({
     "d-osm-residential-narrow-mansard": d_osm_residential_narrow_mansard,
     "d-osm-residential-narrow-mansard-bow": d_osm_residential_narrow_mansard_bow,
     "d-osm-residential-narrow-cornice": d_osm_residential_narrow_cornice,
     "d-osm-residential-narrow-cornice-bow": d_osm_residential_narrow_cornice_bow,
+    "d-osm-residential-large-mansard-risalit": d_osm_residential_large_mansard_risalit,
+    "d-osm-residential-large-hip-risalit": d_osm_residential_large_hip_risalit,
+})
+LOD1_MODELS.update({   # from afar the block, the risalit's body and pediment, its windows flat
+    "d-osm-residential-large-mansard-risalit": d_osm_residential_large_mansard_risalit_lod1,
+    "d-osm-residential-large-hip-risalit": d_osm_residential_large_hip_risalit_lod1,
 })

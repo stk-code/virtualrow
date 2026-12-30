@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'block-risalit': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'Half the pitched seven-storey blocks still plain bring their three middle window columns forward between quoins, under a cornice and a pediment rising into the roof',
+  },
   'turret-corners': {
     minTier: 'low',
     phase: 3,

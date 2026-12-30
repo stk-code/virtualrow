@@ -417,6 +417,7 @@
     rowUnique: graphicsFlags()['row-unique'],
     moreDormers: graphicsFlags()['more-dormers'],
     turretCorners: graphicsFlags()['turret-corners'],
+    blockRisalit: graphicsFlags()['block-risalit'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

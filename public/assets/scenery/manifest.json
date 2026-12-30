@@ -1,5 +1,5 @@
 {
-  "totalBytes": 13201768,
+  "totalBytes": 13278068,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -2730,6 +2730,38 @@
         "triangles": 18
       }
     },
+    "d-osm-residential-large-hip-risalit": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-risalit.glb",
+      "bytes": 36064,
+      "triangles": 2044,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.4005,
+        "maxX": 9.4005,
+        "minZ": -8.1009,
+        "maxZ": 7.4003,
+        "extentX": 18.8009,
+        "extentZ": 15.5012,
+        "radius": 9.4005,
+        "centreX": 0,
+        "centreZ": -0.3503
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-risalit.lod1.glb",
+        "bytes": 13500,
+        "triangles": 500
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-risalit.lod0_hq.glb",
+        "bytes": 157068,
+        "triangles": 12740
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-risalit.far.glb",
+        "bytes": 2924,
+        "triangles": 18
+      }
+    },
     "d-osm-residential-large-hip-shop": {
       "path": "assets/scenery/tier-d-osm/d-osm-residential-large-hip-shop.glb",
       "bytes": 33032,
@@ -2978,6 +3010,38 @@
       "far": {
         "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-oriel.far.glb",
         "bytes": 2912,
+        "triangles": 18
+      }
+    },
+    "d-osm-residential-large-mansard-risalit": {
+      "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-risalit.glb",
+      "bytes": 40236,
+      "triangles": 2410,
+      "compressed": true,
+      "footprint": {
+        "minX": -9.0995,
+        "maxX": 9.0995,
+        "minZ": -8.0997,
+        "maxZ": 7.2002,
+        "extentX": 18.199,
+        "extentZ": 15.3,
+        "radius": 9.0995,
+        "centreX": 0,
+        "centreZ": -0.4498
+      },
+      "lod1": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-risalit.lod1.glb",
+        "bytes": 13996,
+        "triangles": 536
+      },
+      "lod0_hq": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-risalit.lod0_hq.glb",
+        "bytes": 168648,
+        "triangles": 14280
+      },
+      "far": {
+        "path": "assets/scenery/tier-d-osm/d-osm-residential-large-mansard-risalit.far.glb",
+        "bytes": 2932,
         "triangles": 18
       }
     },

@@ -615,6 +615,8 @@ export interface EngineRouteOptions {
   moreDormers?: boolean;
   /** `turret-corners` — a corner turret only on a block's corners and a row's ends (`scenery/buildingKit.ts`). */
   turretCorners?: boolean;
+  /** `block-risalit` — some pitched seven-storey blocks bring their middle forward under a pediment (`scenery/blockRisalits.ts`). */
+  blockRisalit?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
