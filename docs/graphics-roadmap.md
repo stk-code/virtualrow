@@ -1267,6 +1267,21 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### narrow-rows (2026-12-30, graduated)
+
+A row of the 14 m three-storey mansard house stood along Boston's river as double-wide barracks,
+four windows a floor spread over a frontage that is two or three row houses there (most plainly
+once `eave-heights` drew them full height). `narrow-rows`: in the north-east of North America 60 %
+of those rows stand as the narrow row house of the South End and Back Bay (`narrowRows.ts`): 7 m, a
+stoop to the door, under a mansard with two lucarnes or as an Italianate front with a bracketed
+cornice, each plain or with the swell bowfront up its whole height, as many as fit along the row at
+its own scale, each its own house under `row-variety`. Taking every row, the row houses had pushed
+the mansard house's own variants (turret, cross-gable, oriels, cornice front) off the course and
+become the town's two commonest models; at 60 % with four models none passes 2.2 %. Four models,
+450-670 triangles; Boston 1,872 instances for 1,844. From the boat the riverside row now reads as a
+street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
+longest stall 21.4 ms. **Ready** from `low`.
+
 #### eave-heights (2026-12-30, graduated)
 
 OSM gives a home's height as `building:levels` × 3 m far more often than as `height`, and that is

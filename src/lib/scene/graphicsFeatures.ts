@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'narrow-rows': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In north-eastern North America a row of the 14 m mansard house stands as 7 m row houses under mansards, half with a bowfront, not double-wide barracks',
   },
   'eave-heights': {
