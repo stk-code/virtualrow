@@ -623,6 +623,21 @@ describe('placeOsmBuildings', () => {
     expect(count(true, '-sheds') + count(true, '-dormers')).toBeGreaterThan(count(false, '-dormers'));
   });
 
+  it('keeps a two-by-two block\'s turrets under `turret-corners`, every copy a corner', () => {
+    const turrets = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 30 }, (_, i) => ({ x: i * 600, z: -80, halfWidth: 140, halfDepth: 8, height: 22, roofShape: 'mansard', tagKind: 'residential', id: 81000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { osmTerraces: true, terraceTiling: true, tilingReach: true, perimeterReach: true, rowVariety: true, regionalRoofs: true, cornerTurrets: true, turretCorners: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => g.id.endsWith('-turret')).reduce((n, g) => n + g.instances.length, 0);
+    expect(turrets(false)).toBeGreaterThan(0);
+    expect(turrets(true)).toBe(turrets(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

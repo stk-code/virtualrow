@@ -327,6 +327,8 @@ export interface BuildingKitOptions {
   rowUnique?: boolean;
   /** `more-dormers` — most of the small home's gabled rows take dormers (needs row-dormers). */
   moreDormers?: boolean;
+  /** `turret-corners` — a corner turret only on a block's corners and a row's ends. */
+  turretCorners?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -443,6 +445,7 @@ export const buildingSpecToKitInstance = (
     shopWalls: options.shopWalls === true,
     rowUnique: options.rowUnique === true,
     moreDormers: options.moreDormers === true,
+    turretCorners: options.turretCorners === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -502,6 +505,22 @@ export const rowUniqueCopy = (copyId: number, avoid: readonly string[], variantO
   let copy = copyId;
   for (let t = 0; t < ROW_UNIQUE_TRIES && avoid.includes(variantOf(copy)); t += 1) copy = hashBuildingId(copy ^ 0x6a09e667);
   return avoid.includes(variantOf(copy)) ? copyId : copy;
+};
+
+/** `turret-corners` — whether copy (k, r) of a row `along` × `deep` stands at an end of its row or a corner of its block. */
+export const isRowCorner = (k: number, r: number, along: number, deep: number): boolean =>
+  (k === 0 || k === along - 1) && (deep === 1 || r === 0 || r === deep - 1);
+
+/**
+ * `turret-corners` — the copy id of a copy within a row that does not draw a
+ * corner turret (`-turret`): the Gründerzeit block crowns its corner houses,
+ * not the houses between them. Draws again up to `ROW_UNIQUE_TRIES` times;
+ * otherwise keeps its own id.
+ */
+export const cornerlessCopy = (copyId: number, variantOf: (copy: number) => string): number => {
+  let copy = copyId;
+  for (let t = 0; t <= ROW_UNIQUE_TRIES && variantOf(copy).endsWith('-turret'); t += 1) copy = hashBuildingId(copy ^ 0x7f4a7c15);
+  return variantOf(copy).endsWith('-turret') ? copyId : copy;
 };
 
 /** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
@@ -790,7 +809,9 @@ export const buildingSpecToKitInstances = (
             : roofedId;
         return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : variantFor(roofedCopy, copy, options);
       };
-      const own = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, [drawn.get(cellOf(k - 1, r)), drawn.get(cellOf(k, r - 1))].filter((v): v is string => v !== undefined), variantOf) : own0;
+      const own1 = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, [drawn.get(cellOf(k - 1, r)), drawn.get(cellOf(k, r - 1))].filter((v): v is string => v !== undefined), variantOf) : own0;
+      // `turret-corners` — a corner turret only on a corner of the block or an end of the row.
+      const own = options.turretCorners === true && own1 !== null && !isRowCorner(k, r, along, deep) ? cornerlessCopy(own1, variantOf) : own1;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
       // `tiled-roofs` — a tiled row's copy wears its own region's roof, as the house of its own it is.
       const ownVariant = variantOf(own);
