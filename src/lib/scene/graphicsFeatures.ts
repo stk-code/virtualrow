@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'row-unique': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'No copy of a repeated row draws the same building variant as the copy beside it, so twin houses stop standing in pairs (needs row-variety)',
   },
   'shop-walls': {

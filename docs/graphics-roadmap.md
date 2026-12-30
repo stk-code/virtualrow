@@ -1267,6 +1267,16 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### row-unique (2026-12-30, graduated)
+
+Under `row-variety` each copy of a repeated row drew its variant on its own, so with half a dozen
+variants one neighbour in six stood as its twin: Prague's course showed pairs of the same
+gable-fronted house side by side. `row-unique`: a copy that would repeat the variant of the copy
+before it in its row draws again, up to three times (`rowUniqueCopy`). Same-variant buildings within
+22 m: Prague 370 -> 299, Boston 391 -> 315; the rest stand as separate buildings or a block's own
+sides. Nothing new drawn: GPU +0.3 %, pacing low p99 16.85 ms, high 16.85 ms, longest stall
+21.7 ms. **Ready** from `low`.
+
 #### shop-walls (2026-12-30, graduated)
 
 Every small shop stood in the kit's one grey, so a row of one-storey shops read as the same box over
