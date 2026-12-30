@@ -1267,6 +1267,17 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### turret-corners (2026-12-30, graduated)
+
+Under `row-variety` every copy of a tiled block drew its variant on its own, so the corner turret
+stood on houses in the middle of a block front as often as on its corners: the Gründerzeit block
+crowns its corner houses, not the ones between. `turret-corners`: a copy that is neither an end of
+its row nor a corner of its block (`isRowCorner`) draws again, up to four times, to a variant
+without the turret (`cornerlessCopy`). Turrets on Prague's course 116 -> 95, Boston 17 -> 5; the
+others draw the block's oriels, shops and ironwork. A two-by-two block keeps all its turrets, every
+copy a corner. GPU -0.3 %, pacing low p99 16.95 ms, high 16.85 ms, longest stall 21 ms. **Ready**
+from `low`.
+
 #### more-dormers (2026-12-30, graduated)
 
 From the river a row of the small home's gabled roofs read as one long bare slab: under

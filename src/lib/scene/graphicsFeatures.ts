@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'turret-corners': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A corner turret crowns only the corner houses of a block and the ends of a row, not the houses between them (needs row-variety)',
   },
   'more-dormers': {
