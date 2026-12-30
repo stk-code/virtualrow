@@ -17,6 +17,7 @@
  * (defaulting to the production singletons) so a test drives the pipeline with
  * stubs and a synchronous scheduler, mirroring the other shell stores.
  */
+import { isConnectedDevice } from '../domain/deviceRecords';
 import { captureRowScreenshot } from './rowScreenshot';
 import { RingBuffer, HR_CHART_WINDOW } from '../domain/ringBuffer';
 import type { FTMSBluetoothService } from '../adapters/ftmsBluetoothService';
@@ -57,8 +58,9 @@ import { OnWaterRide, storedOnWaterSettings, type OnWaterSettings } from './onWa
 import { progressForFinishedRow } from './progressOnFinish';
 import type { RowProgress } from '../adapters/progressStore';
 import { shipGameSession, type DeviceKind, type Outcome } from '../adapters/gameSessionTelemetry';
+import { telemetryDeviceKind } from '../domain/telemetryDeviceKind';
 import { beginRowPerformance, readRowPerformance, type RowPerformanceSummary } from '../renderer/rowPerformance';
-import { demoteAutoTier } from '../adapters/autoTierStore';
+import { demoteAutoTier, promoteAutoTierCandidate, rowConfirmsCandidate } from '../adapters/autoTierStore';
 import { StartSequenceStore, isStrokeReading } from './startSequence.svelte';
 import type { SessionState, RowerType } from './sessionStore.svelte';
 import type { GhostChoice } from './ghostChoice';
@@ -88,11 +90,15 @@ export const FINISH_BANNER_MS = 2000;
 interface RowerEventSource {
   on(event: string, listener: (data: unknown) => void): void;
   off(event: string, listener: (data: unknown) => void): void;
+  /** #1714 FR10 — the device's details, when it has said them. */
+  getDeviceInfo?(): unknown;
 }
 
 /** The slice of {@link SessionStore} this store reads and drives. */
 export interface RideSessionSession {
   activeRowerType: RowerType;
+  /** The name the connected FTMS rower advertised, so telemetry can tell a PM5 over FTMS. */
+  readonly ftmsDeviceName?: string | null;
   isDemoMode: boolean;
   /** #1522 (UX-14) FR1 — put the device panel back as the real devices are. */
   endDemo(): void;
@@ -152,7 +158,12 @@ export interface RideSessionDeps {
     | 'setReversibleActive'
     | 'updateWorkoutProgress'
   > &
-    Partial<Pick<typeof workoutService, 'setEnrichmentSource' | 'setStartDirection' | 'setStartOffset' | 'setRace'>>;
+    Partial<
+      Pick<
+        typeof workoutService,
+        'setEnrichmentSource' | 'setStartDirection' | 'setStartOffset' | 'setRace' | 'noteConnectedDevice' | 'forgetConnectedDevice'
+      >
+    >;
   bluetoothService: RowerEventSource;
   /**
    * #1147 FR1 — the FTMS rower also takes Control Point commands: pause,
@@ -177,6 +188,8 @@ export interface RideSessionDeps {
   rowPerformance: { begin(): void; read(): RowPerformanceSummary | null };
   /** #1187 FR5 — start the next `auto` row a tier below this one. */
   demoteAutoTier: (from: RowPerformanceSummary['tier']) => void;
+  /** #1691 FR5 — a smooth row at `tier`: start the next one at a phone's held-back pick, if one waits. */
+  promoteAutoTier?: (tier: RowPerformanceSummary['tier']) => void;
   /** #1145 — Erg / On-water mode, factor and headwind (the stored choices by default). */
   onWaterSettings: () => OnWaterSettings;
   /**
@@ -202,6 +215,7 @@ const defaultDeps = (): RideSessionDeps => ({
   shipGameSession,
   rowPerformance: { begin: beginRowPerformance, read: readRowPerformance },
   demoteAutoTier: (from) => demoteAutoTier(from),
+  promoteAutoTier: (tier) => void promoteAutoTierCandidate(tier),
   onWaterSettings: storedOnWaterSettings,
   onPageHide: (cb) => {
     if (typeof window === 'undefined') return () => undefined;
@@ -397,7 +411,7 @@ export class RideSessionStore {
 
   /**
    * Where the rower is on the row screen's map (0-100), measured from the
-   * start they set off from (Dan, 21 Dec 2026): a row begun part-way counts
+   * start they set off from (maintainer, 21 Dec 2026): a row begun part-way counts
    * from there, each lap of a closed or looped course starts again, and a
    * row that turns at the finish comes back along the route — the same
    * mapping as the recorded GPS trace.
@@ -682,12 +696,13 @@ export class RideSessionStore {
       if (this.#session.activeRowerType === 'ftms') this.#handleData(data as PM5Data);
     };
     const onHr = (payload: unknown) => {
-      const { bpm } = (payload ?? {}) as { bpm?: number };
+      const { bpm, rrIntervals } = (payload ?? {}) as { bpm?: number; rrIntervals?: number[] };
       if (typeof bpm !== 'number') return;
       if (this.#hrProcessing) return;
       this.#hrProcessing = true;
       try {
-        this.#deps.workoutService.updateSessionHeartRate(bpm, 'strap');
+        // #1714 FR3 — the strap's RR intervals ride along with the beat.
+        this.#deps.workoutService.updateSessionHeartRate(bpm, 'strap', rrIntervals);
       } finally {
         this.#hrProcessing = false;
       }
@@ -703,6 +718,27 @@ export class RideSessionStore {
     this.#deps.bluetoothService.on('data', onPm5);
     this.#deps.ftmsBluetoothService.on('data', onFtms);
     this.#deps.heartRateBluetoothService.on('heartRate', onHr);
+    // #1714 FR10 — which rower and strap recorded the row, for the FIT
+    // device_info. A device connected before this page opened is read back.
+    const deviceSources = [
+      { source: this.#deps.bluetoothService, role: 'rower' as const, kind: 'pm5' },
+      { source: this.#deps.ftmsBluetoothService, role: 'rower' as const, kind: 'ftms' },
+      { source: this.#deps.heartRateBluetoothService, role: 'heart-rate' as const, kind: undefined },
+    ];
+    const deviceListeners = deviceSources.map(({ source, role, kind }) => {
+      const onInfo = (info: unknown) => {
+        if (isConnectedDevice(info)) this.#deps.workoutService.noteConnectedDevice?.(info);
+      };
+      const onGone = () => this.#deps.workoutService.forgetConnectedDevice?.(role, kind);
+      const known = source.getDeviceInfo?.();
+      if (known) onInfo(known);
+      source.on('device-info', onInfo);
+      source.on('disconnected', onGone);
+      return () => {
+        source.off('device-info', onInfo);
+        source.off('disconnected', onGone);
+      };
+    });
     // #1612 FR2 — a row the rower leaves by closing the tab or navigating
     // away still counts: it goes as `abandoned`. If the page comes back
     // from the back/forward cache and the row finishes, its `completed`
@@ -715,6 +751,7 @@ export class RideSessionStore {
       this.#deps.bluetoothService.off('data', onPm5);
       this.#deps.ftmsBluetoothService.off('data', onFtms);
       this.#deps.heartRateBluetoothService.off('heartRate', onHr);
+      for (const off of deviceListeners) off();
       this.#stopActivityTimer();
       this.#clearFinishTimer();
     };
@@ -1010,6 +1047,7 @@ export class RideSessionStore {
     // #1187 FR5 — the governor spent its cheaper steps: the next row on
     // `auto` starts a tier lower rather than rebuilding this one mid-row.
     if (perf?.tierDropDue) this.#deps.demoteAutoTier(perf.tier);
+    else if (perf && rowConfirmsCandidate(perf)) this.#deps.promoteAutoTier?.(perf.tier);
 
     if (completed.isGuest) {
       this.guestCompletedSession = completed;
@@ -1057,13 +1095,12 @@ export class RideSessionStore {
    */
   #shipRow(row: WorkoutSession, wasDemo: boolean, outcome: Outcome): RowPerformanceSummary | null {
     try {
-      const deviceKind: DeviceKind = wasDemo
-        ? 'demo'
-        : row.rowerType === 'ftms'
-          ? 'ftms-ble'
-          : row.rowerType === 'pm5'
-            ? 'pm5-ble'
-            : 'unknown';
+      // A PM5 joined over FTMS is told apart by the name it advertised.
+      const deviceKind: DeviceKind = telemetryDeviceKind({
+        wasDemo,
+        rowerType: row.rowerType,
+        ftmsDeviceName: this.#session.ftmsDeviceName ?? null,
+      });
       const startedAt = row.startTime.getTime();
       // Wall-clock time: `deps.now` is a monotonic frame clock, not epoch ms.
       const endedAt = Math.max(startedAt, row.endTime ? row.endTime.getTime() : Date.now());
@@ -1177,7 +1214,7 @@ export class RideSessionStore {
     }
     return {
       paceSPer500: scene.paceSPer500,
-      // #1139 D1 (Dan 12-12) — the boat keeps following PM5 metres on a rest.
+      // #1139 D1 (maintainer 12-12) — the boat keeps following PM5 metres on a rest.
       distanceMeters: race && metres !== null ? race.boatMetres(metres) : scene.metres,
       cadence: (r?.spm as number | undefined) ?? null,
       isPlaying: this.#session.sessionActive && this.#session.sessionState === 'active',

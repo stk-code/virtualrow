@@ -13,6 +13,7 @@ import {
   type RownativeCoursePolygon,
   type WaterwayPathProvider,
 } from './rownativeGeometry';
+import { withTracedPath } from './rownativeTracedPaths';
 import { readBundledIndex, type RownativeBundledCourse } from './rownativeBundledIndex';
 import { assetUrl } from '../utils/assetUrl';
 import { cachedWaterwayProvider, waterwayPathCache, type WaterwayPathCache } from './waterwayPathCache';
@@ -524,6 +525,20 @@ export class RownativeService {
   }
 
   /**
+   * #1713 FR1 — import a rownative built course from the file the rower
+   * downloaded, as `courseId` (`built-<courseKey>`, from the Worker), so the
+   * route finds its private bundle. Nothing is fetched from the mirror; the
+   * waterway is walked in the background as for any gates-only course.
+   */
+  async importBuiltCourse(course: Readonly<Record<string, unknown>>, courseId: string): Promise<WaterRoute> {
+    if (typeof course['name'] !== 'string' || !Array.isArray(course['polygons'])) {
+      throw new Error('This file is not a rownative course.');
+    }
+    const detail = { ...course, id: courseId } as unknown as RownativeCourseFile;
+    return this.importCourseDetail(detail, { id: courseId });
+  }
+
+  /**
    * Load a course's raw geometry without importing it.
    *
    * Still used by callers that want to inspect gate placements without
@@ -583,7 +598,8 @@ export class RownativeService {
     const courseId = detail.id || fallback.id;
     const name = detail.name || fallback.name || `Course ${fallback.id}`;
 
-    const course: RownativeCourseFile = { ...detail, id: courseId, name };
+    // #1567: a course whose file has no path may have a traced sea line here.
+    const course: RownativeCourseFile = withTracedPath({ ...detail, id: courseId, name });
     // #750 FR1: the import no longer waits for the waterway lookup, which can
     // take half a minute; the course is in My routes on its gate chain (or
     // its own line) at once, and the lookup refines it in the background.

@@ -8,7 +8,7 @@
 //     --out DIR               where to write <id>.json (default
 //                             dist/landscape-bundles/v1)
 //     --existing DIR          bundles already published (and their index.json).
-//                             The daily refresh (Dan 12-13) then bakes, in
+//                             The daily refresh (maintainer 12-13) then bakes, in
 //                             order: new courses, courses with no published
 //                             bundle, edited courses. A course refreshed in the
 //                             past --fresh-days is left out, and an unchanged
@@ -22,6 +22,12 @@
 //                             answer. overpass: live servers only, as before.
 //     --osm-cache DIR         where the Geofabrik downloads and extracts go
 //                             (default .osm-cache)
+//     --course-files DIR      #1713 FR4: bake the course files in DIR instead of
+//                             mirror ids, each `built-<courseKey>.json` as
+//                             scripts/user-bundles.mjs writes them; the file
+//                             name is the bundle's courseId. Every file is
+//                             baked (no refresh plan), and nothing is fetched
+//                             from the mirror.
 //
 // For each course this runs the app's own code, exactly as a signed-in import
 // then a row of that course would: RownativeService imports the course file
@@ -32,7 +38,7 @@
 // raw answers are slimmed (landscapeBundle.ts) and written as one JSON file
 // per course, the schema in src/lib/adapters/landscapeBundle.ts.
 //
-// Dan 12-13 (Overpass fallback, option 1): the public Overpass servers are
+// the maintainer 12-13 (Overpass fallback, option 1): the public Overpass servers are
 // often down or refusing, so by default every Overpass query (the waterway
 // walk's, the enrichment's two, the landscape's three) is answered from the
 // OSM data itself: the Geofabrik extract of the course's region, filtered and
@@ -46,7 +52,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { RownativeService } from '../src/lib/adapters/rownativeService';
 import { RouteService } from '../src/lib/adapters/routeService';
@@ -104,6 +110,18 @@ const reportPath = option('report');
 const osmSource = option('osm-source') ?? 'geofabrik';
 if (osmSource !== 'geofabrik' && osmSource !== 'overpass') throw new Error(`bad --osm-source ${osmSource}`);
 const osmCacheDir = option('osm-cache') ?? join(ROOT, '.osm-cache');
+const courseFilesDir = option('course-files');
+
+/** #1713 FR4 — the built-course files to bake, by courseId (the file name). */
+const courseFiles = (): Map<string, string> => {
+  const files = new Map<string, string>();
+  if (!courseFilesDir) return files;
+  for (const name of readdirSync(courseFilesDir).sort()) {
+    const id = /^(built-[0-9a-f]{64})\.json$/.exec(name)?.[1];
+    if (id) files.set(id, readFileSync(join(courseFilesDir, name), 'utf8'));
+  }
+  return files;
+};
 
 const catalogue = (): string[] => {
   const raw = JSON.parse(readFileSync(join(ROOT, 'public/assets/rownative/rownative-index.json'), 'utf8')) as unknown;
@@ -129,7 +147,7 @@ const shardSlice = <T>(items: readonly T[]): T[] => {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Dan 12-13 — every failed request of the course being baked, for the error
+// the maintainer 12-13 — every failed request of the course being baked, for the error
 // log issue (scripts/landscapeBakeLog.mjs). Reset per course.
 interface BakeError { source: string; endpoint: string; status?: number; message: string; stage?: string }
 let courseErrors: BakeError[] = [];
@@ -163,7 +181,7 @@ const plainFetch: typeof fetch = async (input, init) => {
   }
 };
 
-// ── Overpass from Geofabrik extracts (Dan 12-13, option 1) ────────────────
+// ── Overpass from Geofabrik extracts (maintainer 12-13, option 1) ────────────────
 
 const osmiumWorks = (() => {
   if (osmSource !== 'geofabrik') return false;
@@ -224,7 +242,7 @@ const namedFetch: typeof fetch = async (input, init) => {
   return plainFetch(input, init);
 };
 
-// #1327 FR4 (Dan 12-13) — the public servers take the first try in turn,
+// #1327 FR4 (maintainer 12-13) — the public servers take the first try in turn,
 // one query to the next; a failure moves straight to the next server and
 // cools the failed one down. Geofabrik's paid server joins only when its key
 // is set (repo secret OVERPASS_GEOFABRIK_KEY), and the UK mirror only for
@@ -312,9 +330,9 @@ interface CourseReport {
   seconds?: number;
   /** #1194 FR1 — named features within 300 m and how the scene draws each. */
   coverage?: CoverageReport['counts'];
-  /** Dan 12-13 — the failed requests behind a failure or a gap, for the error log issue. */
+  /** the maintainer 12-13 — the failed requests behind a failure or a gap, for the error log issue. */
   errors?: BakeError[];
-  /** Dan 12-13 (option 1) — Overpass queries answered from Geofabrik extracts, and sent to live servers. */
+  /** the maintainer 12-13 (option 1) — Overpass queries answered from Geofabrik extracts, and sent to live servers. */
   osm?: { geofabrik: number; overpass: number; regions: string[] };
 }
 
@@ -516,14 +534,15 @@ const knownCourses = (): string[] | null => {
   }
 };
 
-const requested = requestedCourses();
+const builtFiles = courseFiles();
+const requested = courseFilesDir ? [...builtFiles.keys()] : requestedCourses();
 const reports: CourseReport[] = [];
-const prefetched = new Map<string, string>();
+const prefetched = new Map<string, string>(builtFiles);
 let courses: string[];
-if (force) {
+if (force || courseFilesDir) {
   courses = shardSlice(requested);
 } else {
-  // Dan 12-13 — read every requested course file once to see which changed,
+  // the maintainer 12-13 — read every requested course file once to see which changed,
   // then refresh new → unpublished → edited, leaving out recent refreshes.
   const published: Record<string, PublishedBundle> = {};
   const sourceShas: Record<string, string> = {};

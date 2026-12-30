@@ -15,6 +15,7 @@
  */
 
 import { CLUSTER_SIZE, bankMixState, clusterStep, pickBankBuilding } from './bankBuildingMix';
+import type { PerformanceMode } from '../domain/performanceTier';
 import { bankReliefRamp } from '../renderer/plan/bankRelief';
 import type { RouteCurve } from '../renderer/math/curve';
 import { vec3 } from '../renderer/math/vec3';
@@ -132,9 +133,9 @@ export const pick = (ids: SceneryModelId[], seed: number): SceneryModelId | null
   ids.length === 0 ? null : ids[Math.floor(seededRandom(seed) * ids.length)]!;
 
 /** Mirror of `src/lib/scene/sceneryPlacement.ts`'s `SCENERY_BUDGET`. */
-export type PerformanceMode = 'basic' | 'low' | 'medium' | 'high' | 'extra-high';
+export type { PerformanceMode };
 const SCENERY_BUDGET: Record<PerformanceMode, number> = {
-  basic: 0.4, low: 0.5, medium: 0.7, high: 0.85, 'extra-high': 1,
+  basic: 0.4, low: 0.5, medium: 0.7, high: 0.85, 'extra-high': 1, ultra: 1,
 };
 export const budgetFor = (mode: PerformanceMode): number => SCENERY_BUDGET[mode] ?? SCENERY_BUDGET.medium;
 
@@ -144,7 +145,7 @@ export const budgetFor = (mode: PerformanceMode): number => SCENERY_BUDGET[mode]
  * length (one every ~450 m on the demo, every 1.3 km on a 20 km course).
  */
 export const STATION_SPACING_METRES: Record<PerformanceMode, number> = {
-  basic: 60, low: 45, medium: 35, high: 28, 'extra-high': 22,
+  basic: 60, low: 45, medium: 35, high: 28, 'extra-high': 22, ultra: 18,
 };
 /** Fewest stations on any route at medium; scaled by spacing on other tiers. */
 export const MIN_STATIONS_AT_MEDIUM = 6;
@@ -304,218 +305,293 @@ export const bankTreeScale = (u: number): number => {
   return 1.25 + ((v - 0.85) / 0.15) * (BANK_TREE_SCALE_MAX - 1.25);
 };
 
-export const computePlacements = (input: PlacementInput): Placement[] => {
-  const {
-    curve, enrichment, resolvedByProfile, budget, side,
-    kitTrees = true, footprintLookup = BUILT_IN_FOOTPRINT_LOOKUP,
-  } = input;
+/** A spot beside the course a placement is laid out from: its station on the curve and the bank's perpendicular. */
+interface BankSpot {
+  t: number;
+  /** The station's position (scene XZ), slid along the bank for a spread placement. */
+  x: number;
+  z: number;
+  /** The unit left-hand perpendicular (tangent × up). */
+  perpX: number;
+  perpZ: number;
+  /** The bank's relief height at the station. */
+  y: number;
+  /** The tangent's heading. */
+  baseRot: number;
+}
+
+/**
+ * One kit piece of `cat` on the bank of `sign` (−1 left, +1 right), from the
+ * profile's `resolved` models, or null where nothing fits: no model, or a
+ * river too narrow for the category's corridor-safe band (FR2).
+ */
+function placeOnBank(
+  input: PlacementInput,
+  footprintLookup: FootprintLookup | null,
+  cat: Category,
+  sign: number,
+  spot: BankSpot,
+  seed: number,
+  resolved: ResolvedScenery,
+  bank: BankMix | null = null,
+): Placement | null {
+  const { t } = spot;
+  const id = cat === 'trees' && input.woodlandStands === true
+    ? (standSpecies(resolved.trees, spot.x, spot.z, seededRandom(seed + 7), seededRandom(seed), BANK_STAND_M) ?? null)
+    : cat === 'buildings' && bank
+      ? pickBankBuilding(resolved.buildings, seed, t * bank.routeM, bank.state)
+      : pick(resolved[cat] as SceneryModelId[], seed);
+  if (!id) return null;
+  const halfWidth = waterHalfWidthAt(input.enrichment, t, sideOfOffset(sign));
+  const radius = footprintRadiusFor(id, footprintLookup);
+  const bandOuter = bandsClearOf(halfWidth)[cat][1];
+  const range = placementOffsetRange(cat, halfWidth, radius, bandOuter);
+  // FR2: drop the item when the river is too narrow for a corridor-safe
+  // bank-side placement. For bank footings this is near-impossible
+  // (the band already pushes outward on a narrow river), so it only
+  // ever drops a surface/in-water item at a pinch point.
+  if (!range) return null;
+  const offset = sign * (range.inner + seededRandom(seed + 1) * (range.outer - range.inner));
+  const x = spot.x + spot.perpX * offset;
+  const z = spot.z + spot.perpZ * offset;
+  // #745 FR1: the bank climbs from the waterline to the relief height, so
+  // a piece near the water stands lower than one up the bank.
+  const y = cat === 'surface' ? 0.15 : spot.y * bankReliefRamp(Math.abs(offset) - halfWidth);
+  const faceWater = sign < 0 ? Math.PI / 2 : -Math.PI / 2;
+  // A reed-fringe piece lies square and full size wherever it lands, so it
+  // lines up with the margin's own fringe (#1184 FR3 laptop review).
+  const fringe = id === REED_MARGIN_ID;
+  const rotationY = CATEGORY_FACE[cat]
+    ? spot.baseRot + faceWater + (fringe ? 0 : (seededRandom(seed + 2) - 0.5) * 0.4)
+    : seededRandom(seed + 2) * Math.PI * 2;
+  const scale = ASSET_SCALE * (cat === 'trees' ? bankTreeScale(seededRandom(seed + 3)) : fringe ? 1 : 0.8 + seededRandom(seed + 3) * 0.5);
+  return { id, position: [x, y, z], rotationY, scale, progress: t, footing: footingOf(cat), category: cat };
+}
+
+/** `bank-mix` — the route's running state for its bank buildings, and its length (m). */
+interface BankMix {
+  readonly state: ReturnType<typeof bankMixState>;
+  readonly routeM: number;
+}
+
+/**
+ * `bank-clusters` — a neighbour each side of bank building `p` along the bank,
+ * the same way round and as far from the water: a short frontage, not a lone
+ * house.
+ */
+function clusterNeighbours(
+  footprintLookup: FootprintLookup | null,
+  p: Placement,
+  spot: BankSpot,
+  seed: number,
+  resolved: ResolvedScenery,
+  bank: BankMix | null,
+): Placement[] {
+  const alongX = spot.perpZ;
+  const alongZ = -spot.perpX;
+  const radius = footprintRadiusFor(p.id, footprintLookup);
   const out: Placement[] = [];
-  const margin: Placement[] = [];
-  let ceiling = MAX_INSTANCES_PER_SIDE;
-  const firstResolved = resolvedByProfile.values().next().value as ResolvedScenery | undefined;
-  const fallback = resolvedByProfile.get('fallback') ?? firstResolved;
+  for (const side of [-1, 1]) {
+    const s2 = seed + (side < 0 ? 11 : 17);
+    const id2 = bank ? pickBankBuilding(resolved.buildings, s2, spot.t * bank.routeM, bank.state) : pick(resolved.buildings, s2);
+    if (!id2) continue;
+    const r2 = footprintRadiusFor(id2, footprintLookup);
+    const along = side * clusterStep(radius * (p.scale / ASSET_SCALE), r2 * (p.scale / ASSET_SCALE), seededRandom(s2 + 1));
+    out.push({ ...p, id: id2, position: [p.position[0] + alongX * along, p.position[1], p.position[2] + alongZ * along] });
+  }
+  return out;
+}
 
-  const noPlace = (..._args: Parameters<typeof place>) => {};
-  const mix = bankMixState();
-  const routeM = curve?.lengthMeters ?? 0;
-
-  const place = (
-    cat: Category, sign: number, t: number,
-    px: number, pz: number, perpX: number, perpZ: number, py: number,
-    baseRot: number, seed: number, resolved: ResolvedScenery,
-  ) => {
-    const id = cat === 'trees' && input.woodlandStands === true
-      ? (standSpecies(resolved.trees, px, pz, seededRandom(seed + 7), seededRandom(seed), BANK_STAND_M) ?? null)
-      : cat === 'buildings' && input.bankMix === true
-        ? pickBankBuilding(resolved.buildings, seed, t * routeM, mix)
-        : pick(resolved[cat] as SceneryModelId[], seed);
-    if (!id) return;
-    const halfWidth = waterHalfWidthAt(enrichment, t, sideOfOffset(sign));
-    const radius = footprintRadiusFor(id, footprintLookup);
-    const bandOuter = bandsClearOf(halfWidth)[cat][1];
-    const range = placementOffsetRange(cat, halfWidth, radius, bandOuter);
-    // FR2: drop the item when the river is too narrow for a corridor-safe
-    // bank-side placement. For bank footings this is near-impossible
-    // (the band already pushes outward on a narrow river), so it only
-    // ever drops a surface/in-water item at a pinch point.
-    if (!range) return;
-    const offset = sign * (range.inner + seededRandom(seed + 1) * (range.outer - range.inner));
-    const x = px + perpX * offset;
-    const z = pz + perpZ * offset;
-    // #745 FR1: the bank climbs from the waterline to the relief height, so
-    // a piece near the water stands lower than one up the bank.
-    const y = cat === 'surface' ? 0.15 : py * bankReliefRamp(Math.abs(offset) - halfWidth);
-    const faceWater = sign < 0 ? Math.PI / 2 : -Math.PI / 2;
-    // A reed-fringe piece lies square and full size wherever it lands, so it
-    // lines up with the margin's own fringe (#1184 FR3 laptop review).
-    const fringe = id === REED_MARGIN_ID;
-    const rotationY = CATEGORY_FACE[cat]
-      ? baseRot + faceWater + (fringe ? 0 : (seededRandom(seed + 2) - 0.5) * 0.4)
-      : seededRandom(seed + 2) * Math.PI * 2;
-    const scale = ASSET_SCALE * (cat === 'trees' ? bankTreeScale(seededRandom(seed + 3)) : fringe ? 1 : 0.8 + seededRandom(seed + 3) * 0.5);
-    out.push({ id, position: [x, y, z], rotationY, scale, progress: t, footing: footingOf(cat), category: cat });
-    // `bank-clusters` — a neighbour each side along the bank, the same way
-    // round and as far from the water: a short frontage, not a lone house.
-    if (cat === 'buildings' && input.bankClusters === true) {
-      const alongX = perpZ;
-      const alongZ = -perpX;
-      for (const side of [-1, 1]) {
-        const s2 = seed + (side < 0 ? 11 : 17);
-        const id2 = input.bankMix === true ? pickBankBuilding(resolved.buildings, s2, t * routeM, mix) : pick(resolved.buildings, s2);
-        if (!id2) continue;
-        const r2 = footprintRadiusFor(id2, footprintLookup);
-        const along = side * clusterStep(radius * (scale / ASSET_SCALE), r2 * (scale / ASSET_SCALE), seededRandom(s2 + 1));
-        out.push({
-          id: id2,
-          position: [x + alongX * along, y, z + alongZ * along],
-          rotationY,
-          scale,
-          progress: t,
-          footing: footingOf(cat),
-          category: cat,
-        });
-      }
-    }
+/**
+ * #725 FR2 — how many of a thing each station owes: the profile's recipe
+ * sets how much of each category a stretch of bank gets, and a running count
+ * per side carries the fraction from one station to the next, so the rate
+ * holds at any spacing.
+ */
+function createDueCounter(density: number, stepMetres: number): {
+  due: (sign: number, what: string, per100m: number) => number;
+  dueEvery: (sign: number, what: string, everyMetres: number) => number;
+} {
+  const owed = new Map<string, number>();
+  const due = (sign: number, what: string, per100m: number): number => {
+    const key = `${sign}${what}`;
+    const total = (owed.get(key) ?? 0) + (per100m * density * stepMetres) / 100;
+    const n = Math.floor(total);
+    owed.set(key, total - n);
+    return n;
   };
+  const dueEvery = (sign: number, what: string, everyMetres: number): number =>
+    Number.isFinite(everyMetres) ? due(sign, what, 100 / everyMetres / density) : 0;
+  return { due, dueEvery };
+}
 
-  if (curve) {
-    // #1184 FR5 — the same land the bank strip draws (procedural with no elevations).
-    const terrain = buildTerrainProfile(enrichment?.elevations, curve.lengthMeters);
-    const wantSign = side === 'left' ? -1 : 1;
-    const spacing = input.stationSpacingMetres ?? STATION_SPACING_METRES.medium;
-    const lengthMetres = curve.lengthMeters;
-    // #725 FR1 — stations by distance, not by count.
-    // A short route still gets a handful of stations, more on denser tiers.
-    const minSteps = Math.ceil((MIN_STATIONS_AT_MEDIUM * STATION_SPACING_METRES.medium) / spacing);
-    const stepCount = Math.max(minSteps, Math.round(lengthMetres / spacing));
-    const stepMetres = lengthMetres / stepCount;
-    const every = (metres: number): number => Math.max(1, Math.round(metres / Math.max(1, stepMetres)));
-    const landformEvery = every(CATEGORY_EVERY_METRES.landform);
-    // #725 FR2 — the profile's recipe sets how much of each category a
-    // stretch of bank gets; a running count per side carries the fraction
-    // from one station to the next, so the rate holds at any spacing.
-    const density = STATION_SPACING_METRES.medium / spacing;
-    const owed = new Map<string, number>();
-    const due = (sign: number, what: string, per100m: number): number => {
-      const key = `${sign}${what}`;
-      const total = (owed.get(key) ?? 0) + (per100m * density * stepMetres) / 100;
-      const n = Math.floor(total);
-      owed.set(key, total - n);
-      return n;
-    };
-    const dueEvery = (sign: number, what: string, everyMetres: number): number =>
-      Number.isFinite(everyMetres) ? due(sign, what, 100 / everyMetres / density) : 0;
-    ceiling = instanceCeilingFor(lengthMetres, spacing);
-    const sample = { position: vec3(), tangent: vec3(0, 0, -1), angle: 0 };
-    let seed = 100;
-    for (let i = 0; i <= stepCount; i++) {
-      const t = i / stepCount;
-      curve.sample(Math.min(0.999, t), sample);
-      // Left-hand perpendicular (tangent × up) = (−tz, 0, tx).
-      const perpX = -sample.tangent[2]!;
-      const perpZ = sample.tangent[0];
-      const perpLen = Math.hypot(perpX, perpZ!) || 1;
-      const px = perpX / perpLen;
-      const pz = perpZ! / perpLen;
-      const tx = sample.tangent[0];
-      const tz = sample.tangent[2];
-      const y = getTerrainReliefForProgress(terrain, t);
-      const baseRot = Math.atan2(sample.tangent[0]!, sample.tangent[2]!);
-      for (const sign of [-1, 1]) {
-        const profile = getSegmentSceneryProfile(enrichment, t, sideOfOffset(sign));
-        const resolved = resolvedByProfile.get(profile) ?? fallback;
-        if (!resolved) continue;
-        const recipe = placementRecipeFor(profile);
-        const put = sign === wantSign ? place : noPlace;
-        const putTree = kitTrees ? put : noPlace;
-        // Several of one category at a station spread along the bank
-        // rather than stacking on the station's line.
-        const putN = (cat: Category, n: number, fn: typeof place) => {
-          for (let k = 0; k < n; k++) {
-            seed += 5;
-            const along = (seededRandom(seed + 4) - 0.5) * stepMetres;
-            fn(cat, sign, t, sample.position[0]! + tx! * along, sample.position[2]! + tz! * along, px, pz, y, baseRot, seed, resolved);
-          }
-        };
-        putN('trees', due(sign, 'trees', recipe.treesPer100m), putTree);
-        putN('scatter', due(sign, 'scatter', recipe.scatterPer100m), put);
-        putN('bankEdge', due(sign, 'bankEdge', recipe.bankEdgePer100m), put);
-        putN('surface', due(sign, 'surface', recipe.surfacePer100m), put);
-        putN('furniture', dueEvery(sign, 'furniture', recipe.furnitureEveryMetres), put);
-        putN('buildings', dueEvery(sign, 'buildings', recipe.buildingsEveryMetres * (input.bankClusters === true ? CLUSTER_SIZE : 1)), put);
-        if (i % landformEvery === 0 && sign < 0) { seed += 5; put('landform', sign, t, sample.position[0]!, sample.position[2]!, px, pz, y, baseRot, seed, resolved); }
-        // #725 FR4 — the far ring, on both banks.
-        if (sign === wantSign) {
-          const halfWidth = waterHalfWidthAt(enrichment, t, sideOfOffset(sign));
-          const ring = (id: SceneryModelId, n: number, near: number) => {
-            for (let k = 0; k < n; k++) {
-              seed += 5;
-              const along = (seededRandom(seed + 4) - 0.5) * stepMetres;
-              const offset = sign * (Math.max(near, halfWidth + RING_BANK_CLEAR_METRES) + seededRandom(seed + 1) * RING_DEPTH_METRES);
-              const faceWater = sign < 0 ? Math.PI / 2 : -Math.PI / 2;
-              out.push({
-                id,
-                position: [sample.position[0]! + tx! * along + px * offset, y, sample.position[2]! + tz! * along + pz * offset],
-                rotationY: baseRot + faceWater + (seededRandom(seed + 2) - 0.5) * 0.3,
-                scale: ASSET_SCALE * (0.9 + seededRandom(seed + 3) * 0.4),
-                progress: t,
-                footing: 'bank',
-              });
-            }
-          };
-          ring(RING_RIDGE_ID, dueEvery(sign, 'ring', RING_RIDGE_EVERY_METRES), RING_NEAR_METRES + RING_DEPTH_METRES * 0.5);
-          // A second row behind, past a meander belt that thins the first.
-          ring(RING_RIDGE_ID, dueEvery(sign, 'ring-far', RING_FAR_ROW_EVERY_METRES), RING_FAR_ROW_METRES);
-          if (recipe.buildingsEveryMetres <= 600) ring(ringSkylineIdFor(profile, input.townscapeRing === true), dueEvery(sign, 'ring-skyline', RING_SKYLINE_EVERY_METRES), RING_NEAR_METRES - 40);
-        }
-      }
-    }
-    // #725 FR4 — the river runs on past the start and the finish, and so
-    // does the ring: ridges along the line of each end for a kilometre.
-    for (const [t, dir] of [[0, -1], [0.999, 1]] as const) {
-      curve.sample(t, sample);
-      const tx = sample.tangent[0];
-      const tz = sample.tangent[2];
-      const len = Math.hypot(tx!, tz!) || 1;
-      const px = -tz! / len;
-      const pz = tx! / len;
-      const baseRot = Math.atan2(tx!, tz!);
-      const halfWidth = waterHalfWidthAt(enrichment, t, side);
-      for (let m = RING_RIDGE_EVERY_METRES / 2; m <= RING_PAST_END_METRES; m += RING_RIDGE_EVERY_METRES) {
-        seed += 5;
-        const offset = wantSign * (Math.max(RING_NEAR_METRES + RING_DEPTH_METRES * 0.5, halfWidth + RING_BANK_CLEAR_METRES) + seededRandom(seed + 1) * RING_DEPTH_METRES);
-        out.push({
-          id: RING_RIDGE_ID,
-          position: [sample.position[0]! + (dir * tx! * m) / len + px * offset, 0, sample.position[2]! + (dir * tz! * m) / len + pz * offset],
-          rotationY: baseRot + (wantSign < 0 ? Math.PI / 2 : -Math.PI / 2) + (seededRandom(seed + 2) - 0.5) * 0.3,
-          scale: ASSET_SCALE * (0.9 + seededRandom(seed + 3) * 0.4),
-          progress: t,
-          footing: 'bank',
-        });
-      }
-    }
-    // #1184 FR3 — the waterline margin, kept out of the ceiling's thinning
-    // so the reed fringe stays continuous.
-    margin.push(...marginPlacements(input, terrain, fallback));
-    if (input.townFurniture === true) margin.push(...townFurniturePlacements(input, terrain));
-  } else if (fallback) {
-    const sign = side === 'left' ? -1 : 1;
-    let seed = side === 'left' ? 1000 : 5000;
-    const bands: Array<[Category, number]> = [
-      ['surface', 4], ['bankEdge', 7], ['furniture', 5],
-      ['scatter', 9], ['trees', 7], ['landform', 3], ['backdrop', 2],
-    ];
-    for (const [cat, baseCount] of bands) {
-      const count = Math.max(1, Math.round(baseCount * budget));
-      const step = 760 / count;
-      for (let i = 0; i < count; i++) {
-        seed += 5;
-        const z = -380 + i * step + (seededRandom(seed) - 0.5) * step * 0.6;
-        place(cat, sign, (z + 400) / 800, 0, z, 1, 0, 0, 0, seed, fallback);
-      }
+/** One far-ring piece (#725 FR4) at `offset` across the bank, facing the water. */
+function ringPiece(id: SceneryModelId, seed: number, at: { x: number; y: number; z: number }, sign: number, baseRot: number, t: number): Placement {
+  const faceWater = sign < 0 ? Math.PI / 2 : -Math.PI / 2;
+  return {
+    id,
+    position: [at.x, at.y, at.z],
+    rotationY: baseRot + faceWater + (seededRandom(seed + 2) - 0.5) * 0.3,
+    scale: ASSET_SCALE * (0.9 + seededRandom(seed + 3) * 0.4),
+    progress: t,
+    footing: 'bank',
+  };
+}
+
+/**
+ * #725 FR4 — the river runs on past the start and the finish, and so does
+ * the ring: ridges along the line of each end for a kilometre. Returns the
+ * ridges and the seed after them.
+ */
+function pastEndRidges(
+  curve: RouteCurve,
+  enrichment: RouteEnrichmentData | null | undefined,
+  side: 'left' | 'right',
+  startSeed: number,
+): { ridges: Placement[]; seed: number } {
+  const wantSign = side === 'left' ? -1 : 1;
+  const sample = { position: vec3(), tangent: vec3(0, 0, -1), angle: 0 };
+  const ridges: Placement[] = [];
+  let seed = startSeed;
+  for (const [t, dir] of [[0, -1], [0.999, 1]] as const) {
+    curve.sample(t, sample);
+    const tx = sample.tangent[0]!;
+    const tz = sample.tangent[2]!;
+    const len = Math.hypot(tx, tz) || 1;
+    const px = -tz / len;
+    const pz = tx / len;
+    const baseRot = Math.atan2(tx, tz);
+    const halfWidth = waterHalfWidthAt(enrichment, t, side);
+    for (let m = RING_RIDGE_EVERY_METRES / 2; m <= RING_PAST_END_METRES; m += RING_RIDGE_EVERY_METRES) {
+      seed += 5;
+      const offset = wantSign * (Math.max(RING_NEAR_METRES + RING_DEPTH_METRES * 0.5, halfWidth + RING_BANK_CLEAR_METRES) + seededRandom(seed + 1) * RING_DEPTH_METRES);
+      const at = { x: sample.position[0]! + (dir * tx * m) / len + px * offset, y: 0, z: sample.position[2]! + (dir * tz * m) / len + pz * offset };
+      ridges.push(ringPiece(RING_RIDGE_ID, seed, at, wantSign, baseRot, t));
     }
   }
-  const { stations, leaning } = swapForLeaningTrees(thinToCeiling(ringClearOfCourse(out, curve), ceiling), margin, curve?.lengthMeters ?? 0);
+  return { ridges, seed };
+}
+
+/** Without a curve: each category in a few evenly spread bands down a straight 800 m reach. */
+function fallbackBandPlacements(input: PlacementInput, footprintLookup: FootprintLookup | null, fallback: ResolvedScenery): Placement[] {
+  const out: Placement[] = [];
+  const sign = input.side === 'left' ? -1 : 1;
+  let seed = input.side === 'left' ? 1000 : 5000;
+  const bands: Array<[Category, number]> = [
+    ['surface', 4], ['bankEdge', 7], ['furniture', 5],
+    ['scatter', 9], ['trees', 7], ['landform', 3], ['backdrop', 2],
+  ];
+  for (const [cat, baseCount] of bands) {
+    const count = Math.max(1, Math.round(baseCount * input.budget));
+    const step = 760 / count;
+    for (let i = 0; i < count; i++) {
+      seed += 5;
+      const z = -380 + i * step + (seededRandom(seed) - 0.5) * step * 0.6;
+      const spot: BankSpot = { t: (z + 400) / 800, x: 0, z, perpX: 1, perpZ: 0, y: 0, baseRot: 0 };
+      const p = placeOnBank(input, footprintLookup, cat, sign, spot, seed, fallback);
+      if (p) out.push(p);
+    }
+  }
+  return out;
+}
+
+export const computePlacements = (input: PlacementInput): Placement[] => {
+  const { curve, enrichment, resolvedByProfile, side, kitTrees = true, footprintLookup = BUILT_IN_FOOTPRINT_LOOKUP } = input;
+  const firstResolved = resolvedByProfile.values().next().value as ResolvedScenery | undefined;
+  const fallback = resolvedByProfile.get('fallback') ?? firstResolved;
+  if (!curve) {
+    const stations = fallback ? fallbackBandPlacements(input, footprintLookup, fallback) : [];
+    const thinned = swapForLeaningTrees(thinToCeiling(ringClearOfCourse(stations, curve), MAX_INSTANCES_PER_SIDE), [], 0);
+    return [...thinned.stations, ...thinned.leaning];
+  }
+
+  const out: Placement[] = [];
+  // #1184 FR5 — the same land the bank strip draws (procedural with no elevations).
+  const terrain = buildTerrainProfile(enrichment?.elevations, curve.lengthMeters);
+  const wantSign = side === 'left' ? -1 : 1;
+  const spacing = input.stationSpacingMetres ?? STATION_SPACING_METRES.medium;
+  const lengthMetres = curve.lengthMeters;
+  // #725 FR1 — stations by distance, not by count.
+  // A short route still gets a handful of stations, more on denser tiers.
+  const minSteps = Math.ceil((MIN_STATIONS_AT_MEDIUM * STATION_SPACING_METRES.medium) / spacing);
+  const stepCount = Math.max(minSteps, Math.round(lengthMetres / spacing));
+  const stepMetres = lengthMetres / stepCount;
+  const landformEvery = Math.max(1, Math.round(CATEGORY_EVERY_METRES.landform / Math.max(1, stepMetres)));
+  const { due, dueEvery } = createDueCounter(STATION_SPACING_METRES.medium / spacing, stepMetres);
+  const sample = { position: vec3(), tangent: vec3(0, 0, -1), angle: 0 };
+  const bank: BankMix | null = input.bankMix === true ? { state: bankMixState(), routeM: lengthMetres } : null;
+  let seed = 100;
+  for (let i = 0; i <= stepCount; i++) {
+    const t = i / stepCount;
+    curve.sample(Math.min(0.999, t), sample);
+    // Left-hand perpendicular (tangent × up) = (−tz, 0, tx).
+    const tx = sample.tangent[0]!;
+    const tz = sample.tangent[2]!;
+    const perpLen = Math.hypot(-tz, tx) || 1;
+    const station: BankSpot = {
+      t,
+      x: sample.position[0]!,
+      z: sample.position[2]!,
+      perpX: -tz / perpLen,
+      perpZ: tx / perpLen,
+      y: getTerrainReliefForProgress(terrain, t),
+      baseRot: Math.atan2(tx, tz),
+    };
+    // Only this side's bank is placed; the other side still draws its seeds and
+    // running counts, so either side's layout is the same whichever is asked for.
+    for (const sign of [-1, 1]) {
+      const profile = getSegmentSceneryProfile(enrichment, t, sideOfOffset(sign));
+      const resolved = resolvedByProfile.get(profile) ?? fallback;
+      if (!resolved) continue;
+      const recipe = placementRecipeFor(profile);
+      const placing = sign === wantSign;
+      const put = (cat: Category, spot: BankSpot, putSeed: number) => {
+        if (!placing || (cat === 'trees' && !kitTrees)) return;
+        const p = placeOnBank(input, footprintLookup, cat, sign, spot, putSeed, resolved, bank);
+        if (!p) return;
+        out.push(p);
+        if (cat === 'buildings' && input.bankClusters === true) out.push(...clusterNeighbours(footprintLookup, p, spot, putSeed, resolved, bank));
+      };
+      // Several of one category at a station spread along the bank
+      // rather than stacking on the station's line.
+      const putN = (cat: Category, n: number) => {
+        for (let k = 0; k < n; k++) {
+          seed += 5;
+          const along = (seededRandom(seed + 4) - 0.5) * stepMetres;
+          put(cat, { ...station, x: station.x + tx * along, z: station.z + tz * along }, seed);
+        }
+      };
+      putN('trees', due(sign, 'trees', recipe.treesPer100m));
+      putN('scatter', due(sign, 'scatter', recipe.scatterPer100m));
+      putN('bankEdge', due(sign, 'bankEdge', recipe.bankEdgePer100m));
+      putN('surface', due(sign, 'surface', recipe.surfacePer100m));
+      putN('furniture', dueEvery(sign, 'furniture', recipe.furnitureEveryMetres));
+      putN('buildings', dueEvery(sign, 'buildings', recipe.buildingsEveryMetres * (input.bankClusters === true ? CLUSTER_SIZE : 1)));
+      if (i % landformEvery === 0 && sign < 0) { seed += 5; put('landform', station, seed); }
+      // #725 FR4 — the far ring, on both banks.
+      if (!placing) continue;
+      const halfWidth = waterHalfWidthAt(enrichment, t, sideOfOffset(sign));
+      const ring = (id: SceneryModelId, n: number, near: number) => {
+        for (let k = 0; k < n; k++) {
+          seed += 5;
+          const along = (seededRandom(seed + 4) - 0.5) * stepMetres;
+          const offset = sign * (Math.max(near, halfWidth + RING_BANK_CLEAR_METRES) + seededRandom(seed + 1) * RING_DEPTH_METRES);
+          const at = { x: station.x + tx * along + station.perpX * offset, y: station.y, z: station.z + tz * along + station.perpZ * offset };
+          out.push(ringPiece(id, seed, at, sign, station.baseRot, t));
+        }
+      };
+      ring(RING_RIDGE_ID, dueEvery(sign, 'ring', RING_RIDGE_EVERY_METRES), RING_NEAR_METRES + RING_DEPTH_METRES * 0.5);
+      // A second row behind, past a meander belt that thins the first.
+      ring(RING_RIDGE_ID, dueEvery(sign, 'ring-far', RING_FAR_ROW_EVERY_METRES), RING_FAR_ROW_METRES);
+      if (recipe.buildingsEveryMetres <= 600) ring(ringSkylineIdFor(profile, input.townscapeRing === true), dueEvery(sign, 'ring-skyline', RING_SKYLINE_EVERY_METRES), RING_NEAR_METRES - 40);
+    }
+  }
+  out.push(...pastEndRidges(curve, enrichment, side, seed).ridges);
+  // #1184 FR3 — the waterline margin, kept out of the ceiling's thinning
+  // so the reed fringe stays continuous.
+  const margin: Placement[] = [...marginPlacements(input, terrain, fallback)];
+  if (input.townFurniture === true) margin.push(...townFurniturePlacements(input, terrain));
+  const { stations, leaning } = swapForLeaningTrees(thinToCeiling(ringClearOfCourse(out, curve), instanceCeilingFor(lengthMetres, spacing)), margin, lengthMetres);
   return [...stations, ...margin.filter((p) => !p.leanRad), ...leaning];
 };
 
@@ -559,7 +635,7 @@ export const ringClearOfCourse = (
 export const LEAN_SWAP_METRES = 40;
 
 /**
- * #1184 FR3 under Dan's 12-12 density decision (today's mesh density, no
+ * #1184 FR3 under the maintainer's 12-12 density decision (today's mesh density, no
  * increase): each leaning waterline tree replaces the nearest station tree
  * on its bank within {@link LEAN_SWAP_METRES}, so the bank keeps its tree
  * count. A leaning tree with no station tree near enough is dropped.

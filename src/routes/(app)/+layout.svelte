@@ -16,7 +16,8 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { sharedPresenceOptInSync } from '$lib/ui/sharedPresence';
-  import { sharedStravaPushSync } from '$lib/ui/sharedStrava';
+  import { startPartnerSession } from '$lib/ui/sharedPartners';
+  import { startBuiltCourseSession } from '$lib/ui/sharedBuiltCourses';
   import { refreshRowingZones, sharedHeartRateProfileSync } from '$lib/ui/sharedHeartRate';
   import { page } from '$app/state';
   import { base } from '$app/paths';
@@ -210,7 +211,7 @@
   });
 
   // The chosen route's saved starting direction, so the boat and the row
-  // map set off the way the Row screen's preview shows (Dan, 21 Dec 2026).
+  // map set off the way the Row screen's preview shows (maintainer, 21 Dec 2026).
   $effect(() => {
     const id = routes.selectedRoute?.id;
     if (id) untrack(() => ride.adoptSavedDirection(id));
@@ -316,10 +317,12 @@
   $effect(() => {
     if (auth.user?.id) void sharedPresenceOptInSync()?.sync();
   });
-  // #417 — so is the "post my rows to Strava" setting.
-  $effect(() => {
-    if (auth.user?.id) void sharedStravaPushSync()?.sync();
-  });
+  // #417, #1707 — so are the Strava and Concept2 links and their push
+  // settings: restored from D1 on every sign-in, reset on every sign-out
+  // (the button, another tab, an expired session).
+  onMount(() => startPartnerSession());
+  // #1713 FR9 — the sign-in check: re-queue stale scenery, pre-load ready bundles.
+  onMount(() => startBuiltCourseSession());
   // #1610 — so is the heart-rate profile; the rowing zones come fresh from
   // intervals.icu on each sign-in (D1).
   $effect(() => {
@@ -361,6 +364,8 @@
     { view: 'route-search', label: 'Routes', href: `${base}/search` },
     { view: 'challenges', label: 'Challenges', href: `${base}/challenges` },
     { view: 'progress', label: 'Progress', href: `${base}/progress` },
+    // #1674 FR10 — training plans and the read-only training calendar.
+    { view: 'training', label: 'Training', href: `${base}/training` },
     // #1143 — regattas and head races.
     { view: 'race', label: 'Race', href: `${base}/race` },
   ] as const;
@@ -432,6 +437,8 @@
       challengeStandingLine={standing ? formatChallengeStandingLine(standing) : null}
       laps={ride.completedLaps}
       race={ride.completedRace}
+      routeOfTheWeekCourseId={routes.selectedRoute?.source === 'rownative' ? (routes.selectedRoute.externalId ?? null) : null}
+      graphicsTier={graphics.quality}
       onFullResults={(id) => {
         ride.sessionDone();
         openRaceResults(id);

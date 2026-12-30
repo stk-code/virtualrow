@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attach, isSceneryRoute } from '../attach';
 import { resetWebGPUHealth } from '../health';
 import {
@@ -25,6 +25,11 @@ type WithTest = {
   };
   dispose(): void;
 };
+
+// Every test here builds a whole scene. Alone each takes well under a second,
+// but under the coverage pass on a loaded CI runner one crossed the 5 s default
+// (dev, 2026-12-27), so the file gets a roomier budget.
+vi.setConfig({ testTimeout: 30_000 });
 
 beforeEach(() => {
   installGPUStub(makeMockGPU(makeMockAdapter()));
@@ -100,6 +105,55 @@ describe('attach', () => {
     expect(renderer._liveDevice.__log.submits).toBeGreaterThanOrEqual(2 + 3 + 3);
     renderer.dispose();
   });
+
+  /**
+   * #1658 — a second attach on the same canvas (a late route rebuilt in
+   * place while the first is still warming up) reconfigures the canvas's one
+   * context for its own device. The first scene must not then draw the
+   * canvas's texture with its old device: Chrome rejects the composite pass
+   * ("cannot be used with [Device]") and drops the frame's command buffer.
+   *
+   * Scenario: No cross-device texture use
+   *   Given a scene is attached to a canvas
+   *   And a second scene is attached to the same canvas
+   *   When both draw frames
+   *   Then no render pass uses a canvas view from another device
+   *   And the newer scene keeps drawing
+   */
+  it('a scene whose canvas a newer attach reconfigured stops drawing to it (#1658)', async () => {
+    // One context per canvas, as in a browser; its views name the device
+    // the context was last configured with.
+    let configured: unknown;
+    const context = {
+      configure: (c: GPUCanvasConfiguration) => {
+        configured = c.device;
+      },
+      unconfigure: () => {
+        configured = undefined;
+      },
+      getCurrentTexture: () => ({ createView: () => ({ __device: configured }) }),
+    };
+    const canvas = makeMockCanvas();
+    (canvas as unknown as { getContext: () => unknown }).getContext = () => context;
+
+    type Live = WithTest & { _liveDevice: { __log: { crossDeviceAttachments: string[] } } };
+    const [first, second] = (await Promise.all([
+      attach(canvas, { testMode: true }),
+      attach(canvas, { testMode: true }),
+    ])) as unknown as [Live, Live];
+    // The older scene draws on after the newer one configured the canvas.
+    first._frameOnce();
+    first._frameOnce();
+    const before = second._telemetry.frameStats.frame;
+    second._frameOnce();
+
+    expect(first._liveDevice.__log.crossDeviceAttachments).toEqual([]);
+    expect(second._liveDevice.__log.crossDeviceAttachments).toEqual([]);
+    expect(second._telemetry.frameStats.frame).toBeGreaterThan(before);
+    first.dispose();
+    second.dispose();
+    // Two full attaches: allow for a loaded machine (pre-push runs the whole suite).
+  }, 20_000);
 
   it('leaves vr:attach measures for the pipelines and the crew (#729 FR5)', async () => {
     // `vr:attach:atlas` is recorded around the atlas paint + upload, which
@@ -812,7 +866,7 @@ describe('water state (#1146 FR1/FR5)', () => {
   const published = (): Water | undefined =>
     (globalThis as unknown as { window?: Record<string, unknown> }).window?.['__ROWER3D_WATER_STATE'] as Water | undefined;
 
-  it('starts in Flat: a light breeze, waves and spray as shipped (Dan, 12-11)', async () => {
+  it('starts in Flat: a light breeze, waves and spray as shipped (maintainer, 12-11)', async () => {
     const renderer = (await attach(makeMockCanvas(), { testMode: true })) as unknown as WithTest;
     expect(published()).toMatchObject({ name: 'flat', waveScale: 1, chopScale: 1, sprayScale: 1 });
     expect(published()?.windStrength).toBeGreaterThan(0);
@@ -1057,7 +1111,7 @@ describe('coach launch (#1146 FR4)', () => {
     expect(launch().visible).toBe(true);
     // Port: the side opposite placeBoat's positive lateral offset.
     expect(launch().lateral).toBe(-12);
-    // Out ahead, where the chase view shows it whole (Dan, 12 Dec).
+    // Out ahead, where the chase view shows it whole (maintainer, 12 Dec).
     expect(launch().gapM).toBeGreaterThan(14);
     expect(launch().gapM).toBeLessThanOrEqual(20);
     renderer.dispose();
@@ -1175,7 +1229,7 @@ describe('the boat is never behind the HUD (#733 FR3)', () => {
         const b = boat.screenBounds as Rect;
         const r = boat.clearRect;
         if (view === 'stern') {
-          // The stern view is a close-up on the sculler (Dan, 11 Dec): the
+          // The stern view is a close-up on the sculler (maintainer, 11 Dec): the
           // rower is in frame, the blades spill past the edges by design.
           expect(b, 'rower on screen').not.toBeNull();
           renderer.dispose();
@@ -1200,7 +1254,7 @@ describe('the boat is never behind the HUD (#733 FR3)', () => {
   }
 });
 
-// #1136 FR1 (Dan, 12-11: "Keep chase, amend the AC") — the default chase
+// #1136 FR1 (maintainer, 12-11: "Keep chase, amend the AC") — the default chase
 // already makes the boat the subject: with oars it spans at least 15% of the
 // canvas height at 1600x900 (measured 30% with the HUD, 49% without), and
 // it stays clear of the HUD.
@@ -1441,8 +1495,8 @@ describe('the fleet rows the scull GLB (#713)', () => {
     const { resolve } = await import('node:path');
     const { FLEET_HULL_PALETTE } = await import('../fleet');
     const glbs: Record<string, Buffer> = {
-      'scull-male.glb': readFileSync(resolve(process.cwd(), 'public/assets/boat/scull-male.glb')),
-      'scull-female.glb': readFileSync(resolve(process.cwd(), 'public/assets/boat/scull-female.glb')),
+      'scull-puppet-male.glb': readFileSync(resolve(process.cwd(), 'public/assets/boat/scull-puppet-male.glb')),
+      'scull-puppet-female.glb': readFileSync(resolve(process.cwd(), 'public/assets/boat/scull-puppet-female.glb')),
     };
     const fetched: string[] = [];
     const original = globalThis.fetch;
@@ -1460,6 +1514,7 @@ describe('the fleet rows the scull GLB (#713)', () => {
       const renderer = (await attach(canvas, {
         testMode: true,
         tier: 'extra-high',
+        appearance: { ...DEFAULT_CREW_PALETTE, figure: 'male' },
         getFrame: () => ({
           paceSPer500: 120,
           distanceMeters: 40,
@@ -1473,8 +1528,8 @@ describe('the fleet rows the scull GLB (#713)', () => {
         }),
       })) as unknown as WithTest;
       for (let i = 0; i < 10; i++) renderer._frameOnce();
-      // Both crews are loaded once each, whatever the player rows.
-      expect(new Set(fetched)).toEqual(new Set(['scull-male.glb', 'scull-female.glb']));
+      // The player rows as the carved man, so both crews are loaded, once each.
+      expect([...fetched].sort()).toEqual(['scull-puppet-female.glb', 'scull-puppet-male.glb']);
       const fleet = (globalThis as unknown as { window: Record<string, unknown> }).window['__ROWER3D_FLEET'] as {
         model: string;
         members: {

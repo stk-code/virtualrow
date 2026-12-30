@@ -1,3 +1,4 @@
+import { builtCourseSummary } from './builtCourses';
 // #1086: session-level game telemetry. One row per rowing session, written
 // on session end. Fire-and-forget beacon from the client, no auth, bounded
 // by the same per-IP rate limiter as #421. The client IP is never stored.
@@ -13,9 +14,9 @@
 //     routeName: string | null,
 //     selectedDurationS: integer | null,
 //     playerCount: 1..64,
-//     deviceKind: 'pm5-ble' | 'pm5-usb' | 'ftms-ble' | 'keyboard' | 'demo' | 'unknown',
+//     deviceKind: 'pm5-ble' | 'pm5-ftms' | 'pm5-usb' | 'ftms-ble' | 'smartrow-ble' | 'keyboard' | 'demo' | 'unknown',
 //     deviceLabel: string | null,
-//     tier: 'basic' | 'low' | 'medium' | 'high' | 'extra-high' | null,
+//     tier: 'basic' | 'low' | 'medium' | 'high' | 'extra-high' | 'ultra' | null,
 //     deployEnv: 'production' | 'dev' | 'local' | null,
 //     anonUserId: string | null,
 //     outcome: 'completed' | 'abandoned' | 'disconnected',
@@ -41,13 +42,15 @@ export const MAX_SESSION_BYTES = 8 * 1024;
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 const DEVICE_KINDS = new Set([
   'pm5-ble',
+  'pm5-ftms',
   'pm5-usb',
   'ftms-ble',
+  'smartrow-ble',
   'keyboard',
   'demo',
   'unknown',
 ]);
-const TIERS = new Set(['basic', 'low', 'medium', 'high', 'extra-high']);
+const TIERS = new Set(['basic', 'low', 'medium', 'high', 'extra-high', 'ultra']);
 const ENVS = new Set(['production', 'dev', 'local']);
 const OUTCOMES = new Set(['completed', 'abandoned', 'disconnected']);
 const ACCOUNTS = new Set(['guest', 'signed-in']);
@@ -295,7 +298,9 @@ export async function getStats(db: D1Database, request: Request, env: { TELEMETR
     )
     .bind(Date.now() - days * DAY_MS)
     .first<GuestSummary>();
-  return Response.json({ days, rows: results, guest });
+  // #1713 FR11 — built courses: imports, the bake queue and bundle use, counts only (D6-a).
+  const builtCourses = await builtCourseSummary(db, Date.now() - days * DAY_MS);
+  return Response.json({ days, rows: results, guest, builtCourses });
 }
 
 /**

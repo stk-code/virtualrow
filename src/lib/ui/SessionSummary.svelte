@@ -28,10 +28,10 @@
   import RaceSummaryBlock from './RaceSummaryBlock.svelte';
   import type { RaceRowRecord } from './raceRowSummary';
   import GhostVerdict from './GhostVerdict.svelte';
-  import { c2PushPreferenceStore, type C2PushPreferenceStore } from '../adapters/c2PushPreferenceStore';
+  import type { PartnerPushPreference } from '../adapters/partnerLinkStore';
   import { C2PushService, type C2PushResult } from '../adapters/c2PushService';
   import type { C2AuthService } from '../adapters/c2AuthService';
-  import { sharedC2Auth } from './sharedC2';
+  import { sharedC2Auth, sharedC2PushPreference } from './sharedC2';
   import { readApiBaseUrl } from '../adapters/apiBaseUrl';
   import {
     onSaveFailure as defaultOnSaveFailure,
@@ -40,12 +40,19 @@
   } from '../adapters/localStorageWorkoutStore';
   import { crashReporterService } from '../adapters/crashReporterService';
   import { onDestroy, onMount } from 'svelte';
-  import { stravaPushPreferenceStore, type StravaPushPreferenceStore } from '../adapters/stravaPushPreferenceStore';
   import type { StravaPushAuth, StravaPushed, StravaPushError, StravaPushOptions } from '../adapters/stravaPushService';
   import { stravaDescription, type SessionMediaClient } from '../adapters/sessionMediaClient';
   import { rowScreenshotFor } from './rowScreenshot';
   import { roundedMean } from '../domain/rowSoFar';
-  import { sharedSessionMedia, sharedStravaAuth, sharedStravaPush, sharedStravaPushSync } from './sharedStrava';
+  import {
+    sharedSessionMedia,
+    sharedStravaAuth,
+    sharedStravaPush,
+    sharedStravaPushPreference,
+    syncSharedStravaPushPreference,
+  } from './sharedStrava';
+  import RouteOfTheWeekPost from './RouteOfTheWeekPost.svelte';
+  import { RouteOfTheWeekService } from '../adapters/routeOfTheWeekService';
   import './SessionSummary.css';
 
   interface Props {
@@ -90,14 +97,23 @@
     race?: RaceRowRecord | null;
     /** #1514 UX-06 FR3 — "Full results": open the race's results table. */
     onFullResults?: ((raceId: string) => void) | undefined;
+    /**
+     * #1654 — the rownative course id of the route rowed (null otherwise), so a
+     * row on this week's Route of the week can be posted to its leaderboard.
+     */
+    routeOfTheWeekCourseId?: string | null;
+    /** #1654 FR5 — the graphics tier the row ran at, stored with the entry. */
+    graphicsTier?: string | null;
+    /** #1654 — the Worker client; tests pass a stub. */
+    routeOfTheWeek?: Pick<RouteOfTheWeekService, 'available' | 'current' | 'post'>;
     /** Injected in tests to stub the Concept2 preference. */
-    c2Preference?: C2PushPreferenceStore;
+    c2Preference?: Pick<PartnerPushPreference, 'isEnabled'>;
     /** Injected in tests to stub the Concept2 auth service. */
     c2Auth?: C2AuthService;
     /** Injected in tests to stub the Concept2 push. */
     c2Push?: { push: (session: WorkoutSession, accessToken: string | null) => Promise<C2PushResult> };
     /** #417 — the yes/no "post my rows to Strava" setting. Tests pass a fresh store. */
-    stravaPreference?: Pick<StravaPushPreferenceStore, 'isEnabled'>;
+    stravaPreference?: Pick<PartnerPushPreference, 'isEnabled'>;
     /** #417 — pull the setting from the athlete's other devices before deciding. */
     syncStravaPreference?: () => Promise<void>;
     /** #417 — the Strava link the upload authenticates with. */
@@ -146,11 +162,14 @@
     laps = null,
     race = null,
     onFullResults,
-    c2Preference = c2PushPreferenceStore,
+    routeOfTheWeekCourseId = null,
+    graphicsTier = null,
+    routeOfTheWeek,
+    c2Preference = sharedC2PushPreference,
     c2Auth = sharedC2Auth(),
     c2Push = new C2PushService({ apiBaseUrl: readApiBaseUrl() }),
-    stravaPreference = stravaPushPreferenceStore,
-    syncStravaPreference = () => sharedStravaPushSync()?.sync() ?? Promise.resolve(),
+    stravaPreference = sharedStravaPushPreference,
+    syncStravaPreference = syncSharedStravaPushPreference,
     stravaAuth = sharedStravaAuth(),
     stravaPush = sharedStravaPush(),
     screenshotFor = rowScreenshotFor,
@@ -196,6 +215,8 @@
   }
 
   const canUpload = $derived(auth.isAuthenticated && !isDemo && !session.isGuest);
+  // svelte-ignore state_referenced_locally
+  const rotwService = routeOfTheWeek ?? new RouteOfTheWeekService({ getAccessToken: () => authService.getAccessToken() });
   const hasSamples = $derived(session.samples.length > 0);
   // #1608 AC1 — the pause card reads the same helper.
   const averagePower = $derived(roundedMean(session.samples, (s) => s.power));
@@ -417,6 +438,16 @@
         {challengeStandingLine}
       </p>
     {/if}
+
+    <RouteOfTheWeekPost
+      service={rotwService}
+      {session}
+      courseId={routeOfTheWeekCourseId}
+      isDemo={isDemo ?? false}
+      signedIn={auth.isAuthenticated && !session.isGuest}
+      defaultName={auth.user?.name ?? ''}
+      tier={graphicsTier}
+    />
 
     <RowBreakdown {session} {personalBest} />
 

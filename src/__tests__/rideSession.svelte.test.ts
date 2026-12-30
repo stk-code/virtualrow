@@ -1,3 +1,4 @@
+import type { GameSessionTelemetryInput } from '../lib/adapters/gameSessionTelemetry';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 
@@ -44,6 +45,7 @@ class SessionStub implements RideSessionSession {
   sessionState = $state<SessionState>('idle');
   pm5Connected = $state(true);
   ftmsConnected = $state(false);
+  ftmsDeviceName = $state<string | null>(null);
   hrConnected = $state(true);
   ghostChoice = $state<GhostChoice>({ kind: 'none' });
   currentWorkout = {
@@ -292,7 +294,7 @@ describe('RideSessionStore', () => {
     const stop = $effect.root(() => {
       hr.emit('heartRate', { bpm: 142 });
       flushSync();
-      expect(deps.workoutService.updateSessionHeartRate).toHaveBeenCalledWith(142, 'strap');
+      expect(deps.workoutService.updateSessionHeartRate).toHaveBeenCalledWith(142, 'strap', undefined);
       expect(ride.heartRateSamples).toHaveLength(1);
       expect(ride.latestHeartRate).toBe(142);
     });
@@ -357,7 +359,7 @@ describe('RideSessionStore', () => {
     teardown();
   });
 
-  // Dan 21 Dec 2026: the row screen's map marks where the rower is, from the
+  // the maintainer 21 Dec 2026: the row screen's map marks where the rower is, from the
   // start they set off from — a row begun part-way and a looped row included.
   it('places the map marker from the rower’s own start, part-way starts and laps included', () => {
     const { ride, session, pm5 } = setup({ route: route(2) });
@@ -894,7 +896,7 @@ describe('RideSessionStore', () => {
     teardown();
   });
 
-  describe('#1145 — On-water mode (Dan 12-12: on-water mode only, 1x)', () => {
+  describe('#1145 — On-water mode (maintainer 12-12: on-water mode only, 1x)', () => {
     const onWater = { mode: 'on-water' as const, classFactor: 0.86, headwindMps: 0 };
 
     it('frame() moves the boat at the on-water share and slows the pace', () => {
@@ -975,7 +977,7 @@ describe('RideSessionStore', () => {
     });
   });
 
-  describe('#1139 FR3 — structured rest (D1, Dan 12-12: the boat keeps following PM5 metres)', () => {
+  describe('#1139 FR3 — structured rest (D1, the maintainer 12-12: the boat keeps following PM5 metres)', () => {
     const resting = { currentSegment: { type: 'rest' } } as unknown as WorkoutProgress;
     const working = { currentSegment: { type: 'work' } } as unknown as WorkoutProgress;
 
@@ -1168,6 +1170,43 @@ describe('RideSessionStore', () => {
       expect(demoteAutoTier).not.toHaveBeenCalled();
     });
 
+    // #1691 FR5 — a phone's held-back pick is tried once a row proves it smooth.
+    it('offers the row to the waiting phone pick when it ran smooth, and not when it was demoted', () => {
+      const completed = { id: 's11', isGuest: false, distance: 0, duration: 0, startTime: new Date(1), endTime: new Date(2) } as unknown as WorkoutSession;
+      const promoteAutoTier = vi.fn();
+      const smooth = {
+        tier: 'medium' as const,
+        renderScale: 1,
+        governorSteps: 0,
+        frames: 6000,
+        frameP50Ms: 33.3,
+        frameP95Ms: 34,
+        gpuP95Ms: null,
+        tierDropDue: false,
+      };
+      const { ride } = setup({
+        auth: athlete,
+        session: completed,
+        deps: { shipGameSession: vi.fn(() => true), rowPerformance: { begin: vi.fn(), read: () => smooth }, demoteAutoTier: vi.fn(), promoteAutoTier },
+      });
+      ride.endWorkout();
+      expect(promoteAutoTier).toHaveBeenCalledWith('medium');
+
+      const promoteAgain = vi.fn();
+      const { ride: rough } = setup({
+        auth: athlete,
+        session: { ...completed, id: 's12' } as unknown as WorkoutSession,
+        deps: {
+          shipGameSession: vi.fn(() => true),
+          rowPerformance: { begin: vi.fn(), read: () => ({ ...smooth, governorSteps: 2 }) },
+          demoteAutoTier: vi.fn(),
+          promoteAutoTier: promoteAgain,
+        },
+      });
+      rough.endWorkout();
+      expect(promoteAgain).not.toHaveBeenCalled();
+    });
+
     it('ships a null tier and no frame times when the engine drew nothing', () => {
       const completed = {
         id: 's8',
@@ -1340,6 +1379,28 @@ describe('RideSessionStore', () => {
       setup({ auth: athlete, session: { ...base, id: 's10', isGuest: false } as unknown as WorkoutSession, deps: { shipGameSession: ship, rowPerformance: perf } }).ride.endWorkout();
       expect(ship).toHaveBeenNthCalledWith(1, expect.objectContaining({ id: 'g8', account: 'guest', outcome: 'completed' }));
       expect(ship).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 's10', account: 'signed-in', outcome: 'completed' }));
+    });
+
+    // A PM5 speaks FTMS too: joined through the FTMS tab it is still a PM5.
+    it('tells a PM5, a PM5 over FTMS, another FTMS rower and a SmartRow apart', () => {
+      const base = { isGuest: false, distance: 500, duration: 0, routeId: 'charles', routeName: 'Charles', startTime: new Date(1_000), endTime: new Date(31_000) };
+      const ship = vi.fn((_p: GameSessionTelemetryInput) => true);
+      const perf = { begin: vi.fn(), read: () => null };
+      const row = (id: string, rowerType: string, ftmsName: string | null) => {
+        const { ride, session } = setup({ auth: athlete, session: { ...base, id, rowerType } as unknown as WorkoutSession, deps: { shipGameSession: ship, rowPerformance: perf } });
+        session.ftmsDeviceName = ftmsName;
+        ride.endWorkout();
+      };
+      row('k1', 'pm5', null);
+      row('k2', 'ftms', 'PM5 430123456');
+      row('k3', 'ftms', 'WaterRower S4');
+      row('k4', 'smartrow', null);
+      expect(ship.mock.calls.map(([p]) => [p.id, p.deviceKind, p.account])).toEqual([
+        ['k1', 'pm5-ble', 'signed-in'],
+        ['k2', 'pm5-ftms', 'signed-in'],
+        ['k3', 'ftms-ble', 'signed-in'],
+        ['k4', 'smartrow-ble', 'signed-in'],
+      ]);
     });
 
     it('marks a signed-out demo row "guest" with the demo device', () => {

@@ -50,12 +50,14 @@
   import { sharedWaterStateStore } from '$lib/ui/waterStateStore.svelte';
   import { sharedSpeedModeStore } from '$lib/ui/speedModeStore.svelte';
   import RownativeRouteImport from '$lib/ui/RownativeRouteImport.svelte';
+  import BuiltCourseImport from '$lib/ui/BuiltCourseImport.svelte';
   import RouteThumbnail from '$lib/ui/RouteThumbnail.svelte';
   import RoutePresenceCount from '$lib/ui/RoutePresenceCount.svelte';
   import { PresenceCountsStore } from '$lib/ui/presenceCountsStore.svelte';
   import type { RownativeBundledCourse } from '$lib/adapters/rownativeService';
   import SceneryStatusBadge from '$lib/ui/SceneryStatusBadge.svelte';
   import { sceneryStatusStore } from '$lib/ui/sceneryStatusStore.svelte';
+  import { routeOfTheWeekStore } from '$lib/ui/routeOfTheWeekStore.svelte';
   import { courseClickFor } from '$lib/ui/guestCourses';
   import type { RownativePreviewInput } from '$lib/utils/routePinClusters';
   import { routesInView, type MapView } from '$lib/utils/routesInView';
@@ -162,6 +164,7 @@
   // Route status: how much of each course's scenery is real-world (#1181 bundles).
   $effect(() => {
     void sceneryStatusStore.load();
+    void routeOfTheWeekStore.load();
   });
 
   // #822 phase 1 — rownative previews on the world map.
@@ -389,6 +392,7 @@
               catalogue by name.
             </p>
             <RownativeRouteImport onRouteImported={importRoute} />
+            <BuiltCourseImport onRouteImported={importRoute} />
           {:else}
             <p class="route-search-hint">
               Sign in with intervals.icu to import courses from rownative.icu.
@@ -498,6 +502,9 @@
                       {badge.label}
                     </span>
                   {/if}
+                  {#if routeOfTheWeekStore.isCurrent(route)}
+                    <span class="badge badge-rotw" data-testid="route-item-rotw">Route of the week</span>
+                  {/if}
                   {#if scenery}
                     <SceneryStatusBadge status={scenery} />
                   {/if}
@@ -586,6 +593,9 @@
                     {#if showAuthFeatures}
                       <!-- FR3 — a click here adds the course. -->
                       <span class="badge" data-testid="route-item-add">Add</span>
+                    {/if}
+                    {#if routeOfTheWeekStore.isCurrent(preview.id)}
+                      <span class="badge badge-rotw" data-testid="route-item-rotw">Route of the week</span>
                     {/if}
                     {#if previewScenery}
                       <SceneryStatusBadge status={previewScenery} />
