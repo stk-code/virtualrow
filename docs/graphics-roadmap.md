@@ -1267,6 +1267,20 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### more-dormers (2026-12-30, graduated)
+
+From the river a row of the small home's gabled roofs read as one long bare slab: under
+`row-dormers` three rows in ten carried a dormer on each house. `more-dormers`: 55 % do, and half of
+those carry the wide shed dormer with two windows (`_row_shed_dormer`, five `-sheds` terrace models)
+instead of the gabled one. Raising the share alone made the three-by-two dormered row Boston's
+commonest model (2.7 %); spread over two dormer forms the commonest stays at 2.3 %, and the town has
+205 models for 202. The rows stand mostly behind the riverside fronts, so little of it shows from
+the boat. GPU -0.1 %, pacing low and high p99 16.9 ms, longest stall 20.95 ms. **Ready** from `low`.
+
+The same day the double rows (`-x1-d2` .. `-x3-d2`, 75 models) were rebuilt with the back row
+turned round, so both outer faces are fronts with doors, porches, shutters and dormers instead of
+one showing the back of the house to its street.
+
 #### row-unique (2026-12-30, graduated)
 
 Under `row-variety` each copy of a repeated row drew its variant on its own, so with half a dozen

@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'more-dormers': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Most of the small home\'s gabled rows carry a dormer on each house, not three in ten (needs row-dormers)',
   },
   'row-unique': {
