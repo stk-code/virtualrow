@@ -606,6 +606,23 @@ describe('placeOsmBuildings', () => {
     expect(repeats(true)).toBeLessThan(repeats(false));
   });
 
+  it('dormers more of the rows, some with shed dormers, under `more-dormers`', () => {
+    const groups = (on: boolean) =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 80, z: -80, halfWidth: 12, halfDepth: 3.6, height: 6, tagKind: 'residential', id: 66500 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'na-east',
+        options: { osmTerraces: true, rowDormers: true, moreDormers: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups;
+    const count = (on: boolean, end: string): number => groups(on).filter((g) => g.id.endsWith(end)).reduce((n, g) => n + g.instances.length, 0);
+    expect(count(false, '-sheds')).toBe(0);
+    expect(count(true, '-sheds')).toBeGreaterThan(0);
+    expect(count(true, '-sheds') + count(true, '-dormers')).toBeGreaterThan(count(false, '-dormers'));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

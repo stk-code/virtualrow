@@ -59,7 +59,7 @@ import { filantId } from './balconFilant';
 import { shopVariantId } from './shopVariants';
 import { commercialLoftId, loftFrontId } from './commercialLofts';
 import { housePorchId } from './housePorches';
-import { rowDormerId } from './rowDormers';
+import { moreDormerId, rowDormerId } from './rowDormers';
 import { mansardGableId } from './mansardGables';
 import { corniceId } from './corniceFronts';
 import { NARROW_ROW_BASE, NARROW_ROW_IDS, narrowRowCount, narrowRowId, narrowRowTakes } from './narrowRows';
@@ -325,6 +325,8 @@ export interface BuildingKitOptions {
   shopWalls?: boolean;
   /** `row-unique` — no copy of a row draws the same variant as the copy before it. */
   rowUnique?: boolean;
+  /** `more-dormers` — most of the small home's gabled rows take dormers (needs row-dormers). */
+  moreDormers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -440,6 +442,7 @@ export const buildingSpecToKitInstance = (
     narrowRows: options.narrowRows === true,
     shopWalls: options.shopWalls === true,
     rowUnique: options.rowUnique === true,
+    moreDormers: options.moreDormers === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -559,7 +562,7 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   const shop = options.shopFronts === true ? shopFrontId(shopV, id) : shopV;
   // `house-porches` — some small homes take an entrance portico.
   // `row-dormers` — some of the small home's gabled rows set dormers on the front slope first.
-  const rowDormered = options.rowDormers === true ? rowDormerId(shop, id) : shop;
+  const rowDormered = options.rowDormers === true ? (options.moreDormers === true ? moreDormerId(shop, id) : rowDormerId(shop, id)) : shop;
   const porched = options.housePorches === true ? housePorchId(rowDormered, id) : rowDormered;
   // `porch-shutters` — some of those hang shutters too.
   const porch = options.porchShutters === true ? porchShutterId(porched, id) : porched;

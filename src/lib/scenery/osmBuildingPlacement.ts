@@ -80,6 +80,7 @@ export interface OsmBuildingOptions {
   readonly pastelFronts?: boolean | undefined;
   readonly shopWalls?: boolean | undefined;
   readonly rowUnique?: boolean | undefined;
+  readonly moreDormers?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -189,6 +190,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     narrowRows: options.narrowRows === true && NARROW_ROW_CLIMATES.has(climate),
     shopWalls: options.shopWalls === true,
     rowUnique: options.rowUnique === true,
+    moreDormers: options.moreDormers === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

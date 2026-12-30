@@ -611,6 +611,8 @@ export interface EngineRouteOptions {
   shopWalls?: boolean;
   /** `row-unique` — no copy of a row draws the same variant as the copy before it (`scenery/buildingKit.ts`). */
   rowUnique?: boolean;
+  /** `more-dormers` — most of the small home's gabled rows take dormers (`scenery/rowDormers.ts`). */
+  moreDormers?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */
