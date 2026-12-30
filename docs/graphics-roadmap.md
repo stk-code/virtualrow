@@ -1277,9 +1277,10 @@ read as its eaves (`eaveHeights.ts`), the walls that high, never past the model'
 roof on top; the two-storey `-low` house the same against its 6.8 m of wall. Restricting it to the
 cottage alone was tried and dropped: the row's copies are chosen at the band's scale, and a
 two-storey house drawn at its eaves no longer fitted them (mild stretch 232 in Boston, 261 in
-Prague). Trade-off kept: full-size houses fit fewer, wider copies, so Boston's mild stretch
-(1.4-1.8) rose 77 to 131 while Prague's fell 116 to 71; Boston draws 1,789 instances instead of
-1,939. GPU +0.1 % on ten side-on points; pacing low p99 17.0 ms, high 16.8 ms, longest stall
+Prague). Homes only (house and residential profiles): with the small shops too, a row's copies
+chosen at the eaves' scale stood squat under `one-storey-shops`' own height, and Boston's mild
+stretch (1.4-1.8) rose 77 to 131. Homes only, it falls in both towns: Boston 77 to 70, Prague 116
+to 70, and Boston draws 1,844 instances instead of 1,939. GPU +0.1 % on ten side-on points; pacing low p99 17.0 ms, high 16.8 ms, longest stall
 20.9 ms. **Ready** from `low`.
 
 #### tiling-reach (2026-12-30, graduated)

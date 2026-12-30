@@ -522,6 +522,20 @@ describe('placeOsmBuildings', () => {
     expect(scaleY(true)).toBeGreaterThan(scaleY(false) * 1.4);
   });
 
+  it('leaves a small shop at its own height under `eave-heights`', () => {
+    const scaleY = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: [{ x: 0, z: -80, halfWidth: 5, halfDepth: 4, height: 3, heightTagged: true, tagKind: 'retail', id: 75002 }],
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'oceanic',
+        options: { eaveHeights: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.flatMap((g) => g.instances)[0]!.scaleY ?? 1;
+    expect(scaleY(true)).toBe(scaleY(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

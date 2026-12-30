@@ -573,7 +573,9 @@ export const buildingSpecToKitInstances = (
   const varietyHash = options.variety === true ? hashBuildingId(buildingIdFor(spec) ^ 0x2545f491) : null;
   const heightJitter = varietyHash !== null && spec.heightTagged !== true ? 1 + VARIETY_HEIGHT * ((((varietyHash >>> 1) & 0xff) / 0xff) * 2 - 1) : 1;
   // `eave-heights` — a pitched home's height below its model's read as its eaves.
-  const eaves = options.eaveHeights === true && key.sizeBand !== 'large';
+  // Homes only: a small shop is drawn one storey high (`one-storey-shops`) at its own height,
+  // and its row's copies, chosen at the eaves' scale, stood squat (Boston, 2026-12-30).
+  const eaves = options.eaveHeights === true && key.sizeBand !== 'large' && (key.profile === 'house' || key.profile === 'residential');
   const fitHeight = eaves ? eaveHeight(Math.max(0.1, spec.height), authoredH, EAVE_WALL_FOR_BAND[key.sizeBand === 'small' ? 'small' : 'medium']) : spec.height;
   const scaleY =
     clamp(
