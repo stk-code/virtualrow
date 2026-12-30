@@ -490,14 +490,15 @@ export const rowCopyId = (id: number, k: number, r: number): number => hashBuild
 /** `row-unique` — draws a copy again, at most this often, while it repeats the copy before it. */
 export const ROW_UNIQUE_TRIES = 3;
 /**
- * `row-unique` — the copy id of a row's copy that does not draw `previous`'s
- * variant, where one of `ROW_UNIQUE_TRIES` further draws avoids it (a model with
- * no variants keeps its own id).
+ * `row-unique` — the copy id of a row's copy that draws none of `avoid`'s
+ * variants (its neighbours along the row and in the row before it), where one
+ * of `ROW_UNIQUE_TRIES` further draws manages it; otherwise its own id (a
+ * model with no variants keeps it).
  */
-export const rowUniqueCopy = (copyId: number, previous: string | undefined, variantOf: (copy: number) => string): number => {
+export const rowUniqueCopy = (copyId: number, avoid: readonly string[], variantOf: (copy: number) => string): number => {
   let copy = copyId;
-  for (let t = 0; t < ROW_UNIQUE_TRIES && previous !== undefined && variantOf(copy) === previous; t += 1) copy = hashBuildingId(copy ^ 0x6a09e667);
-  return previous !== undefined && variantOf(copy) === previous ? copyId : copy;
+  for (let t = 0; t < ROW_UNIQUE_TRIES && avoid.includes(variantOf(copy)); t += 1) copy = hashBuildingId(copy ^ 0x6a09e667);
+  return avoid.includes(variantOf(copy)) ? copyId : copy;
 };
 
 /** `row-variety` — a copy's height against the row's, within ±`ROW_HEIGHT`. */
@@ -767,8 +768,9 @@ export const buildingSpecToKitInstances = (
   const s = Math.sin(rotationY);
   const instances: BuildingKitInstance[] = [];
   const roofs: KitExtra[] = [];
-  // `row-unique` — the variant each copy drew, by its depth row, so the next differs.
-  const lastVariant = new Map<number, string>();
+  // `row-unique` — the variant each copy drew, by cell, so its neighbours along and deep differ.
+  const drawn = new Map<number, string>();
+  const cellOf = (k: number, r: number): number => k * 4096 + r;
   for (let k = 0; k < along; k += 1) {
     for (let r = 0; r < deep; r += 1) {
       if (perimeterOnly && !perimeterCell(k, r, along, deep)) continue;
@@ -785,11 +787,11 @@ export const buildingSpecToKitInstances = (
             : roofedId;
         return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : variantFor(roofedCopy, copy, options);
       };
-      const own = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, lastVariant.get(r), variantOf) : own0;
+      const own = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, [drawn.get(cellOf(k - 1, r)), drawn.get(cellOf(k, r - 1))].filter((v): v is string => v !== undefined), variantOf) : own0;
       const ownPaint = own === null ? regionPaint : paintOf(lookFor(own));
       // `tiled-roofs` — a tiled row's copy wears its own region's roof, as the house of its own it is.
       const ownVariant = variantOf(own);
-      lastVariant.set(r, ownVariant);
+      drawn.set(cellOf(k, r), ownVariant);
       instances.push({
         position: [spec.x + a * c + b * s, 0, spec.z - a * s + b * c],
         rotationY,

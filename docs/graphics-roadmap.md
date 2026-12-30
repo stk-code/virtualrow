@@ -1273,8 +1273,9 @@ Under `row-variety` each copy of a repeated row drew its variant on its own, so 
 variants one neighbour in six stood as its twin: Prague's course showed pairs of the same
 gable-fronted house side by side. `row-unique`: a copy that would repeat the variant of the copy
 before it in its row draws again, up to three times (`rowUniqueCopy`). Same-variant buildings within
-22 m: Prague 370 -> 299, Boston 391 -> 315; the rest stand as separate buildings or a block's own
-sides. Nothing new drawn: GPU +0.3 %, pacing low p99 16.85 ms, high 16.85 ms, longest stall
+22 m: Prague 370 -> 299, Boston 391 -> 315. Comparing with the copy in the row before it as well
+(a block's perimeter runs deep as much as along) takes them to 203 and 245; the rest stand as
+separate buildings. Nothing new drawn: GPU +0.3 %, pacing low p99 16.85 ms, high 16.85 ms, longest stall
 21.7 ms. **Ready** from `low`.
 
 #### shop-walls (2026-12-30, graduated)
