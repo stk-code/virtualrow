@@ -1267,6 +1267,16 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### pastel-fronts (2026-12-30, graduated)
+
+Seen side-on from the boat on Prague's course the town stood mostly white: central Europe's walls
+(`BUILDING_STYLES.continental`) gave cream and white over half their weight. `pastel-fronts`: its
+streets run through Schönbrunn yellow, ochre, apricot, old rose, pale green and pale blue render as
+well (`CONTINENTAL_PASTEL_WALLS`), cream and white keeping about a quarter; the roofs are the
+region's own. A palette change, nothing drawn. The riverside rows now alternate yellow, ochre,
+rose and white. Colourfulness +0.9 %, GPU -0.6 % on ten side-on points; pacing low p99 16.9 ms,
+high 16.8 ms, longest stall 20.0 ms. **Ready** from `low`.
+
 #### narrow-rows (2026-12-30, graduated)
 
 A row of the 14 m three-storey mansard house stood along Boston's river as double-wide barracks,

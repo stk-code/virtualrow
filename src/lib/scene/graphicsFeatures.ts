@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'pastel-fronts': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Central Europe\'s town walls run through Schönbrunn yellow, ochre, apricot, old rose, pale green and blue render, not mostly cream and white (needs regional-buildings)',
   },
   'narrow-rows': {
