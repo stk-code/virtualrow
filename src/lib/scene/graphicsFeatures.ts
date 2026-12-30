@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'shop-walls': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A small shop wears the region\'s brick, render or stone walls, each of a row its own, not every one the kit\'s grey (needs regional-buildings)',
+  },
   'pastel-fronts': {
     minTier: 'low',
     phase: 3,

@@ -321,6 +321,8 @@ export interface BuildingKitOptions {
   eaveHeights?: boolean;
   /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (gated by climate by the caller). */
   narrowRows?: boolean;
+  /** `shop-walls` — a small shop wears the region's walls, each copy of a row its own. */
+  shopWalls?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops. */
@@ -434,6 +436,7 @@ export const buildingSpecToKitInstance = (
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
     narrowRows: options.narrowRows === true,
+    shopWalls: options.shopWalls === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -696,7 +699,8 @@ export const buildingSpecToKitInstances = (
   const lookFor = (lookId: number) => options.style
     ? regionalLookFor({
         style: options.style,
-        profile: key.profile,
+        // `shop-walls` — a small shop wears the street's walls too (a large one keeps its glass).
+        profile: options.shopWalls === true && key.profile === 'commercial' && key.sizeBand === 'small' ? 'shop' : key.profile,
         id: lookId,
         // The seven-storey block under a hip or mansard (`largeBlockForm`) takes the region's roof too.
         pitched: (key.sizeBand !== 'large' || (key.assetId === LARGE_BLOCK && form !== null)) && (key.profile === 'house' || key.profile === 'residential'),

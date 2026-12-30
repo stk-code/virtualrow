@@ -413,6 +413,7 @@
     eaveHeights: graphicsFlags()['eave-heights'],
     narrowRows: graphicsFlags()['narrow-rows'],
     pastelFronts: graphicsFlags()['pastel-fronts'],
+    shopWalls: graphicsFlags()['shop-walls'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

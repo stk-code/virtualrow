@@ -150,13 +150,32 @@ export const KIT_AUTHORED: Readonly<Record<string, { wall: string; roof: string 
   house: { wall: '#e6dac0', roof: '#6e4a34' },
   residential: { wall: '#c8b498', roof: '#4a3f35' },
   apartments: { wall: '#ded8c8', roof: null },
+  // `shop-walls` — the small shops (`OSM_COM_WALL`).
+  shop: { wall: '#b8b4ac', roof: null },
 };
+
+/**
+ * `shop-walls` — the street's own shop tones, which a small shop draws from as
+ * well as from the region's brick, render and stone (a region with one brick,
+ * as north-eastern North America, would paint every shop of a row alike).
+ */
+export const SHOP_STREET_WALLS: readonly WallChoice[] = [
+  w('brick', '#8e4a3c', 2),
+  w('brick', '#b87258', 2),
+  w('stone', '#b8ab90', 1),
+  w('render', '#d8cfc0', 2),
+  w('render', '#c4b49a', 1),
+  w('render', '#9aa6a0', 1),
+];
 
 /** Profiles whose walls take the region; the value says which finishes they may wear. */
 const WALL_FINISHES: Readonly<Record<string, ReadonlySet<FacadeMaterial> | null>> = {
   house: null,
   residential: null,
   apartments: new Set<FacadeMaterial>(['brick', 'render', 'concrete']),
+  // `shop-walls` — a row of small shops in the street's own brick, render and stone,
+  // not every one the kit's grey (Boston's one-storey shop rows, 2026-12-30).
+  shop: new Set<FacadeMaterial>(['brick', 'render', 'stone']),
 };
 
 const srgbToLinear = (c: number): number => {
@@ -267,7 +286,7 @@ export const regionalLookFor = (args: {
   const finishes = args.tall === true && WALL_FINISHES[args.profile] === null ? WALL_FINISHES['apartments'] : WALL_FINISHES[args.profile];
   if (!args.style || !authored || finishes === undefined) return none;
   const h = hashBuildingId(args.id ^ 0x5bd1e995);
-  const allowed = args.style.walls.filter(
+  const allowed = (args.profile === 'shop' ? [...args.style.walls, ...SHOP_STREET_WALLS] : args.style.walls).filter(
     (c) => (finishes === null || finishes.has(c.facade)) && (args.taggedFacade === undefined || c.facade === args.taggedFacade),
   );
   const wallChoice = args.taggedColour === true ? undefined : pick(allowed, h);

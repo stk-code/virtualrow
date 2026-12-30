@@ -18,3 +18,17 @@ describe('pastel-fronts (regionalBuildings)', () => {
     }
   });
 });
+
+describe('shop-walls (regionalBuildings)', () => {
+  it('paints small shops of a one-brick region in several street tones', async () => {
+    const { regionalLookFor, BUILDING_STYLES: S, SHOP_STREET_WALLS } = await import('../regionalBuildings');
+    const walls = new Set(Array.from({ length: 200 }, (_, id) => regionalLookFor({ style: S['na-east'], profile: 'shop', id, pitched: false }).wall));
+    expect(walls.size).toBeGreaterThan(4);
+    expect(SHOP_STREET_WALLS.every((c) => c.facade !== 'timber')).toBe(true);
+  });
+
+  it('leaves a profile the kit does not paint as authored', async () => {
+    const { regionalLookFor, BUILDING_STYLES: S } = await import('../regionalBuildings');
+    expect(regionalLookFor({ style: S['na-east'], profile: 'commercial', id: 7, pitched: false }).wall).toBe(0);
+  });
+});

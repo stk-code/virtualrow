@@ -78,6 +78,7 @@ export interface OsmBuildingOptions {
   readonly eaveHeights?: boolean | undefined;
   readonly narrowRows?: boolean | undefined;
   readonly pastelFronts?: boolean | undefined;
+  readonly shopWalls?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -185,6 +186,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
     narrowRows: options.narrowRows === true && NARROW_ROW_CLIMATES.has(climate),
+    shopWalls: options.shopWalls === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,

@@ -568,6 +568,23 @@ describe('placeOsmBuildings', () => {
     expect(colours(true)).toBeGreaterThan(colours(false));
   });
 
+  it('paints a row of small shops in the region\'s walls under `shop-walls`', () => {
+    const colours = (on: boolean): number =>
+      new Set(
+        placeOsmBuildings({
+          buildings: Array.from({ length: 60 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 6, halfDepth: 4, height: 4.5, tagKind: 'retail', id: 78000 + i })),
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'na-east',
+          options: { regionalBuildings: true, shopWalls: on },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.flatMap((g) => g.instances.map((i) => i.regionPaint?.[1] ?? 0)),
+      ).size;
+    expect(colours(false)).toBe(1);
+    expect(colours(true)).toBeGreaterThan(2);
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({
