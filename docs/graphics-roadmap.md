@@ -1267,6 +1267,17 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### block-risalit (2026-12-30, graduated)
+
+The pitched seven-storey block still plain after its variants stood as a flat front of seven equal
+window columns. `block-risalit`: half of those bring their middle forward, as the Gründerzeit block
+more often than not does (`blockRisalits.ts`, `_risalit`): the three middle columns 600 mm proud
+between quoins, hooded windows on the piano nobile, a portal at the foot, a cornice and a pediment
+with an oculus rising into the roof. Mansard and hip, each with an authored LOD1 (500-536
+triangles) and far rungs. Prague: 19 risalit blocks, effective model count 93.6 -> 94.8; none stood
+in the side survey's frames. GPU -0.1 %, pacing low p99 16.9 ms, high 17.0 ms, longest stall
+20.8 ms. **Ready** from `low`.
+
 #### turret-corners (2026-12-30, graduated)
 
 Under `row-variety` every copy of a tiled block drew its variant on its own, so the corner turret

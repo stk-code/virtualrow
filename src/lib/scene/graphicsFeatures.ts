@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'block-risalit': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Half the pitched seven-storey blocks still plain bring their three middle window columns forward between quoins, under a cornice and a pediment rising into the roof',
   },
   'turret-corners': {
