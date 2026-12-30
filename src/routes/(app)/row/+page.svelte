@@ -412,6 +412,7 @@
     tilingReach: graphicsFlags()['tiling-reach'],
     eaveHeights: graphicsFlags()['eave-heights'],
     narrowRows: graphicsFlags()['narrow-rows'],
+    pastelFronts: graphicsFlags()['pastel-fronts'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

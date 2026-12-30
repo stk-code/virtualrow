@@ -552,6 +552,22 @@ describe('placeOsmBuildings', () => {
     expect(narrow(true, 'na-east')).toBeGreaterThan(0);
   });
 
+  it('paints central Europe\'s walls in more colours under `pastel-fronts`', () => {
+    const colours = (on: boolean): number =>
+      new Set(
+        placeOsmBuildings({
+          buildings: Array.from({ length: 200 }, (_, i) => ({ x: i * 60, z: -80, halfWidth: 7, halfDepth: 5, height: 13, tagKind: 'residential', id: 77000 + i })),
+          course: null,
+          caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+          climate: 'continental',
+          options: { regionalBuildings: true, pastelFronts: on },
+          footing: null,
+          halfWidthAt: () => 30,
+        }).groups.flatMap((g) => g.instances.map((i) => i.regionPaint?.[1] ?? 0)),
+      ).size;
+    expect(colours(true)).toBeGreaterThan(colours(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

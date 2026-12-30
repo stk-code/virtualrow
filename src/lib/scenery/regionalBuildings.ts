@@ -48,6 +48,27 @@ const CREAM = '#e6dcc0';
 const SHINGLE = '#4e5054';
 const SHINGLE_DARK = '#3a3b3e';
 
+/**
+ * `pastel-fronts` — central Europe's walls past cream and white: seen
+ * side-on from the boat on Prague's course the town stood mostly white,
+ * where its streets run through Schönbrunn yellow, ochre, apricot, old rose,
+ * pale green and pale blue render. Cream and white keep about a quarter of the
+ * weight (they had over half); the roofs are the region's own.
+ */
+export const CONTINENTAL_PASTEL_WALLS: readonly WallChoice[] = [
+  w('render', '#e8dcb8', 2),
+  w('render', WHITE, 2),
+  w('render', '#d8c08a', 2),
+  w('render', '#e4c878', 2),
+  w('render', '#d6a46a', 1),
+  w('render', '#dcae8c', 1),
+  w('render', '#e2c4b0', 1),
+  w('render', '#c9d0c4', 1),
+  w('render', '#b9c8a8', 1),
+  w('render', '#bfcbd6', 1),
+  w('brick', '#aa6447', 1),
+];
+
 /** Each climate's walls and roofs; `other` keeps the kit's own look. */
 export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>> = {
   // Britain, Ireland, the Low Countries, France's north: brick under slate or clay.

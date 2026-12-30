@@ -605,6 +605,8 @@ export interface EngineRouteOptions {
   eaveHeights?: boolean;
   /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (`scenery/narrowRows.ts`). */
   narrowRows?: boolean;
+  /** `pastel-fronts` — central Europe's walls in its pastel renders (`scenery/regionalBuildings.ts`). */
+  pastelFronts?: boolean;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch (`scenery/porchShutters.ts`). */
   porchShutters?: boolean;
   /** `shop-fronts` — a twin shopfront or a stepped false front for some small shops (`scenery/shopFronts.ts`). */

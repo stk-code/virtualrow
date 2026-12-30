@@ -29,7 +29,7 @@ import {
   type BuildingSpec,
 } from './buildingKit';
 import { isGardenHome, planGardenBoundaries, type GardenBoundary } from './gardenBoundaries';
-import { buildingStyleFor } from './regionalBuildings';
+import { CONTINENTAL_PASTEL_WALLS, buildingStyleFor } from './regionalBuildings';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from './sceneryFootprints';
 import type { TreeClimate } from './treeClimate';
 
@@ -77,6 +77,7 @@ export interface OsmBuildingOptions {
   readonly tilingReach?: boolean | undefined;
   readonly eaveHeights?: boolean | undefined;
   readonly narrowRows?: boolean | undefined;
+  readonly pastelFronts?: boolean | undefined;
   readonly porchShutters?: boolean | undefined;
   readonly shopFronts?: boolean | undefined;
   readonly blockShops?: boolean | undefined;
@@ -138,7 +139,12 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
   const nearCourse = options.terracesNear === true && course ? courseDistance(course) : null;
   const kitGroups = buildingSpecsToSceneryGlbs(kept, BUILT_IN_FOOTPRINT_LOOKUP, {
     terraces: options.osmTerraces === true,
-    style: options.regionalBuildings === true ? buildingStyleFor(climate) : null,
+    style:
+      options.regionalBuildings !== true
+        ? null
+        : options.pastelFronts === true && climate === 'continental'
+          ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate)?.roofs ?? [] }
+          : buildingStyleFor(climate),
     variety: options.buildingVariety === true,
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
