@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'shop-walls': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A small shop wears the region\'s brick, render or stone walls, each of a row its own, not every one the kit\'s grey (needs regional-buildings)',
   },
   'pastel-fronts': {

@@ -1267,6 +1267,17 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### shop-walls (2026-12-30, graduated)
+
+Every small shop stood in the kit's one grey, so a row of one-storey shops read as the same box over
+and over: the commonest pairs of identical neighbours on Boston's course. `shop-walls`: a small shop
+wears the region's brick, render or stone plus the street's own shop tones (`SHOP_STREET_WALLS`:
+dark and light brick, sandstone, painted render), so a region with a single brick, as north-eastern
+North America, does not paint a row alike; a large shop keeps its glass. Boston's identical
+neighbouring pairs 292 -> 167. A palette change, nothing drawn: GPU -0.3 %, pacing low p99 16.9 ms,
+high 16.8 ms, longest stall 20.3 ms. On Boston's course the shops stand behind the bank's trees, so
+the change shows in town views more than from the boat. **Ready** from `low`.
+
 #### pastel-fronts (2026-12-30, graduated)
 
 Seen side-on from the boat on Prague's course the town stood mostly white: central Europe's walls
