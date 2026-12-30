@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'pitched-blocks': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'In central Europe 85 % of the untagged seven-storey blocks stand under a mansard or hip, not 60 %: Prague\'s embankment is pitched',
   },
   'fronts-to-water': {

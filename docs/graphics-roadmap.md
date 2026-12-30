@@ -1267,6 +1267,18 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### pitched-blocks (2026-12-30, graduated)
+
+Prague's seven-storey Gründerzeit blocks are untagged in OSM and 18-21 m high, so they took a
+pitched roof by `LARGE_BLOCK_PITCHED.share` (60 %): along the course they stood flat one in two (78
+flat to 92 pitched within 250 m), a skyline of parapets where the city's historic blocks are nearly
+all pitched. `pitched-blocks`: central Europe's untagged blocks are pitched 85 % of the time
+(`PITCHED_BLOCKS_SHARE`), and four in ten of the rows take the hip rather than the mansard
+(`PITCHED_BLOCKS_ROW_HIP`): every row had stood under the mansard, so the extra pitched blocks piled
+into one family (effective model count 94.8 -> 87.6 without it). Within 250 m of Prague's course:
+flat 78 -> 44, hips 3 -> 72; effective model count 94.8 -> 95.7. GPU -0.4 %, pacing low p99
+16.95 ms, high 16.9 ms, longest stall 20.95 ms. **Ready** from `low`.
+
 #### fronts-to-water (2026-12-30, graduated)
 
 A kit building's street front (its doors, bays, balconies, shops, risalit, porches, dormers) faced
