@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'fronts-to-water': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A building within 200 m of the course turns its street front, with its doors, bays, balconies and shops, to the water, not its back in one case in two',
   },
   'block-risalit': {

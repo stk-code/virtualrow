@@ -1267,6 +1267,19 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### fronts-to-water (2026-12-30, graduated)
+
+A kit building's street front (its doors, bays, balconies, shops, risalit, porches, dormers) faced
+one way or the other along its long axis by a hash (`variety`'s end-for-end turn): one riverside
+building in two showed the rower its back, and the variants built for the fronts stood out of sight
+(much of why `turret-corners`, `block-risalit` and `more-dormers` barely showed from the boat).
+Embankment houses face their quay. `fronts-to-water`: a building within 200 m of the course takes
+whichever of its two turns puts its front toward the course's nearest point (`courseNearestWithin`,
+`facesPoint`); further out the hash stays. Boston side 55: the row houses now show their doors,
+porticoes, cornices and lucarnes to the river, where half had shown a bare back. GPU -0.2 / +0.5 %
+on Prague / Boston; pacing low p99 16.9 ms, high 16.9 ms, longest stall 20.55 ms. **Ready** from
+`low`.
+
 #### block-risalit (2026-12-30, graduated)
 
 The pitched seven-storey block still plain after its variants stood as a flat front of seven equal
