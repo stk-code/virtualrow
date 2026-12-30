@@ -675,6 +675,20 @@ describe('placeOsmBuildings', () => {
     expect(facing(false)).toBeLessThan(0.9);
   });
 
+  it('pitches more of central Europe\'s blocks under `pitched-blocks`', () => {
+    const pitched = (on: boolean): number =>
+      placeOsmBuildings({
+        buildings: Array.from({ length: 80 }, (_, i) => ({ x: i * 300, z: -80, halfWidth: 9, halfDepth: 7, height: 20, tagKind: 'residential', id: 84000 + i })),
+        course: null,
+        caps: { maxBuildingsPerKm: 1000, maxBuildingsPerSegment: 1000, maxRoofForms: 3 },
+        climate: 'continental',
+        options: { regionalRoofs: true, pitchedBlocks: on },
+        footing: null,
+        halfWidthAt: () => 30,
+      }).groups.filter((g) => /residential-large-(mansard|hip)/.test(g.id)).reduce((n, g) => n + g.instances.length, 0);
+    expect(pitched(true)).toBeGreaterThan(pitched(false));
+  });
+
   it('passes `row-dormers` on to the kit', () => {
     const dormered = (on: boolean): boolean =>
       placeOsmBuildings({

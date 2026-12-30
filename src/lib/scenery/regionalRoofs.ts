@@ -50,6 +50,20 @@ export const LARGE_BLOCK_PITCHED = {
   maxHeightM: 32,
 } as const;
 
+/**
+ * `pitched-blocks` — the share in central Europe under that flag: Prague's
+ * embankment, its seven-storey Gründerzeit blocks untagged in OSM and 18-21 m
+ * high, stood flat one in two as the course passed (78 flat to 92 pitched
+ * within 250 m), where the city's historic blocks are nearly all pitched.
+ */
+export const PITCHED_BLOCKS_SHARE: Readonly<Partial<Record<TreeClimate, number>>> = { continental: 0.85 };
+/**
+ * `pitched-blocks` — the share of a row's blocks that take the hip there:
+ * every row of them stood under the mansard, so the blocks pitched by the
+ * flag piled into one family (effective model count 94.8 -> 87.6).
+ */
+export const PITCHED_BLOCKS_ROW_HIP = 0.4;
+
 /** OSM `roof:shape` values that name a pitched roof. */
 const PITCHED_SHAPES = new Set(['gabled', 'hipped', 'half_hipped', 'pyramidal', 'gambrel', 'mansard']);
 
@@ -66,15 +80,18 @@ export const largeBlockForm = (
   roofShape: string | undefined,
   heightM: number,
   inRow: boolean,
+  share: number = LARGE_BLOCK_PITCHED.share,
+  /** `pitched-blocks` — the share of a row's blocks under a hip, not the mansard. */
+  rowHip = 0,
 ): RoofForm | null => {
   const shape = roofShape?.toLowerCase();
   if (shape === 'flat') return null;
   const tagged = shape !== undefined && PITCHED_SHAPES.has(shape);
   if (!tagged) {
     if (!LARGE_BLOCK_PITCHED.climates.has(climate) || heightM > LARGE_BLOCK_PITCHED.maxHeightM) return null;
-    if ((hashBuildingId(id ^ 0x2c1b3a95) % 1000) / 1000 >= LARGE_BLOCK_PITCHED.share) return null;
+    if ((hashBuildingId(id ^ 0x2c1b3a95) % 1000) / 1000 >= share) return null;
   }
-  if (inRow) return 'steep';
+  if (inRow) return (hashBuildingId(id ^ 0x1d8e4e27) % 1000) / 1000 < rowHip ? 'hip' : 'steep';
   return VARIANTS[LARGE_BLOCK]?.[form] ? form : 'hip';
 };
 

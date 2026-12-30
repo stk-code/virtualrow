@@ -419,6 +419,7 @@
     turretCorners: graphicsFlags()['turret-corners'],
     blockRisalit: graphicsFlags()['block-risalit'],
     frontsToWater: graphicsFlags()['fronts-to-water'],
+    pitchedBlocks: graphicsFlags()['pitched-blocks'],
     porchShutters: graphicsFlags()['porch-shutters'],
     shopFronts: graphicsFlags()['shop-fronts'],
     blockShops: graphicsFlags()['block-shops'],

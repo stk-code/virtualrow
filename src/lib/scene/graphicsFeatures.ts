@@ -990,6 +990,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'pitched-blocks': {
+    minTier: 'low',
+    phase: 3,
+    status: 'experimental',
+    summary: 'In central Europe 85 % of the untagged seven-storey blocks stand under a mansard or hip, not 60 %: Prague\'s embankment is pitched',
+  },
   'fronts-to-water': {
     minTier: 'low',
     phase: 3,

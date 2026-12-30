@@ -91,7 +91,7 @@ import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
 import { galleryFor } from './courtyardGalleries';
 import { APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from './townAprons';
-import { LARGE_BLOCK, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
+import { LARGE_BLOCK, LARGE_BLOCK_PITCHED, PITCHED_BLOCKS_ROW_HIP, PITCHED_BLOCKS_SHARE, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
 
@@ -332,6 +332,8 @@ export interface BuildingKitOptions {
   turretCorners?: boolean;
   /** `block-risalit` — some pitched seven-storey blocks still plain bring their middle forward under a pediment. */
   blockRisalit?: boolean;
+  /** `pitched-blocks` — more of central Europe's untagged seven-storey blocks under a pitched roof. */
+  pitchedBlocks?: boolean;
   /** `fronts-to-water` — the course's nearest point to (x, z) within reach, or null: a building there turns its street front to it. */
   waterFacing?: (x: number, z: number) => readonly [number, number] | null;
   /** `porch-shutters` — shutters beside the front windows of some small homes with a porch. */
@@ -452,6 +454,7 @@ export const buildingSpecToKitInstance = (
     moreDormers: options.moreDormers === true,
     turretCorners: options.turretCorners === true,
     blockRisalit: options.blockRisalit === true,
+    pitchedBlocks: options.pitchedBlocks === true,
     porchShutters: options.porchShutters === true,
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
@@ -692,7 +695,17 @@ export const buildingSpecToKitInstances = (
   const form =
     key.assetId === LARGE_BLOCK
       ? regionForm && options.roofs
-        ? largeBlockForm(options.roofs, regionForm, buildingIdFor(spec), spec.roofShape, authoredH * scaleY, !single)
+        ? largeBlockForm(
+            options.roofs,
+            regionForm,
+            buildingIdFor(spec),
+            spec.roofShape,
+            authoredH * scaleY,
+            !single,
+            // `pitched-blocks` — more of central Europe's blocks pitched.
+            (options.pitchedBlocks === true ? PITCHED_BLOCKS_SHARE[options.roofs] : undefined) ?? LARGE_BLOCK_PITCHED.share,
+            options.pitchedBlocks === true && PITCHED_BLOCKS_SHARE[options.roofs] !== undefined ? PITCHED_BLOCKS_ROW_HIP : 0,
+          )
         : null
       : regionForm;
   const roofedId = outbuilding
