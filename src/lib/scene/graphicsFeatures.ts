@@ -993,7 +993,7 @@ const FEATURE_INFO = {
   'eave-heights': {
     minTier: 'low',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A home given a height below its model\'s (OSM levels × 3 m, its walls) stands its walls that high with the roof on top, not shrunk whole into a doll\'s house',
   },
   'tiling-reach': {

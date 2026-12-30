@@ -1267,6 +1267,21 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### eave-heights (2026-12-30, graduated)
+
+OSM gives a home's height as `building:levels` × 3 m far more often than as `height`, and that is
+its walls: a one-storey cottage of 3 m was scaled against the kit's 5.5 m cottage, roof and all,
+and drawn at 0.6 of its size (most of Boston's small homes near the course stood at 0.66, doll's
+houses with 1.3 m doors). `eave-heights`: a pitched home's height below its model's full height is
+read as its eaves (`eaveHeights.ts`), the walls that high, never past the model's own size, the
+roof on top; the two-storey `-low` house the same against its 6.8 m of wall. Restricting it to the
+cottage alone was tried and dropped: the row's copies are chosen at the band's scale, and a
+two-storey house drawn at its eaves no longer fitted them (mild stretch 232 in Boston, 261 in
+Prague). Trade-off kept: full-size houses fit fewer, wider copies, so Boston's mild stretch
+(1.4-1.8) rose 77 to 131 while Prague's fell 116 to 71; Boston draws 1,789 instances instead of
+1,939. GPU +0.1 % on ten side-on points; pacing low p99 17.0 ms, high 16.8 ms, longest stall
+20.9 ms. **Ready** from `low`.
+
 #### tiling-reach (2026-12-30, graduated)
 
 A terrace on a footprint more than three times its size (a block of rows mapped as one polygon)
