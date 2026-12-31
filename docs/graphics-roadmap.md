@@ -1367,7 +1367,8 @@ clutter), the facade shading alone ±0 %, but on the new fronts another 6 %. `me
 turns on `MEDIUM_BUILDING_FLAGS`: the 58 model flags that vary the forms without adding instances,
 and six wall and roof colour flags. The same building count (320 / 581), 64-70 models instead of
 7-8, triangles -9 % / +1 %, draws +6-8 %, GPU p50 -1 % / +1 %; the route layout takes 30-40 ms
-longer once. Experimental until a phone has paced it at medium, where the auto tier drops after
+longer once. Pacing at medium on the laptop: p95 16.8 ms unchanged, p99 16.95 ms (17.25 without),
+longest stall 21.2 ms (25.25). Experimental until a phone has paced it at medium, where the auto tier drops after
 10 s over 14 ms of CPU.
 
 #### pitched-blocks (2026-12-30, graduated)
