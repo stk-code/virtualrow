@@ -983,6 +983,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
+  'medium-buildings': {
+    // Measured at medium on the phone view, Prague and Boston: GPU p50 -1 % / +1 %, the same building count, 64-70 models instead of 7-8, 6-8 % more draws. Off until a phone has paced it.
+    phase: 3,
+    status: 'experimental',
+    summary: 'The building variety without the instance-heavy flags: regional forms, roofs, bays, dormers, shops and colours, no row tiling, perimeter blocks or roof clutter (MEDIUM_BUILDING_FLAGS)',
+  },
   'pitched-blocks': {
     minTier: 'low',
     phase: 3,
@@ -1443,6 +1449,86 @@ const withEveryFeature = (partial: Readonly<Record<string, boolean>>): GraphicsF
   return flags;
 };
 
+/**
+ * What `medium-buildings` turns on: the building flags that vary the models
+ * without multiplying their instances, and the wall and roof colours. The row
+ * tiling, perimeter blocks, roof clutter, aprons and window shading stay off.
+ */
+export const MEDIUM_BUILDING_FLAGS: readonly GraphicsFeature[] = [
+  'bank-mix',
+  'block-risalit',
+  'bundle-tag-kinds',
+  'footprint-fit',
+  'fronts-to-water',
+  'pastel-fronts',
+  'pitched-blocks',
+  'regional-buildings',
+  'regional-roofs',
+  'shop-walls',
+  'turret-corners',
+  'apartment-variants',
+  'balcon-filant',
+  'block-balconies',
+  'block-facades',
+  'block-oriels',
+  'block-ribbons',
+  'block-setbacks',
+  'block-shops',
+  'building-variety',
+  'commercial-lofts',
+  'corner-turrets',
+  'cornice-fronts',
+  'dormer-balconies',
+  'eave-heights',
+  'half-timber',
+  'house-arcades',
+  'house-balconies',
+  'house-crossgables',
+  'house-dormers',
+  'house-porches',
+  'house-shops',
+  'house-shutters',
+  'house-turrets',
+  'industrial-mills',
+  'industrial-variants',
+  'iron-balconies',
+  'loft-fronts',
+  'low-bow-fronts',
+  'low-verandas',
+  'mansard-gables',
+  'mansard-towers',
+  'masonry-commercial',
+  'masonry-fronts',
+  'narrow-fronts',
+  'one-storey-shops',
+  'oriel-fronts',
+  'porch-shutters',
+  'rusticated-bases',
+  'shop-fronts',
+  'shop-variants',
+  'stepped-gables',
+  'storey-fit',
+  'triple-deckers',
+  'bank-footing',
+  'mapped-houses',
+  'trees-clear-buildings',
+  'relief-clears-buildings',
+  'brick-tones',
+  'masonry-palette',
+  'roof-palette',
+  'wall-variety',
+  'works-colours',
+  'stone-trim',
+];
+
+/** `medium-buildings` turns its set on wherever it is switched on. */
+const withMediumBuildings = (flags: GraphicsFeatureFlags): GraphicsFeatureFlags => {
+  if (!flags['medium-buildings']) return flags;
+  const on: Record<string, boolean> = { ...flags };
+  for (const id of MEDIUM_BUILDING_FLAGS) on[id] = true;
+  return withEveryFeature(on);
+};
+
 /** Every flag off: today's look. */
 export const DEFAULT_GRAPHICS_FEATURES: GraphicsFeatureFlags = allFlags(false);
 
@@ -1467,7 +1553,7 @@ export const applyGraphicsFeatureSpec = (
     }
     const off = token.startsWith('-');
     const name = off ? token.slice(1) : token.startsWith('+') ? token.slice(1) : token;
-    if (isGraphicsFeature(name)) flags = { ...flags, [name]: !off };
+    if (isGraphicsFeature(name)) flags = name === 'medium-buildings' && !off ? withMediumBuildings({ ...flags, [name]: true }) : { ...flags, [name]: !off };
     else unknown.push(token);
   }
   return { flags, unknown };
@@ -1479,7 +1565,9 @@ export const applyGraphicsFeatureSpec = (
  * even when the build turns some flags on.
  */
 export const formatGraphicsFeatureSpec = (flags: GraphicsFeatureFlags): string =>
-  GRAPHICS_FEATURE_IDS.map((id) => (flags[id] ? id : `-${id}`)).join(',');
+  // `medium-buildings` first: it turns its set on, and the tokens after it say which stay so.
+  ['medium-buildings' as const, ...GRAPHICS_FEATURE_IDS.filter((id) => id !== 'medium-buildings')]
+    .map((id) => (flags[id] ? id : `-${id}`)).join(',');
 
 /** The build that rows, or null for the first crews. */
 export const puppetFigureFor = (flags: GraphicsFeatureFlags | undefined, figure: FigureId = 'neutral'): FigureId | null =>
@@ -1504,7 +1592,7 @@ export const graphicsFeaturesForTier = (tier: string | undefined): GraphicsFeatu
     const info = GRAPHICS_FEATURES[id];
     flags[id] = rank >= 0 && info.status === 'ready' && tierRank(featureFloor(info)) <= rank;
   }
-  return withEveryFeature(flags);
+  return withMediumBuildings(withEveryFeature(flags));
 };
 
 export interface GraphicsFeatureSources {

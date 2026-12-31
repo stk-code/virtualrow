@@ -1357,6 +1357,19 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### medium-buildings (2026-12-31, experimental)
+
+Since the dev rule of 26 Dec every overhaul flag starts at `high`, so medium draws the plain kit:
+on Prague's course 320 buildings from 7 models. Measured at medium on the phone view (ten points
+each, Prague and Boston), GPU p50 against that plain set: all building flags +14 % / +11 %, the
+model flags alone +8 % / +9 % (instances 320 -> 1,554 in Prague: row tiling, perimeter blocks, roof
+clutter), the facade shading alone ±0 %, but on the new fronts another 6 %. `medium-buildings`
+turns on `MEDIUM_BUILDING_FLAGS`: the 58 model flags that vary the forms without adding instances,
+and six wall and roof colour flags. The same building count (320 / 581), 64-70 models instead of
+7-8, triangles -9 % / +1 %, draws +6-8 %, GPU p50 -1 % / +1 %; the route layout takes 30-40 ms
+longer once. Experimental until a phone has paced it at medium, where the auto tier drops after
+10 s over 14 ms of CPU.
+
 #### pitched-blocks (2026-12-30, graduated)
 
 Prague's seven-storey Gründerzeit blocks are untagged in OSM and 18-21 m high, so they took a
