@@ -39,7 +39,8 @@ struct Grass {
   groundWood: f32,
   // #745 FR1 — the land's relief at the boat; the ground plane sits at it.
   groundLift: f32,
-  _pad4: f32,
+  // `terrain-heightmap` — world y of the treeline.
+  treelineY: f32,
   _pad5: f32,
   // #764 FR1 — the land-cover class mask: world XZ of texel (0, 0)'s corner,
   // metres per texel, 1 when a mask is bound (0: the 1x1 placeholder).
@@ -81,6 +82,8 @@ struct Lighting {
 // R grass, G earth, each about 0.5; mipmapped, repeating.
 @group(2) @binding(6) var groundDetail: texture_2d<f32>;
 @group(2) @binding(7) var groundDetailSampler: sampler;
+// `terrain-cliffs` — the photographed stone (scenery/rockPhoto.ts).
+@group(2) @binding(8) var rockPhotoTex: texture_2d<f32>;
 
 // `ground-photo` — the factor the ground colour takes from the two samples'
 // detail: 1 where they average 0.5. Twin of `groundGrain` in groundDetail.ts.
@@ -103,6 +106,8 @@ struct VSOut {
   @location(5) wood: f32,
   // #725 FR10 — shoreline weights (sand, reed, gravel, rock); grass is the rest.
   @location(6) shore: vec4<f32>,
+  // `terrain-heightmap` — the terrain's own normal; zero on the strips and the plane.
+  @location(7) normal: vec3<f32>,
 };
 
 @vertex
@@ -121,6 +126,7 @@ fn vs_main(
   out.wood = wood;
   out.shore = shore;
   out.worldPos = position;
+  out.normal = vec3<f32>(0.0);
   let viewPos = frame.view * vec4<f32>(position, 1.0);
   out.viewZ = -viewPos.z;
   return out;
@@ -131,6 +137,8 @@ fn vs_main(
 // strips, with `shoreDist` pinned to the strips' outer-edge value, so the two
 // surfaces are the same colour where they meet.
 const GROUND_SHORE_DIST_M: f32 = 60.0;
+// Just under the water's surface (`WATER_SURFACE_Y`).
+const WATER_BED_Y: f32 = -0.14;
 // Where, across the bank strip, plain riverside grass starts giving way to
 // the biome's own ground (#725 FR5). Complete at the outer edge.
 const BIOME_BLEND_START_M: f32 = 10.0;
@@ -153,9 +161,27 @@ fn groundVertex(position: vec3<f32>) -> VSOut {
   out.biome = grass.groundBiome;
   out.wood = grass.groundWood;
   out.shore = vec4<f32>(0.0);
+  out.normal = vec3<f32>(0.0);
   out.worldPos = world;
   let viewPos = frame.view * vec4<f32>(world, 1.0);
   out.viewZ = -viewPos.z;
+  return out;
+}
+
+// `terrain-heightmap` — the land beyond the strips as a mesh (`bankTerrain.ts`),
+// with the ground plane's biome mix.
+@vertex
+fn vs_terrain(@location(0) position: vec3<f32>, @location(1) normal: vec3<f32>) -> VSOut {
+  var out: VSOut;
+  out.pos = frame.viewProj * vec4<f32>(position, 1.0);
+  out.worldXZ = position.xz;
+  out.side = vec2<f32>(0.0, GROUND_SHORE_DIST_M);
+  out.biome = grass.groundBiome;
+  out.wood = grass.groundWood;
+  out.shore = vec4<f32>(0.0);
+  out.normal = normal;
+  out.worldPos = position;
+  out.viewZ = -(frame.view * vec4<f32>(position, 1.0)).z;
   return out;
 }
 
@@ -427,6 +453,14 @@ fn meadowFlowers(xz: vec2<f32>, px: f32) -> vec4<f32> {
   let cover = mix(mix(head, cluster, smoothstep(0.03, 0.1, px)), 0.18, smoothstep(0.2, 0.8, px));
   return vec4<f32>(c, cover * drift);
 }
+// `terrain-heightmap` — true in the terrain mesh's own pipeline: what only a
+// strip has (its shore, its cut-away sea) is compiled out of it. Hills fill
+// far more of the frame than the strips, and without the `discard` the GPU
+// can leave out what a nearer hill hides.
+override TERRAIN: bool = false;
+
+// A steep wall reads its shadow this far off its face: the rock let into it would shade it from behind.
+const STEEP_SHADOW_OFFSET_M: f32 = 0.6;
 
 @fragment
 fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
@@ -458,7 +492,8 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let grassUv = vec2<f32>(GRASS_U_OFFSET + tileU, tileV);
   let earthUv = vec2<f32>(EARTH_U_OFFSET + tileU, tileV);
   let grassTex = textureSample(bankAtlas, bankAtlasSampler, grassUv).rgb;
-  let earthTex = textureSample(bankAtlas, bankAtlasSampler, earthUv).rgb;
+  var earthTex = vec3<f32>(0.0);
+  if (!TERRAIN) { earthTex = textureSample(bankAtlas, bankAtlasSampler, earthUv).rgb; }
 
   // Shore mix: 0 at the water edge, 1 by ~2.5 m out — matches the pre-#542 scene's
   // `smoothstep(0.0, 2.5, vBankShoreDist)`. Near the shore the ground
@@ -466,6 +501,9 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let shoreDist = in.side.y;
   let shoreMix = smoothstep(0.0, 2.5, shoreDist);
   let camDist = length(in.worldPos.xz - frame.camPos.xz);
+  // The metres a pixel covers, for the rock; taken here, in uniform control flow.
+  let stepX = dpdx(in.worldPos);
+  let stepY = dpdy(in.worldPos);
   // The atlas has no mip chain. Past the middle distance a 12 m tile is
   // sub-pixel and shimmers, so ease to its mean colour instead.
   let farTex = smoothstep(90.0, 320.0, camDist);
@@ -485,9 +523,11 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   var realHedge = 0.0;
   var inventedHedges = 1.0;
   var tidal = 0.0;
+  var mapped = 0.0;
   if (grass.maskOn > 0.5) {
     let lc = landCoverAt(in.worldXZ);
     let known = lc.b.w;
+    mapped = known;
     biome = biome * (1.0 - known) + lc.a;
     wood = wood * (1.0 - known) + lc.b.x;
     built = lc.b.y;
@@ -496,8 +536,10 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let raw = maskTexel(here);
     // #764 FR6: seaward of the coastline there is no ground; the sea shows.
     // Where the water drawn is narrower than the sea mapped, that left a hole
-    // with the sky in it: `shore-wet` draws the tidal flat between them.
-    if ((raw & 15u) == 11u) {
+    // with the sky in it: `shore-wet` draws the tidal flat between them. The
+    // terrain mesh dips under the sea by itself: cut away, it left holes
+    // along a shore the water does not quite reach.
+    if (!TERRAIN && (raw & 15u) == 11u) {
       if (!SHORE_WET || shoreDist > TIDAL_FLAT_M * (0.7 + 0.6 * valueNoise(in.worldXZ / 13.0))) { discard; }
       tidal = 1.0;
     }
@@ -520,7 +562,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let muddy = in.shore.x < 0.0;
   let shoreW = vec4<f32>(abs(in.shore.x), in.shore.yzw) * shoreBandWeight(shoreDist);
   let shoreSum = min(1.0, shoreW.x + shoreW.y + shoreW.z + shoreW.w);
-  if (shoreSum > 0.001) {
+  if (!TERRAIN && shoreSum > 0.001) {
     let near = 1.0 - farTex;
     let grain = mix(0.5, hash12(floor(in.worldXZ * 7.0)), near);
     let ripple = mix(0.5, hash12(floor(in.worldXZ * vec2<f32>(0.6, 1.8))), near);
@@ -568,7 +610,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // swatch. Three scales of value noise: dry patches (~20 m), clumps
   // (~2 m, near only: they fade with the texture past the middle
   // distance) and a tone wander (~60 m). Then pull the saturation back.
-  if (BANK_FRINGE) {
+  if (BANK_FRINGE && !TERRAIN) {
     let fringeW = bankFringe(in.worldXZ, shoreDist, farTex) * (1.0 - shoreSum) * (1.0 - built);
     var long = seasonalGround(grass.grassMean * paletteTint * 1.6 * FRINGE_TINT, u32(grass.season + 0.5));
     if (GROUND_CLIMATE) {
@@ -582,7 +624,8 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let patchN = valueNoise(in.worldXZ / 19.0) * 0.7 + valueNoise(in.worldXZ / 7.0 + vec2<f32>(4.1, 9.3)) * 0.3;
     let dry = smoothstep(0.4, 0.66, patchN);
     col = mix(col, col * BANK_DRY_TINT, dry * select(BANK_DRY_SHARE, mix(BANK_DRY_SHARE, 0.9, grass.dryness), GROUND_CLIMATE));
-    let clumps = mix(1.0, 0.7 + 0.5 * valueNoise(in.worldXZ / 1.8 + vec2<f32>(2.7, 0.4)), 1.0 - farTex);
+    var clumps = 1.0;
+    if (farTex < 1.0) { clumps = mix(1.0, 0.7 + 0.5 * valueNoise(in.worldXZ / 1.8 + vec2<f32>(2.7, 0.4)), 1.0 - farTex); }
     let wander = 0.9 + 0.2 * valueNoise(in.worldXZ / 61.0 + vec2<f32>(8.8, 3.3));
     col = col * clumps * wander;
     col = mix(vec3<f32>(dot(col, vec3<f32>(0.2126, 0.7152, 0.0722))), col, BANK_SATURATION);
@@ -597,11 +640,34 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let coarse = textureSample(groundDetail, groundDetailSampler, turned / GROUND_TILE_COARSE_M).rg;
     col = col * groundGrain(mix(fine.y, fine.x, shoreMix), mix(coarse.y, coarse.x, shoreMix));
   }
+
+  var rockBump = vec3<f32>(0.0);
+  // `terrain-heightmap` — rock, wood, heath and snow by the land's slope and height (`plan/highland.ts`).
+  if (TERRAIN) {
+    let slope = length(in.normal.xz) / in.normal.y + 0.2 * (valueNoise(in.worldXZ / 14.0) - 0.5) + 0.16 * (valueNoise(in.worldXZ / 57.0) - 0.5);
+    let over = in.worldPos.y - grass.treelineY + 160.0 * (valueNoise(in.worldXZ / 90.0) - 0.5);
+    let weights = highlandWeights(slope, over, select(0.0, 1.0, grass.season > 2.5));
+    // Crowns and tussocks; the rock has marks of its own (`rockSurface.ts`).
+    var tufts = 0.5;
+    if (camDist < 1500.0) { tufts = mix(valueNoise(in.worldXZ / 7.0), 0.5, smoothstep(500.0, 1500.0, camDist)); }
+    let tone = 0.7 + 0.6 * mix(tufts, 0.5, weights.x);
+    col = highlandColour(col / tone, weights, 1.0 - mapped) * tone;
+    if (weights.x > 0.01) {
+      let photo = rockPhoto(rockPhotoTex, groundDetailSampler, in.worldPos, normalize(in.normal), stepX, stepY);
+      let stone = rockSurface(in.worldPos, 0.0, max(length(stepX), length(stepY)), photo);
+      col = col * mix(vec3<f32>(1.0), stone.tone, weights.x * (1.0 - weights.z));
+      rockBump = stone.bump * weights.x;
+    }
+  }
   // `house-grounds`, `mapped-ways`, `field-trails` (plan/groundPatchGrid.ts).
   // The derivatives are taken here because they need uniform control flow.
   let xzDx = dpdx(in.worldXZ);
   let xzDy = dpdy(in.worldXZ);
-  if (GROUND_PATCHES) { col = paintGroundPatches(col, in.worldXZ, xzDx, xzDy).rgb; }
+  if (GROUND_PATCHES) {
+    // On the terrain a way runs over the hills, but not up a rock face.
+    let laid = 1.0 - smoothstep(1.0, 1.5, select(0.0, length(in.normal.xz) / max(in.normal.y, 0.01), TERRAIN));
+    col = mix(col, paintGroundPatches(col, in.worldXZ, xzDx, xzDy).rgb, laid);
+  }
 
   // `grass-hue` — no greener than a plant is (scenery/grassHue.ts).
   if (GRASS_HUE) { col = naturalGreen(col); }
@@ -630,7 +696,10 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // #745 FR1: the bank climbs with the route's relief, so take the normal
   // from the surface itself (flat ground gives straight up).
   let faceN = normalize(cross(dpdy(in.worldPos), dpdx(in.worldPos)));
-  let n = select(vec3<f32>(0.0, 1.0, 0.0), faceN * sign(faceN.y), abs(faceN.y) > 0.2);
+  var n = select(vec3<f32>(0.0, 1.0, 0.0), faceN * sign(faceN.y), abs(faceN.y) > 0.2);
+  if (TERRAIN) {
+    n = rockNormal(normalize(in.normal), rockBump);
+  }
   let sun = normalize(frame.sunDir);
   let halfLambert = clamp(dot(n, sun) * 0.5 + 0.5, 0.0, 1.0);
   let sky = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);
@@ -639,7 +708,11 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let ambient = mix(vec3<f32>(0.22, 0.20, 0.18), vec3<f32>(0.42, 0.46, 0.52), sky) * lighting.ambient.rgb;
   // #1185 FR7 — a soft-edged shadow, held to GROUND_SHADOW_STRENGTH so the
   // shade under a tree is not black.
-  var lit = mix(1.0, sampleShadowSoft(in.worldPos, in.viewZ), GROUND_SHADOW_STRENGTH);
+  var shadowAt = in.worldPos;
+  if (TERRAIN) {
+    shadowAt = shadowAt + normalize(in.normal) * STEEP_SHADOW_OFFSET_M * smoothstep(0.6, 1.4, length(in.normal.xz) / in.normal.y);
+  }
+  var lit = mix(1.0, sampleShadowSoft(shadowAt, in.viewZ), GROUND_SHADOW_STRENGTH);
   // #730 FR4: Overcast softens the shadow; strength 1 leaves it untouched.
   if (lighting.sun.w < 1.0) {
     lit = mix(1.0, lit, lighting.sun.w);
@@ -647,5 +720,9 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let shade = ambient + halfLambert * halfLambert * 0.75 * lit * lighting.sun.rgb;
   let shaded = col * shade;
   // Dissolve into the sky behind at the horizon (HORIZON_HAZE_WGSL).
-  return vec4<f32>(applyFog(shaded, in.worldPos - frame.camPos), horizonAlpha(camDist));
+  // On a high-relief course the land shows past the water's haze. Its bed
+  // must not: it goes with the water over it, and where no water is drawn
+  // over low land it is ground, not a hole.
+  let bed = TERRAIN && in.worldPos.y < WATER_BED_Y;
+  return vec4<f32>(applyFog(shaded, in.worldPos - frame.camPos), select(landAlpha(camDist, frame.fog.z), horizonAlpha(camDist), bed));
 }
