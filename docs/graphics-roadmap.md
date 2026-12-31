@@ -1365,9 +1365,10 @@ Schönbrunn yellow, old rose and pale blue. North of 53 degrees from the Ems to 
 cream render, the villas', and red and dark red-brown clinker, Winterhude's Jarrestadt and the
 Kontorhäuser, under red pantile or anthracite glazed tile (`NORTH_GERMAN_STYLE`). A colour change
 only: no model, instance or draw is added. Hamburg at high: GPU p50 1.476 ms with and without it,
-the same triangles and draws. **Ready** from `high`. The flat-roofed blocks take mostly clinker (the
-1920s blocks of Jarrestadt, Dulsberg and Barmbek, the Kontorhäuser) and the pitched homes mostly white
-render (the villas), `flatWalls` and `pitchedWalls`.
+the same triangles and draws. **Ready** from `high`. The flat-roofed blocks lean to clinker, half of them
+(the 1920s blocks of Jarrestadt and Dulsberg, the Kontorhäuser; the other half the white Gründerzeit
+Etagenhäuser whose low roofs hide behind the cornice), and the pitched homes to white render, the
+villas (`flatWalls`, `pitchedWalls`).
 
 #### medium-buildings (2026-12-31, experimental)
 

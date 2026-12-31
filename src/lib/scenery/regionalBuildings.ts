@@ -91,8 +91,9 @@ export const NORTH_GERMAN_STYLE: BuildingStyle = {
     w('brick', '#a85a3c', 1),
   ],
   roofs: [r('tile', '#9a3e2a', 3), r('tile', '#3a3a3e', 3), r('slate', '#2e3034', 2)],
-  // The 1920s blocks (Jarrestadt, Dulsberg, Barmbek) and the Kontorhäuser stand flat-roofed in clinker.
-  flatWalls: [w('brick', '#6a3426', 4), w('brick', '#8e3e2c', 3), w('brick', '#a85a3c', 1), w('render', WHITE, 2), w('render', '#d6d4cc', 1)],
+  // Flat-roofed: the 1920s clinker blocks (Jarrestadt, Dulsberg) and the Kontorhäuser, but as often the
+  // white Gründerzeit Etagenhäuser of Eppendorf and Harvestehude, whose low roofs hide behind the cornice.
+  flatWalls: [w('brick', '#6a3426', 3), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1), w('render', WHITE, 3), w('render', CREAM, 2), w('render', '#d6d4cc', 1)],
   // The villas and Gründerzeit houses by the Alster stand white under a hip or mansard.
   pitchedWalls: [w('render', WHITE, 5), w('render', CREAM, 2), w('render', '#d6d4cc', 1), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1)],
 };
