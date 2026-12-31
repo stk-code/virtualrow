@@ -73,6 +73,7 @@ import {
   type ReliefPlan,
 } from '../scenery/horizonRelief';
 import { courseTerrainSteps } from '../scenery/courseTerrain';
+import { apronsLyingLevel } from '../scenery/apronsOnTerrain';
 import { FOUNDATION_MODEL, foundationsOn } from '../scenery/foundations';
 import { BROKEN_ROCK_MODEL, brokenRockInstances, cliffFaceInstances, cliffLines, offCliffs } from '../scenery/cliffs';
 import { cliffScrub } from '../scenery/cliffScrub';
@@ -1679,7 +1680,7 @@ export function* engineRouteSteps(
   if (terrain) {
     yield;
     const kept = keptClear(ground?.patches ?? []);
-    sceneryGlbsResult = offCliffs(standOnTerrain(offShownHills(sceneryGlbsResult, terrain), terrain, ASSET_SCALE), terrain.cliffs, reachOf);
+    sceneryGlbsResult = apronsLyingLevel(offCliffs(standOnTerrain(offShownHills(sceneryGlbsResult, terrain), terrain, ASSET_SCALE), terrain.cliffs, reachOf), terrain, ASSET_SCALE);
     yield;
     for (const f of foundationsOn(sceneryGlbsResult, terrain, ASSET_SCALE)) addKit(FOUNDATION_MODEL, kitInstanceInModelUnits(f));
     yield;
