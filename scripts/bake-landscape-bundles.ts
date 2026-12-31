@@ -87,7 +87,7 @@ import { anchorsForCourse, landmarkCoverage, type CoverageReport } from '../src/
 import { bakeError, pushBakeError } from './landscapeBakeLog.mjs';
 import { LocalOsmError, LocalOsmSource, courseBounds, courseGatePoints } from './osmLocal/localOsmSource';
 import { REFRESH_FRESH_DAYS, refreshPlan, type PublishedBundle } from './landscapeCatalogue.mjs';
-import { fetchElevationBatch } from './elevationRetry';
+import { fetchElevationBatch, reusablePublishedElevation } from './elevationRetry';
 
 const ROOT = process.cwd();
 const COURSE_BASE_URL = 'https://raw.githubusercontent.com/rownative/courses/main/courses';
@@ -104,6 +104,8 @@ const flag = (name: string): boolean => argv.includes(`--${name}`);
 
 const outDir = option('out') ?? join(ROOT, `dist/landscape-bundles/v${LANDSCAPE_BUNDLE_SCHEMA_VERSION}`);
 const existingDir = option('existing');
+// Published bundles whose elevation stands in when Open-Meteo refuses (defaults to --existing).
+const elevationFallbackDir = option('elevation-fallback') ?? existingDir;
 const freshDays = Number(option('fresh-days') ?? String(REFRESH_FRESH_DAYS));
 const force = flag('force');
 const reportPath = option('report');
@@ -341,16 +343,18 @@ const placementsRegistry = JSON.parse(readFileSync('public/assets/scenery/route-
   typeof anchorsForCourse
 >[0];
 
-const readExisting = (courseId: string): LandscapeBundleV1 | null => {
-  if (!existingDir) return null;
-  const path = join(existingDir, `${courseId}.json`);
+const readExisting = (courseId: string): LandscapeBundleV1 | null => readPublished(existingDir, courseId);
+
+function readPublished(dir: string | undefined, courseId: string): LandscapeBundleV1 | null {
+  if (!dir) return null;
+  const path = join(dir, `${courseId}.json`);
   if (!existsSync(path)) return null;
   try {
     return JSON.parse(readFileSync(path, 'utf8')) as LandscapeBundleV1;
   } catch {
     return null;
   }
-};
+}
 
 /** Import the course the way the app does, and keep what the waterway walk was asked and answered. */
 const importLine = async (courseId: string, courseRaw: string) => {
@@ -462,6 +466,11 @@ const bakeCourse = async (courseId: string, prefetched?: string): Promise<Course
   stage = 'elevation';
   console.log(`  [elevation]…`);
   const elevation = await fetchElevations(line.coordinates).catch((error: unknown) => {
+    const reused = reusablePublishedElevation(readPublished(elevationFallbackDir, courseId), coordinatesKey(line.coordinates));
+    if (reused) {
+      console.warn(`    ::warning::course ${courseId}: Open-Meteo refused (${String(error)}); reusing the published elevation for the same line`);
+      return reused;
+    }
     console.warn(`    ::warning::course ${courseId}: no elevation (${String(error)})`);
     recordError(ELEVATION_API_URL, undefined, `no elevation: ${String(error)}`);
     return [] as Array<number | null>;
@@ -521,17 +530,24 @@ const bakeCourse = async (courseId: string, prefetched?: string): Promise<Course
 
 // ── run ───────────────────────────────────────────────────────────────────
 
-/** The ids the last published index.json listed, bundled or missing; null when there is none. */
-const knownCourses = (): string[] | null => {
+type PublishedIndex = { courses?: Record<string, { trimmed?: PublishedBundle['trimmed'] }>; missing?: Record<string, unknown> };
+
+/** The last published index.json; null when there is none. */
+const publishedIndex = (): PublishedIndex | null => {
   if (!existingDir) return null;
   const path = join(existingDir, 'index.json');
   if (!existsSync(path)) return null;
   try {
-    const index = JSON.parse(readFileSync(path, 'utf8')) as { courses?: Record<string, unknown>; missing?: Record<string, unknown> };
-    return [...Object.keys(index.courses ?? {}), ...Object.keys(index.missing ?? {})];
+    return JSON.parse(readFileSync(path, 'utf8')) as PublishedIndex;
   } catch {
     return null;
   }
+};
+
+/** The ids the last published index.json listed, bundled or missing; null when there is none. */
+const knownCourses = (): string[] | null => {
+  const index = publishedIndex();
+  return index ? [...Object.keys(index.courses ?? {}), ...Object.keys(index.missing ?? {})] : null;
 };
 
 const builtFiles = courseFiles();
@@ -546,9 +562,12 @@ if (force || courseFilesDir) {
   // then refresh new → unpublished → edited, leaving out recent refreshes.
   const published: Record<string, PublishedBundle> = {};
   const sourceShas: Record<string, string> = {};
+  // The index says what each bundle's trim left out: one the buildings-only trim packed is re-baked.
+  const indexed = publishedIndex()?.courses ?? {};
   for (const courseId of requested) {
     const existing = readExisting(courseId);
-    if (existing) published[courseId] = { bakedAt: existing.bakedAt, sourceSha: existing.sourceSha };
+    const trimmed = indexed[courseId]?.trimmed;
+    if (existing) published[courseId] = { bakedAt: existing.bakedAt, sourceSha: existing.sourceSha, ...(trimmed ? { trimmed } : {}) };
     try {
       const file = await fetchCourseFile(courseId);
       if ('raw' in file) {
@@ -567,7 +586,7 @@ if (force || courseFilesDir) {
     if (mine.has(courseId)) reports.push({ courseId, status: 'skipped', reason });
   }
   const tally = (r: string) => plan.order.filter((o) => o.reason === r).length;
-  console.log(`refresh plan: ${tally('new')} new, ${tally('unpublished')} unpublished, ${tally('edited')} edited, ${tally('stale')} stale; ${Object.keys(plan.omitted).length} left out`);
+  console.log(`refresh plan: ${tally('new')} new, ${tally('unpublished')} unpublished, ${tally('edited')} edited, ${tally('trimmed')} trimmed, ${tally('stale')} stale; ${Object.keys(plan.omitted).length} left out`);
   for (const courseId of courses) console.log(`  ${courseId}: ${reasons.get(courseId)}`);
 }
 console.log(`baking ${courses.length} course(s) into ${outDir}${existingDir ? ` (existing: ${existingDir})` : ''}`);
