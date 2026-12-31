@@ -1032,8 +1032,9 @@ const FEATURE_INFO = {
     summary: 'A small shop wears the region\'s brick, render or stone walls, each of a row its own, not every one the kit\'s grey (needs regional-buildings)',
   },
   'north-german-fronts': {
+    // Hamburg at high: GPU p50 1.476 ms either way, the same triangles and draws (a colour only).
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'On the north German plain (Bremen, Hamburg, Lübeck, Rostock) the homes wear white render and red clinker under red or anthracite tile, not Prague\'s pastels (needs regional-buildings)',
   },
   'pastel-fronts': {

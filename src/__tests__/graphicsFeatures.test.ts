@@ -232,7 +232,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // flags graduated on low and now start at high like every other one.
     // The ways and roads push (merged 2026-12-30): its flora, bank, ground and
     // street flags likewise start at high.
-    expect(ready.length).toBe(224);
+    // north-german-fronts (2026-12-31): Hamburg's white render and red clinker.
+    expect(ready.length).toBe(225);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium'))).toEqual(['puppet-rower']);
     for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);
