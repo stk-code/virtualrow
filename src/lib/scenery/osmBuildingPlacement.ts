@@ -31,7 +31,7 @@ import {
   type BuildingSpec,
 } from './buildingKit';
 import { isGardenHome, planGardenBoundaries, type GardenBoundary } from './gardenBoundaries';
-import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor } from './regionalBuildings';
+import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor, type BuildingRegion } from './regionalBuildings';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from './sceneryFootprints';
 import type { TreeClimate } from './treeClimate';
 
@@ -82,6 +82,8 @@ export interface OsmBuildingOptions {
   readonly pastelFronts?: boolean | undefined;
   /** `north-german-fronts` — white render and red clinker on the north German plain (`regionalBuildings.ts`). */
   readonly northGermanFronts?: boolean | undefined;
+  /** `regional-architecture` — the buildings read {@link OsmBuildingPlacementInput.buildingRegion}, not the tree climate. */
+  readonly regionalArchitecture?: boolean | undefined;
   readonly shopWalls?: boolean | undefined;
   readonly rowUnique?: boolean | undefined;
   readonly moreDormers?: boolean | undefined;
@@ -131,6 +133,11 @@ export interface OsmBuildingPlacementInput {
   readonly climate: TreeClimate;
   /** The course lies on the north German plain (`isNorthGermanPlain`), for `north-german-fronts`. */
   readonly northGermanPlain?: boolean | undefined;
+  /**
+   * `regional-architecture` — the buildings-only region (`resolveBuildingRegion`): its climate
+   * stands in for `climate` in every building decision, its style over the climate's.
+   */
+  readonly buildingRegion?: BuildingRegion | undefined;
   readonly options: OsmBuildingOptions;
   /** The drawn bank's height under (x, z) for a footprint of `reach` metres; null without a course. */
   readonly footing: ((x: number, z: number, reach?: number) => number) | null;
@@ -148,7 +155,10 @@ export interface OsmBuildingPlacement {
 }
 
 export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuildingPlacement => {
-  const { buildings, course, caps, climate, options, footing } = input;
+  const { buildings, course, caps, options, footing } = input;
+  // `regional-architecture` — the region the buildings read (its `subArea` for the gates), and its climate.
+  const region = options.regionalArchitecture === true ? input.buildingRegion : undefined;
+  const climate = region?.climate ?? input.climate;
   const kept = course
     ? rankBuildingsByVisibility(buildings, course, caps.maxBuildingsPerKm)
     : applyMaxBuildingsPerSegment(buildings, caps.maxBuildingsPerSegment, ROUTE_SEGMENT_LENGTH_METERS);
@@ -158,11 +168,13 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     style:
       options.regionalBuildings !== true
         ? null
-        : options.northGermanFronts === true && input.northGermanPlain === true && climate === 'continental'
+        : region?.style
+          ? region.style
+          : options.northGermanFronts === true && input.northGermanPlain === true && climate === 'continental'
           ? NORTH_GERMAN_STYLE
           : options.pastelFronts === true && climate === 'continental'
-          ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate)?.roofs ?? [] }
-          : buildingStyleFor(climate),
+          ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate, region !== undefined)?.roofs ?? [] }
+          : buildingStyleFor(climate, region !== undefined),
     variety: options.buildingVariety === true,
     ...(options.frontsToWater === true && course ? { waterFacing: courseNearestWithin(course) } : {}),
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),

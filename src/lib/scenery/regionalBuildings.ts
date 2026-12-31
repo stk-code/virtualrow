@@ -179,8 +179,193 @@ export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>
   other: null,
 };
 
-/** The course's building style, or null where the kit keeps its own look. */
-export const buildingStyleFor = (climate: TreeClimate): BuildingStyle | null => BUILDING_STYLES[climate];
+/**
+ * `regional-architecture` — the Low Countries' brick: dark red and brown
+ * baked clay, some of the Frisian yellow, under red and anthracite pantile;
+ * Twente fell in the `continental` box and wore Prague's pastels, Amsterdam
+ * the English set under slate.
+ */
+export const LOW_COUNTRIES_STYLE: BuildingStyle = {
+  walls: [w('brick', '#8a4030', 4), w('brick', '#6e3a2c', 3), w('brick', '#9a5a3e', 2), w('brick', '#c8a878', 1), w('render', WHITE, 1)],
+  roofs: [r('tile', '#a8502e', 3), r('tile', '#3a3a3e', 3), r('tile', '#7e3a2a', 1)],
+};
+
+/**
+ * `regional-architecture` — Scotland builds in stone and harl, not English
+ * brick: buff and red sandstone, grey granite, white and grey harl, under
+ * slate.
+ */
+export const SCOTLAND_STYLE: BuildingStyle = {
+  walls: [
+    w('stone', '#b8ab90', 3),
+    w('stone', '#9a5a48', 2),
+    w('stone', '#8e8c88', 2),
+    w('render', WHITE, 2),
+    w('render', '#c8c4b8', 2),
+    w('brick', '#97523f', 1),
+  ],
+  roofs: [r('slate', '#3e4248', 5), r('tile', '#8a4a34', 1)],
+};
+
+/**
+ * `regional-architecture` — New Zealand's painted weatherboard villas and
+ * bungalows, some brick, under coloured corrugated iron; it fell in no
+ * climate box, so it kept the kit's beige.
+ */
+export const NEW_ZEALAND_STYLE: BuildingStyle = {
+  walls: [w('timber', '#eeeae0', 4), w('timber', '#d8d0b8', 1), w('timber', '#a8b4b0', 1), w('brick', '#9a5a44', 2), w('render', CREAM, 1)],
+  roofs: [r('metal-sheet', '#8a3a2c', 2), r('metal-sheet', '#4e5a4c', 2), r('metal-sheet', '#3e4246', 2), r('metal-sheet', '#a4a8a8', 1)],
+};
+
+/**
+ * `regional-architecture` — the climates' styles as the audit refined them:
+ * the Nordic towns' rendered and brick blocks, Boston's brick and Brooklyn's
+ * brownstone apart from New England's clapboard, the south's render, the
+ * Pacific's dark stains, and more roofs in Australia and South Africa. A
+ * climate the audit left alone keeps its entry of {@link BUILDING_STYLES}
+ * itself, so the flag off changes nothing.
+ */
+export const BUILDING_STYLES_REGIONAL: Readonly<Record<TreeClimate, BuildingStyle | null>> = {
+  ...BUILDING_STYLES,
+  boreal: BUILDING_STYLES.boreal && {
+    ...BUILDING_STYLES.boreal,
+    // Stockholm's and Helsinki's ochre, salmon and white render, and the brick blocks.
+    flatWalls: [w('render', '#d8b878', 3), w('render', '#c98a5a', 2), w('render', WHITE, 2), w('render', '#d6cfc0', 1), w('brick', '#9a4e38', 2), w('brick', '#7a4a3a', 1)],
+  },
+  'na-east': BUILDING_STYLES['na-east'] && {
+    ...BUILDING_STYLES['na-east'],
+    pitchedWalls: [
+      w('timber', '#eeeee8', 4),
+      w('timber', '#a8b0b4', 2),
+      w('timber', '#9fb0c0', 2),
+      w('timber', '#e0d0a0', 1),
+      w('timber', '#8a3a30', 1),
+      w('timber', '#6e7a64', 1),
+      w('brick', '#b25e48', 1),
+    ],
+    flatWalls: [w('brick', '#b25e48', 4), w('brick', '#6f4b3c', 2), w('brick', '#c8a678', 1), w('concrete', '#b8b4ac', 1)],
+  },
+  'na-south': {
+    walls: [w('render', '#ece4d0', 3), w('render', WHITE, 2), w('render', '#e8d8b0', 2), w('render', '#c8d8d0', 1), w('timber', '#eeeee8', 2), w('brick', '#a96449', 1)],
+    roofs: [r('slate', SHINGLE, 3), r('metal-sheet', '#b8bab4', 2), r('tile', '#c07850', 1)],
+  },
+  'na-pacific': BUILDING_STYLES['na-pacific'] && {
+    ...BUILDING_STYLES['na-pacific'],
+    walls: [
+      w('timber', '#a8aca8', 3),
+      w('timber', '#eeeee8', 1),
+      w('timber', '#7a8a8e', 2),
+      w('timber', '#c8b48c', 1),
+      w('timber', '#5e6b52', 2),
+      w('timber', '#7a5a40', 1),
+      w('timber', '#3e4448', 2),
+      w('brick', '#b25e48', 1),
+    ],
+  },
+  tropical: BUILDING_STYLES.tropical && {
+    ...BUILDING_STYLES.tropical,
+    roofs: [r('metal-sheet', '#82847f', 3), r('metal-sheet', '#9a4434', 2), r('tile', '#b0603c', 2)],
+  },
+  australia: BUILDING_STYLES.australia && {
+    walls: [...BUILDING_STYLES.australia.walls, w('brick', '#d0b48a', 1)],
+    roofs: [...BUILDING_STYLES.australia.roofs, r('metal-sheet', '#a4a8a8', 2), r('tile', '#4a4a4e', 1)],
+  },
+  'southern-africa': BUILDING_STYLES['southern-africa'] && {
+    walls: [...BUILDING_STYLES['southern-africa'].walls, w('brick', '#8a4e36', 1)],
+    roofs: [...BUILDING_STYLES['southern-africa'].roofs, r('tile', '#4a4648', 2)],
+  },
+};
+
+/**
+ * The course's building style, or null where the kit keeps its own look;
+ * `regional` (`regional-architecture`) reads the refined table.
+ */
+export const buildingStyleFor = (climate: TreeClimate, regional = false): BuildingStyle | null =>
+  (regional ? BUILDING_STYLES_REGIONAL : BUILDING_STYLES)[climate];
+
+/** `regional-architecture` — the places whose buildings the tree climates mis-dress. */
+export type BuildingSubArea = 'north-italy' | 'north-africa' | 'levant' | 'new-zealand' | 'low-countries' | 'scotland' | 'baltic-brick';
+
+/** `regional-architecture` — what the buildings of a course take from where it lies. */
+export interface BuildingRegion {
+  /** The climate the building decisions read (style table, roof forms, module gates). */
+  readonly climate: TreeClimate;
+  /** The named place, or null where the tree climate holds. */
+  readonly subArea: BuildingSubArea | null;
+  /** The sub-area's own style, over the climate's; null to take the climate's. */
+  readonly style: BuildingStyle | null;
+}
+
+interface SubAreaBox {
+  readonly subArea: BuildingSubArea;
+  readonly lat: readonly [number, number];
+  readonly lng: readonly [number, number];
+  /** A part of the box that is not the sub-area. */
+  readonly except?: (lat: number, lng: number) => boolean;
+}
+
+/**
+ * Tested in order, the first holding the midpoint wins. Coarse boxes for
+ * buildings, as `treeClimate.ts` draws them for trees.
+ */
+const SUB_AREA_BOXES: readonly SubAreaBox[] = [
+  // The Netherlands and Flanders; Germany east of 6.5 degrees south of 51.8 (the Rhineland) is not,
+  // Twente (52.2 N, 6.9 E) is.
+  { subArea: 'low-countries', lat: [50.7, 53.6], lng: [3.3, 7.1], except: (lat, lng) => lng > 6.5 && lat < 51.8 },
+  // The north German plain widened to Denmark, Skåne and Gdańsk.
+  { subArea: 'baltic-brick', lat: [53, 57], lng: [6.5, 19.5] },
+  // Scotland: the UK north of 55 degrees, west of 1.5 W.
+  { subArea: 'scotland', lat: [55, 61], lng: [-8, -1.5] },
+  // The Po plain and the Alps' Italian foot, up to Venice and Trieste.
+  { subArea: 'north-italy', lat: [44.5, 46], lng: [6.6, 13.8] },
+  // The Maghreb south of the Mediterranean shore: Morocco, Algeria, Tunisia (not Spain or Sicily).
+  { subArea: 'north-africa', lat: [27, 35.95], lng: [-10, -1] },
+  { subArea: 'north-africa', lat: [27, 36.9], lng: [-1, 7.5] },
+  { subArea: 'north-africa', lat: [27, 37.3], lng: [7.5, 11.6] },
+  // Egypt's Nile and delta (Cairo, Alexandria), and the Levant coast; not Cyprus.
+  { subArea: 'levant', lat: [29, 31.7], lng: [29, 34.3] },
+  { subArea: 'levant', lat: [29, 37], lng: [32, 37], except: (lat, lng) => lat > 34.4 && lng < 34.7 },
+  { subArea: 'new-zealand', lat: [-47.5, -34], lng: [165, 179] },
+];
+
+/** The sub-area holding a point, or null. */
+export const buildingSubAreaAt = (point: { lat: number; lng: number }): BuildingSubArea | null => {
+  const { lat, lng } = point;
+  const box = SUB_AREA_BOXES.find(
+    (b) => lat >= b.lat[0] && lat <= b.lat[1] && lng >= b.lng[0] && lng <= b.lng[1] && !(b.except?.(lat, lng) ?? false),
+  );
+  return box?.subArea ?? null;
+};
+
+/** Each sub-area's climate for the buildings (null: the tree climate's) and its own style. */
+const SUB_AREA_DRESS: Readonly<Record<BuildingSubArea, { readonly climate: TreeClimate | null; readonly style: BuildingStyle | null }>> = {
+  'north-italy': { climate: 'mediterranean', style: null },
+  'north-africa': { climate: 'arid', style: null },
+  levant: { climate: 'arid', style: null },
+  // Australia's gates (verandas, weatherboard), New Zealand's walls and roofs.
+  'new-zealand': { climate: 'australia', style: NEW_ZEALAND_STYLE },
+  'low-countries': { climate: 'oceanic', style: LOW_COUNTRIES_STYLE },
+  scotland: { climate: 'oceanic', style: SCOTLAND_STYLE },
+  'baltic-brick': { climate: null, style: NORTH_GERMAN_STYLE },
+};
+
+/**
+ * `regional-architecture` — the region the course's buildings read, from its
+ * midpoint (as `treeClimateFor` and {@link isNorthGermanPlain} take it):
+ * the climate they use in place of `treeClimate`, the named sub-area, and
+ * its own style. Where no sub-area holds the midpoint, the tree climate.
+ */
+export const resolveBuildingRegion = (
+  coordinates: readonly { lat: number; lng: number }[] | null | undefined,
+  treeClimate: TreeClimate,
+): BuildingRegion => {
+  const points = (coordinates ?? []).filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng));
+  const mid = points[Math.floor(points.length / 2)];
+  const subArea = mid === undefined ? null : buildingSubAreaAt(mid);
+  if (subArea === null) return { climate: treeClimate, subArea: null, style: null };
+  const dress = SUB_AREA_DRESS[subArea];
+  return { climate: dress.climate ?? treeClimate, subArea, style: dress.style };
+};
 
 /** The kit's authored wall and roof colours (`scripts/scenery_kit/palette.py`), by profile. */
 export const KIT_AUTHORED: Readonly<Record<string, { wall: string; roof: string | null }>> = {

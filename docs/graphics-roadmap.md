@@ -1520,6 +1520,25 @@ two in five in clinker: the white villas by the Alster, and as well the dark cli
 slate hip of Eppendorf and Alsterdorf (street photos from the bridges there, 2026-12-31) (`flatWalls`,
 `pitchedWalls`).
 
+#### regional-architecture (2026-12-31, experimental)
+
+The climate boxes of `treeClimate.ts` are drawn for trees, and the buildings took them as they were:
+Turin and Venice fell in `continental` and wore Prague's pastels, Cairo and the Maghreb's shore in
+`mediterranean`, Twente in `continental` and Amsterdam in the English brick under slate, Glasgow in
+the same English brick, New Zealand in no box at all (the kit's beige), and the Baltic brick stopped
+at 55 degrees. With the flag a buildings-only resolver (`resolveBuildingRegion` in
+`scenery/regionalBuildings.ts`) reads the course's midpoint against its own boxes and names a
+sub-area: `north-italy` builds Mediterranean, `north-africa` and `levant` arid, `new-zealand` under
+Australia's gates in its own weatherboard and coloured iron, `low-countries` in Dutch and Flemish
+brick under pantile, `scotland` in sandstone, granite and harl under slate, and `baltic-brick`
+widens the north German plain to Denmark, Skåne and Gdańsk. The resolved climate stands in for the
+tree climate in the style, the roof forms and the module gates (the trees keep theirs), and the
+refined climate table (`BUILDING_STYLES_REGIONAL`: rendered Nordic blocks, Boston's brick apart from
+New England's clapboard, the south's render, the Pacific's dark stains, more roofs in Australia and
+South Africa) applies only with the flag, so off it the output is byte-identical. Colour multipliers
+and choices of existing kit models only: no new geometry, no added instance or draw, and the colours
+are shader multipliers, outside the kit's 24-colour palette.
+
 #### medium-buildings (2026-12-31, experimental)
 
 Since the dev rule of 26 Dec every overhaul flag starts at `high`, so medium draws the plain kit:

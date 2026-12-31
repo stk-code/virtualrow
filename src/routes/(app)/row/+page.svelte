@@ -435,6 +435,7 @@
     narrowRows: graphicsFlags()['narrow-rows'],
     pastelFronts: graphicsFlags()['pastel-fronts'],
     northGermanFronts: graphicsFlags()['north-german-fronts'],
+    regionalArchitecture: graphicsFlags()['regional-architecture'],
     shopWalls: graphicsFlags()['shop-walls'],
     rowUnique: graphicsFlags()['row-unique'],
     moreDormers: graphicsFlags()['more-dormers'],
