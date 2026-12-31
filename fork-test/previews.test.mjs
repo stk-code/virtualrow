@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isPreviewOrigin } from './preview-origin';
-import { branchPreviewName, planSync } from './previews.mjs';
+import { branchPreviewName, liveComment, planComment, planSync, removedComment } from './previews.mjs';
 
 describe('branchPreviewName', () => {
   it('makes a host label out of a branch name', () => {
@@ -24,6 +24,26 @@ describe('planSync', () => {
   it('removes previews of closed PRs only, never one switched on by hand', () => {
     const previews = [{ name: 'pr-6', sha: 'a' }, { name: 'br-x', sha: 'b' }, { name: 'pr-notes', sha: 'c' }];
     expect(planSync([], previews).remove).toEqual(['pr-6']);
+  });
+});
+
+describe('planComment', () => {
+  const body = liveComment('https://x/', 'new');
+  const own = { id: 5, user: { login: 'me' }, body: liveComment('https://x/', 'old') };
+  it('posts once, then edits the same comment', () => {
+    expect(planComment([], 'me', body, { create: true })).toEqual({ method: 'POST' });
+    expect(planComment([own], 'me', body, { create: true })).toEqual({ method: 'PATCH', id: 5 });
+  });
+  it('leaves an up-to-date comment alone, whatever its line endings', () => {
+    expect(planComment([{ ...own, body: body.replace(/\n/g, '\r\n') }], 'me', body, { create: true })).toBeNull();
+  });
+  it('never edits a comment of someone else, or one written by hand', () => {
+    const others = [{ ...own, user: { login: 'other' } }, { ...own, body: 'Preview: https://x/' }];
+    expect(planComment(others, 'me', body, { create: true })).toEqual({ method: 'POST' });
+  });
+  it('says nothing on a closed PR that never had the comment', () => {
+    expect(planComment([], 'me', removedComment, { create: false })).toBeNull();
+    expect(planComment([own], 'me', removedComment, { create: false })).toEqual({ method: 'PATCH', id: 5 });
   });
 });
 

@@ -4,6 +4,7 @@
 //   node fork-test/previews.mjs plan on|off <branch> # one branch, by hand
 //   node fork-test/previews.mjs deploy <name> <sha>  # upload fork-test/.site as preview <name>
 //   node fork-test/previews.mjs remove <name>
+//   node fork-test/previews.mjs comments [removed…]  # the preview link on each upstream PR
 // `plan` prints {deploy: [{name, ref, sha}], remove: [name]}; the workflow acts on it.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -37,8 +38,28 @@ export const planSync = (pulls, previews) => {
   };
 };
 
-const getJson = async (url, token) => {
-  const res = await fetch(url, { headers: { 'User-Agent': 'fork-test', ...(token && { Authorization: `Bearer ${token}` }) } });
+const MARKER = '<!-- fork-test-preview -->';
+
+export const liveComment = (url, sha) => `${MARKER}
+**Preview:** ${url}
+
+Built from ${sha}. Unofficial test build from the fork: shared test database, no sign-in. Updated when the PR changes, removed when it closes.`;
+
+export const removedComment = `${MARKER}
+**Preview removed**, because this PR is closed.`;
+
+/** Create, edit or leave alone: one comment per PR, and only ever our own. */
+export const planComment = (comments, login, body, { create }) => {
+  const own = comments.find((c) => c.user?.login === login && c.body?.startsWith(MARKER));
+  if (!own) return create ? { method: 'POST' } : null;
+  return own.body.replace(/\r\n/g, '\n') === body ? null : { method: 'PATCH', id: own.id };
+};
+
+const getJson = async (url, token, init = {}) => {
+  const res = await fetch(url, {
+    ...init,
+    headers: { 'User-Agent': 'fork-test', ...(token && { Authorization: `Bearer ${token}` }) },
+  });
   // Any failure stops the run: an unread PR list must never look like "no PRs".
   if (!res.ok) throw new Error(`${res.status} from ${new URL(url).host}`);
   return res.json();
@@ -64,10 +85,10 @@ const existingPreviews = async () => {
   const base = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/workers/${WORKER}/previews`;
   const list = await allPages(base, token, (r) => r.result);
   return Promise.all(
-    list.map(async ({ name }) => {
+    list.map(async ({ name, urls }) => {
       // A preview whose upload failed has no deployment: treat it as out of date.
       const latest = await getJson(`${base}/${encodeURIComponent(name)}/deployments/latest`, token).catch(() => null);
-      return { name, sha: latest?.result?.annotations?.['workers/tag'] ?? null };
+      return { name, url: urls?.[0], sha: latest?.result?.annotations?.['workers/tag'] ?? null };
     }),
   );
 };
@@ -97,12 +118,13 @@ const summary = (text) => {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
 };
 
+const basePath = () => /^TEST_BASE_PATH=(.*)$/m.exec(readFileSync(join(here, 'test.env'), 'utf8'))[1];
+
 const deploy = (name, sha) => {
   // The JSON names the account's email address and CI logs are public: print the URL only.
   const out = wrangler(['preview', '--name', name, '--tag', sha, '--json']);
   const url = JSON.parse(out.slice(out.indexOf('{'))).preview.urls[0];
-  const basePath = /^TEST_BASE_PATH=(.*)$/m.exec(readFileSync(join(here, 'test.env'), 'utf8'))[1];
-  summary(`Preview of ${sha.slice(0, 8)}: ${url}${basePath}/ (unofficial test build, shared test database, no sign-in)`);
+  summary(`Preview of ${sha.slice(0, 8)}: ${url}${basePath()}/ (unofficial test build, shared test database, no sign-in)`);
 };
 
 const remove = (name) => {
@@ -110,10 +132,42 @@ const remove = (name) => {
   summary(`Removed preview ${name}`);
 };
 
+// Compares every open PR with its preview, so a comment that failed once, or a
+// preview older than this feature, is caught up on the next run.
+const comments = async (removed) => {
+  const token = process.env.UPSTREAM_COMMENT_TOKEN;
+  if (!token) return summary('No UPSTREAM_COMMENT_TOKEN: PR comments skipped');
+  const api = 'https://api.github.com';
+  const { login } = await getJson(`${api}/user`, token);
+  const previews = new Map((await existingPreviews()).map((p) => [p.name, p]));
+  const wanted = [
+    ...(await openPulls()).flatMap(({ number }) => {
+      const p = previews.get(`pr-${number}`);
+      return p?.sha && p.url ? [{ number, body: liveComment(`${p.url}${basePath()}/`, p.sha), create: true }] : [];
+    }),
+    ...removed.filter((n) => /^pr-\d+$/.test(n)).map((n) => ({ number: Number(n.slice(3)), body: removedComment, create: false })),
+  ];
+  for (const { number, body, create } of wanted) {
+    try {
+      const thread = `${api}/repos/${UPSTREAM}/issues/${number}/comments`;
+      const step = planComment(await allPages(thread, token, (r) => r), login, body, { create });
+      if (!step) continue;
+      const url = step.id ? `${api}/repos/${UPSTREAM}/issues/comments/${step.id}` : thread;
+      await getJson(url, token, { method: step.method, body: JSON.stringify({ body }) });
+      summary(`${step.id ? 'Updated' : 'Posted'} the preview comment on PR ${number}`);
+    } catch (error) {
+      // One locked PR must not keep the others from their comment.
+      summary(`Comment on PR ${number} failed: ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command, a, b] = process.argv.slice(2);
   if (command === 'plan') console.log(JSON.stringify(await plan(a, b)));
   else if (command === 'deploy' && a && b) deploy(a, b);
   else if (command === 'remove' && a) remove(a);
-  else throw new Error('usage: previews.mjs plan sync|on|off [branch] | deploy <name> <sha> | remove <name>');
+  else if (command === 'comments') await comments([a, b, ...process.argv.slice(5)].filter(Boolean));
+  else throw new Error('usage: previews.mjs plan sync|on|off [branch] | deploy <name> <sha> | remove <name> | comments [removed…]');
 }

@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       deploy: ${{ steps.plan.outputs.deploy }}
+      remove: ${{ steps.plan.outputs.remove }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -112,3 +113,28 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/fork-test/previews.mjs deploy "$NAME" "$SHA"
+
+  # Its own job, so the token that can write to other repositories is never in
+  # reach of a branch's build. Without the token it does nothing.
+  comments:
+    needs: [plan, deploy]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (inputs.action || 'sync') == 'sync' }}
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: test
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Comment on the upstream PRs
+        env:
+          REMOVED: ${{ needs.plan.outputs.remove }}
+          GITHUB_TOKEN: ${{ github.token }}
+          UPSTREAM_COMMENT_TOKEN: ${{ secrets.UPSTREAM_COMMENT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node fork-test/previews.mjs comments $REMOVED

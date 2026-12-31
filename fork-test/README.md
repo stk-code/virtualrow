@@ -69,7 +69,7 @@ branch without merging it into `test`, at
 
 | | Name | On | Off |
 |---|---|---|---|
-| Open upstream PR from this fork | `pr-<number>` | automatic, checked every 30 minutes | automatic once the PR closes |
+| Open upstream PR from this fork | `pr-<number>` | automatic; scheduled every 30 minutes, but GitHub often leaves hours between runs | automatic once the PR closes |
 | Any branch | `br-<branch>` | `gh workflow run fork-test-previews.yml -R stk-code/virtualrow -f action=on -f branch=<branch>` | the same with `action=off` |
 
 Run `action=on` again to update a `br-` preview. `action=sync` checks the PRs at once.
@@ -80,3 +80,9 @@ The fork's default branch must be `test`: GitHub runs schedules and the button o
 Previews are public, and use the API and database of `test`, so a branch's own Worker or
 migration changes are not in its preview. The API accepts them through [`api-entry.ts`](api-entry.ts).
 The free plan keeps 100 previews, and drops the least recently deployed beyond that.
+
+Each `pr-` preview is linked in one comment on its upstream PR, edited on later deploys and
+marked as removed once the PR closes. This needs the repository secret `UPSTREAM_COMMENT_TOKEN`
+(a classic token with `public_repo`); delete the secret to stop the comments. To get a preview and
+its comment right after opening or pushing to a PR, run
+`gh workflow run fork-test-previews.yml -R stk-code/virtualrow -f action=sync`.
