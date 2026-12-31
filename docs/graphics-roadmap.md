@@ -1367,8 +1367,10 @@ Kontorhäuser, under red pantile or anthracite glazed tile (`NORTH_GERMAN_STYLE`
 only: no model, instance or draw is added. Hamburg at high: GPU p50 1.476 ms with and without it,
 the same triangles and draws. **Ready** from `high`. The flat-roofed blocks lean to clinker, half of them
 (the 1920s blocks of Jarrestadt and Dulsberg, the Kontorhäuser; the other half the white Gründerzeit
-Etagenhäuser whose low roofs hide behind the cornice), and the pitched homes to white render, the
-villas (`flatWalls`, `pitchedWalls`).
+Etagenhäuser whose low roofs hide behind the cornice), and the pitched homes a little whiter, about
+two in five in clinker: the white villas by the Alster, and as well the dark clinker villas under a
+slate hip of Eppendorf and Alsterdorf (street photos from the bridges there, 2026-12-31) (`flatWalls`,
+`pitchedWalls`).
 
 #### medium-buildings (2026-12-31, experimental)
 
@@ -1565,6 +1567,10 @@ own height whatever height the footprint was given. 41 of them on Boston's cours
 buildings within 300 m of the course 56 -> 43, stretched 1.8-2.5 overall 46 -> 36. From the boat
 they hardly show, small and behind the houses. GPU +0.0 %; pacing (repeated, the first run noisy)
 low p99 16.9 ms, high 16.85 ms, longest stall 20.6 ms. **Ready** from `low`.
+
+Hamburg (2026-12-31): Eppendorf's allotments on the Alster hold 255 garden houses (`allotment_house`,
+20-40 m²), a tag the kit did not know, so half of them stood as garages, flat boxes with an up-and-over
+door. A garden house draws the board shed now, up to 60 m², and never keeps a shop storey.
 
 #### perimeter-reach (2026-12-29, graduated)
 

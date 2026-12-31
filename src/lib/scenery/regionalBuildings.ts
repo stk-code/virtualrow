@@ -94,8 +94,9 @@ export const NORTH_GERMAN_STYLE: BuildingStyle = {
   // Flat-roofed: the 1920s clinker blocks (Jarrestadt, Dulsberg) and the Kontorhäuser, but as often the
   // white Gründerzeit Etagenhäuser of Eppendorf and Harvestehude, whose low roofs hide behind the cornice.
   flatWalls: [w('brick', '#6a3426', 3), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1), w('render', WHITE, 3), w('render', CREAM, 2), w('render', '#d6d4cc', 1)],
-  // The villas and Gründerzeit houses by the Alster stand white under a hip or mansard.
-  pitchedWalls: [w('render', WHITE, 5), w('render', CREAM, 2), w('render', '#d6d4cc', 1), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1)],
+  // Pitched: the white villas and Gründerzeit houses by the Alster, and the dark clinker villas under a
+  // slate hip of Eppendorf and Alsterdorf.
+  pitchedWalls: [w('render', WHITE, 4), w('render', CREAM, 2), w('render', '#d6d4cc', 1), w('brick', '#6a3426', 2), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1)],
 };
 
 /** The north German and Baltic plain: north of 53 degrees, from the Ems to the Oder's mouth. */

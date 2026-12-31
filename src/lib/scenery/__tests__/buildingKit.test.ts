@@ -265,7 +265,7 @@ describe('OSM look on the kit pick (#1194 FR3)', () => {
     expect(Math.fround(KIT_SHOPS_BIT * 2 - 1)).toBe(KIT_SHOPS_BIT * 2 - 1);
     // Unknown tags fold into residential; a barn, a farmhouse or a school
     // keeps no shops however tall.
-    for (const tagKind of ['barn', 'farm', 'farm_auxiliary', 'school', 'hospital', 'garage', 'boathouse']) {
+    for (const tagKind of ['barn', 'farm', 'farm_auxiliary', 'school', 'hospital', 'garage', 'boathouse', 'allotment_house']) {
       expect(shops({ x: 0, z: 0, halfWidth: 12, halfDepth: 8, height: 12, tagKind })).toBe(0);
     }
     expect(shops({ x: 0, z: 0, halfWidth: 12, halfDepth: 8, height: 12, tagKind: 'yes' })).toBe(1);

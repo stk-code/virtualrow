@@ -51,8 +51,9 @@ describe('north-german-fronts (regionalBuildings)', () => {
     expect(paint(true, false)).toBe(paint(false, false));
   });
 
-  it('leans the flat-roofed blocks to clinker and the pitched homes to white', () => {
-    // Flat: Jarrestadt's clinker and the white Etagenhäuser about even; the Alster's villas: white under a hip.
+  it('dresses flat-roofed blocks and pitched homes alike in clinker and white, the homes a little whiter', () => {
+    // Flat: Jarrestadt's clinker and the white Etagenhäuser about even. Pitched: the white villas of the
+    // Alster, and as well the dark clinker villas under a slate hip of Eppendorf and Alsterdorf.
     const brickShare = (pitched: boolean): number => {
       let brick = 0;
       for (let id = 0; id < 400; id++) {
@@ -63,6 +64,7 @@ describe('north-german-fronts (regionalBuildings)', () => {
     };
     expect(brickShare(false)).toBeGreaterThan(0.4);
     expect(brickShare(false)).toBeLessThan(0.65);
-    expect(brickShare(true)).toBeLessThan(0.35);
+    expect(brickShare(true)).toBeGreaterThan(0.28);
+    expect(brickShare(true)).toBeLessThan(0.55);
   });
 });

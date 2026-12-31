@@ -165,7 +165,7 @@ export const tagKindWithRoof = (tagKind: string | undefined, roofShape: string |
  * buildings, outbuildings and civic buildings.
  */
 const NO_SHOP_TAGS: ReadonlySet<string> = new Set([
-  'farm', 'farm_auxiliary', 'barn', 'cowshed', 'stable', 'sty', 'greenhouse', 'shed', 'hut', 'cabin',
+  'farm', 'farm_auxiliary', 'barn', 'cowshed', 'stable', 'sty', 'greenhouse', 'shed', 'hut', 'cabin', 'allotment_house',
   'garage', 'garages', 'carport', 'boathouse', 'hangar', 'service', 'storage_tank', 'silo',
   'school', 'university', 'college', 'kindergarten', 'hospital', 'public', 'civic', 'government',
   'train_station', 'transportation', 'sports_hall', 'grandstand', 'pavilion', 'chapel', 'church',

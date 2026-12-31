@@ -20,18 +20,20 @@ export const OUTBUILDING_MAX_M2 = 36;
 /** A footprint tagged a garage or a shed is one up to this (m²). */
 export const TAGGED_OUTBUILDING_MAX_M2 = 60;
 /** The tags that name one. */
-const OUTBUILDING_TAGS: ReadonlySet<string> = new Set(['garage', 'garages', 'shed', 'carport', 'hut']);
+const OUTBUILDING_TAGS: ReadonlySet<string> = new Set(['garage', 'garages', 'shed', 'carport', 'hut', 'allotment_house']);
+/** The tags the board shed stands for: a shed, a hut, an allotment's garden house (Laube). */
+const SHED_TAGS: ReadonlySet<string> = new Set(['shed', 'hut', 'allotment_house']);
 /** The kit profiles an untagged small footprint takes an outbuilding for. */
 const HOME_PROFILES: ReadonlySet<string> = new Set(['residential', 'house']);
 
 /**
  * The outbuilding a footprint of `areaM2` draws, or null. A garage for a
- * garage's tag, a shed for a shed's or a hut's; untagged, by the id.
+ * garage's tag, a shed for a shed's, a hut's or a garden house's; untagged, by the id.
  */
 export const outbuildingFor = (areaM2: number, tagKind: string | undefined, profile: string, id: number): (typeof OUTBUILDING_IDS)[number] | null => {
   const tagged = tagKind !== undefined && OUTBUILDING_TAGS.has(tagKind);
   if (tagged ? areaM2 >= TAGGED_OUTBUILDING_MAX_M2 : areaM2 >= OUTBUILDING_MAX_M2 || !HOME_PROFILES.has(profile)) return null;
   if (tagKind === 'garage' || tagKind === 'garages' || tagKind === 'carport') return OUTBUILDING_IDS[0];
-  if (tagKind === 'shed' || tagKind === 'hut') return OUTBUILDING_IDS[1];
+  if (tagKind !== undefined && SHED_TAGS.has(tagKind)) return OUTBUILDING_IDS[1];
   return OUTBUILDING_IDS[hashBuildingId(id ^ 0x4e2a17b9) & 1]!;
 };
