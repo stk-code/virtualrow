@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, isNorthGermanPlain } from '../regionalBuildings';
+import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, isNorthGermanPlain, regionalLookFor } from '../regionalBuildings';
 import { placeOsmBuildings } from '../osmBuildingPlacement';
 
 describe('north-german-fronts (regionalBuildings)', () => {
@@ -49,5 +49,19 @@ describe('north-german-fronts (regionalBuildings)', () => {
   it('repaints the homes only on the plain and only with the flag', () => {
     expect(paint(true, true)).not.toBe(paint(false, true));
     expect(paint(true, false)).toBe(paint(false, false));
+  });
+
+  it('builds the flat-roofed blocks mostly in clinker and the pitched homes mostly white', () => {
+    // Winterhude's Jarrestadt and Dulsberg: flat-roofed clinker blocks; the Alster's villas: white under a hip.
+    const brickShare = (pitched: boolean): number => {
+      let brick = 0;
+      for (let id = 0; id < 400; id++) {
+        const look = regionalLookFor({ style: NORTH_GERMAN_STYLE, profile: 'residential', id: 7000 + id, pitched, tall: !pitched, flatRoof: !pitched });
+        if (look.facade === 'brick') brick += 1;
+      }
+      return brick / 400;
+    };
+    expect(brickShare(false)).toBeGreaterThan(0.6);
+    expect(brickShare(true)).toBeLessThan(0.35);
   });
 });

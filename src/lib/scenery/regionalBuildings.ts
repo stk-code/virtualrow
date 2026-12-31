@@ -37,6 +37,10 @@ export interface RoofChoice {
 export interface BuildingStyle {
   readonly walls: readonly WallChoice[];
   readonly roofs: readonly RoofChoice[];
+  /** Walls for a flat-roofed building, where the region builds those otherwise; `walls` when absent. */
+  readonly flatWalls?: readonly WallChoice[];
+  /** Walls for a home under a pitched roof, likewise. */
+  readonly pitchedWalls?: readonly WallChoice[];
 }
 
 const w = (facade: FacadeMaterial, colour: string, weight: number): WallChoice => ({ facade, colour, weight });
@@ -87,6 +91,10 @@ export const NORTH_GERMAN_STYLE: BuildingStyle = {
     w('brick', '#a85a3c', 1),
   ],
   roofs: [r('tile', '#9a3e2a', 3), r('tile', '#3a3a3e', 3), r('slate', '#2e3034', 2)],
+  // The 1920s blocks (Jarrestadt, Dulsberg, Barmbek) and the Kontorhäuser stand flat-roofed in clinker.
+  flatWalls: [w('brick', '#6a3426', 4), w('brick', '#8e3e2c', 3), w('brick', '#a85a3c', 1), w('render', WHITE, 2), w('render', '#d6d4cc', 1)],
+  // The villas and Gründerzeit houses by the Alster stand white under a hip or mansard.
+  pitchedWalls: [w('render', WHITE, 5), w('render', CREAM, 2), w('render', '#d6d4cc', 1), w('brick', '#8e3e2c', 2), w('brick', '#a85a3c', 1)],
 };
 
 /** The north German and Baltic plain: north of 53 degrees, from the Ems to the Oder's mouth. */
@@ -313,7 +321,9 @@ export const regionalLookFor = (args: {
   const finishes = args.tall === true && WALL_FINISHES[args.profile] === null ? WALL_FINISHES['apartments'] : WALL_FINISHES[args.profile];
   if (!args.style || !authored || finishes === undefined) return none;
   const h = hashBuildingId(args.id ^ 0x5bd1e995);
-  const allowed = (args.profile === 'shop' ? [...args.style.walls, ...SHOP_STREET_WALLS] : args.style.walls).filter(
+  // `north-german-fronts` — a region may dress its flat-roofed blocks and its pitched homes apart.
+  const walls = (!args.pitched || args.flatRoof === true ? args.style.flatWalls : args.style.pitchedWalls) ?? args.style.walls;
+  const allowed = (args.profile === 'shop' ? [...walls, ...SHOP_STREET_WALLS] : walls).filter(
     (c) => (finishes === null || finishes.has(c.facade)) && (args.taggedFacade === undefined || c.facade === args.taggedFacade),
   );
   const wallChoice = args.taggedColour === true ? undefined : pick(allowed, h);
