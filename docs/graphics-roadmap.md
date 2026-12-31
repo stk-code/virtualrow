@@ -1520,7 +1520,9 @@ two in five in clinker: the white villas by the Alster, and as well the dark cli
 slate hip of Eppendorf and Alsterdorf (street photos from the bridges there, 2026-12-31) (`flatWalls`,
 `pitchedWalls`).
 
-#### regional-architecture (2026-12-31, experimental)
+#### regional-architecture (2026-12-31, ready from high)
+
+Graduated 2026-12-31 after a lab comparison, flag off against on, at ultra on courses 146 (Twente), 179 (Glasgow), 61 (Boston), 14 (Prague) and 243 (Rome): Twente turns from pastel render to dark brick under anthracite and pantile, Glasgow from red brick to sandstone and harl, the Charles campus from clapboard homes to brick blocks, Prague is unchanged. Triangles -0.2 to -0.8 %, draws -5.0 to +0.1 %, GPU p50 15.15 to 15.02 ms (Rome, noisy): no cost.
 
 The climate boxes of `treeClimate.ts` are drawn for trees, and the buildings took them as they were:
 Turin and Venice fell in `continental` and wore Prague's pastels, Cairo and the Maghreb's shore in

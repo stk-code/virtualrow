@@ -244,7 +244,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // The buildings push (2026-12-24 to 2026-12-30, merged 2026-12-30): its
     // flags graduated on low and now start at high like every other one.
     // north-german-fronts (2026-12-31): Hamburg's white render and red clinker.
-    expect(ready.length).toBe(225);
+    expect(ready.length).toBe(226);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(graphicsFeaturesForTier('basic')['puppet-rower']).toBe(true);
     for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);

@@ -1062,7 +1062,7 @@ const FEATURE_INFO = {
   'regional-architecture': {
     minTier: 'high',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'Buildings read their own regions, not the tree climates: north Italy builds Mediterranean, the Maghreb and the Levant arid, the Low Countries, Scotland and New Zealand wear their own walls and roofs, the Baltic brick runs to Denmark and Gdańsk (needs regional-buildings)',
   },
   'pastel-fronts': {
