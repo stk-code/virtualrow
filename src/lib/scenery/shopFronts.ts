@@ -15,14 +15,22 @@ export const SHOP_FRONT_BASES: ReadonlySet<string> = new Set(['d-osm-commercial-
 
 /** The fronts, in equal parts. */
 export const SHOP_FRONTS = ['twin', 'false-front'] as const;
+export type ShopFront = (typeof SHOP_FRONTS)[number];
+
+/**
+ * `regional-architecture` — the fronts outside North America and Australia:
+ * the false front is the frontier town's, so the twin takes its share.
+ */
+export const SHOP_FRONTS_PLAIN: readonly ShopFront[] = ['twin'];
 
 /** The share of those that take one. */
 export const SHOP_FRONT_SHARE = 0.4;
 
-/** The model a building of `id` draws with in place of `assetId`. */
-export const shopFrontId = (assetId: string, id: number): string => {
+/** The model a building of `id` draws with in place of `assetId`, from `fronts` in equal parts. */
+export const shopFrontId = (assetId: string, id: number, fronts: readonly ShopFront[] = SHOP_FRONTS): string => {
   if (!SHOP_FRONT_BASES.has(assetId)) return assetId;
   const u = (hashBuildingId(id ^ 0x2d7c4e93) % 1000) / 1000;
   if (u >= SHOP_FRONT_SHARE) return assetId;
-  return `d-osm-commercial-small-${SHOP_FRONTS[u < SHOP_FRONT_SHARE / 2 ? 0 : 1]}`;
+  const front = fronts[Math.min(fronts.length - 1, Math.floor((u / SHOP_FRONT_SHARE) * fronts.length))];
+  return front === undefined ? assetId : `d-osm-commercial-small-${front}`;
 };

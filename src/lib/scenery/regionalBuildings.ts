@@ -294,7 +294,29 @@ export interface BuildingRegion {
   readonly subArea: BuildingSubArea | null;
   /** The sub-area's own style, over the climate's; null to take the climate's. */
   readonly style: BuildingStyle | null;
+  /** The course's midpoint, for the gates drawn finer than a sub-area (`regionalGates.ts`); null without a course. */
+  readonly midpoint: LatLng | null;
 }
+
+/** A point by latitude and longitude, degrees. */
+export interface LatLng {
+  readonly lat: number;
+  readonly lng: number;
+}
+
+const inBox = (point: LatLng | null, lat: readonly [number, number], lng: readonly [number, number]): boolean =>
+  point !== null && point.lat >= lat[0] && point.lat <= lat[1] && point.lng >= lng[0] && point.lng <= lng[1];
+
+/** Great Britain and Ireland, by the oceanic climate's side of the Channel: west of 1.8 E and north of 49.9 N. */
+export const isBritain = (point: LatLng | null): boolean => point !== null && point.lng < 1.8 && point.lat > 49.9;
+/** Belgium and French Flanders, the stepped gable's south-western reach. */
+export const isBelgium = (point: LatLng | null): boolean => inBox(point, [49.5, 51.5], [2.55, 6.4]);
+/** The Alps and their northern foot, from Grenoble to Graz: the low, wide roofs of the chalet and the Bauernhaus. */
+export const isAlpine = (point: LatLng | null): boolean => inBox(point, [45.5, 48.2], [5.9, 16.5]);
+/** Mainland Italy, from the Alps' foot to Calabria (Sicily and Sardinia apart). */
+export const isItaly = (point: LatLng | null): boolean => inBox(point, [37.9, 46], [6.6, 18.6]);
+/** The towns of the pavlač: Bohemia, Vienna, Bratislava, Budapest, Kraków (east of 12 E, south of 51 N). */
+export const isGalleryTown = (point: LatLng | null): boolean => point !== null && point.lng >= 12 && point.lat <= 51;
 
 interface SubAreaBox {
   readonly subArea: BuildingSubArea;
@@ -361,10 +383,11 @@ export const resolveBuildingRegion = (
 ): BuildingRegion => {
   const points = (coordinates ?? []).filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng));
   const mid = points[Math.floor(points.length / 2)];
-  const subArea = mid === undefined ? null : buildingSubAreaAt(mid);
-  if (subArea === null) return { climate: treeClimate, subArea: null, style: null };
+  const midpoint = mid === undefined ? null : { lat: mid.lat, lng: mid.lng };
+  const subArea = midpoint === null ? null : buildingSubAreaAt(midpoint);
+  if (subArea === null) return { climate: treeClimate, subArea: null, style: null, midpoint };
   const dress = SUB_AREA_DRESS[subArea];
-  return { climate: dress.climate ?? treeClimate, subArea, style: dress.style };
+  return { climate: dress.climate ?? treeClimate, subArea, style: dress.style, midpoint };
 };
 
 /** The kit's authored wall and roof colours (`scripts/scenery_kit/palette.py`), by profile. */

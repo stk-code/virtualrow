@@ -12,6 +12,7 @@
  */
 import { hashBuildingId } from './buildingPalette';
 import { terraceId } from './osmTerraces';
+import { isAlpine, isItaly, type BuildingRegion } from './regionalBuildings';
 import type { TreeClimate } from './treeClimate';
 
 export const ROOF_FORMS = ['gable', 'hip', 'low', 'steep', 'gambrel', 'veranda'] as const;
@@ -100,7 +101,8 @@ export const ROOF_VARIANT_BASES: ReadonlySet<string> = new Set(Object.keys(VARIA
 /** The homes whose terrace rows have them too. */
 const ROW_VARIANT_BASES: ReadonlySet<string> = new Set(['d-osm-house-small', 'd-osm-residential-small']);
 
-type Weights = Readonly<Partial<Record<RoofForm, number>>>;
+export type RoofWeights = Readonly<Partial<Record<RoofForm, number>>>;
+type Weights = RoofWeights;
 
 /** Each climate's roof forms, by weight. */
 export const REGIONAL_ROOF_WEIGHTS: Readonly<Record<TreeClimate, Weights>> = {
@@ -123,6 +125,34 @@ export const REGIONAL_ROOF_WEIGHTS: Readonly<Record<TreeClimate, Weights>> = {
   other: { gable: 3, hip: 2, steep: 1, low: 1, gambrel: 1 },
 };
 
+/**
+ * `regional-architecture` — the climates whose weights the audit corrected:
+ * England's homes stand under gables and hips, hardly a barn roof; New
+ * England builds fewer gambrels than Long Island; the Pacific Northwest's
+ * Craftsman and ranch homes spread their eaves low; Buenos Aires and
+ * Montevideo build flat and low, rarely a hip.
+ */
+const ROOF_WEIGHTS_REGIONAL: Readonly<Partial<Record<TreeClimate, Weights>>> = {
+  oceanic: { gable: 5, hip: 3, steep: 1 },
+  'na-east': { gable: 4, gambrel: 1, hip: 2, steep: 1 },
+  'na-pacific': { gable: 4, low: 2, hip: 2, steep: 1 },
+  'south-america': { low: 4, hip: 1 },
+};
+/** New Zealand's villas and bungalows: hips and gables, verandas, a few low roofs. */
+const NEW_ZEALAND_ROOFS: Weights = { hip: 4, gable: 3, veranda: 2, low: 1 };
+/** The Alps: the chalet's and the Bauernhaus's low, wide roofs before the gable. */
+const ALPINE_ROOFS: Weights = { low: 4, gable: 3, hip: 2 };
+/** Italy: low pitched coppi roofs and hips, from the Po to the south. */
+const ITALY_ROOFS: Weights = { low: 5, hip: 3 };
+
+/** `regional-architecture` — the roof weights of a region: its sub-area's or place's where it has them, else its climate's. */
+export const regionalRoofWeights = (region: BuildingRegion): Weights => {
+  if (region.subArea === 'new-zealand') return NEW_ZEALAND_ROOFS;
+  if (region.climate === 'continental' && isAlpine(region.midpoint)) return ALPINE_ROOFS;
+  if (region.climate === 'mediterranean' && (region.subArea === 'north-italy' || isItaly(region.midpoint))) return ITALY_ROOFS;
+  return ROOF_WEIGHTS_REGIONAL[region.climate] ?? REGIONAL_ROOF_WEIGHTS[region.climate];
+};
+
 /** OSM `roof:shape` values that name one of the forms. */
 const ROOF_SHAPE_FORM: Readonly<Record<string, RoofForm>> = {
   gabled: 'gable',
@@ -133,9 +163,11 @@ const ROOF_SHAPE_FORM: Readonly<Record<string, RoofForm>> = {
   mansard: 'gambrel',
 };
 
-/** The roof form a home wears: its `roof:shape` tag's, else its region's pick by id. */
-export const roofFormFor = (climate: TreeClimate, id: number, roofShape?: string, maxForms = Infinity): RoofForm => {
-  const weights = REGIONAL_ROOF_WEIGHTS[climate];
+/**
+ * The roof form a home wears: its `roof:shape` tag's, else its region's pick
+ * by id, from `weights` (`regional-architecture`: `regionalRoofWeights`), the climate's by default.
+ */
+export const roofFormFor = (climate: TreeClimate, id: number, roofShape?: string, maxForms = Infinity, weights: Weights = REGIONAL_ROOF_WEIGHTS[climate]): RoofForm => {
   // A tier's cap: only the climate's `maxForms` most-weighted forms (each
   // form is more models to draw), in their weights; a tagged roof outside
   // them takes the hashed pick. Uncapped, a tagged roof is always kept.

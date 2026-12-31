@@ -78,7 +78,7 @@ describe('regional-architecture: the buildings-only region (regionalBuildings)',
     expect(auckland).toMatchObject({ subArea: 'new-zealand', climate: 'australia' });
     expect(auckland.style).toBe(NEW_ZEALAND_STYLE);
     expect(region(-43.53, 172.64).subArea).toBe('new-zealand'); // Christchurch
-    expect(region(-33.87, 151.21)).toEqual({ climate: 'australia', subArea: null, style: null }); // Sydney
+    expect(region(-33.87, 151.21)).toEqual({ climate: 'australia', subArea: null, style: null, midpoint: { lat: -33.87, lng: 151.21 } }); // Sydney
   });
 
   it('dresses the sub-areas in their own styles', () => {
@@ -88,8 +88,8 @@ describe('regional-architecture: the buildings-only region (regionalBuildings)',
   });
 
   it('keeps the tree climate where no sub-area holds the course, and without a course', () => {
-    expect(resolveBuildingRegion([], 'other')).toEqual({ climate: 'other', subArea: null, style: null });
-    expect(resolveBuildingRegion(null, 'oceanic')).toEqual({ climate: 'oceanic', subArea: null, style: null });
+    expect(resolveBuildingRegion([], 'other')).toEqual({ climate: 'other', subArea: null, style: null, midpoint: null });
+    expect(resolveBuildingRegion(null, 'oceanic')).toEqual({ climate: 'oceanic', subArea: null, style: null, midpoint: null });
     expect(buildingSubAreaAt({ lat: 48.14, lng: 11.58 })).toBeNull(); // Munich
   });
 });

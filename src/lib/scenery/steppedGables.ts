@@ -27,10 +27,13 @@ export const STEPPED_BLOCK_SHARE = 0.08;
 /** Where stepped gables are built. */
 export const STEPPED_CLIMATES: ReadonlySet<TreeClimate> = new Set<TreeClimate>(['oceanic', 'continental', 'boreal']);
 
-/** The model a building of `id` draws with in place of `assetId`. */
-export const steppedGableId = (assetId: string, id: number): string => {
+/** `regional-architecture` — Scandinavia steps its gables half as often as the Hanseatic plain. */
+export const STEPPED_BOREAL_SCALE = 0.5;
+
+/** The model a building of `id` draws with in place of `assetId`; `scale` multiplies both shares. */
+export const steppedGableId = (assetId: string, id: number, scale = 1): string => {
   const u = (hashBuildingId(id ^ 0x2c5e8f71) % 1000) / 1000;
-  if (assetId === STEPPED_BASE) return u < STEPPED_SHARE ? STEPPED_ID : assetId;
-  if (assetId === STEPPED_BLOCK_BASE) return u < STEPPED_BLOCK_SHARE ? STEPPED_BLOCK_ID : assetId;
+  if (assetId === STEPPED_BASE) return u < STEPPED_SHARE * scale ? STEPPED_ID : assetId;
+  if (assetId === STEPPED_BLOCK_BASE) return u < STEPPED_BLOCK_SHARE * scale ? STEPPED_BLOCK_ID : assetId;
   return assetId;
 };

@@ -32,6 +32,7 @@ import {
 } from './buildingKit';
 import { isGardenHome, planGardenBoundaries, type GardenBoundary } from './gardenBoundaries';
 import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor, type BuildingRegion } from './regionalBuildings';
+import { regionalGatesFor, type RegionalGate } from './regionalGates';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from './sceneryFootprints';
 import type { TreeClimate } from './treeClimate';
 
@@ -159,6 +160,9 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
   // `regional-architecture` — the region the buildings read (its `subArea` for the gates), and its climate.
   const region = options.regionalArchitecture === true ? input.buildingRegion : undefined;
   const climate = region?.climate ?? input.climate;
+  // `regional-architecture` — which modules the region builds (`regionalGates.ts`); null keeps every one.
+  const gates = region ? regionalGatesFor(region, input.northGermanPlain === true) : null;
+  const allowed = (gate: RegionalGate): boolean => gates === null || gates[gate];
   const kept = course
     ? rankBuildingsByVisibility(buildings, course, caps.maxBuildingsPerKm)
     : applyMaxBuildingsPerSegment(buildings, caps.maxBuildingsPerSegment, ROUTE_SEGMENT_LENGTH_METERS);
@@ -180,29 +184,29 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
-    oriels: options.orielFronts === true,
-    crossGables: options.houseCrossgables === true,
+    oriels: options.orielFronts === true && allowed('oriels'),
+    crossGables: options.houseCrossgables === true && allowed('crossGables'),
     masonryCommercial: options.masonryCommercial === true,
     setbacks: options.blockSetbacks === true,
     balconies: options.blockBalconies === true,
     ribbons: options.blockRibbons === true,
-    houseBalconies: options.houseBalconies === true,
-    balconFilant: options.balconFilant === true,
-    dormerBalconies: options.dormerBalconies === true,
-    lowBowFronts: options.lowBowFronts === true,
+    houseBalconies: options.houseBalconies === true && allowed('houseBalconies'),
+    balconFilant: options.balconFilant === true && allowed('balconFilant'),
+    dormerBalconies: options.dormerBalconies === true && allowed('dormerBalconies'),
+    lowBowFronts: options.lowBowFronts === true && allowed('lowBowFronts'),
     narrowFronts: options.narrowFronts === true,
     largePerimeter: options.largePerimeter === true,
     smallPerimeter: options.smallPerimeter === true,
     oneStoreyShops: options.oneStoreyShops === true,
     blockFacades: options.blockFacades === true,
-    houseArcades: options.houseArcades === true,
-    lowVerandas: options.lowVerandas === true && VERANDA_CLIMATES.has(climate),
+    houseArcades: options.houseArcades === true && allowed('houseArcades'),
+    lowVerandas: options.lowVerandas === true && (gates ? gates.lowVerandas : VERANDA_CLIMATES.has(climate)),
     masonryFronts: options.masonryFronts === true,
-    mansardTowers: options.mansardTowers === true,
-    loftFronts: options.loftFronts === true,
+    mansardTowers: options.mansardTowers === true && allowed('mansardTowers'),
+    loftFronts: options.loftFronts === true && allowed('loftFronts'),
     wideAprons: options.wideAprons === true,
     houseTurrets: options.houseTurrets === true,
-    steppedGables: options.steppedGables === true && STEPPED_CLIMATES.has(climate),
+    steppedGables: options.steppedGables === true && (gates ? gates.steppedGables : STEPPED_CLIMATES.has(climate)),
     terraceTiling: options.terraceTiling === true,
     apartmentVariants: options.apartmentVariants === true,
     tiledRoofs: options.tiledRoofs === true,
@@ -211,7 +215,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     mansardGables: options.mansardGables === true,
     perimeterReach: options.perimeterReach === true,
     outbuildings: options.outbuildings === true,
-    industrialMills: options.industrialMills === true,
+    industrialMills: options.industrialMills === true && allowed('industrialMills'),
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
@@ -222,29 +226,30 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     turretCorners: options.turretCorners === true,
     blockRisalit: options.blockRisalit === true,
     pitchedBlocks: options.pitchedBlocks === true,
-    porchShutters: options.porchShutters === true,
+    porchShutters: options.porchShutters === true && allowed('porchShutters'),
     shopFronts: options.shopFronts === true,
     blockShops: options.blockShops === true,
     shopVariants: options.shopVariants === true,
-    commercialLofts: options.commercialLofts === true,
-    housePorches: options.housePorches === true,
+    commercialLofts: options.commercialLofts === true && allowed('commercialLofts'),
+    housePorches: options.housePorches === true && allowed('housePorches'),
     houseShops: options.houseShops === true,
-    houseShutters: options.houseShutters === true,
+    houseShutters: options.houseShutters === true && allowed('houseShutters'),
     industrialVariants: options.industrialVariants === true,
-    halfTimber: options.halfTimber === true && HALF_TIMBER_CLIMATES.has(climate),
+    halfTimber: options.halfTimber === true && (gates ? gates.halfTimber : HALF_TIMBER_CLIMATES.has(climate)),
     tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
     cornerTurrets: options.cornerTurrets === true,
     ironBalconies: options.ironBalconies === true,
     roofGardens: options.roofGardens === true,
-    rusticBases: options.rusticBases === true && RUSTIC_CLIMATES.has(climate),
+    rusticBases: options.rusticBases === true && (gates ? gates.rusticBases : RUSTIC_CLIMATES.has(climate)),
     fireEscapes: options.fireEscapes === true && FIRE_ESCAPE_CLIMATES.has(climate),
-    courtyardGalleries: options.courtyardGalleries === true && GALLERY_CLIMATES.has(climate),
-    blockOriels: options.blockOriels === true,
-    houseDormers: options.houseDormers === true,
+    courtyardGalleries: options.courtyardGalleries === true && (gates ? gates.courtyardGalleries : GALLERY_CLIMATES.has(climate)),
+    blockOriels: options.blockOriels === true && allowed('blockOriels'),
+    houseDormers: options.houseDormers === true && allowed('houseDormers'),
     storeyFit: options.storeyFit === true,
     rowVariety: options.rowVariety === true,
     roofClutter: options.roofClutter === true,
     aprons: options.townAprons === true,
+    institutions: options.regionalArchitecture === true ? climate : null,
   });
   // A roof piece or apron carries its building's centre and reach, so a
   // clearance that drops the building drops it too (no plant left in the air),
@@ -295,7 +300,14 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
       return g.instances.map((i) => ({ x: i.position[0], z: i.position[2], reach: radius * Math.max(...(i.scaleXZ ?? [1, 1])) }));
     });
   // On the drawn bank (`bankFootingAt`), as the bank props stand.
-  const gardens = planGardenBoundaries({ homes, course, halfWidthAt: input.halfWidthAt, climate, enclose: options.houseGrounds === true }).map((b) => ({
+  const gardens = planGardenBoundaries({
+    homes,
+    course,
+    halfWidthAt: input.halfWidthAt,
+    climate,
+    enclose: options.houseGrounds === true,
+    ...(gates ? { weights: gates.gardenWeights } : {}),
+  }).map((b) => ({
     ...b,
     y: footing ? footing(b.x, b.z) : 0,
   }));

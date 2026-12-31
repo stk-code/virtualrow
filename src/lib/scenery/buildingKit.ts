@@ -27,6 +27,8 @@
 import {
   BUILDING_SIZE_BANDS,
   buildingSizeBandFor,
+  institutionKind,
+  institutionKitKey,
   osmBuildingKitKey,
   osmBuildingProfileFor,
   type OsmBuildingKitKey,
@@ -37,12 +39,12 @@ import type { SceneryModelFootprint } from '../utils/sceneryManifest';
 import type { FootprintLookup } from './sceneryFootprints';
 import { REPEATED_KIT_IDS, REPEAT_MAX_COUNT, REPEAT_MAX_LARGE, REPEAT_OVERLAP, REPEAT_MAX_ROWS, TERRACE_KIT_IDS, chooseTerrace, terraceId } from './osmTerraces';
 import { buildingIdFor, hashBuildingId, osmColourTint } from './buildingPalette';
-import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial } from './buildingMaterials';
+import { facadeFromOsm, KIT_INDUSTRIAL_BIT, KIT_SHOPS_BIT, kitMaterialFor, packKitMaterial, type FacadeMaterial } from './buildingMaterials';
 import { packTerraceUnits } from './terraceUnits';
-import { regionalLookFor, type BuildingStyle } from './regionalBuildings';
+import { buildingStyleFor, regionalLookFor, type BuildingStyle } from './regionalBuildings';
 import { orielVariantId } from './orielFronts';
 import { crossGableId } from './houseCrossgables';
-import { masonryCommercialId, masonryFrontId } from './masonryCommercial';
+import { MASONRY_FRONTS, masonryCommercialId, masonryFrontId } from './masonryCommercial';
 import { setbackId } from './blockSetbacks';
 import { blockFacadeId } from './blockFacades';
 import { houseArcadeId } from './houseArcades';
@@ -383,6 +385,12 @@ export interface BuildingKitOptions {
   /** `town-aprons` — town buildings on a paved apron. */
   aprons?: boolean;
   /**
+   * `regional-architecture` — the course's building climate: campus, civic and
+   * public buildings draw masonry blocks in the region's masonry, with no
+   * house dressing, and a boathouse the kit's boathouse. Null or absent: off.
+   */
+  institutions?: TreeClimate | null;
+  /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
    * not. Absent: every building.
@@ -401,6 +409,58 @@ export const REPEAT_FAR_METRES = 500;
 
 /** `building-variety` — the share an untagged building's height varies either way. */
 export const VARIETY_HEIGHT = 0.12;
+
+/** `regional-architecture` — the masonry blocks an institution of the four-storey band draws, by its id. */
+export const INSTITUTION_MEDIUM_IDS = ['d-osm-commercial-medium-masonry', ...MASONRY_FRONTS] as const;
+
+/** `regional-architecture` — the masonry model an institution on the kit block `baseId` draws. */
+export const institutionModelId = (baseId: string, id: number): string =>
+  baseId === 'd-osm-commercial-large'
+    ? 'd-osm-commercial-large-masonry'
+    : INSTITUTION_MEDIUM_IDS[hashBuildingId(id ^ 0x2f6b9d43) % INSTITUTION_MEDIUM_IDS.length]!;
+
+const MASONRY_FINISHES: readonly FacadeMaterial[] = ['brick', 'stone', 'render'];
+
+/**
+ * `regional-architecture` — an untagged institution's walls: brick in North
+ * America (Harvard's, BU's and MIT's along the Charles), elsewhere the
+ * masonry finish the region builds its blocks in most (brick in England and
+ * the Low Countries, stone in Scotland, render in central Europe and round
+ * the Mediterranean); stone where the region has no style.
+ */
+export const institutionFacade = (climate: TreeClimate, style: BuildingStyle | null): FacadeMaterial => {
+  if (climate.startsWith('na-')) return 'brick';
+  const walls = style ? (style.flatWalls ?? style.walls) : [];
+  const weightOf = (finish: FacadeMaterial): number => walls.reduce((sum, c) => sum + (c.facade === finish ? c.weight : 0), 0);
+  const best = MASONRY_FINISHES.reduce((a, b) => (weightOf(b) > weightOf(a) ? b : a));
+  return weightOf(best) > 0 ? best : 'stone';
+};
+
+/** `regional-architecture` — the kit boathouses and their authored ridge heights (scripts/scenery_kit/tier_b.py). */
+export const BOATHOUSE_H = {
+  'b01-boathouse-new-england': 11,
+  'b02-boathouse-uk-victorian': 10,
+} as const;
+/** A boathouse footprint below this (m²) is a lake's boat shed: the kit's shed. */
+export const BOATHOUSE_MIN_M2 = 100;
+const CLAPBOARD_BOATHOUSE_CLIMATES: ReadonlySet<TreeClimate> = new Set(['na-east', 'na-south', 'na-west', 'na-pacific', 'australia', 'boreal']);
+
+/**
+ * `regional-architecture` — the model an OSM boathouse of `areaM2` draws: the
+ * clapboard New England boathouse where timber is built (North America,
+ * Australasia, Scandinavia), the brick and timber Victorian one elsewhere,
+ * and the shed for a small one.
+ */
+export const boathouseModelFor = (areaM2: number, climate: TreeClimate): string =>
+  areaM2 < BOATHOUSE_MIN_M2
+    ? 'd-osm-outbuilding-shed'
+    : CLAPBOARD_BOATHOUSE_CLIMATES.has(climate)
+      ? 'b01-boathouse-new-england'
+      : 'b02-boathouse-uk-victorian';
+
+/** The authored height of each model the outbuilding path stands. */
+const OWN_MODEL_H: Readonly<Record<string, number>> = { ...OUTBUILDING_H, ...BOATHOUSE_H };
+const isBoathouseModel = (id: string): boolean => id in BOATHOUSE_H;
 
 export const buildingSpecToKitInstance = (
   spec: BuildingSpec,
@@ -473,6 +533,7 @@ export const buildingSpecToKitInstance = (
     houseDormers: options.houseDormers === true,
     storeyFit: options.storeyFit === true,
     rowVariety: options.rowVariety === true,
+    institutions: options.institutions ?? null,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -621,7 +682,10 @@ export const buildingSpecToKitInstances = (
   lookup: FootprintLookup,
   options: BuildingKitOptions & { repeat?: boolean } = {},
 ): { assetId: string; instances: BuildingKitInstance[]; roofs: KitExtra[] } => {
-  const key = buildingKitKeyForSpec(spec);
+  // `regional-architecture` — a campus, civic or public building (or a boathouse) under the flag.
+  const institutionClimate = options.institutions ?? null;
+  const institution = institutionClimate !== null ? institutionKind(spec.tagKind) : null;
+  const key = institution !== null ? institutionKitKey(spec.height) : buildingKitKeyForSpec(spec);
   const kitFp = lookup(key.assetId);
   const authoredH = AUTHORED_HEIGHT_FOR_BAND[key.sizeBand];
   // `building-variety` — a second hash of the building, apart from the
@@ -679,7 +743,9 @@ export const buildingSpecToKitInstances = (
         )
       : null;
   // `outbuildings` — a home's lot too small for a house, or a garage's or a shed's, as a garage or a shed.
-  const outId = options.outbuildings === true ? outbuildingFor(4 * spec.halfWidth * spec.halfDepth, spec.tagKind, key.profile, buildingIdFor(spec)) : null;
+  // `regional-architecture` — a boathouse as the kit's boathouse (or shed), placed as an outbuilding is.
+  const boatId = institution === 'boathouse' && institutionClimate !== null ? boathouseModelFor(4 * spec.halfWidth * spec.halfDepth, institutionClimate) : null;
+  const outId = boatId ?? (options.outbuildings === true ? outbuildingFor(4 * spec.halfWidth * spec.halfDepth, spec.tagKind, key.profile, buildingIdFor(spec)) : null);
   const outFp = outId ? lookup(outId) : undefined;
   const outbuilding = outId && outFp ? outId : null;
   // An outbuilding turns its long side with the footprint's (the garage is deeper than wide).
@@ -690,7 +756,7 @@ export const buildingSpecToKitInstances = (
   const halfAcross = row0.turn ? spec.halfWidth : spec.halfDepth;
   const single = row0.count * row0.rows === 1;
   // `regional-roofs` — a home, or a row of them under one roof, wears its region's roof form.
-  const regionForm = options.roofs ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
+  const regionForm = options.roofs && institution === null ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
   // The seven-storey block is flat but in Europe's perimeter blocks (`largeBlockForm`).
   const form =
     key.assetId === LARGE_BLOCK
@@ -721,7 +787,7 @@ export const buildingSpecToKitInstances = (
         : key.assetId;
   // `storey-fit` — a low home draws the two-storey house, scaled from its own height:
   // alone, or each copy of a repeated row (a built terrace is one model of its own).
-  const lowId = options.storeyFit === true ? storeyLowId(roofedId, spec.height, single || !built) : null;
+  const lowId = options.storeyFit === true && institution === null ? storeyLowId(roofedId, spec.height, single || !built) : null;
   // `narrow-rows` — a row of the three-storey mansard house as narrow row houses (the caller gates it by climate).
   const narrowRowFp = options.narrowRows === true && !built && !single && lowId === null && roofedId === NARROW_ROW_BASE && narrowRowTakes(buildingIdFor(spec)) ? lookup(NARROW_ROW_IDS[0]) : undefined;
   const row = narrowRowFp ? { count: narrowRowCount(halfAlong, AUTHORED_HALF_X(narrowRowFp), scaleY), rows: row0.rows, turn: row0.turn } : row0;
@@ -744,11 +810,18 @@ export const buildingSpecToKitInstances = (
   };
   // `one-storey-shops` — a low small shop (alone or each copy of a row) one storey high.
   const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null);
-  const oneId = lowId === null ? oneFor(buildingIdFor(spec)) : null;
-  const assetId = narrowRowFp ? narrowRowId(buildingIdFor(spec)) : oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : variantFor(roofedId, buildingIdFor(spec), options));
+  const oneId = lowId === null && institution === null ? oneFor(buildingIdFor(spec)) : null;
+  // `regional-architecture` — an institution takes a masonry block and no house dressing; a boathouse its own model.
+  const dressed = (roofed: string, vid: number): string =>
+    institution === null ? variantFor(roofed, vid, options) : institution === 'institution' ? institutionModelId(roofed, vid) : roofed;
+  const assetId = narrowRowFp ? narrowRowId(buildingIdFor(spec)) : oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : dressed(roofedId, buildingIdFor(spec)));
   const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
   const fitY = outbuilding
-    ? clamp(Math.max(0.1, spec.height) / OUTBUILDING_H[outbuilding], OUTBUILDING_RATIO_MIN, OUTBUILDING_RATIO_MAX)
+    ? clamp(
+        Math.max(0.1, spec.height) / (OWN_MODEL_H[outbuilding] ?? 1),
+        isBoathouseModel(outbuilding) ? HEIGHT_RATIO_MIN : OUTBUILDING_RATIO_MIN,
+        OUTBUILDING_RATIO_MAX,
+      )
     : ownH === null
       ? scaleY
       : clamp(Math.max(0.1, eaves && lowId !== null ? eaveHeight(Math.max(0.1, spec.height), ownH, EAVE_WALL_LOW) : spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
@@ -756,8 +829,25 @@ export const buildingSpecToKitInstances = (
   const scaleZ = fp ? clamp(halfAcross / (AUTHORED_HALF_Z(fp) * row.rows), 0.25, 4) : 1;
   const tint = spec.colour ? osmColourTint(spec.colour) : null;
   const id = buildingIdFor(spec);
+  // `regional-architecture` — an institution untagged by material is built in the region's masonry.
+  const institutionWalls =
+    institution === 'institution' && institutionClimate !== null && facadeFromOsm(spec.material) === undefined
+      ? institutionFacade(institutionClimate, options.style ?? buildingStyleFor(institutionClimate, true))
+      : undefined;
   const lookFor = (lookId: number) => options.style
-    ? regionalLookFor({
+    ? institution === 'institution'
+      ? // The masonry blocks' walls are the residential kit's (`OSM_RES_WALL`), under a flat roof.
+        regionalLookFor({
+          style: options.style,
+          profile: 'residential',
+          id: lookId,
+          pitched: false,
+          tall: key.sizeBand === 'large',
+          taggedColour: tint !== null,
+          taggedFacade: facadeFromOsm(spec.material) ?? institutionWalls,
+          flatRoof: true,
+        })
+      : regionalLookFor({
         style: options.style,
         // `shop-walls` — a small shop wears the street's walls too (a large one keeps its glass).
         profile: options.shopWalls === true && key.profile === 'commercial' && key.sizeBand === 'small' ? 'shop' : key.profile,
@@ -776,14 +866,14 @@ export const buildingSpecToKitInstances = (
       kitMaterialFor({
         profile: key.profile,
         id,
-        material: regional?.facade ?? spec.material,
+        material: regional?.facade ?? institutionWalls ?? spec.material,
         roofMaterial: regional?.roof,
         roofShape: spec.roofShape,
       }),
     ) +
     (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
     // `ground-shops` — town buildings that may keep shops on the ground floor.
-    (mayKeepShops(spec.tagKind) && (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small')) ? KIT_SHOPS_BIT : 0) +
+    (mayKeepShops(spec.tagKind) && institution === null && (key.profile === 'commercial' || key.profile === 'apartments' || (key.profile === 'residential' && key.sizeBand !== 'small')) ? KIT_SHOPS_BIT : 0) +
     // `terrace-units` — the row's houses, so the shader gives each its own seed.
     (built && !single && fp ? packTerraceUnits({ count: row.count, rows: row.rows, unitM: terracePitch(fp, lookup(terraceId(key.assetId, row.count, row.rows)), row.count) }) : 0);
   const paintOf = (look: typeof regional): [number, number] | null => (look && (look.wall > 0 || look.roofMul > 0) ? [look.roofMul, look.wall] : null);
@@ -831,7 +921,7 @@ export const buildingSpecToKitInstances = (
           tiling && options.tiledRoofs === true && options.roofs
             ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, copy, spec.roofShape, options.roofForms ?? Infinity))
             : roofedId;
-        return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : variantFor(roofedCopy, copy, options);
+        return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : dressed(roofedCopy, copy);
       };
       const own1 = options.rowUnique === true && own0 !== null ? rowUniqueCopy(own0, [drawn.get(cellOf(k - 1, r)), drawn.get(cellOf(k, r - 1))].filter((v): v is string => v !== undefined), variantOf) : own0;
       // `turret-corners` — a corner turret only on a corner of the block or an end of the row.

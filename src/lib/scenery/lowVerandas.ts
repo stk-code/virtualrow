@@ -12,6 +12,12 @@ import type { TreeClimate } from './treeClimate';
 /** The climates whose houses wear verandas. */
 export const VERANDA_CLIMATES: ReadonlySet<TreeClimate> = new Set<TreeClimate>(['na-east', 'na-south', 'na-west', 'na-pacific', 'australia']);
 
+/**
+ * `regional-architecture` — and the tropics' and southern Africa's: the
+ * Queenslander's and the Cape stoep's veranda (New Zealand reads Australia's).
+ */
+export const VERANDA_CLIMATES_REGIONAL: ReadonlySet<TreeClimate> = new Set<TreeClimate>([...VERANDA_CLIMATES, 'tropical', 'southern-africa']);
+
 /** The two-storey houses with a `-veranda` sibling. */
 export const VERANDA_BASES: ReadonlySet<string> = new Set([
   'd-osm-residential-medium-low',

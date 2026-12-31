@@ -1539,6 +1539,47 @@ South Africa) applies only with the flag, so off it the output is byte-identical
 and choices of existing kit models only: no new geometry, no added instance or draw, and the colours
 are shader multipliers, outside the kit's 24-colour palette.
 
+The flag also gates the variant modules by region (`scenery/regionalGates.ts`, from an audit of where
+each is built; off the flag every module keeps its old climate gate). Shutters and porch shutters
+only in central Europe, the Mediterranean, England, France and North America; no porches in east Asia
+or the arid towns and porches at 0.15 not 0.4 in Europe; Second Empire towers only in North America;
+no two-storey bow fronts in the southern hemisphere, the tropics, east Asia or the arid towns. No
+oriels, cross-gables, dormers or block bays in east Asia and the arid towns, and no dormers or
+cross-gables round the Mediterranean. House arcades only in central Europe and the tropics; no house
+balconies, balcon filant or dormer balconies in North America. Brick mills only in Europe's north,
+New England and the Pacific Northwest; loft water tanks only in North America; no commercial lofts in
+east Asia or the arid towns. Half-timber in central Europe and the oceanic climate outside Britain,
+the Low Countries and Scotland (Normandy); stepped gables on the Baltic plain, in the Low Countries
+and Belgium, in Scandinavia at half the share, not in Scotland; courtyard galleries only from
+Bohemia to Budapest (east of 12° E, south of 51° N); no rusticated bases in the Low Countries;
+verandas also in the tropics and southern Africa. Roof forms: England gable 5, hip 3, steep 1 (no
+gambrel), New England one gambrel in eight, the Pacific Northwest low eaves, New Zealand {hip 4,
+gable 3, veranda 2, low 1}, Buenos Aires low before hip, the Alps {low 4, gable 3, hip 2}, Italy {low
+5, hip 3}. Gardens: New England's hedge before its picket, New Zealand's hedge and paling. The porch
+and stepped shares, the shop fronts without the false front and the one-storey shops without the
+stepped parapet outside North America and Australia, and the roof weights are computed by the gates
+(`porchShare`, `steppedShare`, `shopFronts`, `oneStoreyShops`, `roofWeights`) and taken as parameters
+by `housePorchId`, `steppedGableId`, `shopFrontId`, `oneStoreyShopId` and `roofFormFor`; they take
+effect once `buildingKit.ts`'s variant chain passes them on.
+
+#### regional-architecture: institutions
+
+On Boston's Charles 272 of 3,079 footprints are a `university`, `dormitory` or `school`, bunched on
+the bank at Harvard, BU and MIT, and the kit's residential fold took them for homes: under 18 m
+each drew pastel clapboard with a portico, shutters, a veranda or a two-decker's stacked porches,
+and the 9 `boathouse` footprints went the same way. With the flag the OSM `building=*` tags
+`university`, `college`, `dormitory`, `school`, `kindergarten`, `hospital`, `civic`, `public`,
+`government`, `townhall`, `library` and `museum` (`INSTITUTION_TAGS` in
+`scenery/osmBuildingKit.ts`) draw the masonry commercial blocks (the four-storey one plain, with
+piers or with the arched frieze; the eight-storey one above 18 m), take none of the house
+dressings, roof forms, storey fit or ground-floor shops, and, untagged by `building:material`, wear
+the region's masonry (`institutionFacade` in `scenery/buildingKit.ts`): brick in North America,
+otherwise the masonry finish the region's blocks wear most (brick in England and the Low Countries,
+stone in Scotland, render in central Europe and round the Mediterranean), painted from its own
+walls. A `boathouse` stands as the kit's boathouse through the outbuilding path: the clapboard
+New England one in North America, Australasia and Scandinavia, the brick and timber Victorian
+one elsewhere, and the shed below 100 m². Existing kit models only; off, the output is unchanged.
+
 #### medium-buildings (2026-12-31, experimental)
 
 Since the dev rule of 26 Dec every overhaul flag starts at `high`, so medium draws the plain kit:

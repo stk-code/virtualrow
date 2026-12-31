@@ -25,6 +25,12 @@ export const ONE_STOREY_H = 4.35;
 /** Below this (m) a shop is nearer one storey than two: the geometric mean of 4.35 and 5.5. */
 export const ONE_STOREY_MAX_M = Math.sqrt(ONE_STOREY_H * 5.5);
 
-/** The one-storey shop a building of `heightM` draws in place of `id`, or null to keep it. */
-export const oneStoreyShopId = (id: string, heightM: number, buildingId: number): string | null =>
-  id === ONE_STOREY_BASE && heightM > 0 && heightM < ONE_STOREY_MAX_M ? ONE_STOREY_IDS[hashBuildingId(buildingId ^ 0x1f7d3c59) & 3]! : null;
+/**
+ * `regional-architecture` — the one-storey shops outside North America and
+ * Australia: no stepped parapet, the frontier town's false front.
+ */
+export const ONE_STOREY_IDS_PLAIN: readonly string[] = ONE_STOREY_IDS.filter((id) => !id.endsWith('-parapet'));
+
+/** The one-storey shop a building of `heightM` draws in place of `id`, from `ids`, or null to keep it. */
+export const oneStoreyShopId = (id: string, heightM: number, buildingId: number, ids: readonly string[] = ONE_STOREY_IDS): string | null =>
+  id === ONE_STOREY_BASE && heightM > 0 && heightM < ONE_STOREY_MAX_M ? (ids[hashBuildingId(buildingId ^ 0x1f7d3c59) % ids.length] ?? null) : null;
