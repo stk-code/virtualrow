@@ -582,6 +582,16 @@ MODELS.update({
     "d-osm-residential-small-gambrel": d_osm_residential_small_gambrel,
 })
 
+# `flat-homes` — the small homes under a flat roof behind a parapet (azotea).
+from .tier_d_osm import (  # noqa: E402
+    d_osm_house_small_flat,
+    d_osm_residential_small_flat,
+)
+MODELS.update({
+    "d-osm-house-small-flat": d_osm_house_small_flat,
+    "d-osm-residential-small-flat": d_osm_residential_small_flat,
+})
+
 # `regional-roofs` — the three-storey block's regional roofs.
 from .tier_d_osm import (  # noqa: E402
     d_osm_residential_medium_gable,
@@ -856,6 +866,16 @@ MODELS.update({
     "d-osm-house-small-hip-shutters": d_osm_house_small_hip_shutters,
     "d-osm-house-small-gambrel-shutters": d_osm_house_small_gambrel_shutters,
     "d-osm-house-small-steep-shutters": d_osm_house_small_steep_shutters,
+})
+
+# `house-shutters` on the low-pitched hip of the small homes.
+from .tier_d_osm import (  # noqa: E402
+    d_osm_residential_small_low_shutters,
+    d_osm_house_small_low_shutters,
+)
+MODELS.update({
+    "d-osm-residential-small-low-shutters": d_osm_residential_small_low_shutters,
+    "d-osm-house-small-low-shutters": d_osm_house_small_low_shutters,
 })
 
 # `house-shops` on `storey-fit`'s two-storey houses.

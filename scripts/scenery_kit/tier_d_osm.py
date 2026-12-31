@@ -685,6 +685,30 @@ def _gable_attic(d, wall_h, rise, ww=800, wh=900):
     return p
 
 
+def _flat_roof(w, d, wall_h, wall, stair=False):
+    """`flat-homes` — an azotea: a roof deck behind a parapet ring 0.5 m high
+    and 250 mm thick, in the wall's colour (it is the wall, carried up, and
+    takes the region's), under a thin stone coping; optionally a stair head
+    in a back corner. The deck is the flat blocks' roof (`OSM_APT_JOINT`)."""
+    t, ph, co, lip = 250, 500, 60, 40
+    top = wall_h + ph
+    p = [(box(w - 2 * t, d - 2 * t, 60, (0, 0, wall_h + 30)), OSM_APT_JOINT)]   # the deck
+    for sy in (-1, 1):
+        p.append((box(w, t, ph, (0, sy * (d / 2 - t / 2), wall_h + ph / 2)), wall))
+        p.append((box(w + 2 * lip, t + 2 * lip, co, (0, sy * (d / 2 - t / 2), top + co / 2)), OSM_RES_TRIM))
+    for sx in (-1, 1):
+        p.append((box(t, d - 2 * t, ph, (sx * (w / 2 - t / 2), 0, wall_h + ph / 2)), wall))
+        p.append((box(t + 2 * lip, d - 2 * t - 2 * lip, co, (sx * (w / 2 - t / 2), 0, top + co / 2)), OSM_RES_TRIM))
+    if stair:
+        # The stair head: a 2.2 m box on the deck, its door to the front, a coping on top.
+        sw, sd, sh = 2200, 2000, 2200
+        cx, cy = -(w / 2 - t - sw / 2 - 300), -(d / 2 - t - sd / 2 - 300)
+        p.append((box(sw, sd, sh, (cx, cy, wall_h + sh / 2)), wall))
+        p.append((box(sw + 2 * lip, sd + 2 * lip, co * 2, (cx, cy, wall_h + sh + co)), OSM_RES_TRIM))
+        p.append((box(800, 80, 1800, (cx, cy + sd / 2 + 20, wall_h + 60 + 900)), OSM_HOUSE_DOOR))
+    return p
+
+
 def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimney_x):
     rise = ridge_h - wall_h
     p = []
@@ -720,10 +744,12 @@ def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimne
         p.append((box(w, deep, 150, (0, d / 2 + deep / 2, 75)), OSM_RES_TRIM))
         for xo in (-(w / 2 - 150), -w / 6, w / 6, w / 2 - 150):
             p.append((box(150, 150, eave - 150, (xo, d / 2 + deep - 120, 150 + (eave - 150) / 2)), OSM_RES_TRIM))
+    elif form in ("flat", "flat-stair"):
+        p += _flat_roof(w, d, wall_h, wall, stair=form == "flat-stair")
     p.append((box(door_w, 200, 2000, (0, d / 2 + 50, 1000)), OSM_HOUSE_DOOR))
     for xo in (-win_x, win_x):
         p.append((box(900, 80, 1100, (xo, d / 2 + 80, min(2000, wall_h - 800))), OSM_COM_GLAZE))
-    if form != "low":
+    if form not in ("low", "flat", "flat-stair"):
         # On the ridge (it runs along y), standing 900 mm above it, and from
         # the wall top up through the roof so it never floats. Out at
         # `chimney_x`, as on the base gable, a steep slope sits so far below
@@ -767,6 +793,17 @@ d_osm_residential_small_steep = _with_facades(d_osm_residential_small_steep, fac
 d_osm_house_small_gambrel = _with_facades(d_osm_house_small_gambrel, facade_windows(7000, 6000, (2000,), 900, 1100, 2200))
 d_osm_residential_small_gambrel = _with_facades(d_osm_residential_small_gambrel, facade_windows(8000, 7000, (2000,), 900, 1200, 2600))
 
+# `flat-homes` — the small homes under a flat roof behind a parapet: the
+# azotea house of arid towns, North Africa, the River Plate and India.
+def d_osm_house_small_flat():
+    return "d-osm","7080 x 6080 x 3360mm (OSM house small, flat roof)",_home_variant(7000, 6000, 2800, 5000, OSM_HOUSE_WALL, OSM_HOUSE_ROOF, "flat", 900, 2200, -2600)
+
+def d_osm_residential_small_flat():
+    return "d-osm","8080 x 7080 x 5520mm (OSM residential small, flat roof, stair head)",_home_variant(8000, 7000, 3200, 6000, OSM_RES_WALL, OSM_RES_ROOF, "flat-stair", 900, 2600, -3000)
+
+d_osm_house_small_flat = _with_facades(d_osm_house_small_flat, facade_windows(7000, 6000, (2000,), 900, 1100, 2200))
+d_osm_residential_small_flat = _with_facades(d_osm_residential_small_flat, facade_windows(8000, 7000, (2000,), 900, 1200, 2600))
+
 def d_osm_house_small_veranda():
     return "d-osm","7300 x 8350 x 5600mm (OSM house small, veranda)",_home_variant(7000, 6000, 2800, 5000, OSM_HOUSE_WALL, OSM_HOUSE_ROOF, "veranda", 900, 2200, -2600)
 
@@ -788,6 +825,8 @@ HOME_ROOF_VARIANTS = {
     "d-osm-residential-small-low": d_osm_residential_small_low,
     "d-osm-residential-small-steep": d_osm_residential_small_steep,
     "d-osm-residential-small-gambrel": d_osm_residential_small_gambrel,
+    "d-osm-house-small-flat": d_osm_house_small_flat,
+    "d-osm-residential-small-flat": d_osm_residential_small_flat,
 }
 
 
@@ -1995,6 +2034,10 @@ def d_osm_residential_small_hip_shutters():
     _, _, p = d_osm_residential_small_hip()
     return "d-osm", "8300 x 7300 x 6900mm (OSM residential small, hip roof, shutters)", p + _shutters(7000, 2600)
 
+def d_osm_residential_small_low_shutters():
+    _, _, p = d_osm_residential_small_low()
+    return "d-osm", "9200 x 8200 x 4800mm (OSM residential small, low roof, shutters)", p + _shutters(7000, 2600)
+
 def d_osm_residential_small_gambrel_shutters():
     _, _, p = d_osm_residential_small_gambrel()
     return "d-osm", "8000 x 7150 x 6900mm (OSM residential small, gambrel roof, shutters)", p + _shutters(7000, 2600)
@@ -2010,6 +2053,10 @@ def d_osm_house_small_shutters():
 def d_osm_house_small_hip_shutters():
     _, _, p = d_osm_house_small_hip()
     return "d-osm", "7300 x 6300 x 5900mm (OSM house small, hip roof, shutters)", p + _shutters(6000, 2200)
+
+def d_osm_house_small_low_shutters():
+    _, _, p = d_osm_house_small_low()
+    return "d-osm", "8200 x 7200 x 4100mm (OSM house small, low roof, shutters)", p + _shutters(6000, 2200)
 
 def d_osm_house_small_gambrel_shutters():
     _, _, p = d_osm_house_small_gambrel()
