@@ -174,6 +174,11 @@ struct VsOut {
   @location(8) @interpolate(flat) treeSeed: f32,
   // #1040 FR1 — the vertex's baked AO, interpolated across the primitive.
   @location(9) ao: f32,
+  // `masonry-palette` / `roof-palette` — the recolour as a factor on the
+  // albedo. The vertex colour stays authored: dividing it by the regional
+  // multiplier pushed a dark brick's wall past 1, where the fragment's
+  // stone-trim and glazing tests read it as stone or glass (cyan walls).
+  @location(10) recolour: vec3<f32>,
 };
 
 @vertex
@@ -205,6 +210,7 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
   let d = world.xyz - frame.camPos;
   out.worldDist = length(vec3<f32>(d.x, 0.0, d.z));
   out.color = in.color;
+  out.recolour = vec3<f32>(1.0);
   // `masonry-palette` / `roof-palette` — another brick or render for a
   // share of walls, another tile or slate for a share of roofs. Everything
   // they read is per vertex (the authored colour, the regional multiplier,
@@ -229,12 +235,12 @@ fn vs_main(in: VsIn, @builtin(instance_index) ii: u32) -> VsOut {
     if (!glazingV && !industrialV && !trimV && !plantV) {
       // Walls only: a mansard's steep slate (normal y about 0.35) is roof.
       if (MASONRY_PALETTE && abs(ny) < 0.25) {
-        out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);
+        out.recolour = masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3));
       } else if (ROOF_PALETTE && abs(ny) >= 0.25 && roofV) {
         // Tile or slate is the region's roof colour (paint.y), even on a
         // mansard's steep slope, which is painted in the wall's lane.
         let roofC = c * select(vec3<f32>(1.0), unpackRegionalMul(pp.y), pp.y > 0.5);
-        out.color = vec4<f32>(c * roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3)), in.color.a);
+        out.recolour = roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3));
       }
     }
   }
@@ -515,7 +521,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // A leaf card (uv.z 6 deciduous, 7 evergreen) samples the leaf atlas too.
   let card = in.uv.z > 5.5;
   let textured = (in.uv.z > 0.5 && in.uv.z < 1.5) || card;
-  var albedo = in.color.rgb * select(vec3<f32>(1.0), texel, textured);
+  var albedo = in.color.rgb * in.recolour * select(vec3<f32>(1.0), texel, textured);
   // #847 FR3/FR4 — a kit tree's leaves (uv.z 2 deciduous, 3 evergreen):
   // the species crown, nudged per tree, in the season.
   let leaf = (in.uv.z > 1.5 && in.uv.z < 3.5) || card;

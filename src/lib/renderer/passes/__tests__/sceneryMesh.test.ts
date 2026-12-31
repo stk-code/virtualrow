@@ -869,7 +869,11 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `masonry-palette` — the wall's own colour, before the grain, not a works.
     const masonry = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'masonry-palette').flags;
     expect(sceneryFeatureWgsl(masonry)).toContain('const MASONRY_PALETTE: bool = true;');
-    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3)), in.color.a);');
+    expect(sceneryMeshWgsl).toContain('out.recolour = masonryRecolour(base, seed) / max(base, vec3<f32>(1e-3));');
+    // The vertex colour stays authored, so the fragment's stone-trim and glazing tests never see a dark
+    // brick's wall divided past 1 (which they read as stone and left cyan, Hamburg 2026-12-31).
+    expect(sceneryMeshWgsl).not.toMatch(/out\.color = vec4<f32>\(c \* (masonry|roof)Recolour/);
+    expect(sceneryMeshWgsl).toContain('var albedo = in.color.rgb * in.recolour *');
     expect(sceneryMeshWgsl).toContain('if (MASONRY_PALETTE && abs(ny) < 0.25) {');
     // `stone-trim` — the kit's stone trim (its one colour this light) keeps its
     // stone under the regional colours and the masonry palette.
@@ -901,7 +905,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     // `roof-palette` — roofs and a mansard's steep slopes, each on its lane.
     const roofs = applyGraphicsFeatureSpec(DEFAULT_GRAPHICS_FEATURES, 'roof-palette').flags;
     expect(sceneryFeatureWgsl(roofs)).toContain('const ROOF_PALETTE: bool = true;');
-    expect(sceneryMeshWgsl).toContain('out.color = vec4<f32>(c * roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3)), in.color.a);');
+    expect(sceneryMeshWgsl).toContain('out.recolour = roofRecolour(base, seed, roofC.r > roofC.b * 1.3) / max(base, vec3<f32>(1e-3));');
     // Absolute colours on a wall survive the regional multiplier applied later.
     expect(sceneryMeshWgsl).toContain('albedo = albedo * icAffine.w + icAffine.rgb / regionalWallMul(paint.z);');
     // `sash-rails` — a plain pane takes a sash's meeting rail.
