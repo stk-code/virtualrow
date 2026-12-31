@@ -21,8 +21,6 @@ import { BANK_BIOME_WEIGHTS, BIOME_BLEND_METRES, writeBiomeWeights } from './ban
 import type { SceneryProfile } from '../../adapters/routeEnrichmentService';
 import type { ShoreBiome } from '../../scenery/biomeMap';
 import { SHORE_WEIGHTS, writeShoreWeights } from './bankShore';
-import { FRONT_FLOATS, writeBankFront, type BankFronts } from './bankFront';
-import { apronShare } from '../../scenery/waterfront';
 
 /**
  * #742 VP-22 FR1 — columns across each bank, as fractions of its width, so
@@ -62,8 +60,6 @@ export interface BankStripGeometry {
    * is what is left) when `shoreForProgress` was given.
    */
   shores?: Float32Array;
-  /** `waterfront`, `bank-paths` — `FRONT_FLOATS` a vertex (`bankFront.ts`) when `fronts` was given. */
-  fronts?: Float32Array;
   /** #742 — bank vertices sunk because they lie on the route's water. */
   sunkVertices: number;
   /** #742 — bank triangles left out of `indices` because their centre is on the route's water. */
@@ -119,11 +115,6 @@ export interface BuildBankStripsOptions {
    * 0 → no lip.
    */
   lipMetres?: number | undefined;
-  /**
-   * `waterfront`, `bank-paths` — the built edge and the riverside path along
-   * each bank. A wall raises the bank by its lift; the lip under it is its face.
-   */
-  fronts?: BankFronts | undefined;
   /**
    * The half-disc turning basin at each terminus (`basinsForCurve`). Given,
    * the land wraps round each basin in a half-ring `bankWidth` wide whose
@@ -191,8 +182,6 @@ export const buildBankStrips = (
   const biomes = profileForProgress ? new Float32Array(totalVerts * BANK_BIOME_WEIGHTS) : undefined;
   const shoreForProgress = options.shoreForProgress;
   const shores = shoreForProgress ? new Float32Array(totalVerts * SHORE_WEIGHTS) : undefined;
-  const bankFronts = options.fronts;
-  const fronts = bankFronts ? new Float32Array(totalVerts * FRONT_FLOATS) : undefined;
   const routeMetres = curve && curve.length >= 2 ? curve.approximateLength(64) : length;
   const blendWindow = BIOME_BLEND_METRES / Math.max(1, routeMetres);
 
@@ -247,7 +236,6 @@ export const buildBankStrips = (
     const profileAt = profileForProgress ? (t: number) => profileForProgress(t, sideName) : null;
     const row = new Float32Array(BANK_BIOME_WEIGHTS);
     const shoreRow = new Float32Array(SHORE_WEIGHTS);
-    const frontRow = new Float32Array(FRONT_FLOATS);
     for (let i = 0; i <= divisions; i += 1) {
       sampleCurve(i, sample);
       const t = rowT(i);
@@ -256,7 +244,6 @@ export const buildBankStrips = (
       if (profileAt) writeBiomeWeights(profileAt, t, blendWindow, row);
       if (shoreForProgress) writeShoreWeights(shoreForProgress(t, sideName), shoreRow);
       const relief = options.reliefForProgress ? options.reliefForProgress(t) : 0;
-      const wallLift = bankFronts ? writeBankFront(bankFronts, t, sideName, t * routeMetres, frontRow) : 0;
       for (let c = 0; c < columns; c += 1) {
         const lipVertex = lip && c === 0;
         // A hair into the land, so the face's triangles stand off the water's footprint.
@@ -270,7 +257,7 @@ export const buildBankStrips = (
         const v = vertOffset + i * columns + c;
         positions[v * 3] = x;
         positions[v * 3 + 1] = WATER_SURFACE_Y
-          + (sunk ? -BANK_SUNK_METRES : lipVertex ? -lipMetres : BANK_LIFT_METRES + bankReliefAt(relief, bankWidth * cols[c]!) + wallLift * apronShare(bankWidth * cols[c]!));
+          + (sunk ? -BANK_SUNK_METRES : lipVertex ? -lipMetres : BANK_LIFT_METRES + bankReliefAt(relief, bankWidth * cols[c]!));
         positions[v * 3 + 2] = z;
         // (sign, shoreDistMetres): bank.wgsl mixes grass vs earth /
         // wet-shore vs lush-mid off the distance from the waterline.
@@ -278,7 +265,6 @@ export const buildBankStrips = (
         sides[v * 2 + 1] = bankWidth * cols[c]!;
         if (biomes) biomes.set(row, v * BANK_BIOME_WEIGHTS);
         if (shores) shores.set(shoreRow, v * SHORE_WEIGHTS);
-        if (fronts) fronts.set(frontRow, v * FRONT_FLOATS);
       }
     }
     for (let i = 0; i < divisions; i += 1) {
@@ -375,7 +361,6 @@ export const buildBankStrips = (
     sides,
     ...(biomes ? { biomes } : {}),
     ...(shores ? { shores } : {}),
-    ...(fronts ? { fronts } : {}),
     indices: indices.slice(0, written),
     indexFormat,
     sunkVertices,

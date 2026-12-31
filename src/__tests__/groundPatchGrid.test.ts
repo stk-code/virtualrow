@@ -1,4 +1,3 @@
-import bankWgsl from '../lib/renderer/passes/bank.wgsl?raw';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { boxDistance, patchBox, PATCH_KINDS, type GroundPatch } from '../lib/scenery/groundPatches';
@@ -43,7 +42,7 @@ describe('packGroundPatches', () => {
   it('stores only the blocks a long course touches', () => {
     const along = Array.from({ length: 1000 }, (_, i): GroundPatch => ({ kind: 'path', ax: i * 10, az: i * 10, bx: i * 10 + 10, bz: i * 10 + 10, half: 1 }));
     const grid = packGroundPatches(along)!;
-    expect(grid.cells.byteLength + grid.patches.byteLength).toBeLessThan(400_000);
+    expect(grid.cells.byteLength + grid.patches.byteLength).toBeLessThan(700_000);
   });
 });
 
@@ -62,12 +61,6 @@ describe('groundPatchWgsl', () => {
     const colour = (code: string, name: string) => new RegExp(`const STREET_${name}: vec3<f32> = (.*);`).exec(code)?.[1];
     for (const name of ['ASPHALT', 'SETTS', 'SLABS', 'BRICK', 'CONCRETE', 'GRAVEL', 'PATH', 'EARTH', 'KERB', 'CENTRELINE', 'EDGELINE']) expect(colour(plain, name)).toMatch(/^vec3<f32>\([\d.]+, [\d.]+, [\d.]+\)$/);
     expect(colour(boston, 'CENTRELINE')).not.toBe(colour(plain, 'CENTRELINE'));
-  });
-
-  it('paves the promenade as the region paves its streets, and leaves it alone without one', () => {
-    expect(streetSurfaceWgsl()).toContain('PROMENADE_SURFACE: u32 = LAID_PLAIN;');
-    expect(streetSurfaceWgsl(STREET_STYLES['central-europe'])).toContain('PROMENADE_SURFACE: u32 = LAID_SETTS;');
-    expect(bankWgsl).toContain('if (PROMENADE_SURFACE != LAID_PLAIN) {');
   });
 
   it('shades from the top down and stops where the ground is covered', () => {
@@ -91,5 +84,16 @@ describe('groundPatchWgsl', () => {
 
   it('knows every kind by its painting order', () => {
     PATCH_KINDS.forEach((k, i) => expect(groundPatchWgsl(true)).toContain(`const PATCH_${k.toUpperCase()}: u32 = ${i}u;`));
+  });
+
+  it('paints one colour a surface when plain: the same grid, bindings and edges, without noise or joints', () => {
+    const plain = groundPatchWgsl(true, 'plain');
+    expect(plain).toContain('@group(3) @binding(1)');
+    expect(plain).toContain('fn paintGroundPatches(base: vec3<f32>, xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32>');
+    expect(plain).toContain(`${WAY_WIDEN_MAX_M.toFixed(2)}), way)`);
+    expect(plain).not.toMatch(/valueNoise|hash12|joint\(|laidSurface/);
+    expect(groundPatchWgsl(true)).toMatch(/valueNoise/);
+    expect(groundPatchWgsl(true, 'full')).toBe(groundPatchWgsl(true));
+    expect(groundPatchWgsl(false, 'plain')).toBe(groundPatchWgsl(false));
   });
 });

@@ -9,7 +9,6 @@ import { basinsForCurve } from '../plan/basinFootprint';
 import type { RouteCurve } from '../math/curve';
 import { buildBankStrips, indexUpload } from '../plan/bankStrip';
 import type { WaterFootprint } from '../plan/waterFootprint';
-import type { BankFronts } from '../plan/bankFront';
 import type { WaterEdges } from '../plan/waterStrip';
 import bankDepthWgsl from './bankDepth.wgsl?raw';
 import { renderPipelineAsync } from '../engine/pipelineAsync';
@@ -37,8 +36,6 @@ export interface BankDepthOptions {
   landSide?: 'left' | 'right' | undefined;
   /** #745 FR1 — the route's land relief, so the bank casts from where it is drawn. */
   reliefForProgress?: ((progress: number) => number) | undefined;
-  /** `waterfront` — the lit bank pass's walls, so they cast. */
-  fronts?: BankFronts | undefined;
 }
 
 export const createBankDepthPipeline = async (
@@ -72,7 +69,6 @@ export const createBankDepthPipeline = async (
     footprint: options.footprint,
     landSide: options.landSide,
     reliefForProgress: options.reliefForProgress,
-    fronts: options.fronts,
     basins: basinsForCurve(options.curve ?? null, options.edgesForProgress ? { edgesForProgress: options.edgesForProgress } : {}),
   });
   const positions = device.createBuffer({

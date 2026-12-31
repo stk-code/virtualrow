@@ -18,7 +18,7 @@ import { BUILDING_FAR_PATHS } from '../../scenery/buildingFarPaths.generated';
 import { TREELINE_MODEL_ID, treelineBaseId } from '../../scenery/treelinePlan';
 import { SCENERY_FOOTPRINTS } from '../../scenery/sceneryFootprints.generated';
 import { LAMP_GLASS_CODE } from './sceneryMeshBuffers';
-import { LOD1_REFERENCE_RADIUS_M, lodBySizeInput } from '../plan/sceneryLod';
+import { LOD1_REFERENCE_RADIUS_M, lodBySizeInput, parkedCarLodInput } from '../plan/sceneryLod';
 import { loadBuildingAtlas, type BuildingAtlas } from './buildingAtlasLoader';
 import { kitModelMaterial } from '../../scenery/buildingMaterials';
 import { mat4, mat4Identity, type Mat4 } from '../math/mat4';
@@ -601,6 +601,7 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
       ...(deps.lodBySize === true && isTreeCardDir(assetDirFor(silhouetteBaseId(id)))
         ? lodBySizeInput(SCENERY_FOOTPRINTS[silhouetteBaseId(id)]?.radius ?? LOD1_REFERENCE_RADIUS_M)
         : {}),
+      ...parkedCarLodInput(id, deps.tier),
       // #727 FR4 — drawn for the cells beyond 120 m.
       ...(decoded.lod1
         ? {

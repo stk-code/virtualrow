@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { RouteCurve } from '../../math/curve';
 import { vec3 } from '../../math/vec3';
 import { createSceneLife, type SceneLifeModel } from '../sceneLife';
-import type { SceneryInstance } from '../../passes/sceneryMesh';
 import { BIRD_KIT_IDS } from '../wildlifeScene';
 import { COACH_FIGURE_KIT_IDS, FIGURE_KIT_IDS } from '../figuresScene';
 import { COACH_LAUNCH_MESH_ID, LAUNCH_COCKPIT_M } from '../../plan/coachLaunch';
@@ -68,6 +67,59 @@ describe('scene life (#1146)', () => {
     life.loadKits(async () => model, { register }, () => true);
     await flush();
     expect(register).not.toHaveBeenCalled();
+  });
+});
+
+describe('people on the bank keep off the water the scene draws', () => {
+  // Seen on the Aarkanaal course (rownative 140): the water drawn beside the
+  // boat reached well past the measured shore (another leg's water, bridged
+  // to this one), and the walkers on the towpath under it stood on the water.
+  // The straight course runs to -Z, so its right bank is +X.
+  const walkers = (onDrawnWater?: (x: number, z: number) => boolean) => {
+    const t = telemetry();
+    const life = createSceneLife({
+      routeCurve: straight(), totalDistanceMeters: 2000, routeKey: 'r', tier: 'extra-high', telemetry: t,
+      waterEdgesForProgress: () => ({ left: 10, right: 10 }),
+      towpathForProgress: (_p, side) => (side === 'right' ? { offsetMeters: 14, kind: 'foot' } : null),
+      ...(onDrawnWater ? { onDrawnWater } : {}),
+    });
+    const setInstances = vi.fn();
+    const near: { s: number; d: number }[] = [];
+    for (let boatS = 0; boatS <= 1800; boatS += 150) {
+      life.update({ time: boatS, boatS, direction: 1, structuredWorkout: false, finished: false }, { setInstances });
+      near.push(...t.figures.near.map(({ s, d }) => ({ s, d })));
+    }
+    return { near, total: t.figures.total };
+  };
+
+  it('stands them on the towpath where the drawn water ends at the measured shore', () => {
+    const { near } = walkers(() => false);
+    expect(near.length).toBeGreaterThan(0);
+    for (const { d } of near) expect(Math.abs(Math.abs(d) - 14)).toBeLessThanOrEqual(0.6 + 1e-6);
+  });
+
+  it('Scenario: a wider drawn water covers the towpath, so they stand past its edge, on land', () => {
+    const wet = (x: number) => x > -10 && x < 30;
+    const { near } = walkers((x) => wet(x));
+    expect(near.length).toBeGreaterThan(0);
+    for (const { s, d } of near) {
+      expect({ s, d, onWater: wet(d) || wet(d - 1) }).toEqual({ s, d, onWater: false });
+      expect(d).toBeLessThan(40);
+    }
+  });
+
+  it('Scenario: with no land near the bank, nobody is drawn there, and nobody walks onto it', () => {
+    const { near, total } = walkers((x) => x > -10 && x < 500);
+    expect(total).toBe(0);
+    expect(near).toEqual([]);
+  });
+
+  it('a walker turns back where the towpath goes under the drawn water', () => {
+    // Water over the towpath from 1000 m along the course (z < -1000), none to land on.
+    const wetAt = (x: number, z: number) => x > -10 && (x < 10 || (z < -1000 && x < 500));
+    const { near } = walkers(wetAt);
+    expect(near.length).toBeGreaterThan(0);
+    for (const { s, d } of near) expect({ s: Math.round(s), d, ok: s < 1000 }).toEqual({ s: Math.round(s), d, ok: true });
   });
 });
 
@@ -299,29 +351,3 @@ describe('life-lod', () => {
   });
 });
 
-describe('sceneLife with a waterfront', () => {
-  const headHeights = async (liftM: number | null): Promise<number[]> => {
-    const life = createSceneLife({
-      routeCurve: straight(), totalDistanceMeters: 2000, routeKey: 'r', tier: 'medium', telemetry: telemetry(),
-      waterEdgesForProgress: () => ({ left: 20, right: 20 }),
-      towpathForProgress: (_p, side) => (side === 'right' ? { offsetMeters: 24, kind: 'foot' } : null),
-      ...(liftM === null ? {} : { waterfrontForProgress: () => ({ kind: 'promenade' as const, liftM }) }),
-    });
-    const heads: number[] = [];
-    const setInstances = vi.fn((id: string, mats: readonly SceneryInstance[]) => {
-      if (id === FIGURE_KIT_IDS.head) for (const m of mats) heads.push(('model' in m ? m.model : m)[13] ?? NaN);
-    });
-    life.loadKits(async () => model, { register: vi.fn() }, () => false);
-    await flush();
-    life.update({ time: 0, boatS: 0, direction: 1, structuredWorkout: false, finished: false }, { setInstances });
-    return heads;
-  };
-
-  it('stands people on top of the promenade', async () => {
-    const soft = await headHeights(null);
-    const raised = await headHeights(1);
-    expect(soft.length).toBeGreaterThan(0);
-    expect(raised).toHaveLength(soft.length);
-    raised.forEach((y, i) => expect(y - (soft[i] ?? NaN)).toBeCloseTo(1, 4));
-  });
-});

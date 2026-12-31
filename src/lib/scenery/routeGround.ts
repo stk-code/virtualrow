@@ -7,7 +7,7 @@ import type { StreetStyle } from './streetStyles';
 import { cellHash } from './seededRandom';
 import { buildingKitKeyForSpec, type BuildingSpec } from './buildingKit';
 import { patchBox, boxDistance, boxIndex, type Box, type GroundPatch } from './groundPatches';
-import type { GroundHouse, GroundProp, HouseUse } from './groundPlan';
+import type { GroundHouse, GroundProp, HouseUse } from './ground/types';
 import { SCENERY_FOOTPRINTS } from './sceneryFootprints.generated';
 
 /** A kit instance as the route lists it: `scale` in metres per metre of model. */
@@ -184,15 +184,4 @@ export const mownVerge = (patches: readonly GroundPatch[], props: readonly Groun
   return (x, z) =>
     benches.hit(x, z, BENCH_VIEW_M) !== null
     || (cellHash(Math.floor(x / MOWN_RUN_M), Math.floor(z / MOWN_RUN_M), 91) < MOWN_SHARE && (paths.hit(x, z, MOWN_REACH_M) !== null || trails.hit(x, z, TRODDEN_REACH_M) !== null));
-};
-
-/** A laid way or a trail this near takes the place of the `bank-paths` line, metres. */
-export const BANK_PATH_REPLACED_M = 9;
-const WAY_KINDS: ReadonlySet<GroundPatch['kind']> = new Set(['trail', 'gravel', 'path', 'asphalt', 'road']);
-
-/** Whether the ground plan already has a way at (x, z), so the bank strip need not draw its own path there. */
-export const wayLaidNear = (patches: readonly GroundPatch[]): ((x: number, z: number) => boolean) => {
-  const ways = boxIndex<GroundPatch>();
-  for (const p of patches) if (WAY_KINDS.has(p.kind)) ways.add(patchBox(p), p);
-  return (x, z) => ways.hit(x, z, BANK_PATH_REPLACED_M) !== null;
 };

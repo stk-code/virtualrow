@@ -158,7 +158,6 @@ change both together.
 2. **A pavement where people live.** A street gets one on each side where a
    building stands within 22 m, with a kerb. None along a service way, none
    where the map has the footway itself, none on a country road.
-   A quay promenade is paved in the same material, swept a third paler.
 3. **Tone before pattern.** From the boat the ground is edge-on and a joint is
    far under a pixel: a region is told by how pale and how warm its ground is.
    Setts are paler than asphalt, brick redder, southern stone warmer.

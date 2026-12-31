@@ -103,11 +103,6 @@ struct VSOut {
   @location(5) wood: f32,
   // #725 FR10 — shoreline weights (sand, reed, gravel, rock); grass is the rest.
   @location(6) shore: vec4<f32>,
-  // `waterfront`, `bank-paths` (`plan/bankFront.ts`): stone, piling and
-  // timber weights and metres along the shore; then metres of paving, the
-  // path's weight, its metres from the water, and the wall's lift.
-  @location(7) front: vec4<f32>,
-  @location(8) apron: vec4<f32>,
 };
 
 @vertex
@@ -117,8 +112,6 @@ fn vs_main(
   @location(2) biome: vec4<f32>,
   @location(3) wood: f32,
   @location(4) shore: vec4<f32>,
-  @location(5) front: vec4<f32>,
-  @location(6) apron: vec4<f32>,
 ) -> VSOut {
   var out: VSOut;
   out.pos = frame.viewProj * vec4<f32>(position, 1.0);
@@ -127,8 +120,6 @@ fn vs_main(
   out.biome = biome;
   out.wood = wood;
   out.shore = shore;
-  out.front = front;
-  out.apron = apron;
   out.worldPos = position;
   let viewPos = frame.view * vec4<f32>(position, 1.0);
   out.viewZ = -viewPos.z;
@@ -162,8 +153,6 @@ fn groundVertex(position: vec3<f32>) -> VSOut {
   out.biome = grass.groundBiome;
   out.wood = grass.groundWood;
   out.shore = vec4<f32>(0.0);
-  out.front = vec4<f32>(0.0);
-  out.apron = vec4<f32>(0.0);
   out.worldPos = world;
   let viewPos = frame.view * vec4<f32>(world, 1.0);
   out.viewZ = -viewPos.z;
@@ -410,109 +399,15 @@ fn landCoverAt(worldXZ: vec2<f32>) -> ClassWeights {
   return w;
 }
 
-// `waterfront` — a line `halfM` wide each side of 0, for a coordinate whose
-// pixel covers `px` metres: softened to the pixel, and gone once it is far
-// thinner than one, so joints never shimmer.
+// A line `halfM` wide each side of 0, for a coordinate whose pixel covers `px`
+// metres: softened to the pixel, and gone once it is far thinner than one, so
+// joints never shimmer.
 fn joint(d: f32, halfM: f32, px: f32) -> f32 {
   return (1.0 - smoothstep(halfM, halfM + max(px, 0.004), abs(d))) * clamp(halfM * 3.0 / max(px, 0.001), 0.0, 1.0);
 }
 // Signed metres to the nearest multiple of `period`.
 fn toLine(x: f32, period: f32) -> f32 {
   return (fract(x / period + 0.5) - 0.5) * period;
-}
-
-const COPING_M: f32 = 0.5;
-
-// The wall's face: `u` metres along the shore, `h` metres above the water,
-// `top` the height of its upper edge, `px` metres a pixel covers.
-fn wallFace(front: vec4<f32>, h: f32, top: f32, px: f32) -> vec3<f32> {
-  let u = front.w;
-  let near = 1.0 - smoothstep(0.15, 0.6, px);
-  let below = top - h;
-  var c: vec3<f32>;
-  if (front.x >= max(front.y, front.z)) {
-    // Coursed granite under a pale coping.
-    let course = floor(h / 0.36);
-    let stoneId = floor(u / 0.85 + 0.5 * fract(course * 0.5) * 2.0);
-    let tone = mix(1.0, 0.78 + 0.44 * hash12(vec2<f32>(stoneId, course + 40.0)), near);
-    c = mix(vec3<f32>(0.25, 0.235, 0.205), vec3<f32>(0.31, 0.27, 0.215), hash12(vec2<f32>(stoneId + 17.0, course))) * tone;
-    let bed = joint(toLine(h, 0.36), 0.016, px);
-    let perp = joint(toLine(u / 0.85 + 0.5 * fract(course * 0.5) * 2.0, 1.0) * 0.85, 0.014, px);
-    c = c * (1.0 - 0.5 * max(bed, perp));
-    let coping = 1.0 - smoothstep(0.24, 0.24 + max(px, 0.02), below);
-    let slab = vec3<f32>(0.43, 0.41, 0.37) * (1.0 - 0.45 * joint(toLine(u, 1.4), 0.014, px));
-    c = mix(c, slab, coping);
-    // The shade the coping's lip throws on the course below it.
-    c = c * (1.0 - 0.4 * (1.0 - coping) * (1.0 - smoothstep(0.24, 0.42, below)));
-  } else if (front.y >= front.z) {
-    // Steel sheet piling under a concrete cap, timber fenders before it.
-    let fold = toLine(u, 1.2) / 1.2;
-    let pan = smoothstep(0.17, 0.25, abs(fold));
-    let steel = mix(vec3<f32>(0.085, 0.07, 0.062), vec3<f32>(0.19, 0.15, 0.125), mix(0.5, pan, near));
-    let rust = valueNoise(vec2<f32>(u * 1.7, h * 0.8));
-    c = mix(steel, vec3<f32>(0.24, 0.105, 0.045), rust * 0.6);
-    let fender = joint(toLine(u, 6.0), 0.17, px);
-    c = mix(c, vec3<f32>(0.075, 0.055, 0.04), fender);
-    let cap = 1.0 - smoothstep(0.42, 0.42 + max(px, 0.02), below);
-    c = mix(c, vec3<f32>(0.37, 0.36, 0.335) * (1.0 - 0.3 * joint(toLine(u, 5.0), 0.02, px)), cap);
-  } else {
-    // Upright boards behind posts, a rail along the top.
-    let board = floor(u / 0.2);
-    c = vec3<f32>(0.17, 0.125, 0.085) * mix(1.0, 0.65 + 0.7 * hash12(vec2<f32>(board, 3.0)), near);
-    c = c * (1.0 - 0.6 * joint(toLine(u, 0.2), 0.012, px));
-    c = mix(c, vec3<f32>(0.12, 0.09, 0.065), joint(toLine(u, 1.8), 0.1, px));
-    let rail = 1.0 - smoothstep(0.13, 0.13 + max(px, 0.02), below);
-    c = mix(c, vec3<f32>(0.25, 0.2, 0.15), rail);
-  }
-  // Rain runs down it in streaks; the river leaves it dark, then green.
-  let streak = valueNoise(vec2<f32>(u * 2.3, h * 0.25));
-  c = c * (0.8 + 0.35 * streak);
-  let tide = 0.32 + 0.16 * valueNoise(vec2<f32>(u * 1.1, 7.0));
-  let algae = 1.0 - smoothstep(tide * 0.55, tide, h);
-  c = mix(c, vec3<f32>(0.06, 0.085, 0.035), algae * 0.75);
-  return c * mix(0.45, 1.0, smoothstep(0.02, 0.12, h));
-}
-
-// The ground behind a wall and how much of it covers the bank's own (a).
-fn apronGround(front: vec4<f32>, paveM: f32, d: f32, px: f32) -> vec4<f32> {
-  let u = front.w;
-  let near = 1.0 - smoothstep(0.1, 0.5, px);
-  if (front.z > max(front.x, front.y)) {
-    // A boarded bank: only its capping rail, then the garden.
-    return vec4<f32>(vec3<f32>(0.25, 0.2, 0.15), 1.0 - smoothstep(0.22, 0.22 + max(px, 0.02), d));
-  }
-  let edge = 1.0 - smoothstep(paveM, paveM + max(px, 0.05), d);
-  if (front.y > front.x) {
-    // Cast concrete in 5 m bays, stained where things have stood.
-    let bays = max(joint(toLine(u, 5.0), 0.025, px), joint(toLine(d, 5.0), 0.025, px));
-    let stain = valueNoise(vec2<f32>(u * 0.35, d * 0.35)) * 0.6 + valueNoise(vec2<f32>(u * 1.6, d * 1.6)) * 0.4;
-    return vec4<f32>(vec3<f32>(0.31, 0.305, 0.285) * (0.72 + 0.45 * stain) * (1.0 - 0.45 * bays), edge);
-  }
-  // Paving in running bond, a coping at the water and a kerb at the back.
-  let row = floor(d / 0.6);
-  let slabU = u / 0.9 + 0.5 * fract(row * 0.5) * 2.0;
-  let slabTone = mix(1.0, 0.84 + 0.32 * hash12(vec2<f32>(floor(slabU), row)), near);
-  let gaps = max(joint(toLine(d, 0.6), 0.012, px), joint(toLine(slabU, 1.0) * 0.9, 0.012, px));
-  var c = vec3<f32>(0.33, 0.305, 0.265) * slabTone * (0.88 + 0.24 * valueNoise(vec2<f32>(u * 0.4, d * 0.6))) * (1.0 - 0.45 * gaps);
-  if (PROMENADE_SURFACE != LAID_PLAIN) {
-    // `regional-streets` — in the region's own stones, swept paler than a street's; brick keeps its red.
-    let along = vec2<f32>(u, d);
-    c = laidSurface(PROMENADE_SURFACE, along, along, 1.5, px, 0.5, valueNoise(along / 3.1), near) * select(1.35, 1.1, PROMENADE_SURFACE == LAID_BRICK);
-  }
-  let coping = 1.0 - smoothstep(COPING_M, COPING_M + max(px, 0.02), d);
-  c = mix(c, vec3<f32>(0.43, 0.41, 0.37) * (1.0 - 0.45 * joint(toLine(u, 1.4), 0.014, px)), coping);
-  c = mix(c, vec3<f32>(0.39, 0.37, 0.34), smoothstep(paveM - 0.18, paveM - 0.14, d));
-  return vec4<f32>(c, edge);
-}
-
-// `bank-paths` — a riverside path of rolled gravel and worn asphalt, its
-// edges a little ragged with grass.
-fn bankPath(xz: vec2<f32>, off: f32, px: f32) -> vec4<f32> {
-  let ragged = 0.22 * (valueNoise(xz / 0.9) - 0.5);
-  let cover = 1.0 - smoothstep(PATH_HALF_WIDTH_M, PATH_HALF_WIDTH_M + max(px, 0.12), abs(off) + ragged);
-  let grit = mix(0.5, hash12(floor(xz * 14.0)), 1.0 - smoothstep(0.03, 0.12, px));
-  let worn = valueNoise(xz / 3.7);
-  return vec4<f32>(vec3<f32>(0.33, 0.295, 0.24) * (0.82 + 0.18 * grit + 0.2 * worn), cover);
 }
 
 // `meadow-flowers` — a flowering meadow: drifts a few metres across, each
@@ -702,17 +597,19 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     let coarse = textureSample(groundDetail, groundDetailSampler, turned / GROUND_TILE_COARSE_M).rg;
     col = col * groundGrain(mix(fine.y, fine.x, shoreMix), mix(coarse.y, coarse.x, shoreMix));
   }
+  // `house-grounds`, `mapped-ways`, `field-trails` (plan/groundPatchGrid.ts).
+  // The derivatives are taken here because they need uniform control flow.
+  let xzDx = dpdx(in.worldXZ);
+  let xzDy = dpdy(in.worldXZ);
+  if (GROUND_PATCHES) { col = paintGroundPatches(col, in.worldXZ, xzDx, xzDy).rgb; }
 
   // `grass-hue` — no greener than a plant is (scenery/grassHue.ts).
   if (GRASS_HUE) { col = naturalGreen(col); }
   if (SHORE_WET) { col = mix(col, SHORE_MUD * (0.75 + 0.5 * valueNoise(in.worldXZ / vec2<f32>(1.7, 4.1))), tidal); }
 
-  // Metres a pixel covers along the shore, taken here because derivatives
+  // Metres a pixel covers across the shore, taken here because derivatives
   // need uniform control flow.
-  let wallPx = max(fwidth(in.front.w), 0.5 * fwidth(in.worldPos.y));
-  let groundPx = max(fwidth(shoreDist), 0.5 * fwidth(in.front.w));
-  let xzDx = dpdx(in.worldXZ);
-  let xzDy = dpdy(in.worldXZ);
+  let groundPx = fwidth(shoreDist);
   if (MEADOW_FLOWERS && grass.season < 1.5) {
     let meadow = max(0.0, 1.0 - biome.x - biome.y - biome.z - biome.w - wood - built) * groundW * (1.0 - shoreSum);
     if (meadow > 0.01) {
@@ -720,23 +617,6 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
       col = mix(col, col * vec3<f32>(1.4, 1.16, 0.8), 0.7 * meadow * valueNoise(in.worldXZ / 3.4));
       let flowers = meadowFlowers(in.worldXZ, groundPx);
       col = mix(col, flowers.rgb, flowers.a * meadow);
-    }
-  }
-  // On the face the shore distance is 0 from its foot to its top.
-  let built3 = in.front.x + in.front.y + in.front.z;
-  let onFace = WATERFRONT && built3 > 0.5 && shoreDist < 0.001;
-  if (BANK_PATHS && in.apron.y > 0.5) {
-    let path = bankPath(in.worldXZ, shoreDist - in.apron.z, groundPx);
-    col = mix(col, path.rgb, path.a);
-  }
-  // `house-grounds`, `mapped-ways`, `field-trails` (plan/groundPatchGrid.ts).
-  if (GROUND_PATCHES && !onFace) { col = paintGroundPatches(col, in.worldXZ, xzDx, xzDy).rgb; }
-  if (WATERFRONT && built3 > 0.5) {
-    if (onFace) {
-      col = wallFace(in.front, in.worldPos.y - WATER_LEVEL_Y, BANK_LIFT_M + in.apron.w, wallPx);
-    } else {
-      let apron = apronGround(in.front, in.apron.x, shoreDist, groundPx);
-      col = mix(col, apron.rgb, apron.a);
     }
   }
 
@@ -750,10 +630,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   // #745 FR1: the bank climbs with the route's relief, so take the normal
   // from the surface itself (flat ground gives straight up).
   let faceN = normalize(cross(dpdy(in.worldPos), dpdx(in.worldPos)));
-  var n = select(vec3<f32>(0.0, 1.0, 0.0), faceN * sign(faceN.y), abs(faceN.y) > 0.2);
-  if (onFace) {
-    n = faceN * sign(dot(faceN, frame.camPos - in.worldPos));
-  }
+  let n = select(vec3<f32>(0.0, 1.0, 0.0), faceN * sign(faceN.y), abs(faceN.y) > 0.2);
   let sun = normalize(frame.sunDir);
   let halfLambert = clamp(dot(n, sun) * 0.5 + 0.5, 0.0, 1.0);
   let sky = clamp(n.y * 0.5 + 0.5, 0.0, 1.0);

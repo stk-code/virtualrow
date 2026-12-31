@@ -537,16 +537,3 @@ describe('placeCourse', () => {
   });
 });
 
-describe('placeCourse with a waterfront', () => {
-  it('lifts bank furniture onto the built edge and leaves the buoys on the water', () => {
-    const at = (lift?: number) => placeCourse(input({
-      opts: { route: sceneryRoute(lift === undefined ? {} : { waterfrontLiftAtPoint: () => lift }), routeId: 'test-route' },
-    } as unknown as Partial<CoursePlacementInput>)).sceneryInstanceMats;
-    const heights = (mats: ReturnType<typeof at>, id: string) => (mats.get(id) ?? []).map((m) => m[13] ?? NaN);
-    const [soft, built] = [at(), at(1.3)];
-    const posts = heights(soft, 'a07-distance-marker-post');
-    expect(posts.length).toBeGreaterThan(0);
-    heights(built, 'a07-distance-marker-post').forEach((y, i) => expect(y - (posts[i] ?? NaN)).toBeCloseTo(1.3, 4));
-    expect(heights(built, 'a01-buoy-lane-sphere')).toEqual(heights(soft, 'a01-buoy-lane-sphere'));
-  });
-});

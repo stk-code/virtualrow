@@ -61,16 +61,16 @@ const ROUTE_ENRICHMENT_CACHE_ROOT = 'virtualrow:route-enrichment:';
  * area it rows on, not only the lake ones (a bay or cut between two lakes was
  * drawn as land). v9: a crossing's progress is its share of the route's
  * length, not of its points, and a bridge's sidewalks merge into it. v10: the
- * waterfront strip (what each bank's edge is built of). v11: the ways beside the water.
+ * bank's edge and land (`waterfronts`) and the ways beside the water.
  * Entries under the bare root or an older version are pruned on start-up (D9 b).
  */
-const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v11:`;
+const ROUTE_ENRICHMENT_CACHE_PREFIX = `${ROUTE_ENRICHMENT_CACHE_ROOT}v10:`;
 
 export type { SceneryProfile } from '../types/index';
 import type { SceneryProfile } from '../types/index';
 import { shoreBiomesAlong, type ShoreBiomeStrip } from '../utils/shoreBiomes';
 import { waterfrontsAlong, type WaterfrontStrip } from '../utils/waterfronts';
-import { groundWaysAlong, type GroundWay } from '../utils/groundWays';
+import { groundWaysAlong, packWays, unpackWays, type GroundWay } from '../utils/groundWays';
 import { hasTowpath, towpathsAlong, type TowpathStrip } from '../utils/towpaths';
 import { rowingClubsAlong, type RowingClub } from '../utils/rowingClubs';
 import { readOverpassElements } from './overpassReply';
@@ -263,6 +263,8 @@ interface CachedRouteEnrichment {
    * as an empty answer, so it is refreshed (or, when empty, ignored).
    */
   overpassCheck?: number;
+  /** `data.groundWays`, packed: as objects they took room the buildings needed. */
+  ways?: string;
 }
 
 /** #1297 — the stamp on records whose Overpass answers were checked (#1233). */
@@ -711,9 +713,6 @@ export const buildOverpassSceneryQuery = (coordinates: Coordinate[]) => {
   nwr["historic"](${corridor});
   nwr["tourism"="attraction"](${corridor});
   nwr["amenity"="place_of_worship"](${corridor});
-  // Quays and retaining walls at the water, for the bank's edge.
-  way["man_made"="quay"](${towpathCorridor});
-  way["barrier"="retaining_wall"](${towpathCorridor});
   way["landuse"](${bbox});
   relation["landuse"](${bbox});
   way["natural"](${bbox});
@@ -1077,12 +1076,14 @@ const LAKE_STORE_FLOOR_VERTICES = 256;
  * (NFR3). An entry still over budget is written whole; the browser's own quota
  * decides whether it fits.
  */
-const serializeWithinBudget = (savedAt: number, data: RouteEnrichmentData, route: Coordinate[]) => {
+const serializeWithinBudget = (savedAt: number, { groundWays, ...data }: RouteEnrichmentData, route: Coordinate[]) => {
+  const ways = groundWays ? packWays(groundWays) : undefined;
   const serialize = (candidate: RouteEnrichmentData) =>
     JSON.stringify({
       savedAt,
       data: candidate,
       overpassCheck: ROUTE_ENRICHMENT_OVERPASS_CHECK,
+      ...(ways ? { ways } : {}),
     } satisfies CachedRouteEnrichment);
   let json = serialize(data);
   if (json.length <= ROUTE_ENRICHMENT_STORAGE_BUDGET) return json;
@@ -1156,6 +1157,7 @@ export const loadCachedRouteEnrichment = (
     return {
       data: {
         ...parsed.data,
+        ...(typeof parsed.ways === 'string' ? { groundWays: unpackWays(parsed.ways) } : {}),
         segmentProfiles: parsed.data.segmentProfiles.map((segment) => ({
           ...SCENERY_PROFILE_CONFIG[segment.sceneryProfile],
           ...segment,

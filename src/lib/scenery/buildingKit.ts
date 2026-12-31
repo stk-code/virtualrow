@@ -119,7 +119,7 @@ export interface BuildingSpec {
   profile?: BuildingProfile | undefined;
   /** OSM `building=*` tag value, when the spec was built from an OSM footprint. */
   tagKind?: string | undefined;
-  /** Yaw of the footprint's long axis (radians against +X). 0 for AABB facades. */
+  /** The footprint's long side as an angle in (x, z): (cos yaw, sin yaw). 0 for AABB facades. Not a turn about +Y, which goes the other way. */
   yaw?: number;
   /** Stable id for #846's palette variant pick; absent → centre-keyed. */
   id?: number;

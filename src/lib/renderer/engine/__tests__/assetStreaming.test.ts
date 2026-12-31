@@ -156,9 +156,10 @@ describe('rung UVs', () => {
     expect(rungKeepsUvs('d-osm-house-small', {})).toBe(false);
   });
 
-  // The same drop kept every lamp dark at dusk: a lamp has no pane, only glass.
+  // The stream dropped the decoder's marks of a model without a texture, which kept every lamp dark at dusk.
   it('keeps the UVs of a lamp whose glass the decoder marked', () => {
     expect(rungKeepsUvs('s23-lamp-acorn', { uvs: new Float32Array([0, 0, 0, 0, 0, LAMP_GLASS_CODE]) })).toBe(true);
+    expect(rungKeepsUvs('s23-lamp-acorn', { uvs: new Float32Array(6) })).toBe(false);
   });
 });
 
