@@ -1554,13 +1554,29 @@ and Belgium, in Scandinavia at half the share, not in Scotland; courtyard galler
 Bohemia to Budapest (east of 12° E, south of 51° N); no rusticated bases in the Low Countries;
 verandas also in the tropics and southern Africa. Roof forms: England gable 5, hip 3, steep 1 (no
 gambrel), New England one gambrel in eight, the Pacific Northwest low eaves, New Zealand {hip 4,
-gable 3, veranda 2, low 1}, Buenos Aires low before hip, the Alps {low 4, gable 3, hip 2}, Italy {low
-5, hip 3}. Gardens: New England's hedge before its picket, New Zealand's hedge and paling. The porch
-and stepped shares, the shop fronts without the false front and the one-storey shops without the
-stepped parapet outside North America and Australia, and the roof weights are computed by the gates
-(`porchShare`, `steppedShare`, `shopFronts`, `oneStoreyShops`, `roofWeights`) and taken as parameters
-by `housePorchId`, `steppedGableId`, `shopFrontId`, `oneStoreyShopId` and `roofFormFor`; they take
-effect once `buildingKit.ts`'s variant chain passes them on.
+gable 3, veranda 2, low 1}, the rest of South America low before hip, the Alps {low 4, gable 3, hip
+2}, Italy {low 5, hip 3}. Gardens: New England's hedge before its picket, New Zealand's hedge and
+paling. The porch, stepped and shutter shares, the shop fronts without the false front and the
+one-storey shops without the stepped parapet outside North America and Australia, and the roof
+weights are computed by the gates (`porchShare`, `steppedShare`, `shutterShare`, `shopFronts`,
+`oneStoreyShops`, `roofWeights`) and passed by `buildingKit.ts` (`BuildingKitOptions.regional`) to
+`housePorchId`, `steppedGableId`, `houseShutterId`, `shopFrontId`, `oneStoreyShopId` and
+`roofFormFor`.
+
+Two of the kit's models enter with it. The flat home (`d-osm-{house,residential}-small-flat`, the
+`flat` roof form): a flat roof behind a parapet in the wall colour, the residential one with a stair
+head. It is the arid towns' home (Cairo, Tunis, Marrakech: {flat 6, low 1}), the River Plate's
+azotea house (Buenos Aires, Tigre, Montevideo: {flat 4, low 2, hip 1}), India's (midpoint 68-92° E,
+6-30° N: {flat 5, low 2}), and one in nine round the Mediterranean's south (Andalusia south of
+38.5° N and Greece: {low 6, hip 2, flat 1}). It stands at its own height (`FLAT_HOME_H`), not
+against the 5.5 m pitched cottage, takes no porch, shutters, dormers or veranda, and no roof tint on
+its deck (the flat blocks' `OSM_APT_JOINT`, a flat membrane); a row of flat homes takes the low hip
+(the terrace set has no flat row), the three-storey block under the `flat` form its flat roof. The
+house has a far rung, the residential one none (it draws at every distance). The low hip with board
+shutters (`d-osm-{house,residential}-small-low-shutters`): with the flag the low hips join the
+shutters' bases, so wherever shutters hang (Rome, Turin, Barcelona; not Japan, the arid towns or the
+tropics), and round the Mediterranean, the Po plain included, the shutters hang on 0.6 of the
+plain homes, not 0.45.
 
 #### regional-architecture: institutions
 

@@ -250,6 +250,8 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     roofClutter: options.roofClutter === true,
     aprons: options.townAprons === true,
     institutions: options.regionalArchitecture === true ? climate : null,
+    // `regional-architecture` — the region's shares, lists and roof forms for the modules switched on.
+    ...(gates ? { regional: gates } : {}),
   });
   // A roof piece or apron carries its building's centre and reach, so a
   // clearance that drops the building drops it too (no plant left in the air),

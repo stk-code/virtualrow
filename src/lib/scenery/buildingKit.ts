@@ -93,7 +93,8 @@ import { roofClutterFor } from './roofClutter';
 import { FIRE_ESCAPE_ID, fireEscapeFor } from './fireEscapes';
 import { galleryFor } from './courtyardGalleries';
 import { APRON_ID, APRON_MARGIN_M, WIDE_APRON_MARGIN_M, apronLift, apronScale, takesApron } from './townAprons';
-import { LARGE_BLOCK, LARGE_BLOCK_PITCHED, PITCHED_BLOCKS_ROW_HIP, PITCHED_BLOCKS_SHARE, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
+import { FLAT_HOME_H, LARGE_BLOCK, LARGE_BLOCK_PITCHED, PITCHED_BLOCKS_ROW_HIP, PITCHED_BLOCKS_SHARE, isFlatHome, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from './regionalRoofs';
+import type { RegionalGates } from './regionalGates';
 import type { TreeClimate } from './treeClimate';
 import { visitNearSegments } from './courseIndex';
 
@@ -391,6 +392,14 @@ export interface BuildingKitOptions {
    */
   institutions?: TreeClimate | null;
   /**
+   * `regional-architecture` — the region's shares and lists for the modules
+   * switched on (`regionalGatesFor`): the porch, stepped-gable and shutter
+   * shares, the shop fronts and one-storey shops it builds, its roof forms
+   * (the flat homes among them), and the low hips' shutters. Null or absent:
+   * each module's own defaults, as before the flag.
+   */
+  regional?: Pick<RegionalGates, 'porchShare' | 'steppedShare' | 'shopFronts' | 'oneStoreyShops' | 'roofWeights' | 'shutterShare'> | null;
+  /**
    * `terraces-near` — whether a building at (x, z) is near enough the water
    * for `osm-terraces` to repeat its kit block; one stretched block where
    * not. Absent: every building.
@@ -534,6 +543,7 @@ export const buildingSpecToKitInstance = (
     storeyFit: options.storeyFit === true,
     rowVariety: options.rowVariety === true,
     institutions: options.institutions ?? null,
+    regional: options.regional ?? null,
     repeat: false,
   });
   return { assetId, instance: instances[0]! };
@@ -599,12 +609,15 @@ export const rowCopyHeight = (copyId: number): number => 1 + ROW_HEIGHT * ((((co
 
 /** The variant a building of `id` draws in place of `baseId`, by the switched-on variant flags. */
 const variantFor = (baseId: string, id: number, options: BuildingKitOptions): string => {
+  // `regional-architecture` — a flat-roofed home takes none of the pitched homes' dressings.
+  if (isFlatHome(baseId)) return baseId;
+  const regional = options.regional ?? null;
   // `house-arcades` — a share of the three-storey blocks behind a ground-floor arcade first.
   // `house-turrets` — some gabled and mansard three-storey blocks raise a corner turret first.
   // `stepped-gables` — some gable-fronted town houses step their gables (the caller gates it by climate).
   // `apartment-variants` — the apartment slab and walk-up in other fronts and roofs.
   const apartment = options.apartmentVariants === true ? apartmentVariantId(baseId, id) : baseId;
-  const stepped = options.steppedGables === true ? steppedGableId(apartment, id) : apartment;
+  const stepped = options.steppedGables === true ? steppedGableId(apartment, id, regional?.steppedShare) : apartment;
   const turreted = options.houseTurrets === true ? houseTurretId(stepped, id) : stepped;
   const arcaded = options.houseArcades === true ? houseArcadeId(turreted, id) : turreted;
   // `oriel-fronts` — a share of the blocks with bay windows up the front.
@@ -648,15 +661,16 @@ const variantFor = (baseId: string, id: number, options: BuildingKitOptions): st
   // `shop-variants` — the small shop's cornice front or awning.
   const shopV = options.shopVariants === true ? shopVariantId(ribbon, id) : ribbon;
   // `shop-fronts` — some of the small shop's looks take another front.
-  const shop = options.shopFronts === true ? shopFrontId(shopV, id) : shopV;
+  const shop = options.shopFronts === true ? shopFrontId(shopV, id, regional?.shopFronts) : shopV;
   // `house-porches` — some small homes take an entrance portico.
   // `row-dormers` — some of the small home's gabled rows set dormers on the front slope first.
   const rowDormered = options.rowDormers === true ? (options.moreDormers === true ? moreDormerId(shop, id) : rowDormerId(shop, id)) : shop;
-  const porched = options.housePorches === true ? housePorchId(rowDormered, id) : rowDormered;
+  const porched = options.housePorches === true ? housePorchId(rowDormered, id, regional?.porchShare) : rowDormered;
   // `porch-shutters` — some of those hang shutters too.
   const porch = options.porchShutters === true ? porchShutterId(porched, id) : porched;
   // `house-shutters` — some of those still plain hang shutters.
-  const shutter = options.houseShutters === true ? houseShutterId(porch, id) : porch;
+  // `regional-architecture` — the region's share, and the low hips' shutters.
+  const shutter = options.houseShutters !== true ? porch : regional ? houseShutterId(porch, id, regional.shutterShare, true) : houseShutterId(porch, id);
   // `industrial-variants` — half the small sheds sawtooth, half the halls warehouses.
   const worksV = options.industrialVariants === true ? industrialVariantId(shutter, id) : shutter;
   // `industrial-mills` — half the large works as brick mills.
@@ -756,7 +770,7 @@ export const buildingSpecToKitInstances = (
   const halfAcross = row0.turn ? spec.halfWidth : spec.halfDepth;
   const single = row0.count * row0.rows === 1;
   // `regional-roofs` — a home, or a row of them under one roof, wears its region's roof form.
-  const regionForm = options.roofs && institution === null ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity) : null;
+  const regionForm = options.roofs && institution === null ? roofFormFor(options.roofs, buildingIdFor(spec), spec.roofShape, options.roofForms ?? Infinity, options.regional?.roofWeights) : null;
   // The seven-storey block is flat but in Europe's perimeter blocks (`largeBlockForm`).
   const form =
     key.assetId === LARGE_BLOCK
@@ -809,13 +823,15 @@ export const buildingSpecToKitInstances = (
     return options.tripleDeckers === true ? deckerId(framed, vid) : framed;
   };
   // `one-storey-shops` — a low small shop (alone or each copy of a row) one storey high.
-  const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid) : null);
+  const oneFor = (vid: number): string | null => (options.oneStoreyShops === true ? oneStoreyShopId(roofedId, spec.height, vid, options.regional?.oneStoreyShops) : null);
   const oneId = lowId === null && institution === null ? oneFor(buildingIdFor(spec)) : null;
   // `regional-architecture` — an institution takes a masonry block and no house dressing; a boathouse its own model.
   const dressed = (roofed: string, vid: number): string =>
     institution === null ? variantFor(roofed, vid, options) : institution === 'institution' ? institutionModelId(roofed, vid) : roofed;
   const assetId = narrowRowFp ? narrowRowId(buildingIdFor(spec)) : oneId ?? (lowId !== null ? lowVariant(lowId, buildingIdFor(spec)) : dressed(roofedId, buildingIdFor(spec)));
-  const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : null;
+  // `regional-architecture` — a flat home (alone: a row of them takes the low hip) stands at its own height.
+  const flatHome = !narrowRowFp && oneId === null && lowId === null && isFlatHome(roofedId);
+  const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : flatHome ? (FLAT_HOME_H[roofedId] ?? null) : null;
   const fitY = outbuilding
     ? clamp(
         Math.max(0.1, spec.height) / (OWN_MODEL_H[outbuilding] ?? 1),
@@ -857,7 +873,8 @@ export const buildingSpecToKitInstances = (
         tall: key.sizeBand === 'large',
         taggedColour: tint !== null,
         taggedFacade: facadeFromOsm(spec.material),
-        flatRoof: spec.roofShape === 'flat',
+        // A flat home's deck is the flat blocks' (`OSM_APT_JOINT`): no tiles tint it.
+        flatRoof: spec.roofShape === 'flat' || flatHome,
       })
     : null;
   const regional = lookFor(id);
@@ -868,7 +885,7 @@ export const buildingSpecToKitInstances = (
         id,
         material: regional?.facade ?? institutionWalls ?? spec.material,
         roofMaterial: regional?.roof,
-        roofShape: spec.roofShape,
+        roofShape: flatHome ? 'flat' : spec.roofShape,
       }),
     ) +
     (key.profile === 'industrial' ? KIT_INDUSTRIAL_BIT : 0) +
@@ -919,7 +936,7 @@ export const buildingSpecToKitInstances = (
         if (copy === null) return assetId;
         const roofedCopy =
           tiling && options.tiledRoofs === true && options.roofs
-            ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, copy, spec.roofShape, options.roofForms ?? Infinity))
+            ? roofedTerraceId(key.assetId, row.count, row.rows, roofFormFor(options.roofs, copy, spec.roofShape, options.roofForms ?? Infinity, options.regional?.roofWeights))
             : roofedId;
         return narrowRowFp ? narrowRowId(copy) : oneId !== null ? oneFor(copy)! : lowId !== null ? lowVariant(lowId, copy) : dressed(roofedCopy, copy);
       };

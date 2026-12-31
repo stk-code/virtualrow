@@ -8,6 +8,7 @@ import { regionalGatesFor, type RegionalGates } from '../regionalGates';
 import { REGIONAL_ROOF_WEIGHTS, ROOF_FORMS, regionalRoofWeights, roofFormFor } from '../regionalRoofs';
 import { GARDEN_BOUNDARY_WEIGHTS, boundaryFor, planGardenBoundaries } from '../gardenBoundaries';
 import { HOUSE_PORCH_SHARE, HOUSE_PORCH_SHARE_EUROPE, housePorchId } from '../housePorches';
+import { HOUSE_SHUTTER_SHARE, HOUSE_SHUTTER_SHARE_MEDITERRANEAN } from '../houseShutters';
 import { STEPPED_BOREAL_SCALE, STEPPED_SHARE, steppedGableId } from '../steppedGables';
 import { SHOP_FRONTS, shopFrontId } from '../shopFronts';
 import { ONE_STOREY_IDS, ONE_STOREY_IDS_PLAIN, oneStoreyShopId } from '../oneStoreyShops';
@@ -43,6 +44,20 @@ const PLACES = {
   buenosAires: [-34.6, -58.38],
   singapore: [1.35, 103.8],
 } as const;
+/** More midpoints for the roof forms (not in the gate lists above). */
+const MORE = {
+  tunis: [36.8, 10.18],
+  montevideo: [-34.9, -56.16],
+  rosario: [-32.95, -60.65],
+  mumbai: [19.07, 72.88],
+  athens: [37.98, 23.73],
+  seville: [37.39, -5.98],
+  valencia: [39.47, -0.38],
+} as const;
+const regionAt = (place: keyof typeof MORE): BuildingRegion => {
+  const c = [{ lat: MORE[place][0], lng: MORE[place][1] }];
+  return resolveBuildingRegion(c, treeClimateFor(c));
+};
 type Place = keyof typeof PLACES;
 const PLACE_NAMES = Object.keys(PLACES) as Place[];
 
@@ -84,6 +99,12 @@ describe('regional-architecture: the Euro-American house ornament (gate 1)', () 
       expect(shuttered).not.toContain(p);
     }
     expect(where((g) => g.porchShutters)).toEqual(shuttered);
+  });
+
+  it('shutters more of the Mediterranean\'s homes, the Po plain\'s too', () => {
+    for (const p of ['rome', 'turin', 'barcelona'] as const) expect(gatesOf(p).shutterShare).toBe(HOUSE_SHUTTER_SHARE_MEDITERRANEAN);
+    for (const p of ['boston', 'prague', 'london', 'paris'] as const) expect(gatesOf(p).shutterShare).toBe(HOUSE_SHUTTER_SHARE);
+    expect(HOUSE_SHUTTER_SHARE_MEDITERRANEAN).toBeCloseTo(0.6, 5);
   });
 
   it('builds porches nowhere in east Asia or the arid towns, and fewer in Europe', () => {
@@ -221,7 +242,8 @@ describe('regional-architecture: roof forms (gate 8)', () => {
     expect(regionalRoofWeights(regionOf('seattle'))).toEqual({ gable: 4, low: 2, hip: 2, steep: 1 });
     expect(regionalRoofWeights(regionOf('auckland'))).toEqual({ hip: 4, gable: 3, veranda: 2, low: 1 });
     expect(regionalRoofWeights(regionOf('sydney'))).toBe(REGIONAL_ROOF_WEIGHTS.australia);
-    expect(regionalRoofWeights(regionOf('buenosAires'))).toEqual({ low: 4, hip: 1 });
+    expect(regionalRoofWeights(regionOf('buenosAires'))).toEqual({ flat: 4, low: 2, hip: 1 });
+    expect(regionalRoofWeights(regionAt('rosario'))).toEqual({ low: 4, hip: 1 });
     expect(regionalRoofWeights(regionOf('munich'))).toEqual({ low: 4, gable: 3, hip: 2 });
     expect(regionalRoofWeights({ climate: 'continental', subArea: null, style: null, midpoint: { lat: 47.27, lng: 11.39 } })).toEqual({ low: 4, gable: 3, hip: 2 });
     expect(regionalRoofWeights(regionOf('prague'))).toBe(REGIONAL_ROOF_WEIGHTS.continental);
@@ -229,6 +251,20 @@ describe('regional-architecture: roof forms (gate 8)', () => {
     expect(regionalRoofWeights(regionOf('turin'))).toEqual({ low: 5, hip: 3 });
     expect(regionalRoofWeights(regionOf('barcelona'))).toBe(REGIONAL_ROOF_WEIGHTS.mediterranean);
     expect(gatesOf('auckland').roofWeights).toEqual(regionalRoofWeights(regionOf('auckland')));
+  });
+
+  it('builds flat homes in the arid towns, the River Plate, India and the Mediterranean\'s south', () => {
+    expect(regionalRoofWeights(regionOf('cairo'))).toEqual({ flat: 6, low: 1 });
+    expect(regionalRoofWeights(regionAt('tunis'))).toEqual({ flat: 6, low: 1 });
+    expect(regionalRoofWeights({ climate: 'arid', subArea: null, style: null, midpoint: { lat: 24.47, lng: 54.37 } })).toEqual({ flat: 6, low: 1 });
+    expect(regionalRoofWeights(regionAt('montevideo'))).toEqual({ flat: 4, low: 2, hip: 1 });
+    expect(regionalRoofWeights(regionAt('mumbai'))).toEqual({ flat: 5, low: 2 });
+    expect(regionalRoofWeights(regionOf('singapore'))).toBe(REGIONAL_ROOF_WEIGHTS.tropical);
+    for (const p of ['athens', 'seville'] as const) expect(regionalRoofWeights(regionAt(p))).toEqual({ low: 6, hip: 2, flat: 1 });
+    expect(regionalRoofWeights(regionAt('valencia'))).toBe(REGIONAL_ROOF_WEIGHTS.mediterranean);
+    expect(regionalRoofWeights(regionOf('barcelona'))).toBe(REGIONAL_ROOF_WEIGHTS.mediterranean);
+    const flatPlaces = PLACE_NAMES.filter((p) => (regionalRoofWeights(regionOf(p)).flat ?? 0) > 0).sort();
+    expect(flatPlaces).toEqual(['buenosAires', 'cairo']);
   });
 
   it('picks only the forms the weights name, and the climate\'s by default', () => {
@@ -366,7 +402,7 @@ const EUROPE_ONLY: readonly RegExp[] = [/-timber$/, /-stepped$/, /^d-osm-pavlac-
 
 describe('regional-architecture: the placement', () => {
   it('leaves every course as it was without the flag', () => {
-    for (const place of ['london', 'boston', 'prague', 'amsterdam', 'auckland', 'tokyo'] as const) {
+    for (const place of ['london', 'boston', 'prague', 'amsterdam', 'auckland', 'tokyo', 'cairo', 'buenosAires', 'rome', 'turin', 'stockholm', 'singapore'] as const) {
       const off = placementInput(place, false);
       const before = placeOsmBuildings({ ...off, buildingRegion: undefined });
       const after = placeOsmBuildings(off);

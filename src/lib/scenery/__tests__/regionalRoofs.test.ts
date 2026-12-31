@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LARGE_BLOCK, LARGE_BLOCK_PITCHED, REGIONAL_ROOF_WEIGHTS, ROOF_FORMS, ROOF_VARIANT_BASES, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from '../regionalRoofs';
+import { LARGE_BLOCK, LARGE_BLOCK_PITCHED, REGIONAL_ROOF_WEIGHTS, ROOF_FORMS, ROOF_VARIANT_BASES, isFlatHome, largeBlockForm, roofFormFor, roofVariantId, roofedTerraceId } from '../regionalRoofs';
 import { existsSync } from 'node:fs';
 import { TREE_CLIMATES } from '../treeClimate';
 
@@ -128,3 +128,30 @@ describe('roofFormFor with a cap on forms', () => {
     for (let id = 0; id < 100; id += 1) expect(roofFormFor('na-south', id, undefined, 99)).toBe(roofFormFor('na-south', id));
   });
 });
+
+describe('flat homes (regional-architecture)', () => {
+  it('names the small homes\' flat variants and the three-storey block\'s flat roof', () => {
+    expect(ROOF_FORMS).toContain('flat');
+    expect(roofVariantId('d-osm-house-small', 'flat')).toBe('d-osm-house-small-flat');
+    expect(roofVariantId('d-osm-residential-small', 'flat')).toBe('d-osm-residential-small-flat');
+    expect(roofVariantId('d-osm-residential-medium', 'flat')).toBe('d-osm-residential-medium-flat');
+    expect(roofVariantId(LARGE_BLOCK, 'flat')).toBe(LARGE_BLOCK);
+  });
+
+  it('puts a row of flat homes under the low hip (the terrace set has no flat row)', () => {
+    expect(roofedTerraceId('d-osm-house-small', 3, 1, 'flat')).toBe('d-osm-house-small-x3-low');
+    expect(roofedTerraceId('d-osm-residential-small', 2, 2, 'flat')).toBe('d-osm-residential-small-x2-d2-low');
+    expect(roofedTerraceId('d-osm-residential-small', 1, 1, 'flat')).toBe('d-osm-residential-small-flat');
+  });
+
+  it('tells a flat home by its id', () => {
+    expect(isFlatHome('d-osm-house-small-flat')).toBe(true);
+    expect(isFlatHome('d-osm-residential-small-flat')).toBe(true);
+    for (const id of ['d-osm-residential-medium-flat', 'd-osm-house-small-low', 'd-osm-house-small', 'd-osm-residential-small-x2-low']) expect(isFlatHome(id)).toBe(false);
+  });
+
+  it('keeps every climate\'s default pick: no default weights name the flat roof', () => {
+    for (const climate of TREE_CLIMATES) expect(REGIONAL_ROOF_WEIGHTS[climate].flat).toBeUndefined();
+  });
+});
+

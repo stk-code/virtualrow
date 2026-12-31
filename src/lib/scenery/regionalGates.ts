@@ -15,6 +15,7 @@
  */
 import { regionalGardenWeights, type GardenWeights } from './gardenBoundaries';
 import { HOUSE_PORCH_SHARE, HOUSE_PORCH_SHARE_EUROPE } from './housePorches';
+import { HOUSE_SHUTTER_SHARE, HOUSE_SHUTTER_SHARE_MEDITERRANEAN } from './houseShutters';
 import { VERANDA_CLIMATES_REGIONAL } from './lowVerandas';
 import { ONE_STOREY_IDS, ONE_STOREY_IDS_PLAIN } from './oneStoreyShops';
 import { isBelgium, isBritain, isGalleryTown, type BuildingRegion } from './regionalBuildings';
@@ -27,6 +28,8 @@ import type { TreeClimate } from './treeClimate';
 /** What a region builds: each module's gate (true: as before), and the shares and lists it tunes. */
 export interface RegionalGates {
   readonly houseShutters: boolean;
+  /** The share of the small homes still plain that hang shutters (`houseShutterId`). */
+  readonly shutterShare: number;
   readonly porchShutters: boolean;
   readonly housePorches: boolean;
   /** The share of the small homes porched (`housePorchId`). */
@@ -104,6 +107,7 @@ export const regionalGatesFor = (region: BuildingRegion, northGermanPlain: boole
   const unDormered = flatFronted || climate === 'mediterranean';
   return {
     houseShutters: shuttered,
+    shutterShare: climate === 'mediterranean' ? HOUSE_SHUTTER_SHARE_MEDITERRANEAN : HOUSE_SHUTTER_SHARE,
     porchShutters: shuttered,
     housePorches: !flatFronted,
     porchShare: EUROPE.has(climate) ? HOUSE_PORCH_SHARE_EUROPE : HOUSE_PORCH_SHARE,

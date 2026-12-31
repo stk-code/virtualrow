@@ -15,10 +15,30 @@ import { terraceId } from './osmTerraces';
 import { isAlpine, isItaly, type BuildingRegion } from './regionalBuildings';
 import type { TreeClimate } from './treeClimate';
 
-export const ROOF_FORMS = ['gable', 'hip', 'low', 'steep', 'gambrel', 'veranda'] as const;
+// `flat` last: the hashed pick walks the forms in this order, so a climate's
+// weights without it pick as they did before it was added.
+export const ROOF_FORMS = ['gable', 'hip', 'low', 'steep', 'gambrel', 'veranda', 'flat'] as const;
 export type RoofForm = (typeof ROOF_FORMS)[number];
 
-const HOME_VARIANTS: Readonly<Partial<Record<RoofForm, string>>> = { hip: 'hip', low: 'low', steep: 'steep', gambrel: 'gambrel', veranda: 'veranda' };
+/**
+ * `regional-architecture` — the `flat` form: the small homes under a flat
+ * roof behind a parapet (`d-osm-{house,residential}-small-flat`), the azotea
+ * house of arid towns, the River Plate and India. Only the regional weights
+ * (`regionalRoofWeights`) name it, so it needs the flag.
+ */
+const HOME_VARIANTS: Readonly<Partial<Record<RoofForm, string>>> = { hip: 'hip', low: 'low', steep: 'steep', gambrel: 'gambrel', veranda: 'veranda', flat: 'flat' };
+
+/** The flat-roofed small homes: no porch, shutters, dormers or veranda dress them, and no tiles tint their deck. */
+const FLAT_HOMES: ReadonlySet<string> = new Set(['d-osm-house-small-flat', 'd-osm-residential-small-flat']);
+/** Whether `assetId` is one of the flat-roofed small homes. */
+export const isFlatHome = (assetId: string): boolean => FLAT_HOMES.has(assetId);
+/**
+ * Their authored heights (m) to the parapet's coping (scripts/scenery_kit/tier_d_osm.py,
+ * `_flat_roof`: the walls, 0.5 m of parapet, the coping; the residential one's
+ * stair head stands above it): a flat home is scaled from its own height, not
+ * the small band's pitched 5.5 m.
+ */
+export const FLAT_HOME_H: Readonly<Record<string, number>> = { 'd-osm-house-small-flat': 3.36, 'd-osm-residential-small-flat': 3.76 };
 /**
  * Each kit model with roof variants: the suffix of its variant for each
  * form the region picks; a form it has no variant for is the base model.
@@ -29,7 +49,7 @@ const HOME_VARIANTS: Readonly<Partial<Record<RoofForm, string>>> = { hip: 'hip',
 const VARIANTS: Readonly<Record<string, Readonly<Partial<Record<RoofForm, string>>>>> = {
   'd-osm-house-small': HOME_VARIANTS,
   'd-osm-residential-small': HOME_VARIANTS,
-  'd-osm-residential-medium': { gable: 'gable', low: 'flat', steep: 'mansard', gambrel: 'mansard' },
+  'd-osm-residential-medium': { gable: 'gable', low: 'flat', steep: 'mansard', gambrel: 'mansard', flat: 'flat' },
   // The seven-storey block: a hip with dormers, or a mansard with lucarnes;
   // its base is the flat roof behind a parapet (`largeBlockForm` decides).
   'd-osm-residential-large': { gable: 'hip', hip: 'hip', veranda: 'hip', steep: 'mansard', gambrel: 'mansard' },
@@ -129,15 +149,23 @@ export const REGIONAL_ROOF_WEIGHTS: Readonly<Record<TreeClimate, Weights>> = {
  * `regional-architecture` — the climates whose weights the audit corrected:
  * England's homes stand under gables and hips, hardly a barn roof; New
  * England builds fewer gambrels than Long Island; the Pacific Northwest's
- * Craftsman and ranch homes spread their eaves low; Buenos Aires and
- * Montevideo build flat and low, rarely a hip.
+ * Craftsman and ranch homes spread their eaves low; South America builds
+ * low, rarely a hip (the River Plate flat too, below); the arid towns flat.
  */
 const ROOF_WEIGHTS_REGIONAL: Readonly<Partial<Record<TreeClimate, Weights>>> = {
   oceanic: { gable: 5, hip: 3, steep: 1 },
   'na-east': { gable: 4, gambrel: 1, hip: 2, steep: 1 },
   'na-pacific': { gable: 4, low: 2, hip: 2, steep: 1 },
   'south-america': { low: 4, hip: 1 },
+  // The flat roof behind a parapet: Cairo, Tunis, Marrakech, the Gulf.
+  arid: { flat: 6, low: 1 },
 };
+/** The River Plate (Buenos Aires, Tigre, Montevideo): the azotea house, flat before low. */
+const RIVER_PLATE_ROOFS: Weights = { flat: 4, low: 2, hip: 1 };
+/** India's towns (Mumbai, Kolkata, Delhi): flat roof terraces, some low hips. */
+const INDIA_ROOFS: Weights = { flat: 5, low: 2 };
+/** Andalusia and Greece: the Mediterranean's low hips, and a few flat-roofed whitewashed homes. */
+const SOUTHERN_MEDITERRANEAN_ROOFS: Weights = { low: 6, hip: 2, flat: 1 };
 /** New Zealand's villas and bungalows: hips and gables, verandas, a few low roofs. */
 const NEW_ZEALAND_ROOFS: Weights = { hip: 4, gable: 3, veranda: 2, low: 1 };
 /** The Alps: the chalet's and the Bauernhaus's low, wide roofs before the gable. */
@@ -145,11 +173,24 @@ const ALPINE_ROOFS: Weights = { low: 4, gable: 3, hip: 2 };
 /** Italy: low pitched coppi roofs and hips, from the Po to the south. */
 const ITALY_ROOFS: Weights = { low: 5, hip: 3 };
 
+const inBox = (point: BuildingRegion['midpoint'], lat: readonly [number, number], lng: readonly [number, number]): boolean =>
+  point !== null && point.lat >= lat[0] && point.lat <= lat[1] && point.lng >= lng[0] && point.lng <= lng[1];
+/** The River Plate's shores, Buenos Aires and Tigre to Montevideo. */
+const isRiverPlate = (point: BuildingRegion['midpoint']): boolean => inBox(point, [-35.5, -33.5], [-59.5, -54.5]);
+/** The Indian subcontinent's tropical towns. */
+const isIndia = (point: BuildingRegion['midpoint']): boolean => inBox(point, [6, 30], [68, 92]);
+/** Andalusia and Murcia (Spain south of 38.5 N), and Greece with its islands. */
+const isSouthernMediterranean = (point: BuildingRegion['midpoint']): boolean =>
+  inBox(point, [35.9, 38.5], [-9.5, 3.5]) || inBox(point, [34.8, 41.8], [19.5, 28.5]);
+
 /** `regional-architecture` — the roof weights of a region: its sub-area's or place's where it has them, else its climate's. */
 export const regionalRoofWeights = (region: BuildingRegion): Weights => {
   if (region.subArea === 'new-zealand') return NEW_ZEALAND_ROOFS;
   if (region.climate === 'continental' && isAlpine(region.midpoint)) return ALPINE_ROOFS;
   if (region.climate === 'mediterranean' && (region.subArea === 'north-italy' || isItaly(region.midpoint))) return ITALY_ROOFS;
+  if (region.climate === 'mediterranean' && isSouthernMediterranean(region.midpoint)) return SOUTHERN_MEDITERRANEAN_ROOFS;
+  if (region.climate === 'south-america' && isRiverPlate(region.midpoint)) return RIVER_PLATE_ROOFS;
+  if (region.climate === 'tropical' && isIndia(region.midpoint)) return INDIA_ROOFS;
   return ROOF_WEIGHTS_REGIONAL[region.climate] ?? REGIONAL_ROOF_WEIGHTS[region.climate];
 };
 
@@ -205,6 +246,7 @@ export const roofedTerraceId = (kit: string, count: number, rows: number, form: 
   if (count * rows === 1) return roofVariantId(kit, form);
   const row = terraceId(kit, count, rows);
   // A row has no veranda (one porch down a terrace is not a row of homes): it takes the hip.
-  const rowForm = form === 'veranda' ? 'hip' : form;
+  // The terrace set has no flat row: a row of flat homes takes the low hip, the nearest roof to it.
+  const rowForm = form === 'veranda' ? 'hip' : form === 'flat' ? 'low' : form;
   return ROW_VARIANT_BASES.has(kit) && rowForm !== 'gable' ? `${row}-${rowForm}` : row;
 };
