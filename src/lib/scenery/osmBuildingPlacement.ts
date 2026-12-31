@@ -30,7 +30,7 @@ import {
   type BuildingSpec,
 } from './buildingKit';
 import { isGardenHome, planGardenBoundaries, type GardenBoundary } from './gardenBoundaries';
-import { CONTINENTAL_PASTEL_WALLS, buildingStyleFor } from './regionalBuildings';
+import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor } from './regionalBuildings';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from './sceneryFootprints';
 import type { TreeClimate } from './treeClimate';
 
@@ -79,6 +79,8 @@ export interface OsmBuildingOptions {
   readonly eaveHeights?: boolean | undefined;
   readonly narrowRows?: boolean | undefined;
   readonly pastelFronts?: boolean | undefined;
+  /** `north-german-fronts` — white render and red clinker on the north German plain (`regionalBuildings.ts`). */
+  readonly northGermanFronts?: boolean | undefined;
   readonly shopWalls?: boolean | undefined;
   readonly rowUnique?: boolean | undefined;
   readonly moreDormers?: boolean | undefined;
@@ -126,6 +128,8 @@ export interface OsmBuildingPlacementInput {
   };
   /** The course's climate, for the regional style, roofs and garden boundaries. */
   readonly climate: TreeClimate;
+  /** The course lies on the north German plain (`isNorthGermanPlain`), for `north-german-fronts`. */
+  readonly northGermanPlain?: boolean | undefined;
   readonly options: OsmBuildingOptions;
   /** The drawn bank's height under (x, z) for a footprint of `reach` metres; null without a course. */
   readonly footing: ((x: number, z: number, reach?: number) => number) | null;
@@ -153,7 +157,9 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     style:
       options.regionalBuildings !== true
         ? null
-        : options.pastelFronts === true && climate === 'continental'
+        : options.northGermanFronts === true && input.northGermanPlain === true && climate === 'continental'
+          ? NORTH_GERMAN_STYLE
+          : options.pastelFronts === true && climate === 'continental'
           ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate)?.roofs ?? [] }
           : buildingStyleFor(climate),
     variety: options.buildingVariety === true,

@@ -1357,6 +1357,15 @@ heights, draws one of them scaled from its own height (`scenery/oneStoreyShops.t
 Boston course. GPU -0.2 % (Boston), pacing clean on low and high (p99 16.9 / 16.85 ms). **Ready**
 from `low`.
 
+#### north-german-fronts (2026-12-31, experimental)
+
+Hamburg falls in the `continental` climate, so `pastel-fronts` painted the Alster's banks in Prague's
+Schönbrunn yellow, old rose and pale blue. North of 53 degrees from the Ems to the Oder's mouth
+(`isNorthGermanPlain`: Bremen, Hamburg, Lübeck, Rostock, Szczecin) the homes now wear white and
+cream render, the villas', and red and dark red-brown clinker, Winterhude's Jarrestadt and the
+Kontorhäuser, under red pantile or anthracite glazed tile (`NORTH_GERMAN_STYLE`). A colour change
+only: no model, instance or draw is added.
+
 #### medium-buildings (2026-12-31, experimental)
 
 Since the dev rule of 26 Dec every overhaul flag starts at `high`, so medium draws the plain kit:

@@ -69,6 +69,33 @@ export const CONTINENTAL_PASTEL_WALLS: readonly WallChoice[] = [
   w('brick', '#aa6447', 1),
 ];
 
+/**
+ * `north-german-fronts` — the plain from Bremen and Hamburg to Rostock and
+ * Szczecin builds in white render and red clinker, not in the Schönbrunn
+ * pastels of Prague or Vienna: the Alster's villas stand white, Winterhude's
+ * Jarrestadt and the Kontorhäuser dark red-brown brick, under red pantile or
+ * anthracite glazed tile. The `continental` set, and `pastel-fronts` most of
+ * all, painted Hamburg's banks pink, pale blue and yellow.
+ */
+export const NORTH_GERMAN_STYLE: BuildingStyle = {
+  walls: [
+    w('render', WHITE, 4),
+    w('render', CREAM, 2),
+    w('render', '#d6d4cc', 1),
+    w('brick', '#8e3e2c', 3),
+    w('brick', '#6a3426', 2),
+    w('brick', '#a85a3c', 1),
+  ],
+  roofs: [r('tile', '#9a3e2a', 3), r('tile', '#3a3a3e', 3), r('slate', '#2e3034', 2)],
+};
+
+/** The north German and Baltic plain: north of 53 degrees, from the Ems to the Oder's mouth. */
+export const isNorthGermanPlain = (coordinates?: readonly { lat: number; lng: number }[] | null): boolean => {
+  const points = (coordinates ?? []).filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng));
+  const mid = points[Math.floor(points.length / 2)];
+  return mid !== undefined && mid.lat >= 53 && mid.lat <= 55 && mid.lng >= 6.5 && mid.lng <= 15;
+};
+
 /** Each climate's walls and roofs; `other` keeps the kit's own look. */
 export const BUILDING_STYLES: Readonly<Record<TreeClimate, BuildingStyle | null>> = {
   // Britain, Ireland, the Low Countries, France's north: brick under slate or clay.

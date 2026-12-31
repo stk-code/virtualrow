@@ -70,6 +70,7 @@ import {
 import { liftTreesOverLandforms } from '../scenery/groundTrees';
 import { plantWoodland } from '../scenery/woodlandPlanting';
 import { placeOsmBuildings } from '../scenery/osmBuildingPlacement';
+import { isNorthGermanPlain } from '../scenery/regionalBuildings';
 import { WOODLAND_TREE_BUDGET } from '../scenery/woodlandTreePlan';
 import { WOODLAND_BLOCK_BUDGET } from '../scenery/woodlandBlockPlan';
 import { footprintToSpec, planBuiltForm, skylineModelFor, type BuiltFormPlan } from '../scenery/builtFormPlan';
@@ -626,6 +627,8 @@ export interface EngineRouteOptions {
   narrowRows?: boolean;
   /** `pastel-fronts` — central Europe's walls in its pastel renders (`scenery/regionalBuildings.ts`). */
   pastelFronts?: boolean;
+  /** `north-german-fronts` — white render and red clinker on the north German plain (`scenery/regionalBuildings.ts`). */
+  northGermanFronts?: boolean;
   /** `shop-walls` — a small shop wears the region's walls (`scenery/regionalBuildings.ts`). */
   shopWalls?: boolean;
   /** `row-unique` — no copy of a row draws the same variant as the copy before it (`scenery/buildingKit.ts`). */
@@ -1561,6 +1564,7 @@ export function* engineRouteSteps(
       course,
       caps,
       climate: routeClimate,
+      northGermanPlain: isNorthGermanPlain(route.coordinates ?? null),
       options,
       footing: course
         ? bankFootingAt({ course, lengthM: courseLengthM, halfWidthAt: waterHalfWidthAt, reliefAt: (p) => getTerrainReliefForProgress(routeTerrain, p) })
