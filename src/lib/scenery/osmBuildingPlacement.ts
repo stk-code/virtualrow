@@ -6,6 +6,7 @@
  * layout (`src/lib/ui/sceneryRoute.ts`) as one stage with its own inputs.
  */
 
+import type { StandsOn } from './terrainStanding';
 import { HALF_TIMBER_CLIMATES } from './halfTimber';
 import { NARROW_ROW_CLIMATES } from './narrowRows';
 import { VERANDA_CLIMATES } from './lowVerandas';
@@ -234,12 +235,18 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     aprons: options.townAprons === true,
   });
   // A roof piece or apron carries its building's centre and reach, so a
-  // clearance that drops the building drops it too (no plant left in the air).
+  // clearance that drops the building drops it too (no plant left in the air),
+  // and (`terrain-heightmap`) what it stands on and how far over its foot, so
+  // the terrain lifts it with its building and not to its own spot's ground.
   const anchorAtOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>): [number, number, number] => [
     anchor.x,
     anchor.z,
     footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax,
   ];
+  const anchoredOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>, overM: number): { anchorAt: [number, number, number]; standsOn: StandsOn } => {
+    const anchorAt = anchorAtOf(anchor);
+    return { anchorAt, standsOn: { x: anchorAt[0], z: anchorAt[1], radius: anchorAt[2], overM } };
+  };
   // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
   const footed = kitGroups.map((group) => {
     if (options.bankFooting !== true || !footing) {
@@ -247,7 +254,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
         ...group,
         instances: group.instances.map((i) => {
           const anchor = extraAnchorOf(i);
-          return anchor ? { ...i, anchorAt: anchorAtOf(anchor) } : i;
+          return anchor ? { ...i, ...anchoredOf(anchor, i.position[1]) } : i;
         }),
       };
     }
@@ -262,7 +269,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
           ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
           : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
         const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
-        return { ...i, position, ...(anchor ? { anchorAt: anchorAtOf(anchor) } : {}) };
+        return { ...i, position, ...(anchor ? anchoredOf(anchor, lift) : {}) };
       }),
     };
   });
