@@ -297,8 +297,12 @@ const FEATURE_INFO = {
     summary: 'Each wave train\'s crests die away after a few wavelengths, so a long reach of water is not drawn as parallel bands of sky',
   },
   'building-far': {
+    // Graduated 2 Jan 2027 with a far rung for every OSM building and row: Hamburg / Prague / Boston,
+    // ultra chase shots and phone medium/low, GPU -1.8 % / -0.1 % / -0.5 % (repeated alone), triangles -0.4 to -7.6 %.
+    minTier: 'low',
+    belowHighFrom: 'low',
     phase: 6,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A town\'s far buildings, past about 100 times their radius (400 m to 1.5 km), draw as their walls and roof in 10-14 triangles instead of the whole model',
   },
   'wake-world-noise': {

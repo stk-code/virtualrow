@@ -47,7 +47,8 @@ review: 119 in all.
    `kit-bridge-detail`, `kit-bank-plants`, `town-furniture`, `bank-berm`,
    `ramp-turf`.
 4. **Experimental flags with a result but no decision.**
-   `building-far` (-18 % GPU on the low phone, no rejection recorded).
+   `building-far` graduated 2027-01-02 from low, once every OSM building and row had a far
+   rung: Hamburg, Prague and Boston GPU -1.8 to +0 % at ultra, medium and low, triangles -0.4 to -7.6 %.
    Candidates for deletion, each needing the owner's word: `ground-photo`
    (next to no visible change), `far-cards` (at the noise floor). `bank-detail`
    was on this list; the flora and bank work (2026-12-27) speaks for keeping

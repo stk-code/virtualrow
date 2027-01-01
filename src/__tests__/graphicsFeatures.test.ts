@@ -154,13 +154,14 @@ describe('graphicsFeaturesForTier', () => {
   });
 
   it('gives low and medium the houses\' grounds and the parked cars too, and nothing else of the overhaul', () => {
-    // Low adds the colours and placement of the building work (`low-buildings`, graduated 1 Jan 2027).
+    // Low adds the colours and placement of the building work (`low-buildings`, graduated 1 Jan 2027),
+    // and the far buildings' boxes (`building-far`, graduated 2 Jan 2027: a saving on every tier).
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('low')).sort()).toEqual(
-      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'low-buildings', ...LOW_BUILDING_FLAGS])].sort(),
+      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'building-far', 'low-buildings', ...LOW_BUILDING_FLAGS])].sort(),
     );
     // Medium adds the reduced building set (`medium-buildings`, graduated 1 Jan 2027).
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium')).sort()).toEqual(
-      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'low-buildings', ...LOW_BUILDING_FLAGS, 'medium-buildings', ...MEDIUM_BUILDING_FLAGS])].sort(),
+      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'building-far', 'low-buildings', ...LOW_BUILDING_FLAGS, 'medium-buildings', ...MEDIUM_BUILDING_FLAGS])].sort(),
     );
   });
 
@@ -259,7 +260,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // flags graduated on low and now start at high like every other one.
     // north-german-fronts (2026-12-31): Hamburg's white render and red clinker.
     // medium-buildings and low-buildings (2027-01-01): the reduced building sets from medium and low.
-    expect(ready.length).toBe(231);
+    expect(ready.length).toBe(232);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(graphicsFeaturesForTier('basic')['puppet-rower']).toBe(true);
     // The building flags held back to extra-high (1 Jan 2027) so high keeps its GPU time.
