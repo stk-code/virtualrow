@@ -43,6 +43,32 @@ from .core import (  # noqa: F401
     pyramid,
 )
 
+# --- chimneys ---
+# A stack the size of a real one (2027-01-01): 450 x 550 mm, 550 x 700 for a
+# big masonry stack, its long side along the ridge (`along`), standing
+# `above` (about a metre) out of the roof where it leaves it at `roof_z`, and
+# from `base` (the wall top, or inside the roof) up, so it never floats. A
+# 70 mm cap 60 mm proud all round makes it read as a chimney, not a box.
+# They were 600-900 mm square and stood up to 3 m out of a slope; stretched
+# across with the house, a block on the roof from the water.
+CHIM_STACK = (450, 550)
+CHIM_STACK_LARGE = (550, 700)
+# A party-wall stack: a row of flues along the wall between two houses.
+CHIM_PARTY = (500, 1400)
+CHIM_CAP_H, CHIM_CAP_LIP = 70, 60
+
+def _chimney(x, y, base, roof_z, size=CHIM_STACK, along="y", above=1000):
+    across, length = size
+    sx, sy = (across, length) if along == "y" else (length, across)
+    top = roof_z + above
+    h = top - CHIM_CAP_H - base
+    return [(box(sx, sy, h, (x, y, base + h / 2)), CHIM),
+            (box(sx + 2 * CHIM_CAP_LIP, sy + 2 * CHIM_CAP_LIP, CHIM_CAP_H, (x, y, top - CHIM_CAP_H / 2)), CHIM)]
+
+def _slope_z(half, eave, ridge, off):
+    """A gable's height `off` from its ridge, `half` from ridge to eave."""
+    return eave + (ridge - eave) * (1 - abs(off) / half)
+
 # --- residential: brick block with a hip or gable roof ---
 def d_osm_residential_small():  # 8 x 7 x 6
     p=[]
@@ -52,7 +78,7 @@ def d_osm_residential_small():  # 8 x 7 x 6
     p.append((box(900,200,2000,(0,3550,1000)), OSM_HOUSE_DOOR))        # front door
     for xo in (-2600, 2600):
         p.append((box(900,80,1200,(xo,3580,2000)), OSM_COM_GLAZE))     # window
-    p.append((box(600,600,3800,(-3000,0,5100)), CHIM))                # chimney, from the wall top (it floated)
+    p += _chimney(0, -1750, 3200, 6000, above=900)                    # on the ridge, as on the rows and variants
     return "d-osm","8000 x 7000 x 6000mm (OSM residential small)",p
 
 def d_osm_residential_medium():  # 14 x 10 x 13
@@ -175,7 +201,7 @@ def d_osm_house_small():  # 7 x 6 x 5
     p.append((box(900,200,2000,(0,3050,1000)), OSM_HOUSE_DOOR))
     for xo in (-2200, 2200):
         p.append((box(900,80,1100,(xo,3080,2000)), OSM_COM_GLAZE))
-    p.append((box(600,600,3100,(-2600,0,4350)), CHIM))                # chimney, from the wall top (it floated)
+    p += _chimney(0, -1500, 2800, 5000, above=900)                    # on the ridge, as on the rows and variants
     return "d-osm","7000 x 6000 x 5000mm (OSM house small)",p
 
 def d_osm_house_medium():  # 12 x 9 x 10
@@ -188,7 +214,7 @@ def d_osm_house_medium():  # 12 x 9 x 10
     p.append((box(1000,200,2200,(0,4550,1100)), OSM_HOUSE_DOOR))
     for xo in (-3800, 3800):
         p.append((box(1200,80,1400,(xo,4580,3000)), OSM_COM_GLAZE))
-    p.append((box(800,800,4800,(-4500,0,7900)), CHIM))                # chimney, from the wall top (it floated)
+    p += _chimney(0, 2250, 5500, 10000, CHIM_STACK_LARGE, above=900)   # on the ridge, clear of the dormer
     return "d-osm","12000 x 9000 x 10000mm (OSM house medium)",p
 
 def d_osm_house_large():  # 16 x 12 x 23 (manor / big detached villa)
@@ -208,7 +234,8 @@ def d_osm_house_large():  # 16 x 12 x 23 (manor / big detached villa)
     for z in (6000, 10000):
         for xo in range(-6000, 6001, 3000):
             p.append((box(1100,80,1600,(xo,6080,z)), OSM_COM_GLAZE))
-    p.append((box(900,900,2000,(5500,2000,16600)), CHIM))
+    # Out of the pyramid's side slope, 17.5 m up there (it stood 0.1 m out of it, its foot in the air).
+    p += _chimney(5500, 2000, 15000, 15000 + 8000 * (1 - 5500 / 8000), CHIM_STACK_LARGE)
     return "d-osm","16000 x 12000 x 23000mm (OSM house large)",p
 
 # --- apartments: slab blocks with balconies ---
@@ -444,8 +471,9 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
     ridge along the row and its eaves over the front and back. Glass on a
     wall shared with the next house or row is left out: it would stand inside
     that house. `form` (`regional-roofs`) gives the row's roof one of the
-    single homes' forms (`_home_variant`); with any but the gable, each
-    house gets its chimney on the ridge in place of the model's. `porch`
+    single homes' forms (`_home_variant`); under the row's roof each house
+    gets its chimney on the ridge in place of the model's (the model's
+    stands out of its own gable, a slope the row's roof turns away). `porch`
     (`house-porches`) sets a portico before each door of the front row;
     `shutters` (`house-shutters`) a pair of boards beside each of its front
     windows. Two rows back to back turn the back one round: each faces its
@@ -469,7 +497,7 @@ def terrace(fn, w, n, roof=None, d=None, rows=1, form="gable", porch=False, shut
                 for s, colour in p:
                     if roof is not None and colour == roof[0]:
                         continue
-                    if form != "gable" and colour == CHIM:
+                    if roof is not None and colour == CHIM:
                         continue
                     s = place(s)
                     # The single home's attic windows sit in gables the row's roof turns away.
@@ -551,8 +579,10 @@ def _row_roof(roof, w, n, dy, form, rows, r):
             (box(40, 1000, 1100, (sx * (length / 2 + 20), dy, z)), OSM_RES_TRIM),
             (box(40, 800, 900, (sx * (length / 2 + 50), dy, z)), OSM_COM_GLAZE))]
     if form == "gable":
-        return [(profile([(-rd / 2, eave), (0, ridge), (rd / 2, eave)]), colour)] + attic(rise)
-    if form == "hip":
+        out.append((profile([(-rd / 2, eave), (0, ridge), (rd / 2, eave)]), colour))
+        out += attic(rise)
+        top = ridge
+    elif form == "hip":
         out.append((_hip(length + 300, rd + 300, eave, rise * 0.85, 0, dy), colour))
         top = eave + rise * 0.85
     elif form == "low":
@@ -584,7 +614,7 @@ def _row_roof(roof, w, n, dy, form, rows, r):
             dx = (k - (n - 1) / 2) * w - w / 4
             if form == "hip":   # a hip's ridge stops (length - depth) / 2 from the middle
                 dx = max(-(length - rd) / 2, min((length - rd) / 2, dx))
-            out.append((box(600, 600, top + 900 - eave, (dx, dy, (top + 900 + eave) / 2)), CHIM))
+            out += _chimney(dx, dy, eave, top, along="x", above=900)
     return out
 
 # The kit buildings a terrace stands in for, with the model's width (mm).
@@ -754,8 +784,9 @@ def _home_variant(w, d, wall_h, ridge_h, wall, roof, form, door_w, win_x, chimne
         # the wall top up through the roof so it never floats. Out at
         # `chimney_x`, as on the base gable, a steep slope sits so far below
         # the ridge that a ridge-high stack stood 3.5 m out of it.
-        top = wall_h + rise * {"steep": 1.55, "hip": 0.85, "veranda": 0.85}.get(form, 1.0) + 900
-        p.append((box(600, 600, top - wall_h, (0, 0 if form in ("hip", "veranda") else -d / 4, (top + wall_h) / 2)), CHIM))
+        ridge = wall_h + rise * {"steep": 1.55, "hip": 0.85, "veranda": 0.85}.get(form, 1.0)
+        hip = form in ("hip", "veranda")   # a hip's ridge runs along x, the long side
+        p += _chimney(0, 0 if hip else -d / 4, wall_h, ridge, along="x" if hip else "y", above=900)
     return p
 
 
@@ -861,7 +892,7 @@ def _residential_medium(form, cross=False, wall=10000, zs=(2200, 5400, 8600)):
             p.append((box(40, 1100, 1300, (xe + sx * 20, 0, wall + 1750)), OSM_RES_TRIM))
             p.append((box(40, 900, 1100, (xe + sx * 50, 0, wall + 1750)), OSM_COM_GLAZE))
         for xo in (-4500, 4500):
-            p.append((box(800, 800, 4900, (xo, 0, wall + 2450)), CHIM))
+            p += _chimney(xo, 0, wall, wall + 4000, CHIM_STACK_LARGE, "x", above=900)
     elif form == "flat":
         # A roof terrace behind a parapet, a stair head, and balconies on
         # the upper floors: the Mediterranean and desert block.
@@ -890,7 +921,8 @@ def _residential_medium(form, cross=False, wall=10000, zs=(2200, 5400, 8600)):
                 p.append((_hip(1500, 1500, wall + 2100, 500, xo, side * (d / 2 - 550)), OSM_RES_ROOF))
                 p.append((box(800, 80, 1100, (xo, side * (d / 2 + 120), wall + 1050)), OSM_COM_GLAZE))
         for xo in (-5200, 5200):
-            p.append((box(800, 800, 4300, (xo, 0, wall + 2150)), CHIM))
+            # On the top's hipped end, 3.2 m past its 4 m ridge (it stood 1.4 m out of it).
+            p += _chimney(xo, 0, wall, wall + 2800 + 700 * (1 - (abs(xo) - 2000) / 4000), CHIM_STACK_LARGE, "x")
     return p
 
 def _pane(pts):
@@ -1175,7 +1207,7 @@ def d_osm_residential_narrow():
     p.append((gable(w + 400, d, wall - 150, wall + rise, 0, 0, 0), OSM_RES_ROOF))
     p += _gable_skin(w, d, wall, rise, OSM_RES_WALL) + _gable_attic(d, wall, rise, 900, 1100)
     p += _narrow_front(w, wall, (-1600, 1600))
-    p.append((box(700, 700, 3600, (-1900, -2500, wall + 2600)), CHIM))
+    p += _chimney(-1900, -2500, wall, _slope_z((w + 400) / 2, wall - 150, wall + rise, -1900))
     return "d-osm","7400 x 10400 x 14800mm (OSM narrow town house, gable front)",p
 
 def d_osm_residential_narrow_eaves():
@@ -1194,7 +1226,7 @@ def d_osm_residential_narrow_eaves():
     p.append((box(1600, 1800, 1500, (0, 2300, dz + 400)), OSM_RES_WALL))
     p.append((_block_profile([(-1100, dz + 1100), (0, dz + 1800), (1100, dz + 1100)], 1900, 2300), OSM_RES_ROOF))
     p.append((box(1000, 80, 1000, (0, 3220, dz + 500)), OSM_COM_GLAZE))
-    p.append((box(700, 700, 4200, (w / 2 - 600, 0, wall + 2500)), CHIM))
+    p += _chimney(w / 2 - 600, 0, wall, wall + 3800, along="x", above=900)
     return "d-osm","7200 x 10600 x 13800mm (OSM narrow town house, eaves front)",p
 
 # The block's window (width, height, mm): the flat post-war slab's near-square
@@ -1228,7 +1260,8 @@ def _residential_large(form):
                 p.append((_hip(1700, 1900, wall + 2100, 600, xo, y), OSM_RES_ROOF))
                 p.append((box(800, 80, 1000, (xo, y + side * 840, wall + 1150)), OSM_COM_GLAZE))
         for xo in (-6000, 6000):
-            p.append((box(900, 900, 4600, (xo, 1200, wall + 2300)), CHIM))
+            # On the hip's end slope, 4 m past its ridge (it stood 2.6 m out of it).
+            p += _chimney(xo, 1200, wall, wall - 150 + 4600 * (1 - (abs(xo) - 2000) / 7400), CHIM_STACK_LARGE, "x")
     else:  # mansard: a steep lower slope, a shallow top, lucarnes front and back
         p.append((cq.Workplane("XY").rect(w + 200, d + 200).workplane(offset=3400).rect(w - 3000, d - 3000)
                   .loft(ruled=True).val().translate((0, 0, wall)), OSM_RES_ROOF))
@@ -1239,7 +1272,8 @@ def _residential_large(form):
                 p.append((_hip(1500, 1500, wall + 2200, 500, xo, side * (d / 2 - 550)), OSM_RES_ROOF))
                 p.append((box(800, 80, 1200, (xo, side * (d / 2 + 120), wall + 1100)), OSM_COM_GLAZE))
         for xo in (-6800, 6800):
-            p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
+            # On the top's hipped end, 4.8 m past its ridge (it stood 1.7 m out of it).
+            p += _chimney(xo, 0, wall, wall + 3400 + 900 * (1 - (abs(xo) - 2000) / 5500), CHIM_STACK_LARGE, "x")
     return p
 
 def _lod1_panes(w, d, ww, wh, zs=tuple(1800 + i * 3200 for i in range(7)), xs=tuple(range(-7000, 7001, 2300))):
@@ -1274,7 +1308,8 @@ def _residential_large_lod1(form):
     if form == "hip":
         p.append((_hip(w + 800, d + 800, wall - 150, 4600), OSM_RES_ROOF))
         for xo in (-6000, 6000):
-            p.append((box(900, 900, 4600, (xo, 1200, wall + 2300)), CHIM))
+            # On the hip's end slope, 4 m past its ridge (it stood 2.6 m out of it).
+            p += _chimney(xo, 1200, wall, wall - 150 + 4600 * (1 - (abs(xo) - 2000) / 7400), CHIM_STACK_LARGE, "x")
     else:
         p.append((cq.Workplane("XY").rect(w + 200, d + 200).workplane(offset=3400).rect(w - 3000, d - 3000)
                   .loft(ruled=True).val().translate((0, 0, wall)), OSM_RES_ROOF))
@@ -1282,7 +1317,8 @@ def _residential_large_lod1(form):
         for side in (-1, 1):   # the lucarnes' line, one box a side
             p.append((box(15100, 1300, 2000, (0, side * (d / 2 - 550), wall + 1200)), OSM_RES_TRIM))
         for xo in (-6800, 6800):
-            p.append((box(900, 900, 5200, (xo, 0, wall + 2600)), CHIM))
+            # On the top's hipped end, 4.8 m past its ridge (it stood 1.7 m out of it).
+            p += _chimney(xo, 0, wall, wall + 3400 + 900 * (1 - (abs(xo) - 2000) / 5500), CHIM_STACK_LARGE, "x")
     return p
 
 def d_osm_residential_large_hip_lod1():
@@ -2796,7 +2832,7 @@ def d_osm_apartments_small_gable():
                 continue
             for y in (4540, -4540):
                 p.append((box(1200, 80, 1400, (xo, y, z)), OSM_COM_GLAZE))
-    p.append((box(700, 700, 2600, (4000, 0, 8000)), CHIM))
+    p += _chimney(4000, 0, 6500, 8600, along="x", above=900)
     return "d-osm", "14600 x 10600 x 9300mm (OSM apartments small, pitched roof)", p
 
 def d_osm_apartments_small_deck():
@@ -2952,8 +2988,8 @@ def _cornice_front(shop=False):
         p.append((box(220, 480, 520, (xo, d / 2 + 290, wall - 260)), OSM_RES_TRIM))   # bracket
     p.append((box(w + 600, d + 1100, 320, (0, 0, wall + 160)), OSM_RES_TRIM))          # cornice
     p.append((box(w - 200, d - 200, 100, (0, 0, wall + 370)), OSM_RES_ROOF))
-    for xo in (-6400, 6400):                                                            # party-wall stacks
-        p.append((box(900, 1600, 2400, (xo, -1200, wall + 1200)), CHIM))
+    for xo in (-6400, 6400):   # party-wall stacks, a metre over the roof (they stood 2 m)
+        p += _chimney(xo, -1200, wall, wall + 420, CHIM_PARTY)
     return p
 
 def d_osm_residential_medium_mansard_cornice():
@@ -2988,8 +3024,9 @@ def _narrow_mansard(bow):
             p.append((box(1200, 1100, 1700, (xo, side * (d / 2 - 450), wall + 1050)), OSM_RES_TRIM))
             p.append((_hip(1400, 1300, wall + 1900, 450, xo, side * (d / 2 - 450)), OSM_RES_ROOF))
             p.append((box(700, 80, 1000, (xo, side * (d / 2 + 120), wall + 1000)), OSM_COM_GLAZE))
-    for sx in (-1, 1):                                                                       # party-wall stacks
-        p.append((box(600, 1600, 3400, (sx * (w / 2 - 300), -1800, wall + 1700)), CHIM))
+    for sx in (-1, 1):   # party-wall stacks, a metre over the lower slope at their inner face
+        x = sx * (w / 2 - CHIM_PARTY[0] / 2)
+        p += _chimney(x, -1800, wall, wall + 2600 * ((w + 100) / 2 - abs(x) + CHIM_PARTY[0] / 2) / 750, CHIM_PARTY)
     door_x = xs[-1]
     p.append((box(1700, 1300, 700, (door_x, d / 2 + 650, 350)), OSM_RES_TRIM))              # stoop
     if bow:
@@ -3033,8 +3070,8 @@ def _narrow_cornice(bow):
         p.append((box(200, 450, 480, (xo, d / 2 + 260, wall - 240)), OSM_RES_TRIM))          # bracket
     p.append((box(w + 200, d + 900, 300, (0, 0, wall + 150)), OSM_RES_TRIM))                 # cornice
     p.append((box(w - 200, d - 200, 100, (0, 0, wall + 350)), OSM_RES_ROOF))
-    for sx in (-1, 1):
-        p.append((box(600, 1600, 2200, (sx * (w / 2 - 300), -1800, wall + 1100)), CHIM))
+    for sx in (-1, 1):   # party-wall stacks, a metre over the roof (they stood 1.8 m)
+        p += _chimney(sx * (w / 2 - CHIM_PARTY[0] / 2), -1800, wall, wall + 400, CHIM_PARTY)
     if bow:
         cx, base, front, depth, z0 = -1600, 2800, 1700, 900, 300
         y0 = d / 2
