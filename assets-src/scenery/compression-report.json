@@ -3963,12 +3963,12 @@
     },
     "d-osm-house-large": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-large.glb",
-      "bytesBefore": 95108,
-      "bytesAfter": 48384,
-      "trianglesBefore": 1686,
-      "trianglesAfter": 1100,
+      "bytesBefore": 79524,
+      "bytesAfter": 48956,
+      "trianglesBefore": 844,
+      "trianglesAfter": 648,
       "bounds": [
-        -8350,
+        -8346.767578125,
         -1.8318679906315083e-12,
         -7739.999999999998,
         8000,
@@ -3980,34 +3980,34 @@
     },
     "d-osm-house-medium": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-medium.glb",
-      "bytesBefore": 26732,
-      "bytesAfter": 27784,
-      "trianglesBefore": 88,
-      "trianglesAfter": 88,
+      "bytesBefore": 43932,
+      "bytesAfter": 41492,
+      "trianglesBefore": 164,
+      "trianglesAfter": 164,
       "bounds": [
         -6000,
         -9.992007221626409e-13,
         -4649.999999999999,
         6000,
-        10299.999999999998,
-        4500.000000000001
+        10899.999999999998,
+        4570.000000000001
       ],
       "simplified": true,
       "boundsDrift": 0
     },
     "d-osm-house-small": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small.glb",
-      "bytesBefore": 20604,
-      "bytesAfter": 21304,
-      "trianglesBefore": 68,
-      "trianglesAfter": 68,
+      "bytesBefore": 38600,
+      "bytesAfter": 35016,
+      "trianglesBefore": 144,
+      "trianglesAfter": 144,
       "bounds": [
         -3500,
         -6.661338147750939e-13,
         -3149.999999999999,
         3500,
         5899.999999999999,
-        3000.0000000000005
+        3070.0000000000005
       ],
       "simplified": true,
       "boundsDrift": 0
@@ -4099,17 +4099,17 @@
     },
     "d-osm-residential-small": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small.glb",
-      "bytesBefore": 20604,
-      "bytesAfter": 21308,
-      "trianglesBefore": 68,
-      "trianglesAfter": 68,
+      "bytesBefore": 38512,
+      "bytesAfter": 35016,
+      "trianglesBefore": 144,
+      "trianglesAfter": 144,
       "bounds": [
         -4000,
         -7.771561172376096e-13,
         -3649.999999999999,
         4000,
-        6999.999999999998,
-        3500.0000000000005
+        6899.999999999998,
+        3570
       ],
       "simplified": true,
       "boundsDrift": 0
@@ -6248,10 +6248,10 @@
     },
     "d-osm-house-large.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-large.lod0_hq.glb",
-      "bytesBefore": 1863648,
-      "bytesAfter": 99300,
-      "trianglesBefore": 11176,
-      "trianglesAfter": 11176,
+      "bytesBefore": 1866724,
+      "bytesAfter": 99908,
+      "trianglesBefore": 11188,
+      "trianglesAfter": 11188,
       "bounds": [
         -8350,
         -1.8318679906315083e-12,
@@ -6265,16 +6265,16 @@
     },
     "d-osm-house-medium.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-medium.lod0_hq.glb",
-      "bytesBefore": 627460,
-      "bytesAfter": 31704,
-      "trianglesBefore": 2224,
-      "trianglesAfter": 2224,
+      "bytesBefore": 601800,
+      "bytesAfter": 34168,
+      "trianglesBefore": 2420,
+      "trianglesAfter": 2420,
       "bounds": [
         -6150,
         -9.992007221626409e-13,
         -4664.999999999998,
         6150,
-        10299.999999999998,
+        10899.999999999998,
         4650
       ],
       "simplified": false,
@@ -6282,10 +6282,10 @@
     },
     "d-osm-house-small.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small.lod0_hq.glb",
-      "bytesBefore": 195016,
-      "bytesAfter": 14552,
-      "trianglesBefore": 692,
-      "trianglesAfter": 692,
+      "bytesBefore": 221672,
+      "bytesAfter": 17744,
+      "trianglesBefore": 888,
+      "trianglesAfter": 888,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6384,16 +6384,16 @@
     },
     "d-osm-residential-small.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small.lod0_hq.glb",
-      "bytesBefore": 220856,
-      "bytesAfter": 15496,
-      "trianglesBefore": 776,
-      "trianglesAfter": 776,
+      "bytesBefore": 244284,
+      "bytesAfter": 18376,
+      "trianglesBefore": 972,
+      "trianglesAfter": 972,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
         -3664.9999999999986,
         4150,
-        6999.999999999998,
+        6899.999999999998,
         3649.999999999999
       ],
       "simplified": false,
@@ -6401,10 +6401,10 @@
     },
     "d-osm-house-small-veranda": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-veranda.glb",
-      "bytesBefore": 42340,
-      "bytesAfter": 33928,
-      "trianglesBefore": 168,
-      "trianglesAfter": 152,
+      "bytesBefore": 40832,
+      "bytesAfter": 37020,
+      "trianglesBefore": 180,
+      "trianglesAfter": 164,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6418,10 +6418,10 @@
     },
     "d-osm-house-small-veranda.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-veranda.lod0_hq.glb",
-      "bytesBefore": 218436,
-      "bytesAfter": 16076,
-      "trianglesBefore": 872,
-      "trianglesAfter": 872,
+      "bytesBefore": 195848,
+      "bytesAfter": 16572,
+      "trianglesBefore": 884,
+      "trianglesAfter": 884,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6435,10 +6435,10 @@
     },
     "d-osm-residential-small-veranda": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-veranda.glb",
-      "bytesBefore": 42340,
-      "bytesAfter": 34020,
-      "trianglesBefore": 168,
-      "trianglesAfter": 152,
+      "bytesBefore": 40832,
+      "bytesAfter": 37108,
+      "trianglesBefore": 180,
+      "trianglesAfter": 164,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
@@ -6452,10 +6452,10 @@
     },
     "d-osm-residential-small-veranda.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-veranda.lod0_hq.glb",
-      "bytesBefore": 244424,
-      "bytesAfter": 17044,
-      "trianglesBefore": 964,
-      "trianglesAfter": 964,
+      "bytesBefore": 218696,
+      "bytesAfter": 17544,
+      "trianglesBefore": 976,
+      "trianglesAfter": 976,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
@@ -6469,15 +6469,15 @@
     },
     "d-osm-residential-medium-gable": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-medium-gable.glb",
-      "bytesBefore": 61452,
-      "bytesAfter": 30864,
-      "trianglesBefore": 212,
-      "trianglesAfter": 212,
+      "bytesBefore": 77632,
+      "bytesAfter": 45036,
+      "trianglesBefore": 300,
+      "trianglesAfter": 300,
       "bounds": [
-        -7300,
+        -7370,
         -1.1102230246251565e-12,
         -5299.999999999997,
-        7300,
+        7370,
         14899.999999999996,
         5300.000000000001
       ],
@@ -6486,15 +6486,15 @@
     },
     "d-osm-residential-medium-gable.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-medium-gable.lod0_hq.glb",
-      "bytesBefore": 1131628,
-      "bytesAfter": 48564,
-      "trianglesBefore": 3872,
-      "trianglesAfter": 3872,
+      "bytesBefore": 1048064,
+      "bytesAfter": 51628,
+      "trianglesBefore": 4080,
+      "trianglesAfter": 4080,
       "bounds": [
-        -7300,
+        -7415,
         -1.1102230246251565e-12,
         -5299.999999999997,
-        7300,
+        7415,
         14899.999999999996,
         5300.000000000001
       ],
@@ -6537,16 +6537,16 @@
     },
     "d-osm-residential-medium-mansard": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-medium-mansard.glb",
-      "bytesBefore": 151628,
-      "bytesAfter": 14180,
-      "trianglesBefore": 724,
-      "trianglesAfter": 592,
+      "bytesBefore": 140692,
+      "bytesAfter": 14432,
+      "trianglesBefore": 748,
+      "trianglesAfter": 616,
       "bounds": [
         -7100,
         -1.1102230246251565e-12,
         -5289.999999999999,
         7100,
-        14299.999999999996,
+        13939.999999999996,
         5200.000000000002
       ],
       "simplified": true,
@@ -6554,16 +6554,16 @@
     },
     "d-osm-residential-medium-mansard.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-medium-mansard.lod0_hq.glb",
-      "bytesBefore": 1371628,
-      "bytesAfter": 60548,
-      "trianglesBefore": 5500,
-      "trianglesAfter": 5500,
+      "bytesBefore": 1214396,
+      "bytesAfter": 60804,
+      "trianglesBefore": 5524,
+      "trianglesAfter": 5524,
       "bounds": [
         -7150,
         -1.1102230246251565e-12,
-        -5249.999999999999,
+        -5289.999999999999,
         7150,
-        14299.999999999996,
+        13939.999999999996,
         5205.000000000002
       ],
       "simplified": false,
@@ -6571,10 +6571,10 @@
     },
     "d-osm-house-small-hip": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-hip.glb",
-      "bytesBefore": 21636,
-      "bytesAfter": 21940,
-      "trianglesBefore": 96,
-      "trianglesAfter": 80,
+      "bytesBefore": 22468,
+      "bytesAfter": 25032,
+      "trianglesBefore": 108,
+      "trianglesAfter": 92,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6588,10 +6588,10 @@
     },
     "d-osm-house-small-hip.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-hip.lod0_hq.glb",
-      "bytesBefore": 197572,
-      "bytesAfter": 15184,
-      "trianglesBefore": 800,
-      "trianglesAfter": 800,
+      "bytesBefore": 177408,
+      "bytesAfter": 15680,
+      "trianglesBefore": 812,
+      "trianglesAfter": 812,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6605,10 +6605,10 @@
     },
     "d-osm-residential-small-hip": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-hip.glb",
-      "bytesBefore": 21636,
-      "bytesAfter": 22060,
-      "trianglesBefore": 96,
-      "trianglesAfter": 80,
+      "bytesBefore": 22468,
+      "bytesAfter": 25144,
+      "trianglesBefore": 108,
+      "trianglesAfter": 92,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
@@ -6622,10 +6622,10 @@
     },
     "d-osm-residential-small-hip.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-hip.lod0_hq.glb",
-      "bytesBefore": 223564,
-      "bytesAfter": 16216,
-      "trianglesBefore": 892,
-      "trianglesAfter": 892,
+      "bytesBefore": 200256,
+      "bytesAfter": 16712,
+      "trianglesBefore": 904,
+      "trianglesAfter": 904,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
@@ -6707,27 +6707,27 @@
     },
     "d-osm-house-small-steep": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-steep.glb",
-      "bytesBefore": 42640,
-      "bytesAfter": 34308,
-      "trianglesBefore": 188,
-      "trianglesAfter": 156,
+      "bytesBefore": 58296,
+      "bytesAfter": 48060,
+      "trianglesBefore": 264,
+      "trianglesAfter": 232,
       "bounds": [
         -3500,
         -6.661338147750939e-13,
         -3149.999999999999,
         3500,
         7109.999999999998,
-        3000.000000000001
+        3070.0000000000005
       ],
       "simplified": true,
       "boundsDrift": 0
     },
     "d-osm-house-small-steep.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-steep.lod0_hq.glb",
-      "bytesBefore": 255164,
-      "bytesAfter": 18152,
-      "trianglesBefore": 1076,
-      "trianglesAfter": 1076,
+      "bytesBefore": 275240,
+      "bytesAfter": 20728,
+      "trianglesBefore": 1272,
+      "trianglesAfter": 1272,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6741,27 +6741,27 @@
     },
     "d-osm-residential-small-steep": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-steep.glb",
-      "bytesBefore": 41916,
-      "bytesAfter": 34244,
-      "trianglesBefore": 188,
-      "trianglesAfter": 156,
+      "bytesBefore": 57420,
+      "bytesAfter": 47972,
+      "trianglesBefore": 264,
+      "trianglesAfter": 232,
       "bounds": [
         -4000,
         -7.771561172376096e-13,
         -3649.999999999999,
         4000,
         8439.999999999998,
-        3500.000000000001
+        3570.0000000000005
       ],
       "simplified": true,
       "boundsDrift": 0
     },
     "d-osm-residential-small-steep.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-steep.lod0_hq.glb",
-      "bytesBefore": 279032,
-      "bytesAfter": 18988,
-      "trianglesBefore": 1160,
-      "trianglesAfter": 1160,
+      "bytesBefore": 295756,
+      "bytesAfter": 21424,
+      "trianglesBefore": 1356,
+      "trianglesAfter": 1356,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
@@ -6775,27 +6775,27 @@
     },
     "d-osm-house-small-gambrel": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-gambrel.glb",
-      "bytesBefore": 21832,
-      "bytesAfter": 23184,
-      "trianglesBefore": 76,
-      "trianglesAfter": 76,
+      "bytesBefore": 41908,
+      "bytesAfter": 38060,
+      "trianglesBefore": 168,
+      "trianglesAfter": 168,
       "bounds": [
         -3500,
         -6.661338147750939e-13,
         -3149.999999999999,
         3500,
         5899.999999999999,
-        3000.0000000000005
+        3070.0000000000005
       ],
       "simplified": true,
       "boundsDrift": 0
     },
     "d-osm-house-small-gambrel.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-house-small-gambrel.lod0_hq.glb",
-      "bytesBefore": 196264,
-      "bytesAfter": 14632,
-      "trianglesBefore": 700,
-      "trianglesAfter": 700,
+      "bytesBefore": 225028,
+      "bytesAfter": 17976,
+      "trianglesBefore": 912,
+      "trianglesAfter": 912,
       "bounds": [
         -3650,
         -6.661338147750939e-13,
@@ -6809,27 +6809,27 @@
     },
     "d-osm-residential-small-gambrel": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-gambrel.glb",
-      "bytesBefore": 21832,
-      "bytesAfter": 23188,
-      "trianglesBefore": 76,
-      "trianglesAfter": 76,
+      "bytesBefore": 41828,
+      "bytesAfter": 38088,
+      "trianglesBefore": 168,
+      "trianglesAfter": 168,
       "bounds": [
         -4000,
         -7.771561172376096e-13,
         -3649.999999999999,
         4000,
         6899.999999999998,
-        3500.0000000000005
+        3570
       ],
       "simplified": true,
       "boundsDrift": 0
     },
     "d-osm-residential-small-gambrel.lod0_hq": {
       "path": "public/assets/scenery/tier-d-osm/d-osm-residential-small-gambrel.lod0_hq.glb",
-      "bytesBefore": 222104,
-      "bytesAfter": 15628,
-      "trianglesBefore": 784,
-      "trianglesAfter": 784,
+      "bytesBefore": 247644,
+      "bytesAfter": 18728,
+      "trianglesBefore": 996,
+      "trianglesAfter": 996,
       "bounds": [
         -4150,
         -7.771561172376096e-13,
