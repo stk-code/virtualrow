@@ -1017,9 +1017,13 @@ const FEATURE_INFO = {
   },
   'low-buildings': {
     // Colours and placement only: no detail model, no extra instance, about the same model count as today.
+    // Graduated 1 Jan 2027: alone on the GPU at low, Prague / Boston / Hamburg 0.98 / 0.85 / 0.78 ms with and without it.
+    // The per-vertex palettes (masonry, roof, brick tones, stone trim) cost 0.01-0.02 ms there and stay out.
+    minTier: 'low',
+    belowHighFrom: 'low',
     phase: 3,
-    status: 'experimental',
-    summary: 'The regional colours and the placement fixes of the building work, without any detail model or extra instance: masonry, roof and brick tones, regional walls, footprint and height fits, fronts to the water (LOW_BUILDING_FLAGS)',
+    status: 'ready',
+    summary: 'The regional colours, the institutions and the placement fixes of the building work, without any detail model, extra instance or per-vertex palette: regional walls and roofs, campus masonry, footprint and height fits, fronts to the water (LOW_BUILDING_FLAGS)',
   },
   'pitched-blocks': {
     minTier: 'low',
@@ -1578,10 +1582,6 @@ export const LOW_BUILDING_FLAGS: readonly GraphicsFeature[] = [
   'regional-buildings',
   'regional-architecture',
   'pastel-fronts',
-  'masonry-palette',
-  'roof-palette',
-  'brick-tones',
-  'stone-trim',
   'footprint-fit',
   'fronts-to-water',
   'mapped-houses',
@@ -1689,7 +1689,7 @@ export const graphicsFeaturesForTier = (tier: string | undefined): GraphicsFeatu
     const info = GRAPHICS_FEATURES[id];
     flags[id] = rank >= 0 && info.status === 'ready' && tierRank(featureFloor(info)) <= rank;
   }
-  return withMediumBuildings(withEveryFeature(flags));
+  return withMediumBuildings(withLowBuildings(withEveryFeature(flags)));
 };
 
 export interface GraphicsFeatureSources {

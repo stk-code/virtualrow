@@ -1640,7 +1640,10 @@ costs one or two colour draws; estimated on Boston at the plain caps: the same m
 4 % fewer triangles. It takes `bundle-tag-kinds` too: without the bundle's tags no
 building reads as an institution, and Boston's campus stood in the plain kit's pale walls instead
 of brick. Measured at low on Boston: triangles -3 %, draws -1 %, pacing unchanged (p99 16.85 ms
-against 16.9 ms). Experimental until a phone has paced it at low.
+against 16.9 ms). Alone on the GPU at low it still cost 0.01-0.02 ms on Prague, Boston and Hamburg
+(0.97 -> 1.00, 0.85 -> 0.87, 0.77 -> 0.79 ms); without the four per-vertex palettes (`masonry-palette`,
+`roof-palette`, `brick-tones`, `stone-trim`) it matched the plain set exactly (0.98 / 0.85 / 0.78 ms),
+so they stay out. **Graduated** on 1 Jan 2027, ready from `low`.
 
 #### pitched-blocks (2026-12-30, graduated)
 

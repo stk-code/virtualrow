@@ -2,10 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { GRAPHICS_FEATURES, applyGraphicsFeatureSpec, formatGraphicsFeatureSpec, LOW_BUILDING_FLAGS, MEDIUM_BUILDING_FLAGS, graphicsFeaturesForTier, resolveGraphicsFeatures } from '../lib/scene/graphicsFeatures';
 
 describe('low-buildings (graphicsFeatures)', () => {
-  it('is off by default on basic and low (medium has the larger set)', () => {
-    for (const tier of ['basic', 'low'] as const) {
-      expect(graphicsFeaturesForTier(tier)['low-buildings']).toBe(false);
-      for (const id of LOW_BUILDING_FLAGS) expect(graphicsFeaturesForTier(tier)[id]).toBe(false);
+  it('is on from low (graduated 1 Jan 2027), off on basic, which draws no houses', () => {
+    expect(graphicsFeaturesForTier('basic')['low-buildings']).toBe(false);
+    for (const id of LOW_BUILDING_FLAGS) expect(graphicsFeaturesForTier('basic')[id]).toBe(false);
+    for (const tier of ['low', 'medium', 'high', 'extra-high', 'ultra'] as const) {
+      for (const id of LOW_BUILDING_FLAGS) expect(graphicsFeaturesForTier(tier)[id], `${tier} ${id}`).toBe(true);
+    }
+  });
+
+  it('leaves the per-vertex palettes out: they cost 0.01-0.02 ms at low', () => {
+    const low = graphicsFeaturesForTier('low');
+    for (const id of ['masonry-palette', 'roof-palette', 'brick-tones', 'stone-trim'] as const) {
+      expect(LOW_BUILDING_FLAGS).not.toContain(id);
+      expect(low[id]).toBe(false);
     }
   });
 
@@ -24,10 +33,10 @@ describe('low-buildings (graphicsFeatures)', () => {
   });
 
   it('a stored canonical spec keeps a member off under low-buildings', () => {
-    const { flags } = resolveGraphicsFeatures({ tier: 'low', url: 'low-buildings,-brick-tones', debugTools: true });
+    const { flags } = resolveGraphicsFeatures({ tier: 'low', url: 'low-buildings,-footprint-fit', debugTools: true });
     const again = applyGraphicsFeatureSpec(graphicsFeaturesForTier('ultra'), formatGraphicsFeatureSpec(flags)).flags;
     expect(again).toEqual(flags);
-    expect(again['brick-tones']).toBe(false);
+    expect(again['footprint-fit']).toBe(false);
   });
 });
 

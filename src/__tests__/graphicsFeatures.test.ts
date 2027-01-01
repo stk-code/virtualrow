@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
+  LOW_BUILDING_FLAGS,
   MEDIUM_BUILDING_FLAGS,
   DEFAULT_GRAPHICS_FEATURES,
   GRAPHICS_FEATURES,
@@ -130,6 +131,8 @@ describe('graphicsFeaturesForTier', () => {
           if (GRAPHICS_FEATURES[id].everyTier) continue;
           // `medium-buildings` (ready from medium) turns its set on there.
           if (MEDIUM_BUILDING_FLAGS.includes(id) && tierAtLeast(tier, 'medium')) continue;
+          // `low-buildings` (ready from low) likewise.
+          if (LOW_BUILDING_FLAGS.includes(id) && tierAtLeast(tier, 'low')) continue;
           const belowHighFrom = GRAPHICS_FEATURES[id].belowHighFrom;
           if (belowHighFrom !== undefined) {
             expect(tierAtLeast(tier, belowHighFrom)).toBe(true);
@@ -151,10 +154,13 @@ describe('graphicsFeaturesForTier', () => {
   });
 
   it('gives low and medium the houses\' grounds and the parked cars too, and nothing else of the overhaul', () => {
-    expect(enabledGraphicsFeatures(graphicsFeaturesForTier('low')).sort()).toEqual([...BASIC_LOOK, 'house-grounds', 'regional-cars'].sort());
+    // Low adds the colours and placement of the building work (`low-buildings`, graduated 1 Jan 2027).
+    expect(enabledGraphicsFeatures(graphicsFeaturesForTier('low')).sort()).toEqual(
+      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'low-buildings', ...LOW_BUILDING_FLAGS])].sort(),
+    );
     // Medium adds the reduced building set (`medium-buildings`, graduated 1 Jan 2027).
     expect(enabledGraphicsFeatures(graphicsFeaturesForTier('medium')).sort()).toEqual(
-      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'medium-buildings', ...MEDIUM_BUILDING_FLAGS])].sort(),
+      [...new Set([...BASIC_LOOK, 'house-grounds', 'regional-cars', 'low-buildings', ...LOW_BUILDING_FLAGS, 'medium-buildings', ...MEDIUM_BUILDING_FLAGS])].sort(),
     );
   });
 
@@ -252,8 +258,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // The buildings push (2026-12-24 to 2026-12-30, merged 2026-12-30): its
     // flags graduated on low and now start at high like every other one.
     // north-german-fronts (2026-12-31): Hamburg's white render and red clinker.
-    // medium-buildings (2027-01-01): the reduced building set from medium.
-    expect(ready.length).toBe(227);
+    // medium-buildings and low-buildings (2027-01-01): the reduced building sets from medium and low.
+    expect(ready.length).toBe(228);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(graphicsFeaturesForTier('basic')['puppet-rower']).toBe(true);
     // The building flags held back to extra-high (1 Jan 2027) so high keeps its GPU time.
