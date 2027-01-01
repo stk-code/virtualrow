@@ -156,7 +156,10 @@ describe('graphicsFeaturesForTier', () => {
   it('turns every ready feature on at high, extra-high and ultra', () => {
     const ready = GRAPHICS_FEATURE_IDS.filter((id) => GRAPHICS_FEATURES[id].status === 'ready');
     expect(ready.length).toBeGreaterThan(100);
-    for (const tier of ['high', 'extra-high', 'ultra'] as const) {
+    // The building flags held back so high keeps its GPU time (1 Jan 2027) start at extra-high.
+    const fromExtraHigh = ready.filter((id) => GRAPHICS_FEATURES[id].minTier === 'extra-high');
+    expect(enabledGraphicsFeatures(graphicsFeaturesForTier('high'))).toEqual(ready.filter((id) => !fromExtraHigh.includes(id)));
+    for (const tier of ['extra-high', 'ultra'] as const) {
       expect(enabledGraphicsFeatures(graphicsFeaturesForTier(tier))).toEqual(ready);
     }
   });
@@ -247,7 +250,8 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     expect(ready.length).toBe(226);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(graphicsFeaturesForTier('basic')['puppet-rower']).toBe(true);
-    for (const id of ready) expect(graphicsFeaturesForTier('high')[id]).toBe(true);
+    // The building flags held back to extra-high (1 Jan 2027) so high keeps its GPU time.
+    for (const id of ready) expect(graphicsFeaturesForTier(GRAPHICS_FEATURES[id].minTier === 'extra-high' ? 'extra-high' : 'high')[id]).toBe(true);
   });
 });
 

@@ -1613,6 +1613,19 @@ longest stall 21.2 ms (25.25). Experimental until a phone has paced it at medium
 10 s over 14 ms of CPU. On 1 Jan 2027 the set also takes `regional-architecture` (21 fewer models on
 Boston at medium caps) and `lone-aprons` (drops aprons that stand alone).
 
+#### high keeps its GPU time (2027-01-01)
+
+Against dev, the building work cost nothing at basic to medium (GPU equal on Prague and Boston:
+low 0.97 / 0.85 ms, medium 1.31 / 1.30 ms) but +13 % at high (3.17 -> 3.59 ms, 3.14 -> 3.56 ms,
+chase-bridge-midday). Split over four high shots: without `osm-terraces` -14 / -15 % (the branch's
+row tiling and perimeter blocks raised Prague from 1.17 to 1.63 M triangles); each other group 2-4
+% (window shaders, roof clutter and aprons, the bank flags, the facade shaders). Dropping the
+tiling flags alone left +13 % / +5 %. What matched dev: `MEDIUM_BUILDING_FLAGS` plus the row variety
+(`HIGH_ROW_FLAGS`): mean of four shots 2.83 / 2.95 ms against dev's 2.84 / 2.93 ms, the facade
+shaders on top +3 %. So high draws that, and the other 44 flags of the push (row tiling,
+perimeter blocks, roof clutter, aprons, the window, cornice and shop shaders, the bank flags)
+start at `extra-high`.
+
 #### low-buildings (2027-01-01, experimental)
 
 The same idea one tier down, smaller: `LOW_BUILDING_FLAGS` is the part of the medium set that swaps
