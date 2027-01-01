@@ -1753,6 +1753,14 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
+#### roof-eaves (2027-01-01, experimental)
+
+The kit's pitched roofs are sheets with no thickness, one colour to the lower edge, and from the water
+a roof read as a paper cut-out on its walls. `roof-eaves`: the decoder marks each pitched slope (17-72
+degrees, flat and unglazed, on a building with glass) with its height above its own eave line
+(`markRoofEaves`, `uv.x` -9), and the shader draws a 0.1 m gutter 60 % darker and a 0.14 m edge course
+22 % darker along it (`roofEaves.ts`), box-filtered so the band keeps its mean when a pixel is wider.
+
 #### eave-shade (2027-01-01, graduated from high)
 
 Seen from the water with the sun behind the rower, a kit house's wall was lit evenly from the foot to

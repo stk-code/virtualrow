@@ -437,6 +437,69 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
   }
 };
 
+/** `uv.x` on a roof-slope vertex `markRoofEaves` marked (no texcoord takes it). */
+export const ROOF_EAVE_MARK = -9;
+
+/**
+ * `roof-eaves` — marks each vertex of a building's pitched roof slopes (a
+ * model with kit glass) with its height above its own slope's eave line:
+ * `uv.x` `ROOF_EAVE_MARK`, `uv.y` the height in model units. A slope is the
+ * flat, unglazed, upward triangles between 17 and 72 degrees from the
+ * vertical's normal in one plane; its eave is its lowest vertex. The shader
+ * draws the fascia and gutter along it, so a roof reads as a roof with an
+ * edge, not a sheet. A vertex a wall marked keeps the wall's mark. In place.
+ */
+export const markRoofEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+  const count = mesh.positions.length / 3;
+  const pos = mesh.positions;
+  const flat = (v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
+  const glass = (v: number): boolean => isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+  let hasGlass = false;
+  for (let v = 0; v < count && !hasGlass; v += 1) hasGlass = flat(v) && glass(v);
+  if (!hasGlass) return;
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 0; i < pos.length; i += 1) {
+    lo = Math.min(lo, pos[i]!);
+    hi = Math.max(hi, pos[i]!);
+  }
+  const q = Math.max((hi - lo) * 0.01, 1e-6);
+  const planes = new Map<string, { low: number; verts: Set<number> }>();
+  for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
+    const a = mesh.indices[t]!;
+    const b = mesh.indices[t + 1]!;
+    const c = mesh.indices[t + 2]!;
+    if (!flat(a) || !flat(b) || !flat(c) || glass(a) || glass(b) || glass(c)) continue;
+    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
+    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
+    const nx = e1[1]! * e2[2]! - e1[2]! * e2[1]!;
+    const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!;
+    const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!;
+    const len = Math.hypot(nx, ny, nz);
+    if (len === 0 || ny < 0.3 * len || ny > 0.95 * len) continue;
+    const ux = nx / len;
+    const uy = ny / len;
+    const uz = nz / len;
+    const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round(uy * 40)}:${Math.round((ux * pos[a * 3]! + uy * pos[a * 3 + 1]! + uz * pos[a * 3 + 2]!) / q)}`;
+    let plane = planes.get(key);
+    if (!plane) {
+      plane = { low: Infinity, verts: new Set<number>() };
+      planes.set(key, plane);
+    }
+    for (const v of [a, b, c]) {
+      plane.verts.add(v);
+      plane.low = Math.min(plane.low, pos[v * 3 + 1]!);
+    }
+  }
+  for (const { low, verts } of planes.values()) {
+    for (const v of verts) {
+      if (mesh.uvs[v * 3] === WALL_EAVE_MARK) continue;
+      mesh.uvs[v * 3] = ROOF_EAVE_MARK;
+      mesh.uvs[v * 3 + 1] = pos[v * 3 + 1]! - low;
+    }
+  }
+};
+
 /**
  * `eave-cornices` — marks each wall vertex of a building (a model with kit
  * glass) with how far below its wall's eave it is: `uv.x` `WALL_EAVE_MARK` and

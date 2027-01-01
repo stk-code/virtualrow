@@ -697,6 +697,13 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       albedo = albedo * unpackRegionalMul(lane);
     }
   }
+  // `roof-eaves` — a pitched slope's gutter and edge course along its eave
+  // line (`markRoofEaves`: uv.x ROOF_EAVE_MARK, uv.y the height above it in
+  // model units, metres through the matrix), after the regional colours.
+  if (ROOF_EAVES && paint.x < 0.5 && in.uv.z < 0.5 && abs(in.uv.x - ROOF_EAVE_MARK) < 0.5) {
+    let reH = in.uv.y * length(instances[in.instance].model[1].xyz);
+    albedo = albedo * roofEave(reH, max(length(dWx), length(dWy)));
+  }
   // `flat-roofs` — a kit building's flat top (not a works' shed, nor glass)
   // in bitumen, gravel, membrane or sedum, after the regional colours so
   // they land as they are.

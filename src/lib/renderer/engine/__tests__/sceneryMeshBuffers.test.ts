@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  markWallEaves, WALL_EAVE_MARK,
+  markWallEaves, WALL_EAVE_MARK, markRoofEaves, ROOF_EAVE_MARK,
   markWindowPanes,
   paneIdOf,
   paneVOf,
@@ -669,5 +669,66 @@ describe('markWallEaves', () => {
     const merged = mergeSceneryPrimitives([side, roof]);
     markWallEaves(merged);
     expect(Array.from(merged.uvs.filter((_, i) => i % 3 !== 2)).every((x) => x === 0)).toBe(true);
+  });
+});
+
+describe('markRoofEaves (roof-eaves)', () => {
+  const GLASS: [number, number, number, number] = [0.014, 0.065, 0.392, 1];
+  const WALL: [number, number, number, number] = [0.6, 0.5, 0.4, 1];
+  const ROOF: [number, number, number, number] = [0.5, 0.2, 0.15, 1];
+  const side = prim({
+    positions: new Float32Array([0, 0, 0, 6, 0, 0, 6, 5, 0, 0, 5, 0]),
+    normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+    indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    baseColor: WALL,
+  });
+  // Two slopes of a gable roof, eaves at 5 m, ridge at 7 m.
+  const front = prim({
+    positions: new Float32Array([0, 5, 0, 6, 5, 0, 6, 7, -2, 0, 7, -2]),
+    normals: new Float32Array([0, 0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7, 0, 0.7, 0.7]),
+    indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    baseColor: ROOF,
+  });
+  const back = prim({
+    positions: new Float32Array([0, 7, -2, 6, 7, -2, 6, 5, -4, 0, 5, -4]),
+    normals: new Float32Array([0, 0.7, -0.7, 0, 0.7, -0.7, 0, 0.7, -0.7, 0, 0.7, -0.7]),
+    indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    baseColor: ROOF,
+  });
+  // A flat deck: no slope, no eave line.
+  const deck = prim({
+    positions: new Float32Array([10, 4, 0, 12, 4, 0, 12, 4, -2, 10, 4, -2]),
+    normals: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
+    indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    baseColor: ROOF,
+  });
+  const pane = prim({
+    positions: new Float32Array([1, 1, 0.01, 2, 1, 0.01, 2, 2, 0.01, 1, 2, 0.01]),
+    normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+    indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
+    baseColor: GLASS,
+  });
+
+  it('marks each roof slope with its height above its own eave line, and nothing else', () => {
+    const merged = mergeSceneryPrimitives([side, front, back, deck, pane]);
+    markWindowPanes(merged);
+    markWallEaves(merged);
+    markRoofEaves(merged);
+    const uv = (v: number) => [merged.uvs[v * 3]!, merged.uvs[v * 3 + 1]!];
+    // front 4-7: eave vertices 0, ridge 2; back 8-11: ridge 2, eave 0.
+    expect(uv(4)).toEqual([ROOF_EAVE_MARK, 0]);
+    expect(uv(6)).toEqual([ROOF_EAVE_MARK, 2]);
+    expect(uv(8)).toEqual([ROOF_EAVE_MARK, 2]);
+    expect(uv(10)).toEqual([ROOF_EAVE_MARK, 0]);
+    // The wall keeps its wall mark, the deck and the glass are not roof slopes.
+    expect(uv(0)[0]).toBe(WALL_EAVE_MARK);
+    expect(uv(12)[0]).not.toBe(ROOF_EAVE_MARK);
+    expect(uv(16)[0]).not.toBe(ROOF_EAVE_MARK);
+  });
+
+  it('leaves a model without glass (no building) alone', () => {
+    const merged = mergeSceneryPrimitives([front, back]);
+    markRoofEaves(merged);
+    expect(merged.uvs[0]).toBe(0);
   });
 });

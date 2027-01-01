@@ -13,7 +13,7 @@
 
 import { LAMP_IDS } from './streetStyles';
 import { loadGlb, type GlbModel, type GlbTextureRef } from './glbLoader';
-import { markLampGlass, markWallEaves, markWindowPanes, mergeSceneryPrimitives, tierFLook, vegetationLook } from '../renderer/engine/sceneryMeshBuffers';
+import { markLampGlass, markRoofEaves, markWallEaves, markWindowPanes, mergeSceneryPrimitives, tierFLook, vegetationLook } from '../renderer/engine/sceneryMeshBuffers';
 import { regrassColours } from './bridgeRamps';
 import { EVERGREEN_KIT_IDS } from './vegetationPalette';
 import { BARK_TEXTURE_MEAN, barkFamilyFor } from './barkMaterials';
@@ -152,6 +152,8 @@ export const decodeSceneryGlb = async (
     markWindowPanes(merged);
     // `eave-cornices` — a building's walls marked with their depth below the eave.
     markWallEaves(merged);
+    // `roof-eaves` — its pitched slopes marked with their height above the eave.
+    markRoofEaves(merged);
   }
   // `town-furniture` — the lamps' glass lights at dusk.
   if (LAMP_IDS.has(kitBaseId(id))) markLampGlass(merged.colors, toned.uvs);

@@ -1356,6 +1356,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten of the gabled and mansard three-storey blocks stand with two bay windows up the street front (bow fronts, oriels)',
   },
+  'roof-eaves': {
+    minTier: 'high',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A pitched roof shows its gutter and edge course along its eave, dark against the wall and the sky, instead of a paper-thin sheet in one colour',
+  },
   'eave-shade': {
     minTier: 'high',
     phase: 3,
