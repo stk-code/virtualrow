@@ -382,6 +382,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   }
   var frameK = 0.0;
   var surroundK = 0.0;
+  // `window-reveals` — the wall turned in round the glass: coverage and its light.
+  var revealK = 0.0;
+  var revealSide = 1.0;
   var wdRoom = vec4<f32>(0.0);
   if (WINDOW_DETAIL && SCENERY_PBR && in.uv.z == 0.0 && in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R) {
     let vScale = 1.0 / (1.0 - 2.0 * PANE_V_PAD);
@@ -424,6 +427,18 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
           fy = y - ins.z;
           fW = W - ins.x - ins.y;
           fH = H - ins.z - ins.w;
+        }
+        // `window-reveals` — inside the stone (or the pane's edge), the
+        // reveal: sill lit, head shaded, the jamb the sun falls on lit; the
+        // frame stands inside it.
+        if (WINDOW_REVEALS && !curtain) {
+          let rv = revealBand(fx, fy, fW, fH, fp, dot(normalize(frame.sunDir), tu / W));
+          revealK = rv.x;
+          revealSide = rv.y;
+          fx = fx - rv.z;
+          fy = fy - rv.z;
+          fW = fW - 2.0 * rv.z;
+          fH = fH - 2.0 * rv.z;
         }
         frameK = windowFrame(fx, fy, fW, fH, fp, windowStyleOf(bSeed), W, H);
         // The room (interior mapping): the view ray in the pane's frame, x
@@ -1032,6 +1047,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     if (WINDOW_SURROUNDS && surroundK > 0.0) {
       lit = mix(lit, surroundStone(bSeed) * shade, surroundK);
     }
+    if (WINDOW_REVEALS && revealK > 0.0) {
+      lit = mix(lit, surroundStone(bSeed) * shade * revealSide, revealK);
+    }
   }
   if (isWindow) {
     let dusk = vegetation.y;
@@ -1053,7 +1071,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       );
       room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);
     }
-    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(frameK, surroundK));
+    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(max(frameK, surroundK), revealK));
   }
   // `town-furniture` — a lamp post's lantern glass (the decoder codes it
   // uv.z −1, `markLampGlass`) lights with the hour's window glow: dark at
@@ -1078,7 +1096,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(select(select(0.7, 0.92, cloth || carved), select(0.42, 0.58, skin), (timber && !carved) || skin), 0.08, isWindow && max(frameK, surroundK) < 0.5), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(select(select(0.7, 0.92, cloth || carved), select(0.42, 0.58, skin), (timber && !carved) || skin), 0.08, isWindow && max(max(frameK, surroundK), revealK) < 0.5), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;

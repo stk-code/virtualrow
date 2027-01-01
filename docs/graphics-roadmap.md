@@ -1753,6 +1753,14 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
+#### window-reveals (2027-01-01, experimental, with window-detail)
+
+The kit's panes lie flush with the wall (the facade set's stand 20 cm proud for the depth buffer),
+and a window read as a dark sticker. `window-reveals` (`windowReveals.ts`): round the glass, inside
+the stone surround where there is one, a reveal 0.1 m wide (at most 12 % of the pane's short side) in
+the building's stone: the sill lit (×1.15), the head shaded (×0.55), the jamb facing the sun lit
+(up to ×1.1) and the other shaded (×0.62); the frame and bars stand inside it.
+
 #### roof-eaves (2027-01-01, experimental)
 
 The kit's pitched roofs are sheets with no thickness, one colour to the lower edge, and from the water

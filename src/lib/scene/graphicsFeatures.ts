@@ -1356,6 +1356,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten of the gabled and mansard three-storey blocks stand with two bay windows up the street front (bow fronts, oriels)',
   },
+  'window-reveals': {
+    minTier: 'extra-high',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A window sits back in its wall: round the glass a lit sill, a shaded head and the jamb the sun falls on lit, instead of a dark pane flush with the wall like a sticker (with window-detail)',
+  },
   'roof-eaves': {
     minTier: 'high',
     phase: 3,
