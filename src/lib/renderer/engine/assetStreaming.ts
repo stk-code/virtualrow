@@ -18,7 +18,7 @@ import { BUILDING_FAR_PATHS } from '../../scenery/buildingFarPaths.generated';
 import { TREELINE_MODEL_ID, treelineBaseId } from '../../scenery/treelinePlan';
 import { SCENERY_FOOTPRINTS } from '../../scenery/sceneryFootprints.generated';
 import { LAMP_GLASS_CODE } from './sceneryMeshBuffers';
-import { LOD1_REFERENCE_RADIUS_M, lodBySizeInput, parkedCarLodInput } from '../plan/sceneryLod';
+import { LOD1_REFERENCE_RADIUS_M, hasLod1Rung, lodBySizeInput, parkedCarLodInput } from '../plan/sceneryLod';
 import { loadBuildingAtlas, type BuildingAtlas } from './buildingAtlasLoader';
 import { kitModelMaterial } from '../../scenery/buildingMaterials';
 import { mat4, mat4Identity, type Mat4 } from '../math/mat4';
@@ -499,7 +499,8 @@ export const createSceneryLoader = (deps: SceneryLoaderDeps) => {
     // `osm-terraces` — a row of a kit building has the rungs its building has.
     const entry = manifest?.models[treelineBaseId(base)] ?? manifest?.models[terraceOf(base)?.kit ?? ''];
     // `life-lod` — the figures and birds draw an LOD1 only with the flag on (`lod1Wanted`).
-    const hasLod = !!entry?.lod1 && lod1Wanted(dir, deps.lifeLod === true);
+    // `osm-lod1` — every row ships its own LOD1, whatever its kit building has.
+    const hasLod = hasLod1Rung(!!entry?.lod1, dir, terraceOf(base) !== null) && lod1Wanted(dir, deps.lifeLod === true);
     // #973 FR4 — HQ is loaded only on tiers whose cap enables it
     // (`drawSceneryHq`, high / extra-high), only for models the manifest
     // lists one for. Fetched sequentially AFTER LOD0 and LOD1 so the
