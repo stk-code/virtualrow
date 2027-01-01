@@ -1759,9 +1759,10 @@ Seen from the water with the sun behind the rower, a kit house's wall was lit ev
 the roof, which read as old computer graphics (Turin). The shadow map's texel is far coarser than a
 0.5 m overhang, so the eave never cast anything. `eave-shade` (`eaveShade.ts`): on a wall the decoder
 marked with its depth below the eave, the eave takes the sun to the depth its overhang casts
-(0.3-0.6 m by building on a pitched roof, a 0.12 m lip on a flat one, times the sun's height over its
-component into the wall, up to 2.5 m), and the soffit hides a fifth of the sky light over the top
-0.9 m. It scales the sun term like the shadow map, so the band keeps the sky's light.
+(0.45-0.8 m by building on a pitched roof, a 0.12 m lip on a flat one, times the sun's height over its
+component into the wall, up to 2.5 m), and the soffit hides a third of the sky light over the top
+1.3 m. A first pass with 0.3-0.6 m and a fifth over 0.9 m cost nothing (Hamburg 2.571 → 2.573 ms)
+but showed only a line a few pixels high from mid-river. It scales the sun term like the shadow map, so the band keeps the sky's light.
 
 #### Northern Italy's own walls and roofs (2027-01-01, under regional-architecture)
 

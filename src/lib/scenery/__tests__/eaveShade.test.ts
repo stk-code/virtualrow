@@ -54,3 +54,12 @@ describe('eave-shade (eaveAmbient, eaveOverhang)', () => {
     for (const fn of ['fn eaveSunShadow(', 'fn eaveAmbient(', 'fn eaveOverhang(']) expect(EAVE_SHADE_WGSL).toContain(fn);
   });
 });
+
+describe('eave-shade reads from mid-river', () => {
+  it('casts at least 0.45 m under a pitched eave in a 45 degree sun, and dims the top metre by a quarter or more', () => {
+    // 0.3-0.6 m and a fifth over 0.9 m drew a line a few pixels high from the water (Turin, 2027-01-01).
+    const o = EAVE_SHADE.overhangM[0];
+    expect(eaveSunShadow(0.4, 0.03, o, Math.SQRT1_2, Math.SQRT1_2)).toBeGreaterThan(0.9);
+    expect(1 - eaveAmbient(0.3)).toBeGreaterThan(0.25 * (1 - 0.3));
+  });
+});

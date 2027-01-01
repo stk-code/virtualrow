@@ -20,14 +20,14 @@
 
 export const EAVE_SHADE = {
   /** A pitched roof's overhang (m), by building. */
-  overhangM: [0.3, 0.6] as const,
+  overhangM: [0.45, 0.8] as const,
   /** A flat roof's parapet or cornice lip (m). */
   lipM: 0.12,
   /** The deepest shadow it casts (m): a sun nearly overhead. */
   maxDepthM: 2.5,
   /** The sky light lost right under the soffit, and the depth it fades over (m). */
-  ambientDim: 0.22,
-  ambientM: 0.9,
+  ambientDim: 0.34,
+  ambientM: 1.3,
   /** The softest edge (m): the sun's disc and the eave's own edge. */
   edgeM: 0.08,
 } as const;
