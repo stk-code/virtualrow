@@ -384,6 +384,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   var surroundK = 0.0;
   // `window-reveals` — the wall turned in round the glass: coverage and its light.
   var revealK = 0.0;
+  // The side of a pane's glass block (it stands 0.2 m proud for the depth
+  // buffer), seen edge-on at a slant: drawn as the reveal, not dark glass.
+  var paneSide = false;
   var revealSide = 1.0;
   var wdRoom = vec4<f32>(0.0);
   if (WINDOW_DETAIL && SCENERY_PBR && in.uv.z == 0.0 && in.color.b > WINDOW_MIN_B && in.color.b > in.color.g * WINDOW_B_OVER_G && in.color.b > in.color.r * WINDOW_B_OVER_R) {
@@ -397,6 +400,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       var W = length(tu);
       var H = length(tv);
       let curtain = CURTAIN_WALL && H > CURTAIN_MIN_H && H < 600.0 && W < 600.0;
+      paneSide = WINDOW_REVEALS && !curtain && min(W, H) <= 0.25 && max(W, H) < 30.0;
       if (W > 0.25 && H > 0.25 && ((W < 60.0 && H < 30.0) || curtain)) {
         var x = clamp(in.uv.x, 0.0, 1.0) * W;
         var y = clamp((fract(in.uv.y) - PANE_V_PAD) * vScale, 0.0, 1.0) * H;
@@ -1050,6 +1054,9 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     if (WINDOW_REVEALS && revealK > 0.0) {
       lit = mix(lit, surroundStone(bSeed) * shade * revealSide, revealK);
     }
+    if (paneSide) {
+      lit = surroundStone(bSeed) * shade * REVEAL_PANE_SIDE;
+    }
   }
   if (isWindow) {
     let dusk = vegetation.y;
@@ -1071,7 +1078,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       );
       room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);
     }
-    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(max(frameK, surroundK), revealK));
+    lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(max(frameK, surroundK), select(revealK, 1.0, paneSide)));
   }
   // `town-furniture` — a lamp post's lantern glass (the decoder codes it
   // uv.z −1, `markLampGlass`) lights with the hour's window glow: dark at
@@ -1096,7 +1103,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
     let nDotL = max(dot(n, sun), 0.0);
     if (nDotL > 0.0) {
       let h = normalize(sun + v);
-      let rough = select(select(select(select(0.7, 0.92, cloth || carved), select(0.42, 0.58, skin), (timber && !carved) || skin), 0.08, isWindow && max(max(frameK, surroundK), revealK) < 0.5), GLOSS_ROUGHNESS, gloss);
+      let rough = select(select(select(select(0.7, 0.92, cloth || carved), select(0.42, 0.58, skin), (timber && !carved) || skin), 0.08, isWindow && !paneSide && max(max(frameK, surroundK), revealK) < 0.5), GLOSS_ROUGHNESS, gloss);
       let a2 = rough * rough * rough * rough;
       let nh = max(dot(n, h), 0.0);
       let dd = nh * nh * (a2 - 1.0) + 1.0;

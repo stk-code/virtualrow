@@ -44,5 +44,6 @@ describe('window-reveals (revealBand)', () => {
 
   it('ships the same function to the shader', () => {
     expect(WINDOW_REVEALS_WGSL).toContain('fn revealBand(');
+    expect(WINDOW_REVEALS_WGSL).toContain(`const REVEAL_PANE_SIDE: f32 = ${REVEAL.paneSide.toFixed(4)};`);
   });
 });

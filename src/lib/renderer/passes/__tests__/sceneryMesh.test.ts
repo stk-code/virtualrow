@@ -984,7 +984,7 @@ describe('graphics-overhaul lighting flags (docs/graphics-roadmap.md)', () => {
     expect(sceneryMeshWgsl).toContain('var glowTint = vec3<f32>(1.0);');
     // The dusk glow lights rooms, not whole buildings; off, every pane glows.
     expect(sceneryMeshWgsl).toContain('room = select(0.0, 0.6 + h * 1.6, h < ROOMS_LIT);');
-    expect(sceneryMeshWgsl).toContain('lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(max(frameK, surroundK), revealK));');
+    expect(sceneryMeshWgsl).toContain('lit = lit + warm * glowTint * dusk * 0.55 * room * (1.0 - max(max(frameK, surroundK), select(revealK, 1.0, paneSide)));');
     expect(sceneryMeshWgsl).toContain('if (SCENERY_PBR && !leaf) {');
     // Off, the sun tint is white and the ambient is the fixed midday one.
     expect(sceneryMeshWgsl).toContain('var sunTint = vec3<f32>(1.0);');
@@ -1748,7 +1748,7 @@ describe('kit grass (bank-detail on kit ground)', () => {
 describe('gelcoat hull (scenery-pbr)', () => {
   it('gives a gloss vertex (uv.z < 0) a sharp highlight and a Fresnel reflection, behind SCENERY_PBR', () => {
     expect(sceneryMeshWgsl).toContain('let gloss = in.uv.z < -0.5 && in.uv.z > -2.5;');
-    expect(sceneryMeshWgsl).toMatch(/let rough = select\(.*0\.08, isWindow && max\(max\(frameK, surroundK\), revealK\) < 0\.5\), GLOSS_ROUGHNESS, gloss\);/);
+    expect(sceneryMeshWgsl).toMatch(/let rough = select\(.*0\.08, isWindow && !paneSide && max\(max\(frameK, surroundK\), revealK\) < 0\.5\), GLOSS_ROUGHNESS, gloss\);/);
     const at = sceneryMeshWgsl.indexOf('if (SCENERY_PBR && gloss)');
     expect(at).toBeGreaterThan(0);
     expect(sceneryMeshWgsl.slice(at, at + 600)).toContain('skyColourToward(r)');
@@ -1819,5 +1819,10 @@ describe('window-reveals in the scenery shader', () => {
   it('paints the reveal round the glass in the building\'s stone, the frame inside it, behind its constant', () => {
     expect(sceneryMeshWgsl).toContain('let rv = revealBand(fx, fy, fW, fH, fp, dot(normalize(frame.sunDir), tu / W));');
     expect(sceneryMeshWgsl).toContain('lit = mix(lit, surroundStone(bSeed) * shade * revealSide, revealK);');
+  });
+
+  it('draws the side of a pane\'s proud glass block as the reveal, not as a dark bar of glass', () => {
+    expect(sceneryMeshWgsl).toContain('paneSide = WINDOW_REVEALS && !curtain && min(W, H) <= 0.25 && max(W, H) < 30.0;');
+    expect(sceneryMeshWgsl).toContain('lit = surroundStone(bSeed) * shade * REVEAL_PANE_SIDE;');
   });
 });

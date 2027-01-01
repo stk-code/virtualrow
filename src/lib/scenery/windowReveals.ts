@@ -24,6 +24,8 @@ export const REVEAL = {
   head: 0.55,
   jambLit: 1.1,
   jambShade: 0.62,
+  /** The side of a pane's glass block (0.2 m proud of the wall), seen at a slant: a jamb's light. */
+  paneSide: 0.85,
 } as const;
 
 const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
@@ -52,6 +54,7 @@ export const revealBand = (x: number, y: number, W: number, H: number, fp: numbe
 const f = (x: number): string => x.toFixed(4);
 
 export const WINDOW_REVEALS_WGSL = /* wgsl */ `
+const REVEAL_PANE_SIDE: f32 = ${f(REVEAL.paneSide)};
 // \`window-reveals\` — see \`scenery/windowReveals.ts\`. x coverage, y light, z band width.
 fn revealJamb(facing: f32) -> f32 {
   return ${f(REVEAL.jambShade)} + ${f(REVEAL.jambLit - REVEAL.jambShade)} * clamp(facing, 0.0, 1.0);
