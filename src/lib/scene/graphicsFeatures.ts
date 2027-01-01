@@ -1011,6 +1011,12 @@ const FEATURE_INFO = {
     status: 'experimental',
     summary: 'The building variety without the instance-heavy flags: regional forms, roofs, bays, dormers, shops and colours, no row tiling, perimeter blocks or roof clutter (MEDIUM_BUILDING_FLAGS)',
   },
+  'low-buildings': {
+    // Colours and placement only: no detail model, no extra instance, about the same model count as today.
+    phase: 3,
+    status: 'experimental',
+    summary: 'The regional colours and the placement fixes of the building work, without any detail model or extra instance: masonry, roof and brick tones, regional walls, footprint and height fits, fronts to the water (LOW_BUILDING_FLAGS)',
+  },
   'pitched-blocks': {
     minTier: 'low',
     phase: 3,
@@ -1553,6 +1559,28 @@ export const MEDIUM_BUILDING_FLAGS: readonly GraphicsFeature[] = [
   'wall-variety',
   'works-colours',
   'stone-trim',
+  'regional-architecture',
+  'lone-aprons',
+];
+
+/**
+ * What `low-buildings` turns on: the colours and the placement fixes of the
+ * medium set, nothing that swaps in a detail model or adds an instance.
+ */
+export const LOW_BUILDING_FLAGS: readonly GraphicsFeature[] = [
+  'regional-buildings',
+  'regional-architecture',
+  'pastel-fronts',
+  'masonry-palette',
+  'roof-palette',
+  'brick-tones',
+  'stone-trim',
+  'footprint-fit',
+  'fronts-to-water',
+  'mapped-houses',
+  'trees-clear-buildings',
+  'relief-clears-buildings',
+  'eave-heights',
 ];
 
 /** `medium-buildings` turns its set on wherever it is switched on. */
@@ -1560,6 +1588,14 @@ const withMediumBuildings = (flags: GraphicsFeatureFlags): GraphicsFeatureFlags 
   if (!flags['medium-buildings']) return flags;
   const on: Record<string, boolean> = { ...flags };
   for (const id of MEDIUM_BUILDING_FLAGS) on[id] = true;
+  return withEveryFeature(on);
+};
+
+/** `low-buildings` likewise, with its smaller set. */
+const withLowBuildings = (flags: GraphicsFeatureFlags): GraphicsFeatureFlags => {
+  if (!flags['low-buildings']) return flags;
+  const on: Record<string, boolean> = { ...flags };
+  for (const id of LOW_BUILDING_FLAGS) on[id] = true;
   return withEveryFeature(on);
 };
 
@@ -1587,7 +1623,11 @@ export const applyGraphicsFeatureSpec = (
     }
     const off = token.startsWith('-');
     const name = off ? token.slice(1) : token.startsWith('+') ? token.slice(1) : token;
-    if (isGraphicsFeature(name)) flags = name === 'medium-buildings' && !off ? withMediumBuildings({ ...flags, [name]: true }) : { ...flags, [name]: !off };
+    if (isGraphicsFeature(name)) {
+      flags = name === 'medium-buildings' && !off ? withMediumBuildings({ ...flags, [name]: true })
+        : name === 'low-buildings' && !off ? withLowBuildings({ ...flags, [name]: true })
+        : { ...flags, [name]: !off };
+    }
     else unknown.push(token);
   }
   return { flags, unknown };
@@ -1599,8 +1639,8 @@ export const applyGraphicsFeatureSpec = (
  * even when the build turns some flags on.
  */
 export const formatGraphicsFeatureSpec = (flags: GraphicsFeatureFlags): string =>
-  // `medium-buildings` first: it turns its set on, and the tokens after it say which stay so.
-  ['medium-buildings' as const, ...GRAPHICS_FEATURE_IDS.filter((id) => id !== 'medium-buildings')]
+  // The building sets first: each turns its set on, and the tokens after it say which stay so.
+  ['medium-buildings' as const, 'low-buildings' as const, ...GRAPHICS_FEATURE_IDS.filter((id) => id !== 'medium-buildings' && id !== 'low-buildings')]
     .map((id) => (flags[id] ? id : `-${id}`)).join(',');
 
 /** The build that rows, or null for the first crews. */

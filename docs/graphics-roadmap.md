@@ -1610,7 +1610,18 @@ and six wall and roof colour flags. The same building count (320 / 581), 64-70 m
 7-8, triangles -9 % / +1 %, draws +6-8 %, GPU p50 -1 % / +1 %; the route layout takes 30-40 ms
 longer once. Pacing at medium on the laptop: p95 16.8 ms unchanged, p99 16.95 ms (17.25 without),
 longest stall 21.2 ms (25.25). Experimental until a phone has paced it at medium, where the auto tier drops after
-10 s over 14 ms of CPU.
+10 s over 14 ms of CPU. On 1 Jan 2027 the set also takes `regional-architecture` (21 fewer models on
+Boston at medium caps) and `lone-aprons` (drops aprons that stand alone).
+
+#### low-buildings (2027-01-01, experimental)
+
+The same idea one tier down, smaller: `LOW_BUILDING_FLAGS` is the part of the medium set that swaps
+in no detail model and adds no instance: the regional colours (`regional-buildings`,
+`regional-architecture`, `pastel-fronts`, masonry, roof and brick tones, stone trim, all per-vertex
+multipliers) and the placement fixes (`footprint-fit`, `fronts-to-water`, `mapped-houses`,
+`eave-heights`, trees and relief clearing buildings). No shadows are drawn on low, so a model id
+costs one or two colour draws; estimated on Boston at the plain caps: the same model count, about
+4 % fewer triangles. Experimental until measured on the lab and paced at low.
 
 #### pitched-blocks (2026-12-30, graduated)
 
