@@ -1007,9 +1007,12 @@ const FEATURE_INFO = {
     summary: 'A one-storey shop draws the one-storey shop, a full shopfront under its fascia, sign and parapet, plain or under an awning, instead of the two-storey shop squashed to a 1.6 m shopfront',
   },
   'medium-buildings': {
-    // Measured at medium on the phone view, Prague and Boston: GPU p50 -1 % / +1 %, the same building count, 64-70 models instead of 7-8, 6-8 % more draws. Off until a phone has paced it.
+    // Measured at medium on the phone view, Prague and Boston: GPU p50 -1 % / +1 %, the same building count, 64-70 models instead of 7-8, 6-8 % more draws.
+    // Graduated 1 Jan 2027: GPU on Prague, Boston and Hamburg at medium ±1 % (alone on the GPU), pacing unchanged.
+    minTier: 'medium',
+    belowHighFrom: 'medium',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'The building variety without the instance-heavy flags: regional forms, roofs, bays, dormers, shops and colours, no row tiling, perimeter blocks or roof clutter (MEDIUM_BUILDING_FLAGS)',
   },
   'low-buildings': {

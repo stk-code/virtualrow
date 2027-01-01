@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { GRAPHICS_FEATURES, applyGraphicsFeatureSpec, formatGraphicsFeatureSpec, LOW_BUILDING_FLAGS, MEDIUM_BUILDING_FLAGS, graphicsFeaturesForTier, resolveGraphicsFeatures } from '../lib/scene/graphicsFeatures';
 
 describe('low-buildings (graphicsFeatures)', () => {
-  it('is off by default on every tier', () => {
-    for (const tier of ['basic', 'low', 'medium'] as const) {
+  it('is off by default on basic and low (medium has the larger set)', () => {
+    for (const tier of ['basic', 'low'] as const) {
       expect(graphicsFeaturesForTier(tier)['low-buildings']).toBe(false);
       for (const id of LOW_BUILDING_FLAGS) expect(graphicsFeaturesForTier(tier)[id]).toBe(false);
     }

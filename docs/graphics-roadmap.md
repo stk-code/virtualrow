@@ -1611,7 +1611,10 @@ and six wall and roof colour flags. The same building count (320 / 581), 64-70 m
 longer once. Pacing at medium on the laptop: p95 16.8 ms unchanged, p99 16.95 ms (17.25 without),
 longest stall 21.2 ms (25.25). Experimental until a phone has paced it at medium, where the auto tier drops after
 10 s over 14 ms of CPU. On 1 Jan 2027 the set also takes `regional-architecture` (21 fewer models on
-Boston at medium caps) and `lone-aprons` (drops aprons that stand alone).
+Boston at medium caps) and `lone-aprons` (drops aprons that stand alone). **Graduated** on 1 Jan 2027 (ready from `medium`): alone on
+the GPU at medium, Prague / Boston / Hamburg, the chase shot 1.30 -> 1.31, 1.31 -> 1.33, 1.18 ->
+1.18 ms, the start 1.54 -> 1.49, 1.22 -> 1.24, 1.22 -> 1.23 ms; pacing at medium unchanged (p95
+16.8 ms, p99 16.9 ms).
 
 #### high keeps its GPU time (2027-01-01)
 

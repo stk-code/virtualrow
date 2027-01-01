@@ -2,11 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { GRAPHICS_FEATURES, applyGraphicsFeatureSpec, formatGraphicsFeatureSpec, MEDIUM_BUILDING_FLAGS, graphicsFeaturesForTier, resolveGraphicsFeatures } from '../lib/scene/graphicsFeatures';
 
 describe('medium-buildings (graphicsFeatures)', () => {
-  it('is off by default on every tier, and medium keeps its plain buildings', () => {
-    for (const tier of ['basic', 'low', 'medium'] as const) {
+  it('is on from medium (graduated 1 Jan 2027), off below', () => {
+    for (const tier of ['basic', 'low'] as const) {
       expect(graphicsFeaturesForTier(tier)['medium-buildings']).toBe(false);
-      for (const id of MEDIUM_BUILDING_FLAGS) expect(graphicsFeaturesForTier(tier)[id]).toBe(false);
     }
+    for (const tier of ['medium', 'high', 'extra-high', 'ultra'] as const) {
+      expect(graphicsFeaturesForTier(tier)['medium-buildings']).toBe(true);
+      for (const id of MEDIUM_BUILDING_FLAGS) expect(graphicsFeaturesForTier(tier)[id], `${tier} ${id}`).toBe(true);
+    }
+  });
+
+  it('keeps the instance-heavy flags off at medium', () => {
+    const medium = graphicsFeaturesForTier('medium');
+    for (const id of ['terrace-tiling', 'large-perimeter', 'roof-clutter', 'window-detail', 'town-aprons'] as const) expect(medium[id]).toBe(false);
   });
 
   it('turns the reduced building set on at medium when asked for', () => {
