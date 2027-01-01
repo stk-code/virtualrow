@@ -1356,6 +1356,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'Four in ten of the gabled and mansard three-storey blocks stand with two bay windows up the street front (bow fronts, oriels)',
   },
+  'eave-shade': {
+    minTier: 'high',
+    phase: 3,
+    status: 'experimental',
+    summary: "An eave casts its shadow on its own wall, deeper the higher the sun, and the wall under the soffit sees less sky, instead of walls lit evenly to the roof like old computer graphics",
+  },
   'eave-cornices': {
     minTier: 'extra-high',
     phase: 3,

@@ -1753,6 +1753,16 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
+#### eave-shade (2027-01-01, experimental)
+
+Seen from the water with the sun behind the rower, a kit house's wall was lit evenly from the foot to
+the roof, which read as old computer graphics (Turin). The shadow map's texel is far coarser than a
+0.5 m overhang, so the eave never cast anything. `eave-shade` (`eaveShade.ts`): on a wall the decoder
+marked with its depth below the eave, the eave takes the sun to the depth its overhang casts
+(0.3-0.6 m by building on a pitched roof, a 0.12 m lip on a flat one, times the sun's height over its
+component into the wall, up to 2.5 m), and the soffit hides a fifth of the sky light over the top
+0.9 m. It scales the sun term like the shadow map, so the band keeps the sky's light.
+
 #### Northern Italy's own walls and roofs (2027-01-01, under regional-architecture)
 
 Turin and the Po valley took the Mediterranean table: whitewash and bright terracotta on every roof,

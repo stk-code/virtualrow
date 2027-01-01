@@ -529,6 +529,8 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   let card = in.uv.z > 5.5;
   let textured = (in.uv.z > 0.5 && in.uv.z < 1.5) || card;
   var albedo = in.color.rgb * in.recolour * select(vec3<f32>(1.0), texel, textured);
+  // `eave-shade` — the share of the sun an eave leaves its wall (below).
+  var eaveSun = 1.0;
   // #847 FR3/FR4 — a kit tree's leaves (uv.z 2 deciduous, 3 evergreen):
   // the species crown, nudged per tree, in the season.
   let leaf = (in.uv.z > 1.5 && in.uv.z < 3.5) || card;
@@ -650,7 +652,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
       // a cornice of the building's stone under the eave with its shadow and,
       // on some, a frieze; string courses on the kit's floor lines and a
       // plinth (none under a shopfront `ground-shops` painted).
-      if ((EAVE_CORNICES || STOREY_BANDS) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
+      if ((EAVE_CORNICES || STOREY_BANDS || EAVE_SHADE) && !up && !industrial && abs(in.uv.x - WALL_EAVE_MARK) < 0.5 && (roofCode > 0u || instances[in.instance].tint.a < 0.0)) {
         let mD = in.uv.y * length(instances[in.instance].model[1].xyz);
         let mFp = max(length(dWx), length(dWy));
         // `timber-trim` — on clapboard the cornice and bands are painted
@@ -660,6 +662,15 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
         if (EAVE_CORNICES) {
           let ec = eaveCornice(mD, mFp, bSeed);
           albedo = mix(albedo, mStone * 0.95, ec.x * 0.9) * ((1.0 + 0.07 * ec.z) * (1.0 - 0.5 * ec.y));
+        }
+        // `eave-shade` — the eave's shadow on its own wall, deeper the higher
+        // the sun, taken from the sun (applied to sunLit below), and the sky
+        // light the soffit hides.
+        if (EAVE_SHADE) {
+          let esSun = normalize(frame.sunDir);
+          let esN = normalize(vec2<f32>(nW.x, nW.z) + vec2<f32>(1e-4, 0.0));
+          eaveSun = 1.0 - eaveSunShadow(mD, mFp, eaveOverhang(bSeed, roofCode > 0u), esSun.y, dot(esSun.xz, esN));
+          albedo = albedo * eaveAmbient(mD);
         }
         if (STOREY_BANDS) {
           let sbY = in.worldPos.y - instances[in.instance].model[3].y;
@@ -822,7 +833,7 @@ fn fs_main(in: VsOut) -> @location(0) vec4<f32> {
   // #734 FR4 — the sun term is masked by the cascaded shadow atlas at
   // medium and up (`sceneryShadow`, prepended by `sceneryMesh.ts`; it is
   // 1 everywhere on basic/low, which draw exactly as before).
-  let sunLit = sceneryShadow(in.worldPos, in.viewZ, n);
+  let sunLit = sceneryShadow(in.worldPos, in.viewZ, n) * eaveSun;
   // #1040 FR1 — fold the baked AO in before the shading is used. An
   // unbaked kit rung reads 1.0 from the shared default buffer and
   // `mix(1, 1, k) == 1`, so nothing changes until the kit is re-baked.
