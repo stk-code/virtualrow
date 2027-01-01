@@ -1359,7 +1359,7 @@ const FEATURE_INFO = {
   'window-reveals': {
     minTier: 'extra-high',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A window sits back in its wall: round the glass a lit sill, a shaded head and the jamb the sun falls on lit, instead of a dark pane flush with the wall like a sticker (with window-detail)',
   },
   'roof-eaves': {

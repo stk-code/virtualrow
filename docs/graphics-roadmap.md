@@ -1761,6 +1761,8 @@ the stone surround where there is one, a reveal 0.1 m wide (at most 12 % of the 
 the building's stone: the sill lit (×1.15), the head shaded (×0.55), the jamb facing the sun lit
 (up to ×1.1) and the other shaded (×0.62); the frame and bars stand inside it.
 
+Graduated 2027-01-01 from extra-high (where window-detail is): Hamburg GPU p50 2.585 → 2.586 ms.
+
 #### roof-eaves (2027-01-01, experimental)
 
 The kit's pitched roofs are sheets with no thickness, one colour to the lower edge, and from the water
