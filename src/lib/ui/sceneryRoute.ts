@@ -39,6 +39,7 @@ import { townscapeVariantId } from '../scenery/townscapeVariants';
 import { bankFootingAt } from '../scenery/bankFooting';
 import type { GroundPatch } from '../scenery/groundPatches';
 import { routeGroundSteps } from '../scenery/layRouteGround';
+import { footingRegionFor } from '../scenery/ground/houseFooting';
 import { keptClear } from '../scenery/routeGround';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { drawnWaterAt, landSpan, type DrawnWaterAt } from '../scenery/spanLanding';
@@ -130,7 +131,7 @@ import {
   TREE_SPECIES_MODELS,
 } from '../scene/sceneryAssets';
 import { resolveRegion } from '../scene/sceneryRegion';
-import { streetStyleFor, type StreetStyle } from '../scenery/streetStyles';
+import { STREET_STYLES, streetRegionFor, type StreetStyle } from '../scenery/streetStyles';
 import { TOWN_LAMP_ID } from '../scenery/townFurniture';
 import type { SceneryProfile } from '../adapters/routeEnrichmentService';
 import { buildTerrainProfile, getTerrainReliefForProgress } from '../adapters/routeEnrichmentService';
@@ -731,6 +732,8 @@ export interface EngineRouteOptions {
   regionalLamps?: boolean;
   /** `regional-cars` — the cars people park there. */
   regionalCars?: boolean;
+  /** `house-footing` — a gravel or paved strip along each home's walls, and varied planting at them (`scenery/ground/houseFooting.ts`). */
+  houseFooting?: boolean;
 }
 
 /** The route's water as the layout sees it: its type, width, shores and which side is land. */
@@ -1437,7 +1440,9 @@ export function* engineRouteSteps(
   const routeClimate = climateOverride() ?? treeClimateFor(route.coordinates ?? null);
   const climate = options.regionalTrees === true ? routeClimate : undefined;
   const groundDryness = groundDrynessFor(routeClimate);
-  const streets = streetStyleFor(routeClimate, resolveRegion(route.coordinates ?? null));
+  const sceneryRegion = resolveRegion(route.coordinates ?? null);
+  const streetRegion = streetRegionFor(routeClimate, sceneryRegion);
+  const streets = STREET_STYLES[streetRegion];
   const totalDistanceMeters = route.distance > 0 ? route.distance * 1000 : undefined;
   const isClosedLoop = detectClosedLoop(route);
 
@@ -1662,6 +1667,7 @@ export function* engineRouteSteps(
     ways: layoutEnrichment?.groundWays ?? [],
     waterfronts: layoutEnrichment?.waterfronts,
     streets,
+    footingRegion: footingRegionFor(streetRegion, sceneryRegion),
     crossingsM: (crossings ?? []).map((c) => c.progress * courseLengthM),
     groups: sceneryGlbsResult,
     assetScale: ASSET_SCALE,
@@ -1675,8 +1681,8 @@ export function* engineRouteSteps(
       addKit(id, kitInstanceInModelUnits({
         position: [prop.x, footing(prop.x, prop.z) + (prop.lift ?? 0), prop.z],
         rotationY: prop.yaw,
-        scale: 1,
-        ...(prop.stretch ? { scaleXZ: [prop.stretch[0], prop.stretch[1]] } : {}),
+        scale: prop.size ?? 1,
+        ...(prop.stretch ? { scaleXZ: [prop.stretch[0] * (prop.size ?? 1), prop.stretch[1] * (prop.size ?? 1)] } : {}),
         ...(prop.house ? { standsOn: { x: prop.house[0], z: prop.house[1], radius: prop.house[2], overM: prop.lift ?? 0 } } : {}),
       }));
     }

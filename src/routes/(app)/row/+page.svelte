@@ -479,6 +479,7 @@
     regionalStreets: graphicsFlags()['regional-streets'],
     regionalLamps: graphicsFlags()['regional-lamps'],
     regionalCars: graphicsFlags()['regional-cars'],
+    houseFooting: graphicsFlags()['house-footing'],
   });
   /** The first stage after the page's first paint, each later one in the next task. */
   const layoutStep = () => {

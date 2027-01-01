@@ -1769,6 +1769,28 @@ degrees, flat and unglazed, on a building with glass) with its height above its 
 (`markRoofEaves`, `uv.x` -9), and the shader draws a 0.1 m gutter 60 % darker and a 0.14 m edge course
 22 % darker along it (`roofEaves.ts`), box-filtered so the band keeps its mean when a pixel is wider.
 
+#### house-footing (2027-01-01, experimental, with house-grounds)
+
+From the water a riverside home stood straight in a flat lawn, and the same row of round shrubs sat
+before almost every house (Turin). `house-grounds` did lay a 1.3 m paving or gravel ring in a 2.4 m
+bed round each home, but seen edge-on from a rower's eye about 1 m over the water a flat 1.3 m strip
+60 m off spans about a third of a pixel, the `s15-shrub-border` tiles (3 m of five round shrubs, one
+model at 72 % of the 3 m slots along every wall the river sees) stood on it from 0.17 to 1.07 m off the
+wall, and the dark bed past it reads as lawn. Every ring was laid and listed in its cells (Turin 179 of
+182 homes at the full 1.3 m, none dropped by the cell cap), so the ground was there and hidden.
+`house-footing` (`ground/houseFooting.ts`): a strip 0.5-0.9 m wide along each wall, one patch a wall
+so the bank shader widens each far off as it does a path: gravel in Britain, France, central Europe,
+the Nordic countries and the Pacific north-west, elsewhere paved in the region's terrace stone, in all
+of Italy too (a marciapiede; Turin's streets are central Europe's). No paved square (`lone-aprons`).
+At each wall the river sees: nothing (a quarter), a clipped hedge (`f51`, 0.7-1 m high, 40-85 % of the
+wall, somewhere along it) or a bed of one to four plants of different kinds and sizes at uneven gaps
+(`f25` shrub mounds 0.6-1.1 m, `f26` perennial clumps, now and then a short piece of `s15`), each on a
+bed patch of its own beyond the strip; a terrace's edge the same way, with a gap at its steps; a
+clipped cypress column (`e10` at 0.15-0.23, 2.3-3.5 m) at a corner the river sees of a quarter of the
+homes, over half in the Mediterranean. All kit models. Ultra, unit probe: Turin (254) house planting
+1,960 border tiles to 695 plants, all instances 11,768 to 10,547; Boston (61) 759 to 180, 7,384 to
+6,806. Not yet measured on the GPU.
+
 #### eave-shade (2027-01-01, graduated from high)
 
 Seen from the water with the sun behind the rower, a kit house's wall was lit evenly from the foot to
