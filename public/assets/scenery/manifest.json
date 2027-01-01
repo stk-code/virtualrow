@@ -1,5 +1,5 @@
 {
-  "totalBytes": 15464556,
+  "totalBytes": 15470280,
   "models": {
     "a01-buoy-lane-sphere": {
       "path": "assets/scenery/tier-a/a01-buoy-lane-sphere.glb",
@@ -6044,8 +6044,8 @@
     },
     "d-it-03-arcaded-embankment": {
       "path": "assets/scenery/tier-d/d-it-03-arcaded-embankment.glb",
-      "bytes": 14052,
-      "triangles": 656,
+      "bytes": 19776,
+      "triangles": 1208,
       "compressed": true,
       "footprint": {
         "minX": -15,
@@ -6060,8 +6060,8 @@
       },
       "lod0_hq": {
         "path": "assets/scenery/tier-d/d-it-03-arcaded-embankment.lod0_hq.glb",
-        "bytes": 16924,
-        "triangles": 2232
+        "bytes": 29944,
+        "triangles": 4296
       }
     },
     "d-it-04-orchard-tree-row": {

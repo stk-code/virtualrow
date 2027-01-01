@@ -531,6 +531,14 @@ def d_it_03():  # arcaded embankment 30x8x8
               .extrude(3100).translate((0,4100,0)))
         walk=walk.cut(arch)
     p=[(walk, EMB_ST)]
+    # Each niche's back wall dark, as the Murazzi's doors and shaded vaults
+    # read from the river: lit like the wall, the cut arches barely showed.
+    for i in range(6):
+        x=-12500+i*5000
+        back=(cq.Workplane("XZ").moveTo(x-1400,300).lineTo(x-1400,2200)
+              .threePointArc((x,3000),(x+1400,2200)).lineTo(x+1400,300).close()
+              .extrude(80).translate((0,1080,0)))
+        p.append((back, BARN_RF))
     p.append((box(30000,8000,3000,(0,0,5500)), EMB_ST))         # upper promenade
     p.append((box(30000,400,900,(0,3800,7500)), EMB_BAL))       # balustrade
     for xo in range(-13000,13001,3000):                          # stairs to water

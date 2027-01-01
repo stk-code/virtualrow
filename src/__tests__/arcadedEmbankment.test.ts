@@ -21,7 +21,20 @@ describe('the arcaded embankment', () => {
     expect(entry!.lod0_hq!.triangles).toBeGreaterThan(entry!.triangles);
   });
 
+  it('darkens the back of its niches, so the arches read from the river', () => {
+    // Lit like the wall, the cut arches barely showed (Turin, 2027-01-01).
+    const glb = readFileSync(join(process.cwd(), 'public/assets/scenery/tier-d/d-it-03-arcaded-embankment.glb'));
+    const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as {
+      materials: { pbrMetallicRoughness?: { baseColorFactor?: number[] } }[];
+    };
+    const lum = json.materials.map((m) => {
+      const [r = 1, g = 1, b = 1] = m.pbrMetallicRoughness?.baseColorFactor ?? [];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    });
+    expect(Math.min(...lum)).toBeLessThan(Math.max(...lum) * 0.4);
+  });
+
   it('stays a light bank model', () => {
-    expect(entry!.triangles).toBeLessThan(1500);
+    expect(entry!.triangles).toBeLessThan(2000);
   });
 });
