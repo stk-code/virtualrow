@@ -259,7 +259,7 @@ describe('graduated defaults (group 1 of the proposal)', () => {
     // flags graduated on low and now start at high like every other one.
     // north-german-fronts (2026-12-31): Hamburg's white render and red clinker.
     // medium-buildings and low-buildings (2027-01-01): the reduced building sets from medium and low.
-    expect(ready.length).toBe(228);
+    expect(ready.length).toBe(229);
     // The player's own choice of look shows on every tier (owner's decision, 2026-12-29).
     expect(graphicsFeaturesForTier('basic')['puppet-rower']).toBe(true);
     // The building flags held back to extra-high (1 Jan 2027) so high keeps its GPU time.

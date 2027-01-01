@@ -1359,7 +1359,7 @@ const FEATURE_INFO = {
   'eave-shade': {
     minTier: 'high',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: "An eave casts its shadow on its own wall, deeper the higher the sun, and the wall under the soffit sees less sky, instead of walls lit evenly to the roof like old computer graphics",
   },
   'eave-cornices': {

@@ -1753,7 +1753,7 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
-#### eave-shade (2027-01-01, experimental)
+#### eave-shade (2027-01-01, graduated from high)
 
 Seen from the water with the sun behind the rower, a kit house's wall was lit evenly from the foot to
 the roof, which read as old computer graphics (Turin). The shadow map's texel is far coarser than a
