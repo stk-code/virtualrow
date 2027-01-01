@@ -1280,3 +1280,63 @@ MODELS.update({
 
 # The parked cars from afar: the same recipes under `--lod lod1`.
 LOD1_MODELS.update({name: fn for name, fn in MODELS.items() if name[:1] == "s" and name[3:7] in ("-car", "-van")})
+
+# `osm-lod1` — the middle-distance rung of every heavier OSM kit building
+# (LOD0 from ~700 triangles) and of every row, reduced from its own LOD0
+# parts (`scenery_kit/lod1_reduce.py`): the volumes, a flat pane per window,
+# a box per chimney, no trim. `osmBuildingLod1.test.ts` holds each to 40 %
+# of its LOD0's triangles and to its outline. A new heavy model joins here,
+# and so does one whose facade-set build is that heavy: the facade set loads
+# its LOD1 by the kit entry's.
+from .lod1_reduce import lod1_of  # noqa: E402
+OSM_LOD1_REDUCED = (
+    "d-osm-apartments-large-balconies",
+    "d-osm-apartments-large-ribbons",
+    "d-osm-church-large",
+    "d-osm-commercial-medium-loft",
+    "d-osm-commercial-medium-loft-sign",
+    "d-osm-commercial-medium-loft-tank",
+    "d-osm-fire-escape",
+    "d-osm-industrial-large-mill",
+    "d-osm-pavlac-large",
+    "d-osm-residential-large",
+    "d-osm-residential-large-arcade",
+    "d-osm-residential-large-balconies",
+    "d-osm-residential-large-balconies-shop",
+    "d-osm-residential-large-loggias",
+    "d-osm-residential-large-pilasters",
+    "d-osm-residential-large-ribbons",
+    "d-osm-residential-large-setback-garden",
+    "d-osm-residential-large-shop",
+    "d-osm-residential-medium-balconies",
+    "d-osm-residential-medium-dormers",
+    "d-osm-residential-medium-dormers-balconies",
+    "d-osm-residential-medium-filant",
+    "d-osm-residential-medium-gable-balconies",
+    "d-osm-residential-medium-gable-dormers-balconies",
+    "d-osm-residential-medium-gable-filant",
+    "d-osm-residential-medium-gable-rustic",
+    "d-osm-residential-medium-gable-stepped",
+    "d-osm-residential-medium-gable-timber",
+    "d-osm-residential-medium-mansard",
+    "d-osm-residential-medium-mansard-arcade",
+    "d-osm-residential-medium-mansard-balconies",
+    "d-osm-residential-medium-mansard-cornice",
+    "d-osm-residential-medium-mansard-filant",
+    "d-osm-residential-medium-mansard-low-balconies",
+    "d-osm-residential-medium-mansard-low-shop",
+    "d-osm-residential-medium-mansard-low-tower",
+    "d-osm-residential-medium-mansard-low-veranda",
+    "d-osm-residential-medium-mansard-oriel",
+    "d-osm-residential-medium-mansard-rustic",
+    "d-osm-residential-medium-mansard-shop",
+    "d-osm-residential-medium-mansard-shop-cornice",
+    "d-osm-residential-medium-mansard-turret",
+    "d-osm-residential-medium-timber",
+    "d-osm-residential-narrow-cornice",
+    "d-osm-residential-narrow-cornice-bow",
+    "d-osm-residential-narrow-mansard",
+    "d-osm-residential-narrow-stepped",
+)
+LOD1_MODELS.update({name: lod1_of(MODELS[name]) for name in OSM_LOD1_REDUCED})
+LOD1_MODELS.update({name: lod1_of(fn) for name, fn in TERRACE_MODELS.items()})
