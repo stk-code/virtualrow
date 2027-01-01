@@ -86,7 +86,8 @@ def d_osm_residential_medium():  # 14 x 10 x 13
     p.append((box(14000,10000,10000,(0,0,5000)), OSM_RES_WALL))
     p.append((_hip(14800,10800,9850,3300), OSM_RES_ROOF))               # hipped roof, 400 mm eaves
     for z in (2200, 5400, 8600):
-        for xo in (-5000, -1700, 1700, 5000):
+        # Five bays on the upper floors (the entrance holds the middle below).
+        for xo in (-5000, -1700, 1700, 5000) + ((0,) if z > 2200 else ()):
             p.append((box(900,80,1400,(xo,5020,z)), OSM_COM_GLAZE))    # window strip
     p.append((box(1800,300,2600,(0,5100,1300)), OSM_RES_TRIM))         # entrance surround
     p.append((box(1400,200,2300,(0,5190,1150)), OSM_HOUSE_DOOR))
@@ -114,8 +115,8 @@ def d_osm_commercial_small():  # 12 x 8 x 6
     p.append((box(11000,80,2600,(0,4040,1300)), OSM_COM_GLAZE))        # shopfront
     p.append((box(11200,150,400,(0,4100,2800)), OSM_COM_FASCIA))       # fascia band
     p.append((box(10600,140,220,(0,4120,3000)), PUB_SIGN))             # signage strip
-    for xo in (-3600, 0, 3600):
-        p.append((box(900,80,1200,(xo,4080,4400)), OSM_COM_GLAZE))     # upstairs windows
+    for xo in (-4800, -2400, 0, 2400, 4800):
+        p.append((box(900,80,1200,(xo,4080,4400)), OSM_COM_GLAZE))     # upstairs windows, one every 2.4 m
     return "d-osm","12000 x 8000 x 6000mm (OSM commercial small)",p
 
 def d_osm_commercial_medium():  # 20 x 14 x 14
@@ -212,7 +213,7 @@ def d_osm_house_medium():  # 12 x 9 x 10
     p.append((box(2400,2400,2200,(0,-1200,6800)), OSM_HOUSE_WALL))     # dormer
     p.append((gable(2400,2400,6800,8600,0,-1200,0), OSM_HOUSE_ROOF))
     p.append((box(1000,200,2200,(0,4550,1100)), OSM_HOUSE_DOOR))
-    for xo in (-3800, 3800):
+    for xo in (-4200, -2000, 2000, 4200):                              # four bays beside the door (it had two)
         p.append((box(1200,80,1400,(xo,4580,3000)), OSM_COM_GLAZE))
     p += _chimney(0, 2250, 5500, 10000, CHIM_STACK_LARGE, above=900)   # on the ridge, clear of the dormer
     return "d-osm","12000 x 9000 x 10000mm (OSM house medium)",p
@@ -359,8 +360,15 @@ def d_osm_church_large():  # 20 x 10 x 32 (nave + aisles + west tower + spire)
 # `public/assets/buildings/facades/`, and loads only while the flag is on.
 FACADES = os.environ.get("SCENERY_FACADES") == "1"
 
+# Real facades carry a window about every 2.5-3.5 m a storey; backs and sides
+# spaced 3.3-5.5 m apart read as blank walls with a few holes, worse once the
+# game stretches a model to its footprint (2027-01-01).
+WINDOW_PITCH_MAX = 2600
+
 def _spread(length, step, margin=1200):
-    """Window centres along a wall: as many as fit `step` apart, centred."""
+    """Window centres along a wall: as many as fit `step` apart (at most
+    WINDOW_PITCH_MAX), centred."""
+    step = min(step, WINDOW_PITCH_MAX)
     n = max(1, int((length - 2 * margin) // step) + 1)
     return [(i - (n - 1) / 2) * step for i in range(n)]
 
@@ -428,8 +436,7 @@ d_osm_industrial_medium = _with_facades(d_osm_industrial_medium,
 d_osm_house_small = _with_facades(d_osm_house_small,
     facade_windows(7000, 6000, (2000,), 900, 1100, 2200))
 d_osm_house_medium = _with_facades(d_osm_house_medium,
-    facade_windows(12000, 9000, (1600, 4000), 1200, 1400, 3400),
-    facade_windows(12000, 9000, (1600,), 1200, 1400, 0, faces="b", xs=(-3800, 3800)))
+    facade_windows(12000, 9000, (1600, 4000), 1200, 1400, 3400))   # a second back row overlapped this one
 d_osm_house_large = _with_facades(d_osm_house_large,
     facade_windows(16000, 12000, (2200, 6000, 10000), 1100, 1600, 3000,
                    avoid=((-8400, -3100, -8600, -3400),)))
@@ -875,7 +882,9 @@ def _residential_medium(form, cross=False, wall=10000, zs=(2200, 5400, 8600)):
     w, d = 14000, 10000
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
     for z in zs:
-        for xo in (-5000, -1700, 1700, 5000):
+        # Five bays on the upper floors, as on the base block; a cross gable's
+        # front keeps its middle.
+        for xo in (-5000, -1700, 1700, 5000) + ((0,) if z > 2200 and not cross else ()):
             p.append((box(900, 80, 1400, (xo, 5020, z)), OSM_COM_GLAZE))
     p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
     p.append((box(1400, 200, 2300, (0, 5190, 1150)), OSM_HOUSE_DOOR))
@@ -1513,7 +1522,7 @@ def _balcon_filant(w=14000, d=10000, z=5400, rails=True):
     length, depth = w - 400, 600
     p.append((box(length, depth, 160, (0, y0 + depth / 2, floor)), OSM_RES_TRIM))         # slab
     p.append((box(length, 80, 120, (0, y0 + depth - 40, floor - 130)), OSM_RES_TRIM))      # its moulded edge
-    for xc in (-4950, -1650, 1650, 4950):
+    for xc in (-5000, -1700, 0, 1700, 5000):   # in the window bays (the windows give way to them)
         p.append((box(900, 80, z + 700 - floor - 80, (xc, y0 + 20, (z + 700 + floor + 80) / 2)), OSM_COM_GLAZE))   # door, slab to window head
         if rails:
             p.append((box(160, 450, 320, (xc, y0 + 225, floor - 240)), OSM_RES_TRIM))      # bracket
@@ -1530,14 +1539,34 @@ def _balcon_filant(w=14000, d=10000, z=5400, rails=True):
         p.append((box(length, 40, 950, (0, ry, floor + 555)), OSM_IND_ROOF_RIB))
     return p + _house_balconies(w, d, 10000, zs=(8600,))
 
+def _drop_glass(parts, drop):
+    """The parts less the panes `drop(centre, bbox)` picks."""
+    def picked(o, colour):
+        if colour != OSM_COM_GLAZE:
+            return False
+        bb = _shape(o).BoundingBox()
+        return drop(bb.center, bb)
+    return [(o, colour) for o, colour in parts if not picked(o, colour)]
+
+def _front_window(c, xs=None, zs=None, d=10000):
+    """A street-front window of the three-storey block (front at y = d/2 + 20)
+    in the bays `xs` (any if None) on the storeys `zs`."""
+    return (abs(c.y - (d / 2 + 20)) < 30 and (zs is None or any(abs(c.z - z) < 1 for z in zs))
+            and (xs is None or any(abs(c.x - x) < 1 for x in xs)))
+
+def _filant_front(parts, d=10000, z=5400):
+    """The block's parts less the street-front windows of the balcon filant's
+    storey: its doors stand in those bays (the windows overlapped them)."""
+    return _drop_glass(parts, lambda c, bb: _front_window(c, zs=(z,), d=d))
+
 def d_osm_residential_medium_filant():
-    return "d-osm","14000 x 10900 x 13000mm (OSM residential medium, balcon filant)",d_osm_residential_medium()[2] + _balcon_filant()
+    return "d-osm","14000 x 10900 x 13000mm (OSM residential medium, balcon filant)",_filant_front(d_osm_residential_medium()[2]) + _balcon_filant()
 
 def d_osm_residential_medium_gable_filant():
-    return "d-osm","14600 x 10900 x 14900mm (OSM residential medium, gable roof, balcon filant)",_residential_medium("gable") + _balcon_filant()
+    return "d-osm","14600 x 10900 x 14900mm (OSM residential medium, gable roof, balcon filant)",_filant_front(_residential_medium("gable")) + _balcon_filant()
 
 def d_osm_residential_medium_mansard_filant():
-    return "d-osm","14200 x 10900 x 14300mm (OSM residential medium, mansard roof, balcon filant)",_residential_medium("mansard") + _balcon_filant()
+    return "d-osm","14200 x 10900 x 14300mm (OSM residential medium, mansard roof, balcon filant)",_filant_front(_residential_medium("mansard")) + _balcon_filant()
 
 d_osm_residential_medium_filant = _with_facades(d_osm_residential_medium_filant,
     facade_windows(14000, 10000, (2200, 5400, 8600), 900, 1400, 3300))
@@ -1668,7 +1697,7 @@ def _house_low_hip():
     p = [(box(w, d, wall, (0, 0, wall / 2)), OSM_RES_WALL)]
     p.append((_hip(14800, 10800, wall - 150, 3300), OSM_RES_ROOF))
     for z in (2200, 5400):
-        for xo in (-5000, -1700, 1700, 5000):
+        for xo in (-5000, -1700, 1700, 5000) + ((0,) if z > 2200 else ()):
             p.append((box(900, 80, 1400, (xo, 5020, z)), OSM_COM_GLAZE))
     p.append((box(1800, 300, 2600, (0, 5100, 1300)), OSM_RES_TRIM))
     p.append((box(1400, 200, 2300, (0, 5190, 1150)), OSM_HOUSE_DOOR))
@@ -2231,10 +2260,23 @@ def _half_timber(w=14000, d=10000, wall=10000, base=3800, storeys=((3800, 7000, 
             out.append((box(60, d + 60, 180, (x, 0, z)), OAK))
     return out
 
+def _timber_bays(parts, zs=(5400, 8600), d=10000, xs=(-5000, -1700, 1700, 5000)):
+    """The framed storeys' windows in the frame's four bays, front and back:
+    its posts run up the middle and between the bays, where the fifth front
+    bay and the facade build's closer back windows would stand."""
+    def off_bay(c, bb):
+        return (any(abs(c.z - z) < 1 for z in zs) and abs(abs(c.y) - d / 2) < 300 and bb.xlen > bb.ylen
+                and not any(abs(c.x - x) < 1 for x in xs))
+    p = _drop_glass(parts, off_bay)
+    if FACADES:   # the back's windows, which the facade build spaced closer, in the bays
+        p += facade_windows(14000, d, zs, 900, 1400, 0, faces="b", xs=xs)
+    return p
+
 def d_osm_residential_medium_gable_timber():
     """The gabled three-storey block with its upper storeys framed in oak
     over cream infill; the ground floor keeps the region's wall."""
     _, _, p = d_osm_residential_medium_gable()
+    p = _timber_bays(p, zs=(5400, 8600))
     p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]                    # cream infill, the gables too
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))                     # the ground floor in the region's wall
     return "d-osm", "14600 x 10600 x 14900mm (OSM residential medium, gable roof, half-timbered)", p + _half_timber()
@@ -2242,6 +2284,7 @@ def d_osm_residential_medium_gable_timber():
 def d_osm_residential_medium_gable_low_timber():
     """The two-storey gabled block with its upper storey framed in oak."""
     _, _, p = d_osm_residential_medium_gable_low()
+    p = _timber_bays(p, zs=(5400,))
     p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
     return "d-osm", "14600 x 10600 x 11700mm (OSM residential medium, gable roof, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
@@ -2285,6 +2328,7 @@ def d_osm_residential_medium_gable_low_decker():
 def d_osm_residential_medium_timber():
     """The hipped three-storey block with its upper storeys framed in oak."""
     _, _, p = d_osm_residential_medium()
+    p = _timber_bays(p, zs=(5400, 8600))
     p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
     return "d-osm", "14000 x 10000 x 13000mm (OSM residential medium, half-timbered)", p + _half_timber()
@@ -2292,6 +2336,7 @@ def d_osm_residential_medium_timber():
 def d_osm_residential_medium_low_timber():
     """The hipped two-storey block with its upper storey framed in oak."""
     _, _, p = d_osm_residential_medium_low()
+    p = _timber_bays(p, zs=(5400,))
     p = [(o, OSM_RES_TRIM if c == OSM_RES_WALL else c) for o, c in p]
     p.append((box(14020, 10020, 3800, (0, 0, 1900)), OSM_RES_WALL))
     return "d-osm", "14800 x 10800 x 9950mm (OSM residential medium, two storeys, half-timbered)", p + _half_timber(wall=6800, storeys=((3800, 6800, 4700),))
@@ -2451,6 +2496,7 @@ def d_osm_residential_medium_oriel():
 
 def d_osm_residential_medium_cross():
     _, _, p = d_osm_residential_medium()
+    p = _drop_glass(p, lambda c, bb: _front_window(c, xs=(0,)))   # the cross gable's bays keep their middle, as on the others
     return "d-osm", "14800 x 11400 x 13450mm (OSM residential medium, hipped roof, cross-gable)", p + _cross_gable(14000, 10000, 10000, 3300)
 
 
@@ -2475,7 +2521,7 @@ def _rustic(w=14000, d=10000, wall=10000):
             lw = 900 if i % 2 == 0 else 550
             x1 = sx * w / 2
             p.append((proud(min(x1, x1 - sx * lw), max(x1, x1 - sx * lw), z, z + 380, 60), OSM_RES_TRIM))
-    for xo in (-5000, -1700, 1700, 5000):                                                   # pediments, first floor
+    for xo in (-5000, -1700, 0, 1700, 5000):                                                # pediments, first floor
         zb = 5400 + 700 + 120
         p.append((proud(xo - 650, xo + 650, zb - 120, zb, 120), OSM_RES_TRIM))
         tri = (cq.Workplane("XZ").polyline([(xo - 700, zb), (xo + 700, zb), (xo, zb + 420)]).close()
@@ -2649,6 +2695,7 @@ def d_osm_commercial_medium_masonry_arched():
 # taller mansard cap of its own with a dormer, and a door hood.
 def d_osm_residential_medium_mansard_low_tower():
     _, _, p = d_osm_residential_medium_mansard_low()
+    p = _drop_glass(p, lambda c, bb: _front_window(c, xs=(0,)))   # the pavilion stands in the middle bay
     wall, y0, pw, pd = 6800, 5000, 4000, 800
     yc = y0 + pd / 2 - 400
     p.append((box(pw, pd + 800, wall, (0, yc, wall / 2)), OSM_RES_WALL))                  # pavilion
@@ -3062,6 +3109,12 @@ def _narrow_cornice(bow):
                 p.append((box(900, 80, h, (xo, y, z)), OSM_COM_GLAZE))
                 if not back:
                     p.append((box(1200, 220, 180, (xo, d / 2 + 90, z + h / 2 + 170)), OSM_RES_TRIM))   # hood
+    # Down both sides too, as `_narrow_front` has them: freestanding, a blank
+    # 10 m side wall was what the water saw of a house standing end on.
+    for xo in (w / 2 + 20, -w / 2 - 20):
+        for i, z in enumerate((2200, 5400, 8600, 11500)):
+            for yo in (-2800, 0, 2800):
+                p.append((box(80, 900, 1400 if i < 3 else 1000, (xo, yo, z)), OSM_COM_GLAZE))
     p.append((box(1500, 300, 2700, (door_x, d / 2 + 100, 1350)), OSM_RES_TRIM))
     p.append((box(1100, 200, 2300, (door_x, d / 2 + 190, 1150)), OSM_HOUSE_DOOR))
     p.append((box(1700, 1300, 700, (door_x, d / 2 + 650, 350)), OSM_RES_TRIM))              # stoop
