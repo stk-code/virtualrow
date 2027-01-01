@@ -31,6 +31,13 @@ describe('low-buildings (graphicsFeatures)', () => {
   });
 });
 
+describe('low-buildings reads the tags', () => {
+  it('names bundle-tag-kinds, or regional-architecture finds no institution to build in masonry', () => {
+    expect(LOW_BUILDING_FLAGS).toContain('bundle-tag-kinds');
+    expect(LOW_BUILDING_FLAGS).toContain('regional-architecture');
+  });
+});
+
 describe('medium-buildings takes the regional architecture', () => {
   it('names regional-architecture and lone-aprons', () => {
     expect(MEDIUM_BUILDING_FLAGS).toContain('regional-architecture');

@@ -1621,7 +1621,10 @@ in no detail model and adds no instance: the regional colours (`regional-buildin
 multipliers) and the placement fixes (`footprint-fit`, `fronts-to-water`, `mapped-houses`,
 `eave-heights`, trees and relief clearing buildings). No shadows are drawn on low, so a model id
 costs one or two colour draws; estimated on Boston at the plain caps: the same model count, about
-4 % fewer triangles. Experimental until measured on the lab and paced at low.
+4 % fewer triangles. It takes `bundle-tag-kinds` too: without the bundle's tags no
+building reads as an institution, and Boston's campus stood in the plain kit's pale walls instead
+of brick. Measured at low on Boston: triangles -3 %, draws -1 %, pacing unchanged (p99 16.85 ms
+against 16.9 ms). Experimental until a phone has paced it at low.
 
 #### pitched-blocks (2026-12-30, graduated)
 

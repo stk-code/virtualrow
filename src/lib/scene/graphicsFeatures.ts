@@ -1568,6 +1568,8 @@ export const MEDIUM_BUILDING_FLAGS: readonly GraphicsFeature[] = [
  * medium set, nothing that swaps in a detail model or adds an instance.
  */
 export const LOW_BUILDING_FLAGS: readonly GraphicsFeature[] = [
+  // The bundle's OSM tags: without them no building reads as an institution or a church.
+  'bundle-tag-kinds',
   'regional-buildings',
   'regional-architecture',
   'pastel-fronts',
