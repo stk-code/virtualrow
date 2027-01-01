@@ -8,6 +8,7 @@ import {
   NEW_ZEALAND_STYLE,
   NORTH_GERMAN_STYLE,
   SCOTLAND_STYLE,
+  NORTH_ITALY_STYLE,
   buildingStyleFor,
   buildingSubAreaAt,
   colourMultiplier,
@@ -84,7 +85,17 @@ describe('regional-architecture: the buildings-only region (regionalBuildings)',
   it('dresses the sub-areas in their own styles', () => {
     expect(region(52.37, 4.9).style).toBe(LOW_COUNTRIES_STYLE);
     expect(region(55.86, -4.25).style).toBe(SCOTLAND_STYLE);
-    expect(region(45.07, 7.69).style).toBeNull(); // the Mediterranean table's
+    expect(region(45.07, 7.69).style).toBe(NORTH_ITALY_STYLE); // Turin
+  });
+
+  it('roofs northern Italy in weathered clay and some stone, duller than the coast\'s terracotta', () => {
+    const chroma = (hex: string) => {
+      const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      return Math.max(...v) - Math.min(...v);
+    };
+    const mean = (xs: readonly { colour: string; weight: number }[]) => xs.reduce((m, x) => m + chroma(x.colour) * x.weight, 0) / xs.reduce((m, x) => m + x.weight, 0);
+    expect(mean(NORTH_ITALY_STYLE.roofs)).toBeLessThan(mean(BUILDING_STYLES.mediterranean!.roofs) * 0.8);
+    expect(NORTH_ITALY_STYLE.roofs.some((r) => chroma(r.colour) < 0.08)).toBe(true);
   });
 
   it('keeps the tree climate where no sub-area holds the course, and without a course', () => {

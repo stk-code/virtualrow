@@ -191,6 +191,18 @@ export const LOW_COUNTRIES_STYLE: BuildingStyle = {
 };
 
 /**
+ * `regional-architecture` — northern Italy (Piedmont, Lombardy, the Veneto)
+ * is not the coast: ochre, cream and Turin yellow render, some brick and
+ * grey stucco, under old coppi weathered to brown-red and some grey stone
+ * slabs. The coast's bright terracotta on every roof looked artificial
+ * over the Po (2027-01-01).
+ */
+export const NORTH_ITALY_STYLE: BuildingStyle = {
+  walls: [w('render', '#e6d2a4', 3), w('render', '#eee6d2', 3), w('render', '#d8b878', 2), w('render', '#c8c0b0', 1), w('render', '#d4a888', 1), w('brick', '#9a5e48', 1)],
+  roofs: [r('tile', '#94563e', 4), r('tile', '#7e5040', 2), r('tile', '#a8684a', 1), r('slate', '#6a6864', 2)],
+};
+
+/**
  * `regional-architecture` — Scotland builds in stone and harl, not English
  * brick: buff and red sandstone, grey granite, white and grey harl, under
  * slate.
@@ -361,7 +373,7 @@ export const buildingSubAreaAt = (point: { lat: number; lng: number }): Building
 
 /** Each sub-area's climate for the buildings (null: the tree climate's) and its own style. */
 const SUB_AREA_DRESS: Readonly<Record<BuildingSubArea, { readonly climate: TreeClimate | null; readonly style: BuildingStyle | null }>> = {
-  'north-italy': { climate: 'mediterranean', style: null },
+  'north-italy': { climate: 'mediterranean', style: NORTH_ITALY_STYLE },
   'north-africa': { climate: 'arid', style: null },
   levant: { climate: 'arid', style: null },
   // Australia's gates (verandas, weatherboard), New Zealand's walls and roofs.

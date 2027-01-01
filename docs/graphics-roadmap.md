@@ -1753,6 +1753,14 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
+#### Northern Italy's own walls and roofs (2027-01-01, under regional-architecture)
+
+Turin and the Po valley took the Mediterranean table: whitewash and bright terracotta on every roof,
+which read as artificial over the Po. `NORTH_ITALY_STYLE` gives the `north-italy` sub-area ochre,
+cream and Turin-yellow render, some brick and grey stucco, under coppi weathered to brown-red and a
+share of grey stone slabs; the roofs' mean chroma is held under 0.8 of the coast's by a test. Colour
+multipliers only, no cost.
+
 #### outbuilding-rows (2027-01-01, experimental)
 
 A boathouse, garage or shed stood as one model stretched to its footprint. On a rowing river the
