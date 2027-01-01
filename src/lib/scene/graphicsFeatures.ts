@@ -1365,7 +1365,7 @@ const FEATURE_INFO = {
   'roof-eaves': {
     minTier: 'high',
     phase: 3,
-    status: 'experimental',
+    status: 'ready',
     summary: 'A pitched roof shows its gutter and edge course along its eave, dark against the wall and the sky, instead of a paper-thin sheet in one colour',
   },
   'eave-shade': {

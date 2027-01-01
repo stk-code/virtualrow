@@ -1769,6 +1769,8 @@ degrees, flat and unglazed, on a building with glass) with its height above its 
 (`markRoofEaves`, `uv.x` -9), and the shader draws a 0.1 m gutter 60 % darker and a 0.14 m edge course
 22 % darker along it (`roofEaves.ts`), box-filtered so the band keeps its mean when a pixel is wider.
 
+Graduated 2027-01-01 from high: Hamburg GPU p50 2.581 → 2.577 ms (noise), the gutter line reads on Turin's hip roofs.
+
 #### eave-shade (2027-01-01, graduated from high)
 
 Seen from the water with the sun behind the rower, a kit house's wall was lit evenly from the foot to
