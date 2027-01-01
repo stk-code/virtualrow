@@ -1368,6 +1368,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A pitched roof shows its gutter and edge course along its eave, dark against the wall and the sky, instead of a paper-thin sheet in one colour',
   },
+  'house-footing': {
+    minTier: 'high',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A home stands in a 0.5-0.9 m strip of gravel (or the region\'s paving) along every wall, with a clipped hedge, a few plants of different kinds and sizes, or nothing at each wall the river sees, instead of a ring hidden behind the same row of shrubs at every house (with house-grounds)',
+  },
   'eave-shade': {
     minTier: 'high',
     phase: 3,

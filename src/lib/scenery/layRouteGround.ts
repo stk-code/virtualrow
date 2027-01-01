@@ -17,7 +17,8 @@ import { workedAt } from './gradedGround';
 import { gradedTerrainSteps, type Terrain } from './terrain';
 import type { PerformanceMode } from '../domain/performanceTier';
 import { gardenEdges, housesOfModels, housesOfSpecs, insideKitBuildings, laidLevel, withoutHousesAt, isGardenBoundary, isGroundPlant, isTallVerge, isTerrace, keptClear, mownVerge, PLANT_WAY_CLEAR_M, PROP_IN_WALL_M, propModel } from './routeGround';
-import type { StreetStyle } from './streetStyles';
+import type { StreetRegion, StreetStyle } from './streetStyles';
+import { footingFor } from './ground/houseFooting';
 
 export interface RouteGroundOptions {
   readonly houseGrounds?: boolean | undefined;
@@ -27,6 +28,8 @@ export interface RouteGroundOptions {
   readonly regionalStreets?: boolean | undefined;
   readonly regionalLamps?: boolean | undefined;
   readonly regionalCars?: boolean | undefined;
+  /** `house-footing` — a strip along each home's walls and varied planting at them. */
+  readonly houseFooting?: boolean | undefined;
 }
 
 export interface RouteGroundInput extends Pick<GroundPlanInput, 'course' | 'lengthM' | 'halfWidthAt' | 'landSide'> {
@@ -36,6 +39,8 @@ export interface RouteGroundInput extends Pick<GroundPlanInput, 'course' | 'leng
   readonly ways: readonly GroundWay[];
   readonly waterfronts: WaterfrontStrip | undefined;
   readonly streets: StreetStyle;
+  /** `house-footing` — the region whose strip a home stands in: gravel, or its paving (`footingRegionFor`). */
+  readonly footingRegion?: StreetRegion | undefined;
   /** Where bridges cross, metres along. */
   readonly crossingsM: readonly number[];
   /** The kit pieces the layout has placed so far. */
@@ -97,6 +102,7 @@ export function* routeGroundSteps(input: RouteGroundInput): Steps<RouteGround | 
     ],
     ways: laidWays,
     streets: options.regionalStreets === true ? streets : undefined,
+    footing: options.houseFooting === true ? footingFor(input.footingRegion ?? 'other') : undefined,
     crossings: input.crossingsM,
     groundAt: land?.terrain.groundHeightAt,
     levelledAt: land?.level ? workedAt(land.terrain.field, land.level) : undefined,

@@ -10,6 +10,7 @@ import { GARDEN_TILE_M } from './gardenBoundaries';
 import { boxPatch, patchBox, boxDistance, boxIndex, type Box, type GroundPatch } from './groundPatches';
 import type { GroundHeight, GroundHouse, GroundPlan, GroundProp, HouseUse } from './ground/types';
 import { SCENERY_FOOTPRINTS } from './sceneryFootprints.generated';
+import { PLANTING_MODELS } from './ground/houseFooting';
 
 /** A kit instance as the route lists it: `scale` in metres per metre of model. */
 export interface PlacedModel {
@@ -192,7 +193,8 @@ const oneOf = <T>(list: readonly [T, ...T[]], pick: number): T => list[Math.min(
 
 const PROP_MODELS: Readonly<Record<Exclude<GroundProp['what'], 'car' | 'parasol'>, string>> = {
   bench: 'f37-park-bench', lamp: 'f38-lamp-post', bin: 'f39-litter-bin', pole: 'f41-telegraph-pole',
-  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck', shrubs: 's15-shrub-border',
+  fingerpost: 's08-fingerpost', 'sign-limit': 's09-sign-limit', 'sign-parking': 's10-sign-parking', terrace: 's14-terrace-deck', shrubs: PLANTING_MODELS.shrubs,
+  hedge: PLANTING_MODELS.hedge, mound: PLANTING_MODELS.mound, clump: PLANTING_MODELS.clump, column: PLANTING_MODELS.column,
 };
 
 /** What of the region's a prop may be drawn from (`regional-lamps`, `regional-cars`); the kit's one set without. */
@@ -211,8 +213,9 @@ export const propModel = (p: Pick<GroundProp, 'what' | 'pick' | 'street'>, style
 /** A hedge, fence or wall tile, which gives way where a path or a drive goes through it. */
 export const isGardenBoundary = (id: string): boolean => /^f5[1-4]-garden-/.test(id);
 
-/** Whether a thing on the plan is part of a building's own ground: its terrace, parasols and shrubs. */
-export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => p.what === 'terrace' || p.what === 'parasol' || p.what === 'shrubs';
+/** Whether a thing on the plan is part of a building's own ground: its terrace, parasols and what grows at its walls. */
+const HOUSE_GROUND_PROPS: ReadonlySet<GroundProp['what']> = new Set(['terrace', 'parasol', 'shrubs', 'hedge', 'mound', 'clump', 'column']);
+export const isTerrace = (p: Pick<GroundProp, 'what'>): boolean => HOUSE_GROUND_PROPS.has(p.what);
 
 /** Tall grass, reeds, fern and scrub: what a mown verge does not have. Trees are not among them. */
 export const isTallVerge = (id: string): boolean => /^(e11|f03|f18|f19|f20|f25|f26|f48)-/.test(id);
