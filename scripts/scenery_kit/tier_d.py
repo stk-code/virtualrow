@@ -519,20 +519,16 @@ def d_it_04():  # orchard tree row 16x3x5 (rural, Italian stone-fruit style)
     return "d","16000 x 3000 x 5000mm (D-IT, orchard row)",p
 
 def d_it_03():  # arcaded embankment 30x8x8
-    p=[]
-    p.append((box(30000,8000,4000,(0,0,2000)), EMB_ST))         # lower mass
-    for i in range(6):
-        x=-12500+i*5000
-        arch=(cq.Workplane("XZ").moveTo(x-1600,0).lineTo(x-1600,2200)
-              .threePointArc((x,3200),(x+1600,2200)).lineTo(x+1600,0).close()
-              .extrude(-3000).translate((0,4000+1500,0)))
-        # cut arcade into lower walk
+    # The arcade is cut into the lower walk's water face (+Y, the steps' side).
+    # A workplane on XZ extrudes towards -Y: from y = 4100 by 3100 the arches
+    # stand 3 m deep in the wall. Extruded from -4100 they missed the wall and
+    # the Murazzi stood as a blank stone box (2027-01-01).
     walk=cq.Workplane("XY").box(30000,8000,4000).translate((0,0,2000))
     for i in range(6):
         x=-12500+i*5000
         arch=(cq.Workplane("XZ").moveTo(x-1400,300).lineTo(x-1400,2200)
               .threePointArc((x,3000),(x+1400,2200)).lineTo(x+1400,300).close()
-              .extrude(8200).translate((0,-4100,0)))
+              .extrude(3100).translate((0,4100,0)))
         walk=walk.cut(arch)
     p=[(walk, EMB_ST)]
     p.append((box(30000,8000,3000,(0,0,5500)), EMB_ST))         # upper promenade

@@ -682,10 +682,10 @@
     },
     "d-it-03-arcaded-embankment": {
       "path": "public/assets/scenery/tier-d/d-it-03-arcaded-embankment.glb",
-      "bytesBefore": 36576,
-      "bytesAfter": 20380,
-      "trianglesBefore": 144,
-      "trianglesAfter": 144,
+      "bytesBefore": 66944,
+      "bytesAfter": 38840,
+      "trianglesBefore": 720,
+      "trianglesAfter": 656,
       "bounds": [
         -15000,
         -8.881784197001252e-13,
@@ -7066,10 +7066,10 @@
     },
     "d-it-03-arcaded-embankment.lod0_hq": {
       "path": "public/assets/scenery/tier-d/d-it-03-arcaded-embankment.lod0_hq.glb",
-      "bytesBefore": 36576,
-      "bytesAfter": 4736,
-      "trianglesBefore": 144,
-      "trianglesAfter": 144,
+      "bytesBefore": 112548,
+      "bytesAfter": 15216,
+      "trianglesBefore": 2232,
+      "trianglesAfter": 2232,
       "bounds": [
         -15000,
         -8.881784197001252e-13,
