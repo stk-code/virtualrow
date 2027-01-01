@@ -1753,6 +1753,17 @@ become the town's two commonest models; at 60 % with four models none passes 2.2
 street of row houses. GPU -0.4 % on ten side-on points; pacing low p99 16.8 ms, high 16.9 ms,
 longest stall 21.4 ms. **Ready** from `low`.
 
+#### outbuilding-rows (2027-01-01, experimental)
+
+A boathouse, garage or shed stood as one model stretched to its footprint. On a rowing river the
+clubs' boathouses run 40 to 60 m along the bank, and the kit's boathouse drawn three times its
+length kept its three bays and read as a long, nearly windowless barrack: the "artificial" cue in a
+riverside picture of Turin. Measured on the fixtures with every ultra flag on, no home is stretched
+past 1.5 times its proportion any more; the only stretched buildings left were two Boston boathouses
+(2.8 and 3.4 times) and the churches. `outbuilding-rows` (`outbuildingRows.ts`): past 1.6 times its
+length the model stands again along the footprint, up to four copies, all the same model (a row's
+variety would have turned the copies into houses). About two instances more on Boston.
+
 #### eave-heights (2026-12-30, graduated)
 
 OSM gives a home's height as `building:levels` × 3 m far more often than as `height`, and that is

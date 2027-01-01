@@ -629,6 +629,8 @@ export interface EngineRouteOptions {
   tilingReach?: boolean;
   /** `eave-heights` — a pitched home's height below its model's read as its eaves (`scenery/eaveHeights.ts`). */
   eaveHeights?: boolean;
+  /** `outbuilding-rows` — a long boathouse, garage or shed as a row of the model (`scenery/outbuildingRows.ts`). */
+  outbuildingRows?: boolean;
   /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (`scenery/narrowRows.ts`). */
   narrowRows?: boolean;
   /** `pastel-fronts` — central Europe's walls in its pastel renders (`scenery/regionalBuildings.ts`). */

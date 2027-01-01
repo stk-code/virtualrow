@@ -79,6 +79,7 @@ export interface OsmBuildingOptions {
   readonly corniceFronts?: boolean | undefined;
   readonly tilingReach?: boolean | undefined;
   readonly eaveHeights?: boolean | undefined;
+  readonly outbuildingRows?: boolean | undefined;
   readonly narrowRows?: boolean | undefined;
   readonly pastelFronts?: boolean | undefined;
   /** `north-german-fronts` — white render and red clinker on the north German plain (`regionalBuildings.ts`). */
@@ -219,6 +220,7 @@ export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuilding
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
+    outbuildingRows: options.outbuildingRows === true,
     narrowRows: options.narrowRows === true && NARROW_ROW_CLIMATES.has(climate),
     shopWalls: options.shopWalls === true,
     rowUnique: options.rowUnique === true,

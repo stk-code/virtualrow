@@ -66,6 +66,7 @@ import { mansardGableId } from './mansardGables';
 import { corniceId } from './corniceFronts';
 import { NARROW_ROW_BASE, NARROW_ROW_IDS, narrowRowCount, narrowRowId, narrowRowTakes } from './narrowRows';
 import { EAVE_WALL_FOR_BAND, EAVE_WALL_LOW, eaveHeight } from './eaveHeights';
+import { outbuildingRowCount } from './outbuildingRows';
 import { OUTBUILDING_H, outbuildingFor } from './outbuildings';
 import { millId, millMaterialCode } from './industrialMills';
 import { houseShopId } from './houseShops';
@@ -323,6 +324,8 @@ export interface BuildingKitOptions {
   tilingReach?: boolean;
   /** `eave-heights` — a pitched home's height below its model's read as its eaves. */
   eaveHeights?: boolean;
+  /** `outbuilding-rows` — a long boathouse, garage or shed as a row of the model, not one stretched. */
+  outbuildingRows?: boolean;
   /** `narrow-rows` — a row of the three-storey mansard house as narrow row houses (gated by climate by the caller). */
   narrowRows?: boolean;
   /** `shop-walls` — a small shop wears the region's walls, each copy of a row its own. */
@@ -517,6 +520,7 @@ export const buildingSpecToKitInstance = (
     corniceFronts: options.corniceFronts === true,
     tilingReach: options.tilingReach === true,
     eaveHeights: options.eaveHeights === true,
+    outbuildingRows: options.outbuildingRows === true,
     narrowRows: options.narrowRows === true,
     shopWalls: options.shopWalls === true,
     rowUnique: options.rowUnique === true,
@@ -764,7 +768,17 @@ export const buildingSpecToKitInstances = (
   const outbuilding = outId && outFp ? outId : null;
   // An outbuilding turns its long side with the footprint's (the garage is deeper than wide).
   const outTurn = outbuilding && outFp ? spec.halfWidth > spec.halfDepth !== outFp.extentX > outFp.extentZ : false;
-  const row0 = outbuilding ? { count: 1, rows: 1, turn: outTurn } : narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
+  const outFitY = outbuilding
+    ? clamp(
+        Math.max(0.1, spec.height) / (OWN_MODEL_H[outbuilding] ?? 1),
+        isBoathouseModel(outbuilding) ? HEIGHT_RATIO_MIN : OUTBUILDING_RATIO_MIN,
+        OUTBUILDING_RATIO_MAX,
+      )
+    : 1;
+  // `outbuilding-rows` — a long one stands as a row of itself, not one stretched.
+  const outCount =
+    outbuilding && outFp && options.outbuildingRows === true ? outbuildingRowCount((outTurn ? spec.halfDepth : spec.halfWidth) / AUTHORED_HALF_X(outFp) / outFitY) : 1;
+  const row0 = outbuilding ? { count: outCount, rows: 1, turn: outTurn } : narrow ? { count: 1, rows: 1, turn: false } : terraceRow;
   const fp0 = outbuilding ? outFp : narrow ? narrowFp : kitFp;
   const halfAlong = row0.turn ? spec.halfDepth : spec.halfWidth;
   const halfAcross = row0.turn ? spec.halfWidth : spec.halfDepth;
@@ -833,11 +847,7 @@ export const buildingSpecToKitInstances = (
   const flatHome = !narrowRowFp && oneId === null && lowId === null && isFlatHome(roofedId);
   const ownH = oneId !== null ? ONE_STOREY_H : lowId !== null ? STOREY_LOW_H : flatHome ? (FLAT_HOME_H[roofedId] ?? null) : null;
   const fitY = outbuilding
-    ? clamp(
-        Math.max(0.1, spec.height) / (OWN_MODEL_H[outbuilding] ?? 1),
-        isBoathouseModel(outbuilding) ? HEIGHT_RATIO_MIN : OUTBUILDING_RATIO_MIN,
-        OUTBUILDING_RATIO_MAX,
-      )
+    ? outFitY
     : ownH === null
       ? scaleY
       : clamp(Math.max(0.1, eaves && lowId !== null ? eaveHeight(Math.max(0.1, spec.height), ownH, EAVE_WALL_LOW) : spec.height) / ownH, HEIGHT_RATIO_MIN, spec.heightTagged ? TAGGED_HEIGHT_RATIO_MAX : HEIGHT_RATIO_MAX) * heightJitter;
@@ -905,16 +915,16 @@ export const buildingSpecToKitInstances = (
   const rotationY = water ? baseY + (facesPoint(baseY, spec.x, spec.z, water) ? 0 : Math.PI) : baseY + (endForEnd ? Math.PI : 0);
   // A built terrace is one model; a repeated kit building, one per cell.
   // `terrace-tiling` — a built row stretched past half again stands two or three times.
-  const tiling = options.terraceTiling === true && built && !single;
+  const tiling = options.terraceTiling === true && built && !single && !outbuilding;
   // `tiling-reach` — up to eight a side, round the edge past three.
   const tilesOf = options.tilingReach === true ? terraceTilesReach : terraceTiles;
   const tileA = tiling ? tilesOf(scaleX / fitY) : 1;
   const tileD = tiling ? tilesOf(scaleZ / fitY) : 1;
-  const along = built ? tileA : row.count;
-  const deep = built ? tileD : row.rows;
+  const along = built && !outbuilding ? tileA : row.count;
+  const deep = built && !outbuilding ? tileD : row.rows;
   const perimeterOnly =
     (built && tiling && (tileA > TILE_MAX || tileD > TILE_MAX)) ||
-    (!built &&
+    (!built && !outbuilding &&
     ((options.largePerimeter === true && key.sizeBand === 'large') ||
       (options.smallPerimeter === true && key.sizeBand !== 'large' && (along > REPEAT_MAX_COUNT || deep > REPEAT_MAX_ROWS))));
   const c = Math.cos(rotationY);
@@ -931,7 +941,7 @@ export const buildingSpecToKitInstances = (
       const b = ((r - (deep - 1) / 2) * 2 * halfAcross) / deep;
       // `row-variety` — each copy of a row past the first is its own building:
       // its own height, colours and variant, as a street of separate houses.
-      const own0 = options.rowVariety === true && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
+      const own0 = options.rowVariety === true && !outbuilding && (k > 0 || r > 0) ? rowCopyId(id, k, r) : null;
       const variantOf = (copy: number | null): string => {
         if (copy === null) return assetId;
         const roofedCopy =

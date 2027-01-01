@@ -432,6 +432,7 @@
     corniceFronts: graphicsFlags()['cornice-fronts'],
     tilingReach: graphicsFlags()['tiling-reach'],
     eaveHeights: graphicsFlags()['eave-heights'],
+    outbuildingRows: graphicsFlags()['outbuilding-rows'],
     narrowRows: graphicsFlags()['narrow-rows'],
     pastelFronts: graphicsFlags()['pastel-fronts'],
     northGermanFronts: graphicsFlags()['north-german-fronts'],

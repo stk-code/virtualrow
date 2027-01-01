@@ -1098,6 +1098,12 @@ const FEATURE_INFO = {
     status: 'ready',
     summary: 'A home given a height below its model\'s (OSM levels × 3 m, its walls) stands its walls that high with the roof on top, not shrunk whole into a doll\'s house',
   },
+  'outbuilding-rows': {
+    minTier: 'high',
+    phase: 3,
+    status: 'experimental',
+    summary: 'A long boathouse, garage or shed stands as a row of its model, bay by bay, not one model stretched three times its length into a barrack',
+  },
   'tiling-reach': {
     minTier: 'extra-high',
     phase: 3,
