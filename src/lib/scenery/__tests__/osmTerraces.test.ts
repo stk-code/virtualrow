@@ -19,6 +19,9 @@ describe('osm-terraces', () => {
     expect(terraceOf('d-osm-residential-small-x2-d2-hip')).toEqual({ kit: 'd-osm-residential-small', count: 2, rows: 2 });
     expect(terraceOf('d-osm-house-small-x3-steep')).toEqual({ kit: 'd-osm-house-small', count: 3, rows: 1 });
     expect(terraceOf('d-osm-house-small-x3-flat')).toBeNull();
+    // `more-dormers`: a row with shed dormers is its own row, served from the terraces folder.
+    expect(terraceOf('d-osm-residential-small-x2-d2-sheds')).toEqual({ kit: 'd-osm-residential-small', count: 2, rows: 2 });
+    expect(terraceOf('d-osm-residential-small-x3-sheds')).toEqual({ kit: 'd-osm-residential-small', count: 3, rows: 1 });
   });
 
   it('gives a terrace its kit building\'s footprint, as many times as long', () => {
