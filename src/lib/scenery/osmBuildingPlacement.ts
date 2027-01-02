@@ -18,7 +18,7 @@ import { GALLERY_CLIMATES } from './courtyardGalleries';
 import { DECKER_CLIMATES } from './tripleDeckers';
 import type { ScenePoint } from '../types/landscape';
 import { ROUTE_SEGMENT_LENGTH_METERS } from '../scene/routeEnrichment';
-import type { SceneryGlbGroup } from './engineRoute';
+import type { SceneryGlbGroup, SceneryInstance } from './engineRoute';
 import {
   REPEAT_NEAR_METRES,
   REPEAT_FAR_METRES,
@@ -28,11 +28,13 @@ import {
   courseDistance,
   courseNearestWithin,
   rankBuildingsByVisibility,
+  type BuildingKitOptions,
   type BuildingSpec,
+  type KitFlag,
 } from './buildingKit';
 import { isGardenHome, planGardenBoundaries, type GardenBoundary } from './gardenBoundaries';
-import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor, type BuildingRegion } from './regionalBuildings';
-import { regionalGatesFor, type RegionalGate } from './regionalGates';
+import { CONTINENTAL_PASTEL_WALLS, NORTH_GERMAN_STYLE, buildingStyleFor, type BuildingRegion, type BuildingStyle } from './regionalBuildings';
+import { regionalGatesFor, type RegionalGate, type RegionalGates } from './regionalGates';
 import { BUILT_IN_FOOTPRINT_LOOKUP, footprintRadiusFor } from './sceneryFootprints';
 import type { TreeClimate } from './treeClimate';
 
@@ -156,166 +158,181 @@ export interface OsmBuildingPlacement {
   readonly gardens: ReadonlyArray<GardenBoundary & { readonly y: number }>;
 }
 
-export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuildingPlacement => {
-  const { buildings, course, caps, options, footing } = input;
-  // `regional-architecture` — the region the buildings read (its `subArea` for the gates), and its climate.
-  const region = options.regionalArchitecture === true ? input.buildingRegion : undefined;
-  const climate = region?.climate ?? input.climate;
-  // `regional-architecture` — which modules the region builds (`regionalGates.ts`); null keeps every one.
-  const gates = region ? regionalGatesFor(region, input.northGermanPlain === true) : null;
-  const allowed = (gate: RegionalGate): boolean => gates === null || gates[gate];
-  const kept = course
+/** `regional-architecture` — the region the buildings read, its climate, and which modules it builds. */
+interface BuildingRegionContext {
+  /** The region (its `subArea` for the gates), or undefined without the flag. */
+  readonly region: BuildingRegion | undefined;
+  readonly climate: TreeClimate;
+  /** Which modules the region builds (`regionalGates.ts`); null keeps every one. */
+  readonly gates: RegionalGates | null;
+}
+
+const buildingRegionOf = (input: OsmBuildingPlacementInput): BuildingRegionContext => {
+  const region = input.options.regionalArchitecture === true ? input.buildingRegion : undefined;
+  return {
+    region,
+    climate: region?.climate ?? input.climate,
+    gates: region ? regionalGatesFor(region, input.northGermanPlain === true) : null,
+  };
+};
+
+/** The buildings that make it on screen: the visibility rank along a course, else the segment cap. */
+const keptBuildingsOf = ({ buildings, course, caps }: OsmBuildingPlacementInput): BuildingSpec[] =>
+  course
     ? rankBuildingsByVisibility(buildings, course, caps.maxBuildingsPerKm)
     : applyMaxBuildingsPerSegment(buildings, caps.maxBuildingsPerSegment, ROUTE_SEGMENT_LENGTH_METERS);
+
+/** `regional-buildings` — the course's building style; null without the flag. */
+const buildingStyleOf = (input: OsmBuildingPlacementInput, { region, climate }: BuildingRegionContext): BuildingStyle | null => {
+  const { options } = input;
+  if (options.regionalBuildings !== true) return null;
+  if (region?.style) return region.style;
+  if (options.northGermanFronts === true && input.northGermanPlain === true && climate === 'continental') return NORTH_GERMAN_STYLE;
+  if (options.pastelFronts === true && climate === 'continental') {
+    return { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate, region !== undefined)?.roofs ?? [] };
+  }
+  return buildingStyleFor(climate, region !== undefined);
+};
+
+type OsmFlag = keyof OsmBuildingOptions;
+
+/** Kit flags a route switch turns on as it is. */
+const PLAIN_FLAGS: ReadonlyArray<readonly [KitFlag, OsmFlag]> = [
+  ['terraces', 'osmTerraces'], ['variety', 'buildingVariety'], ['masonryCommercial', 'masonryCommercial'], ['setbacks', 'blockSetbacks'],
+  ['balconies', 'blockBalconies'], ['ribbons', 'blockRibbons'], ['narrowFronts', 'narrowFronts'], ['largePerimeter', 'largePerimeter'],
+  ['smallPerimeter', 'smallPerimeter'], ['oneStoreyShops', 'oneStoreyShops'], ['blockFacades', 'blockFacades'], ['masonryFronts', 'masonryFronts'],
+  ['wideAprons', 'wideAprons'], ['houseTurrets', 'houseTurrets'], ['terraceTiling', 'terraceTiling'], ['apartmentVariants', 'apartmentVariants'],
+  ['tiledRoofs', 'tiledRoofs'], ['rowDormers', 'rowDormers'], ['terraceTurnFit', 'terraceTurnFit'], ['mansardGables', 'mansardGables'],
+  ['perimeterReach', 'perimeterReach'], ['outbuildings', 'outbuildings'], ['corniceFronts', 'corniceFronts'], ['tilingReach', 'tilingReach'],
+  ['eaveHeights', 'eaveHeights'], ['outbuildingRows', 'outbuildingRows'], ['shopWalls', 'shopWalls'], ['rowUnique', 'rowUnique'],
+  ['moreDormers', 'moreDormers'], ['turretCorners', 'turretCorners'], ['blockRisalit', 'blockRisalit'], ['pitchedBlocks', 'pitchedBlocks'],
+  ['shopFronts', 'shopFronts'], ['blockShops', 'blockShops'], ['shopVariants', 'shopVariants'], ['houseShops', 'houseShops'],
+  ['industrialVariants', 'industrialVariants'], ['cornerTurrets', 'cornerTurrets'], ['ironBalconies', 'ironBalconies'], ['roofGardens', 'roofGardens'],
+  ['storeyFit', 'storeyFit'], ['rowVariety', 'rowVariety'], ['roofClutter', 'roofClutter'], ['aprons', 'townAprons'],
+];
+
+/** `regional-architecture` — kit flags a route switch turns on only where the region builds the module. */
+const REGION_GATED_FLAGS: ReadonlyArray<readonly [KitFlag, OsmFlag, RegionalGate]> = [
+  ['oriels', 'orielFronts', 'oriels'], ['crossGables', 'houseCrossgables', 'crossGables'], ['houseBalconies', 'houseBalconies', 'houseBalconies'],
+  ['balconFilant', 'balconFilant', 'balconFilant'], ['dormerBalconies', 'dormerBalconies', 'dormerBalconies'], ['lowBowFronts', 'lowBowFronts', 'lowBowFronts'],
+  ['houseArcades', 'houseArcades', 'houseArcades'], ['mansardTowers', 'mansardTowers', 'mansardTowers'], ['loftFronts', 'loftFronts', 'loftFronts'],
+  ['industrialMills', 'industrialMills', 'industrialMills'], ['porchShutters', 'porchShutters', 'porchShutters'],
+  ['commercialLofts', 'commercialLofts', 'commercialLofts'], ['housePorches', 'housePorches', 'housePorches'],
+  ['houseShutters', 'houseShutters', 'houseShutters'], ['blockOriels', 'blockOriels', 'blockOriels'], ['houseDormers', 'houseDormers', 'houseDormers'],
+];
+
+/**
+ * Kit flags a route switch turns on only in the climates that build them;
+ * with a gate, the region's gate decides in their place under `regional-architecture`.
+ */
+const CLIMATE_GATED_FLAGS: ReadonlyArray<readonly [KitFlag, OsmFlag, { has(climate: TreeClimate): boolean }, RegionalGate | null]> = [
+  ['lowVerandas', 'lowVerandas', VERANDA_CLIMATES, 'lowVerandas'],
+  ['steppedGables', 'steppedGables', STEPPED_CLIMATES, 'steppedGables'],
+  ['narrowRows', 'narrowRows', NARROW_ROW_CLIMATES, null],
+  ['halfTimber', 'halfTimber', HALF_TIMBER_CLIMATES, 'halfTimber'],
+  ['tripleDeckers', 'tripleDeckers', DECKER_CLIMATES, null],
+  ['rusticBases', 'rusticBases', RUSTIC_CLIMATES, 'rusticBases'],
+  ['fireEscapes', 'fireEscapes', FIRE_ESCAPE_CLIMATES, null],
+  ['courtyardGalleries', 'courtyardGalleries', GALLERY_CLIMATES, 'courtyardGalleries'],
+];
+
+/** The kit's on/off flags from the route's switches, the region's gates and the climate. */
+const kitFlagsFor = (options: OsmBuildingOptions, { climate, gates }: BuildingRegionContext): BuildingKitOptions => {
+  const flags: BuildingKitOptions = {};
+  for (const [kit, osm] of PLAIN_FLAGS) flags[kit] = options[osm] === true;
+  for (const [kit, osm, gate] of REGION_GATED_FLAGS) flags[kit] = options[osm] === true && (gates === null || gates[gate]);
+  for (const [kit, osm, climates, gate] of CLIMATE_GATED_FLAGS) {
+    flags[kit] = options[osm] === true && (gate !== null && gates ? gates[gate] : climates.has(climate));
+  }
+  return flags;
+};
+
+/** Everything the kit reads from this stage's inputs: flags, style, roofs, the course's pull, the region's shares. */
+const kitOptionsFor = (input: OsmBuildingPlacementInput, context: BuildingRegionContext): BuildingKitOptions => {
+  const { options, course, caps } = input;
+  const { climate, gates } = context;
   const nearCourse = options.terracesNear === true && course ? courseDistance(course) : null;
-  const kitGroups = buildingSpecsToSceneryGlbs(kept, BUILT_IN_FOOTPRINT_LOOKUP, {
-    terraces: options.osmTerraces === true,
-    style:
-      options.regionalBuildings !== true
-        ? null
-        : region?.style
-          ? region.style
-          : options.northGermanFronts === true && input.northGermanPlain === true && climate === 'continental'
-          ? NORTH_GERMAN_STYLE
-          : options.pastelFronts === true && climate === 'continental'
-          ? { walls: CONTINENTAL_PASTEL_WALLS, roofs: buildingStyleFor(climate, region !== undefined)?.roofs ?? [] }
-          : buildingStyleFor(climate, region !== undefined),
-    variety: options.buildingVariety === true,
+  const repeatWithin = options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES;
+  return {
+    ...kitFlagsFor(options, context),
+    style: buildingStyleOf(input, context),
     ...(options.frontsToWater === true && course ? { waterFacing: courseNearestWithin(course) } : {}),
-    ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= (options.repeatFar === true ? REPEAT_FAR_METRES : REPEAT_NEAR_METRES) } : {}),
+    ...(nearCourse ? { repeatNear: (x: number, z: number) => nearCourse(x, z) <= repeatWithin } : {}),
     roofs: options.regionalRoofs === true ? climate : null,
     roofForms: caps.maxRoofForms,
-    oriels: options.orielFronts === true && allowed('oriels'),
-    crossGables: options.houseCrossgables === true && allowed('crossGables'),
-    masonryCommercial: options.masonryCommercial === true,
-    setbacks: options.blockSetbacks === true,
-    balconies: options.blockBalconies === true,
-    ribbons: options.blockRibbons === true,
-    houseBalconies: options.houseBalconies === true && allowed('houseBalconies'),
-    balconFilant: options.balconFilant === true && allowed('balconFilant'),
-    dormerBalconies: options.dormerBalconies === true && allowed('dormerBalconies'),
-    lowBowFronts: options.lowBowFronts === true && allowed('lowBowFronts'),
-    narrowFronts: options.narrowFronts === true,
-    largePerimeter: options.largePerimeter === true,
-    smallPerimeter: options.smallPerimeter === true,
-    oneStoreyShops: options.oneStoreyShops === true,
-    blockFacades: options.blockFacades === true,
-    houseArcades: options.houseArcades === true && allowed('houseArcades'),
-    lowVerandas: options.lowVerandas === true && (gates ? gates.lowVerandas : VERANDA_CLIMATES.has(climate)),
-    masonryFronts: options.masonryFronts === true,
-    mansardTowers: options.mansardTowers === true && allowed('mansardTowers'),
-    loftFronts: options.loftFronts === true && allowed('loftFronts'),
-    wideAprons: options.wideAprons === true,
-    houseTurrets: options.houseTurrets === true,
-    steppedGables: options.steppedGables === true && (gates ? gates.steppedGables : STEPPED_CLIMATES.has(climate)),
-    terraceTiling: options.terraceTiling === true,
-    apartmentVariants: options.apartmentVariants === true,
-    tiledRoofs: options.tiledRoofs === true,
-    rowDormers: options.rowDormers === true,
-    terraceTurnFit: options.terraceTurnFit === true,
-    mansardGables: options.mansardGables === true,
-    perimeterReach: options.perimeterReach === true,
-    outbuildings: options.outbuildings === true,
-    industrialMills: options.industrialMills === true && allowed('industrialMills'),
-    corniceFronts: options.corniceFronts === true,
-    tilingReach: options.tilingReach === true,
-    eaveHeights: options.eaveHeights === true,
-    outbuildingRows: options.outbuildingRows === true,
-    narrowRows: options.narrowRows === true && NARROW_ROW_CLIMATES.has(climate),
-    shopWalls: options.shopWalls === true,
-    rowUnique: options.rowUnique === true,
-    moreDormers: options.moreDormers === true,
-    turretCorners: options.turretCorners === true,
-    blockRisalit: options.blockRisalit === true,
-    pitchedBlocks: options.pitchedBlocks === true,
-    porchShutters: options.porchShutters === true && allowed('porchShutters'),
-    shopFronts: options.shopFronts === true,
-    blockShops: options.blockShops === true,
-    shopVariants: options.shopVariants === true,
-    commercialLofts: options.commercialLofts === true && allowed('commercialLofts'),
-    housePorches: options.housePorches === true && allowed('housePorches'),
-    houseShops: options.houseShops === true,
-    houseShutters: options.houseShutters === true && allowed('houseShutters'),
-    industrialVariants: options.industrialVariants === true,
-    halfTimber: options.halfTimber === true && (gates ? gates.halfTimber : HALF_TIMBER_CLIMATES.has(climate)),
-    tripleDeckers: options.tripleDeckers === true && DECKER_CLIMATES.has(climate),
-    cornerTurrets: options.cornerTurrets === true,
-    ironBalconies: options.ironBalconies === true,
-    roofGardens: options.roofGardens === true,
-    rusticBases: options.rusticBases === true && (gates ? gates.rusticBases : RUSTIC_CLIMATES.has(climate)),
-    fireEscapes: options.fireEscapes === true && FIRE_ESCAPE_CLIMATES.has(climate),
-    courtyardGalleries: options.courtyardGalleries === true && (gates ? gates.courtyardGalleries : GALLERY_CLIMATES.has(climate)),
-    blockOriels: options.blockOriels === true && allowed('blockOriels'),
-    houseDormers: options.houseDormers === true && allowed('houseDormers'),
-    storeyFit: options.storeyFit === true,
-    rowVariety: options.rowVariety === true,
-    roofClutter: options.roofClutter === true,
-    aprons: options.townAprons === true,
     institutions: options.regionalArchitecture === true ? climate : null,
     // `regional-architecture` — the region's shares, lists and roof forms for the modules switched on.
     ...(gates ? { regional: gates } : {}),
-  });
-  // A roof piece or apron carries its building's centre and reach, so a
-  // clearance that drops the building drops it too (no plant left in the air),
-  // and (`terrain-heightmap`) what it stands on and how far over its foot, so
-  // the terrain lifts it with its building and not to its own spot's ground.
-  const anchorAtOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>): [number, number, number] => [
-    anchor.x,
-    anchor.z,
-    footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax,
-  ];
-  const anchoredOf = (anchor: NonNullable<ReturnType<typeof extraAnchorOf>>, overM: number): { anchorAt: [number, number, number]; standsOn: StandsOn } => {
-    const anchorAt = anchorAtOf(anchor);
-    return { anchorAt, standsOn: { x: anchorAt[0], z: anchorAt[1], radius: anchorAt[2], overM } };
   };
-  // `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise.
-  const footed = kitGroups.map((group) => {
-    if (options.bankFooting !== true || !footing) {
-      return {
-        ...group,
-        instances: group.instances.map((i) => {
-          const anchor = extraAnchorOf(i);
-          return anchor ? { ...i, ...anchoredOf(anchor, i.position[1]) } : i;
-        }),
-      };
-    }
+};
+
+type Anchor = NonNullable<ReturnType<typeof extraAnchorOf>>;
+
+/**
+ * A roof piece or apron carries its building's centre and reach, so a
+ * clearance that drops the building drops it too (no plant left in the air),
+ * and (`terrain-heightmap`) what it stands on and how far over its foot, so
+ * the terrain lifts it with its building and not to its own spot's ground.
+ */
+const anchoredOf = (anchor: Anchor, overM: number): { anchorAt: [number, number, number]; standsOn: StandsOn } => {
+  const anchorAt: [number, number, number] = [anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax];
+  return { anchorAt, standsOn: { x: anchorAt[0], z: anchorAt[1], radius: anchorAt[2], overM } };
+};
+
+/** An instance where it stands: only an extra piece takes its anchor. */
+const unfootedInstance = (i: SceneryInstance): SceneryInstance => {
+  const anchor = extraAnchorOf(i);
+  return anchor ? { ...i, ...anchoredOf(anchor, i.position[1]) } : i;
+};
+
+/** `bank-footing` — an instance on the drawn bank; `roof-clutter` — a roof piece on its building's footing, at its deck. */
+const footedInstance = (i: SceneryInstance, reach: number, footing: (x: number, z: number, reach?: number) => number): SceneryInstance => {
+  const [x, lift, z] = i.position;
+  const anchor = extraAnchorOf(i);
+  const ground = anchor
+    ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
+    : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
+  const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
+  return { ...i, position, ...(anchor ? anchoredOf(anchor, lift) : {}) };
+};
+
+/** `bank-footing` — a building on the drawn bank stands on it, not 0 m under its rise. */
+const footGroups = (groups: readonly SceneryGlbGroup[], options: OsmBuildingOptions, footing: OsmBuildingPlacementInput['footing']): SceneryGlbGroup[] =>
+  groups.map((group) => {
+    if (options.bankFooting !== true || !footing) return { ...group, instances: group.instances.map(unfootedInstance) };
     const reach = footprintRadiusFor(group.id, BUILT_IN_FOOTPRINT_LOOKUP);
-    return {
-      ...group,
-      instances: group.instances.map((i) => {
-        const [x, lift, z] = i.position;
-        // `roof-clutter` — a roof piece stands on its building's footing, at its deck.
-        const anchor = extraAnchorOf(i);
-        const ground = anchor
-          ? footing(anchor.x, anchor.z, footprintRadiusFor(anchor.baseId, BUILT_IN_FOOTPRINT_LOOKUP) * anchor.scaleMax)
-          : footing(x, z, reach * Math.max(...(i.scaleXZ ?? [1, 1])));
-        const position: [number, number, number] = [x, ground + (anchor ? lift : 0), z];
-        return { ...i, position, ...(anchor ? anchoredOf(anchor, lift) : {}) };
-      }),
-    };
+    return { ...group, instances: group.instances.map((i) => footedInstance(i, reach, footing)) };
   });
-  // `lone-aprons` — a town apron only where another building stands near its own.
-  const groups = options.loneAprons === true ? dropLoneAprons(footed) : footed;
-  if (options.gardenBoundaries !== true || !course) return { groups, kept, gardens: [] };
+
+/** Hedges, fences and walls round the kit's homes, on the drawn bank (`bankFootingAt`) as the bank props stand. */
+const gardensFor = (input: OsmBuildingPlacementInput, kitGroups: readonly SceneryGlbGroup[], course: readonly ScenePoint[], { climate, gates }: BuildingRegionContext): OsmBuildingPlacement['gardens'] => {
+  const { footing } = input;
   const homes = kitGroups
     .filter((g) => isGardenHome(g.id))
     .flatMap((g) => {
       const radius = footprintRadiusFor(g.id, BUILT_IN_FOOTPRINT_LOOKUP);
       return g.instances.map((i) => ({ x: i.position[0], z: i.position[2], reach: radius * Math.max(...(i.scaleXZ ?? [1, 1])) }));
     });
-  // On the drawn bank (`bankFootingAt`), as the bank props stand.
-  const gardens = planGardenBoundaries({
+  return planGardenBoundaries({
     homes,
     course,
     halfWidthAt: input.halfWidthAt,
     climate,
-    enclose: options.houseGrounds === true,
+    enclose: input.options.houseGrounds === true,
     ...(gates ? { weights: gates.gardenWeights } : {}),
-  }).map((b) => ({
-    ...b,
-    y: footing ? footing(b.x, b.z) : 0,
-  }));
-  return { groups, kept, gardens };
+  }).map((b) => ({ ...b, y: footing ? footing(b.x, b.z) : 0 }));
+};
+
+export const placeOsmBuildings = (input: OsmBuildingPlacementInput): OsmBuildingPlacement => {
+  const { course, options } = input;
+  const context = buildingRegionOf(input);
+  const kept = keptBuildingsOf(input);
+  const kitGroups = buildingSpecsToSceneryGlbs(kept, BUILT_IN_FOOTPRINT_LOOKUP, kitOptionsFor(input, context));
+  const footed = footGroups(kitGroups, options, input.footing);
+  // `lone-aprons` — a town apron only where another building stands near its own.
+  const groups = options.loneAprons === true ? dropLoneAprons(footed) : footed;
+  if (options.gardenBoundaries !== true || !course) return { groups, kept, gardens: [] };
+  return { groups, kept, gardens: gardensFor(input, kitGroups, course, context) };
 };
 
 /** `lone-aprons` — drop the aprons whose building has no other building near it. */
