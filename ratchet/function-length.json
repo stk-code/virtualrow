@@ -140,7 +140,6 @@
     "src/lib/renderer/plan/waterStrip.ts::buildWaterStrip": 81,
     "src/lib/renderer/plan/waterSwell.ts::createStripSurface": 66,
     "src/lib/scenery/bridgeRamps.ts::planEnd": 168,
-    "src/lib/scenery/buildingKit.ts::buildingSpecToKitInstances": 99,
     "src/lib/scenery/builtFormPlan.ts::planBuiltForm": 112,
     "src/lib/scenery/cliffCut.ts::cutSteps": 67,
     "src/lib/scenery/courseFurniture.ts::placeFurniture": 66,
