@@ -39,6 +39,7 @@ import { townscapeVariantId } from '../scenery/townscapeVariants';
 import { bankFootingAt } from '../scenery/bankFooting';
 import { routeGroundSteps } from '../scenery/layRouteGround';
 import { footingRegionFor } from '../scenery/ground/houseFooting';
+import type { GroundProp } from '../scenery/ground/types';
 import { keptClear } from '../scenery/routeGround';
 import { beyondEveryLegShore, centrelineIndex, clearOfEveryLeg, sampledCentreline } from '../scenery/everyLegClearance';
 import { drawnWaterAt, landSpan, type DrawnWaterAt } from '../scenery/spanLanding';
@@ -84,7 +85,7 @@ import { placeOsmBuildings } from '../scenery/osmBuildingPlacement';
 import { isNorthGermanPlain, resolveBuildingRegion } from '../scenery/regionalBuildings';
 import { WOODLAND_TREE_BUDGET } from '../scenery/woodlandTreePlan';
 import { WOODLAND_BLOCK_BUDGET } from '../scenery/woodlandBlockPlan';
-import { footprintToSpec, planBuiltForm, skylineModelFor } from '../scenery/builtFormPlan';
+import { footprintToSpec, planBuiltForm, skylineModelFor, type BuiltFormInput, type BuiltFormPlan } from '../scenery/builtFormPlan';
 import { tierCapsFor } from '../renderer/engine/tierCaps';
 import type { OsmBuilding } from '../adapters/routeEnrichmentService';
 import { SCENE_SCALE } from '../utils/worldScale';
@@ -197,23 +198,24 @@ const DEFAULT_OSM_BUILDING_HEIGHT_M = 6;
 /** Minimum footprint area in m² to be worth drawing as a prism. */
 const MIN_OSM_BUILDING_FOOTPRINT_M2 = 4;
 
-export const osmBuildingToSpec = (
-  osm: OsmBuilding,
+/**
+ * An OSM outline projected to scene XZ (scene +Z = south, so north is −Z),
+ * with its axis-aligned centre; null when fewer than three vertices are
+ * finite. Both the oriented size + yaw and the AABB-based keep-clear maths
+ * read from this one list (#890 FR3). Pure.
+ */
+export const projectOsmFootprint = (
+  footprint: readonly { lat: number; lng: number }[],
   origin: { lat: number; lng: number },
-  fit = false,
-): BuildingSpec | null => {
-  if (!osm.footprint || osm.footprint.length < 3) return null;
-  // Project every vertex to scene XZ first so both the oriented size + yaw
-  // and the AABB-based keep-clear maths read from the same list (#890 FR3).
+): { points: Array<[number, number]>; centreX: number; centreZ: number } | null => {
   const points: Array<[number, number]> = [];
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  for (const p of osm.footprint) {
+  for (const p of footprint) {
     if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) continue;
     const { x, y } = latLngToMeters(p.lat, p.lng, origin.lat, origin.lng);
-    // Scene +Z = south, so project y (north) onto −Z.
     const sceneZ = -y;
     points.push([x, sceneZ]);
     if (x < minX) minX = x;
@@ -222,42 +224,56 @@ export const osmBuildingToSpec = (
     if (sceneZ > maxZ) maxZ = sceneZ;
   }
   if (!Number.isFinite(minX) || points.length < 3) return null;
-  let centreX = (minX + maxX) / 2;
-  let centreZ = (minZ + maxZ) / 2;
-  // Oriented half-size: rotate the polygon by -yaw and read the extent on
-  // each axis. For a rectangular footprint this recovers the authored
-  // half-width and half-depth rather than the AABB's, so the kit's rectangle
-  // is stretched to the real one even on a tilted street grid.
-  let yaw = longAxisYaw(points);
+  return { points, centreX: (minX + maxX) / 2, centreZ: (minZ + maxZ) / 2 };
+};
+
+/**
+ * Oriented half-size about the AABB centre: rotate the polygon by -yaw
+ * (its long axis) and read the extent on each axis. For a rectangular
+ * footprint this recovers the authored half-width and half-depth rather
+ * than the AABB's, so the kit's rectangle is stretched to the real one even
+ * on a tilted street grid. Pure.
+ */
+export const mirroredFootprintBox = (
+  points: readonly (readonly [number, number])[],
+  centreX: number,
+  centreZ: number,
+): { x: number; z: number; yaw: number; halfWidth: number; halfDepth: number } => {
+  const yaw = longAxisYaw(points);
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
   let halfWidth = 0;
   let halfDepth = 0;
-  if (fit) {
-    // `footprint-fit` — the outline's own box, not one mirrored about the AABB's centre.
-    const box = fitFootprint(points);
-    yaw = box.yaw;
-    centreX = box.x;
-    centreZ = box.z;
-    halfWidth = box.halfWidth;
-    halfDepth = box.halfDepth;
-  } else {
-    for (const [x, z] of points) {
-      const dx = x - centreX;
-      const dz = z - centreZ;
-      const u = cos * dx + sin * dz;
-      const v = -sin * dx + cos * dz;
-      if (Math.abs(u) > halfWidth) halfWidth = Math.abs(u);
-      if (Math.abs(v) > halfDepth) halfDepth = Math.abs(v);
-    }
+  for (const [x, z] of points) {
+    const dx = x - centreX;
+    const dz = z - centreZ;
+    const u = cos * dx + sin * dz;
+    const v = -sin * dx + cos * dz;
+    if (Math.abs(u) > halfWidth) halfWidth = Math.abs(u);
+    if (Math.abs(v) > halfDepth) halfDepth = Math.abs(v);
   }
+  return { x: centreX, z: centreZ, yaw, halfWidth, halfDepth };
+};
+
+export const osmBuildingToSpec = (
+  osm: OsmBuilding,
+  origin: { lat: number; lng: number },
+  fit = false,
+): BuildingSpec | null => {
+  if (!osm.footprint || osm.footprint.length < 3) return null;
+  const projected = projectOsmFootprint(osm.footprint, origin);
+  if (!projected) return null;
+  const { points, centreX, centreZ } = projected;
+  // `footprint-fit` — the outline's own box, not one mirrored about the AABB's centre.
+  const box = fit ? fitFootprint(points) : mirroredFootprintBox(points, centreX, centreZ);
+  const { halfWidth, halfDepth } = box;
   if (halfWidth * halfDepth * 4 < MIN_OSM_BUILDING_FOOTPRINT_M2) return null;
   return {
-    x: centreX,
-    z: centreZ,
+    x: box.x,
+    z: box.z,
     halfWidth,
     halfDepth,
-    yaw,
+    yaw: box.yaw,
     height: osm.heightMeters ?? DEFAULT_OSM_BUILDING_HEIGHT_M,
     // #1194 FR3 — a tagged height is drawn true; roof shape, colour and
     // material steer the kit pick and its tint.
@@ -983,6 +999,26 @@ interface CurveLayout {
  * `src/lib/scenery/*` samples the curve through `RouteCurve` and shares
  * `getSegmentSceneryProfile` and `SCENERY_PROFILES` with the pre-#542 side.
  */
+/**
+ * The route's OSM buildings as specs (#549 slice 4): each footprint a box
+ * anchored at the first route coordinate, so lat/lng → scene metres uses
+ * one origin. `footprint-fit` fits each box to its outline and trims them so
+ * no building stands inside its neighbour. Pure.
+ */
+export const osmBuildingSpecs = (
+  osmBuildings: readonly OsmBuilding[] | undefined,
+  origin: { lat: number; lng: number } | undefined,
+  fit: boolean,
+): BuildingSpec[] => {
+  if (!origin || !osmBuildings?.length) return [];
+  const specs: BuildingSpec[] = [];
+  for (const osm of osmBuildings) {
+    const spec = osmBuildingToSpec(osm, origin, fit);
+    if (spec) specs.push(spec);
+  }
+  return fit ? trimOverlaps(specs) : specs;
+};
+
 function layoutAlongCurve(input: CurveLayoutInput): CurveLayout {
   const { route, curvePoints, isClosedLoop, tier, options, totalDistanceMeters, climate, routeClimate, streets, realTerrain, realBuilt, reliefMeters } = input;
   const { resolvedWater, layoutEnrichment, openShoreHalfWidth, landSide, seaSide, waterEdgesForProgress } = input.water;
@@ -1032,20 +1068,10 @@ function layoutAlongCurve(input: CurveLayoutInput): CurveLayout {
   const landscape = seaSide
     ? { leftElements: seaSide === 'left' ? [] : laidOut.leftElements, rightElements: seaSide === 'right' ? [] : laidOut.rightElements }
     : laidOut;
-  let buildings = onShore(layoutToBuildingSpecs(landscape, SCENERY_PROFILES), (b) => [b.x, b.z], (b) => Math.hypot(b.halfWidth, b.halfDepth));
+  const laidBuildings = onShore(layoutToBuildingSpecs(landscape, SCENERY_PROFILES), (b) => [b.x, b.z], (b) => Math.hypot(b.halfWidth, b.halfDepth));
   // Real OSM buildings on top of the procedural facades (#549 slice 4).
-  // Convert each footprint to an axis-aligned prism anchored at the
-  // first route coordinate so lat/lng → scene metres uses one origin.
-  const origin = route.coordinates?.[0];
-  const enrichmentBuildingsFrom = buildings.length;
-  if (origin && layoutEnrichment?.buildings?.length) {
-    for (const osm of layoutEnrichment.buildings) {
-      const spec = osmBuildingToSpec(osm, origin, options.footprintFit === true);
-      if (spec) buildings.push(spec);
-    }
-    // `footprint-fit` — no OSM building standing inside its neighbour.
-    if (options.footprintFit === true) buildings = [...buildings.slice(0, enrichmentBuildingsFrom), ...trimOverlaps(buildings.slice(enrichmentBuildingsFrom))];
-  }
+  const enrichmentBuildingsFrom = laidBuildings.length;
+  const buildings = [...laidBuildings, ...osmBuildingSpecs(layoutEnrichment?.buildings, route.coordinates?.[0], options.footprintFit === true)];
 
   // GLB scenery (bank-edge, scatter, buildings, trees, landform, backdrop,
   // bridges, landmarks, finish-area furniture). The `/row` adapter is where
@@ -1244,6 +1270,57 @@ function treelineStrips(
 }
 
 /**
+ * `relief-clears-buildings` — what is built near the course: the layout's
+ * buildings so far and the bundle's footprints, which the near band draws. Pure.
+ */
+export const reliefBuildingPoints = (buildings: readonly BuildingSpec[], landscape: Landscape | null | undefined): ScenePoint[] => {
+  const points: ScenePoint[] = buildings.map((b): ScenePoint => [b.x, b.z]);
+  for (const fp of landscape?.built.source !== 'unavailable' ? (landscape?.built.data?.footprints ?? []) : []) {
+    const made = footprintToSpec(fp);
+    if (made) points.push([made.spec.x, made.spec.z]);
+  }
+  return points;
+};
+
+/**
+ * A laid ground prop as a kit instance in metres: on the bank's footing plus
+ * its lift, at its size under its stretch, and standing on its house's
+ * terrace where it has one. Pure.
+ */
+export const groundPropInstance = (prop: GroundProp, footing: (x: number, z: number) => number): SceneryInstance => ({
+  position: [prop.x, footing(prop.x, prop.z) + (prop.lift ?? 0), prop.z],
+  rotationY: prop.yaw,
+  scale: prop.size ?? 1,
+  ...(prop.stretch ? { scaleXZ: [prop.stretch[0] * (prop.size ?? 1), prop.stretch[1] * (prop.size ?? 1)] } : {}),
+  ...(prop.house ? { standsOn: { x: prop.house[0], z: prop.house[1], radius: prop.house[2], overM: prop.lift ?? 0 } } : {}),
+});
+
+/**
+ * #765 — the map's buildings by distance band, town skylines and landmarks;
+ * null without built-form data (FR9).
+ */
+const planRouteBuiltForm = (
+  landscape: Landscape | null | undefined,
+  at: Required<Pick<BuiltFormInput, 'course' | 'mask' | 'water' | 'grid' | 'relief'>> & { caps: ReturnType<typeof tierCapsFor>; options: EngineRouteOptions },
+): BuiltFormPlan | null =>
+  landscape?.built.source !== 'unavailable' && landscape?.built.data
+    ? planBuiltForm({
+        built: landscape.built.data,
+        course: at.course,
+        landCover: landscape.landCover.source !== 'unavailable' ? landscape.landCover.data : null,
+        mask: at.mask,
+        water: at.water,
+        grid: at.grid,
+        relief: at.relief,
+        maxSkylines: at.caps.maxSkylineInstances,
+        maxLandmarks: at.caps.maxLandmarks,
+        landmarkKit: at.options.landmarkKit === true,
+        footprintFit: at.options.footprintFit === true,
+        tagKinds: at.options.bundleTagKinds === true,
+      })
+    : null;
+
+/**
  * `layout-steps` — the layout as a generator that yields between its big
  * stages (the bank and its placements; the map's land and hills; the woods;
  * the built form), so a caller can run each in a task of its own
@@ -1333,16 +1410,6 @@ export function* engineRouteSteps(
     ...(landSide ? { landSide } : {}),
     halfWidthAt: waterHalfWidthAt,
   };
-  // `relief-clears-buildings` — what is built near the course: the layout's
-  // buildings so far and the bundle's footprints, which the near band draws.
-  const reliefBuildingPoints = (): ScenePoint[] => {
-    const points: ScenePoint[] = buildings.map((b): ScenePoint => [b.x, b.z]);
-    for (const fp of landscape?.built.source !== 'unavailable' ? (landscape?.built.data?.footprints ?? []) : []) {
-      const made = footprintToSpec(fp);
-      if (made) points.push([made.spec.x, made.spec.z]);
-    }
-    return points;
-  };
   yield;
   const reliefForProgress = routeTerrain.relief.length > 0
     ? (progress: number): number => getTerrainReliefForProgress(routeTerrain, progress)
@@ -1372,7 +1439,7 @@ export function* engineRouteSteps(
           water: lakeOutlines,
           ...reliefClearance,
           woodedWhereUnmapped: options.reliefWooded === true,
-          ...(options.reliefClearsBuildings === true ? { buildings: reliefBuildingPoints() } : {}),
+          ...(options.reliefClearsBuildings === true ? { buildings: reliefBuildingPoints(buildings, landscape) } : {}),
         })
       : null;
   // The real-map plans (treelines, woods, landforms, skylines, landmarks,
@@ -1413,23 +1480,9 @@ export function* engineRouteSteps(
   // (none of it without built-form data, FR9).
   yield;
   const caps = tierCapsFor(tier);
-  const built =
-    landscape?.built.source !== 'unavailable' && landscape?.built.data && curvePoints.length >= 2
-      ? planBuiltForm({
-          built: landscape.built.data,
-          course: courseXZ,
-          landCover: landscape.landCover.source !== 'unavailable' ? landscape.landCover.data : null,
-          mask: fromLandscape?.landCover ?? null,
-          water: lakeOutlines,
-          grid: elevationGrid,
-          relief: relief?.placements ?? [],
-          maxSkylines: caps.maxSkylineInstances,
-          maxLandmarks: caps.maxLandmarks,
-          landmarkKit: options.landmarkKit === true,
-          footprintFit: options.footprintFit === true,
-          tagKinds: options.bundleTagKinds === true,
-        })
-      : null;
+  const built = curvePoints.length >= 2
+    ? planRouteBuiltForm(landscape, { course: courseXZ, mask: fromLandscape?.landCover ?? null, water: lakeOutlines, grid: elevationGrid, relief: relief?.placements ?? [], caps, options })
+    : null;
   if (built) {
     // `mapped-houses` — the layout's invented facades stand in for a map without
     // buildings; beside the real ones they put a house at the water's edge.
@@ -1502,15 +1555,7 @@ export function* engineRouteSteps(
   if (ground) {
     sceneryGlbsResult = ground.groups;
     const footing = bankFootingAt({ course: courseXZ, lengthM: courseLengthM, halfWidthAt: waterHalfWidthAt, reliefAt: (p) => getTerrainReliefForProgress(routeTerrain, p) });
-    for (const { id, prop } of ground.props) {
-      addKit(id, kitInstanceInModelUnits({
-        position: [prop.x, footing(prop.x, prop.z) + (prop.lift ?? 0), prop.z],
-        rotationY: prop.yaw,
-        scale: prop.size ?? 1,
-        ...(prop.stretch ? { scaleXZ: [prop.stretch[0] * (prop.size ?? 1), prop.stretch[1] * (prop.size ?? 1)] } : {}),
-        ...(prop.house ? { standsOn: { x: prop.house[0], z: prop.house[1], radius: prop.house[2], overM: prop.lift ?? 0 } } : {}),
-      }));
-    }
+    for (const { id, prop } of ground.props) addKit(id, kitInstanceInModelUnits(groundPropInstance(prop, footing)));
   }
   // Last, so roads' furniture, terraces and roofs come onto the land with the rest.
   if (terrain) {
