@@ -15,7 +15,6 @@
 -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
-  import { endVrSession, takeVrSession } from '$lib/ui/vrEntryStore.svelte';
   import { afterFirstPaint } from '$lib/ui/afterFirstPaint';
   import { landscapeForParkland } from '$lib/scenery/parkland';
   import { routeForFlatHorizon } from '$lib/scenery/flatHorizon';
@@ -326,10 +325,6 @@
       readGraphicsFeatures(typeof window === 'undefined' ? undefined : window, resolvedTier).flags.parkland,
     ),
   );
-  // The session the Start tap asked for, if any; leaving the row closes it,
-  // also if it only resolved while the scene was building.
-  const vrSession = takeVrSession();
-  onDestroy(() => endVrSession());
   const resolvedTier = $derived.by(() => {
     if (typeof window === 'undefined') return undefined;
     return graphics?.performanceMode ?? tierProbe.tier ?? resolvePerformanceMode();
@@ -934,7 +929,6 @@
             viewportInsets={hudInsets}
             reversible={ride.turnAround}
             {rebuildOnRouteChange}
-            xrSession={vrSession}
             onBackend={(b) => (canvasBackend = b)}
             onLoadPhase={(phase, status) => (loadReports = new Map(loadReports).set(phase, status))}
             onLoadCount={(phase, done, total) => (loadCounts = new Map(loadCounts).set(phase, { done, total }))}

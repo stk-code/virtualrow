@@ -13,8 +13,7 @@ const INTENT_EVENTS = ['pointerenter', 'focus', 'pointerdown', 'touchstart'] as 
 
 export const prewarmGpuOnIntent = (
   node: HTMLElement,
-  nav: { gpu?: GPU; xr?: XRSystem | undefined } | undefined =
-    typeof navigator === 'undefined' ? undefined : navigator,
+  nav: { gpu?: GPU } | undefined = typeof navigator === 'undefined' ? undefined : navigator,
 ) => {
   const onIntent = () => prewarmDevice(nav);
   for (const type of INTENT_EVENTS) node.addEventListener(type, onIntent, { passive: true });

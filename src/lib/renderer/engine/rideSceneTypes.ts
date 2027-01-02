@@ -27,7 +27,6 @@ import type { GrabbedFrame } from './frameGrab';
 import type { WaterState } from '../../domain/waterState';
 import type { CrewPalette } from '../plan/crewPalette';
 import type { RideFrame } from './rideFrame';
-import type { SceneEye, SceneXr } from './xrSession';
 import type { GhostLabel, GhostMarker } from '../plan/ghostStyle';
 import type { ViewportInsets } from '../math/projectionWithInsets';
 import type { RemoteRower } from '../../adapters/presenceService';
@@ -341,14 +340,10 @@ export interface RideSceneOpts {
   glbDecoderPool?: GlbDecoderPoolOptions;
 }
 
-export type { SceneEye, SceneXr };
-
 export interface RideSceneHandle {
   readonly device: GPUDevice;
-  /** Draw one frame. The outer rAF loop (or the test harness) calls this; an immersive frame passes its `XRFrame`. */
-  frameOnce(xrFrame?: XRFrame | null): void;
-  /** Present into an immersive session, or back on the canvas with null. Takes effect on the next frame. */
-  setXr(xr: SceneXr | null): void;
+  /** Draw one frame. The outer rAF loop (or the test harness) calls this. */
+  frameOnce(): void;
   /**
    * Update the per-athlete rower palette and re-tint the scull primitives
    * on the next frame (#578 FR5). No reattach; no extra draw calls — the
