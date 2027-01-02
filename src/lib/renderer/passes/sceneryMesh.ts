@@ -629,12 +629,19 @@ export interface CreateSceneryMeshPassOptions {
 export const CARD_SHADE_GAIN = 1.26;
 
 export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, sampleCount = 1): string =>
+  surfaceFeatureWgsl(graphics, sampleCount) + facadeFeatureWgsl(graphics) + roofAndShopFeatureWgsl(graphics) + groundFeatureWgsl(graphics);
+
+/** The sky, PBR, card and dither constants. */
+const surfaceFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, sampleCount: number): string =>
   `const SKY_IBL: bool = ${graphics?.['sky-ibl'] === true};\n` +
   `const SCENERY_PBR: bool = ${graphics?.['scenery-pbr'] === true};\n` +
   `const CARD_A2C: bool = ${cardAlphaToCoverage(graphics, sampleCount)};\n` +
   `const KIT_GRASS: bool = ${graphics?.['bank-detail'] === true};\n` +
   // `taa` — the fade dither moves with the jitter (`ditherNoise`).
-  `const TEMPORAL_DITHER: bool = ${graphics?.taa === true};\n` +
+  `const TEMPORAL_DITHER: bool = ${graphics?.taa === true};\n`;
+
+/** The glass, window and wall constants. */
+const facadeFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined): string =>
   `const GLASS_VARIETY: bool = ${graphics?.['glass-variety'] === true};\n` +
   // `window-detail` — frames, glazing bars and the room behind each pane.
   `const WINDOW_DETAIL: bool = ${graphics?.['window-detail'] === true};\n` +
@@ -657,7 +664,10 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   // `masonry-palette` — another colour of the wall's material for a share of buildings.
   `const MASONRY_PALETTE: bool = ${graphics?.['masonry-palette'] === true};\n` +
   // `glass-occlusion` — level reflections see the street, not open sky.
-  `const GLASS_OCCLUSION: bool = ${graphics?.['glass-occlusion'] === true};\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\n` +
+  `const GLASS_OCCLUSION: bool = ${graphics?.['glass-occlusion'] === true};\nconst GLASS_STREET = vec3<f32>(0.11, 0.12, 0.11);\nconst GLASS_ROOM_DAYLIGHT: f32 = 0.2;\n`;
+
+/** The roof, shop, trim and eave constants. */
+const roofAndShopFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined): string =>
   // `shop-glass` — shopfronts reflect the sky over a lit interior.
   `const FLAT_ROOFS: bool = ${graphics?.['flat-roofs'] === true};\nconst FLAT_ROOF_MIN_NY: f32 = ${FLAT_ROOF_MIN_NY};\nconst WINDOW_CURTAINS: bool = ${graphics?.['window-curtains'] === true};\nconst BRICK_TONES: bool = ${graphics?.['brick-tones'] === true};\nconst STREET_DOORS: bool = ${graphics?.['street-doors'] === true};\nconst CURTAIN_WALL: bool = ${graphics?.['curtain-wall'] === true};\n` +
   `const SURROUND_FIT: bool = ${graphics?.['surround-fit'] === true};\n` +
@@ -680,7 +690,10 @@ export const sceneryFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined, s
   `const WINDOW_REVEALS: bool = ${graphics?.['window-reveals'] === true};\n` +
   // `timber-trim` — a clapboard wall's cornice and bands in white or cream paint.
   `const TIMBER_TRIM: bool = ${graphics?.['timber-trim'] === true};\nconst TIMBER_CODE: u32 = ${1 + MATERIAL_ATLAS_TILE.timber}u;\nconst TIMBER_PAINT = vec3<f32>(0.82, 0.8, 0.74);\nconst TIMBER_CREAM = vec3<f32>(0.78, 0.72, 0.58);\n` +
-  `const WINDOW_SURROUNDS: bool = ${graphics?.['window-surrounds'] === true && graphics['window-detail'] === true};\n` +
+  `const WINDOW_SURROUNDS: bool = ${graphics?.['window-surrounds'] === true && graphics['window-detail'] === true};\n`;
+
+/** The ground, canopy, card and rock constants. */
+const groundFeatureWgsl = (graphics: GraphicsFeatureFlags | undefined): string =>
   `const GROUND_CLIMATE: bool = ${graphics?.['ground-climate'] === true};\n` +
   // `canopy-depth` — leaves square their baked AO: the crown's shell stays lit, its inside goes into shade.
   `const CANOPY_DEPTH: bool = ${graphics?.['canopy-depth'] === true};\n` +

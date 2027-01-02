@@ -349,42 +349,75 @@ export const paneVOf = (uvY: number): number => (uvY - Math.floor(uvY) - PANE_V_
  * `u` for all its corners: the shader reads no span and draws it plain.
  * Flat vertices only (`uv.z` 0): a textured one keeps its (u, v). In place.
  */
-export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+export const markWindowPanes = (mesh: MarkableMesh): void => {
   const count = mesh.positions.length / 3;
-  const pos = mesh.positions;
-  const isPane = (v: number): boolean =>
-    mesh.uvs[v * 3 + 2] === 0 && isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+  const uf = vertexUnionFind(count);
+  const triangleNormals = joinPaneTriangles(mesh, uf);
+  const groups = collectPaneGroups(mesh, count, uf.find, foldGroupNormals(mesh, triangleNormals, uf.find));
+  writePaneMarks(mesh, count, uf.find, groups);
+};
+
+/** The fields `markWindowPanes`, `markWallEaves` and `markRoofEaves` read and write. */
+type MarkableMesh = Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>;
+
+type Vec3 = [number, number, number];
+
+/** A union-find over a mesh's vertices: `parent` is written by the caller's unions, `find` compresses paths. */
+interface VertexUnionFind {
+  parent: Int32Array;
+  find: (v: number) => number;
+}
+
+const vertexUnionFind = (count: number): VertexUnionFind => {
   const parent = new Int32Array(count).map((_, i) => i);
   const find = (v: number): number => {
     let r = v;
-    while (parent[r] !== r) r = parent[r]!;
-    while (parent[v] !== r) {
-      const next = parent[v]!;
-      parent[v] = r;
-      v = next;
+    while (parent[r]! !== r) r = parent[r]!;
+    let c = v;
+    while (parent[c]! !== r) {
+      const next = parent[c]!;
+      parent[c] = r;
+      c = next;
     }
     return r;
   };
-  // Per group: the normal, summed from its triangles (area-weighted).
-  const normals = new Map<number, [number, number, number]>();
+  return { parent, find };
+};
+
+/** The cross product of a triangle's edges (a→b) × (a→c): its normal, twice its area long. */
+const triangleCross = (pos: Float32Array, a: number, b: number, c: number): Vec3 => {
+  const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
+  const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
+  return [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+};
+
+/** A flat (untextured) vertex in the kit's sentinel glass. */
+const isPaneVertex = (mesh: MarkableMesh, v: number): boolean =>
+  mesh.uvs[v * 3 + 2] === 0 && isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+
+/**
+ * Joins the vertices of each triangle that starts on a pane vertex into one
+ * group, and returns each such triangle's normal (area-weighted), by its
+ * first index's offset.
+ */
+const joinPaneTriangles = (mesh: MarkableMesh, { parent, find }: VertexUnionFind): Map<number, Vec3> => {
+  const normals = new Map<number, Vec3>();
   for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
     const a = mesh.indices[t]!;
-    if (!isPane(a)) continue;
+    if (!isPaneVertex(mesh, a)) continue;
     const b = mesh.indices[t + 1]!;
     const c = mesh.indices[t + 2]!;
     const ra = find(a);
     parent[find(b)] = ra;
     parent[find(c)] = ra;
-    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
-    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
-    const n = normals.get(t) ?? [0, 0, 0];
-    n[0] += e1[1]! * e2[2]! - e1[2]! * e2[1]!;
-    n[1] += e1[2]! * e2[0]! - e1[0]! * e2[2]!;
-    n[2] += e1[0]! * e2[1]! - e1[1]! * e2[0]!;
-    normals.set(t, n);
+    normals.set(t, triangleCross(mesh.positions, a, b, c));
   }
-  // Fold the per-triangle normals into their final group roots.
-  const groupNormal = new Map<number, [number, number, number]>();
+  return normals;
+};
+
+/** Sums the per-triangle normals into their final group roots. */
+const foldGroupNormals = (mesh: MarkableMesh, normals: Map<number, Vec3>, find: (v: number) => number): Map<number, Vec3> => {
+  const groupNormal = new Map<number, Vec3>();
   for (const [t, n] of normals) {
     const r = find(mesh.indices[t]!);
     const acc = groupNormal.get(r) ?? [0, 0, 0];
@@ -393,19 +426,31 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
     acc[2] += n[2];
     groupNormal.set(r, acc);
   }
-  type Group = { sum: [number, number, number, number]; hx: number; hz: number; flat: boolean; min: [number, number]; max: [number, number] };
-  const groups = new Map<number, Group>();
+  return groupNormal;
+};
+
+/** A pane: its vertices' summed centre and count, its wall's horizontal, and its span along and up it. */
+interface PaneGroup { sum: [number, number, number, number]; hx: number; hz: number; flat: boolean; min: [number, number]; max: [number, number] }
+
+/** An empty pane facing `normal`: flat when it faces up or down (a skylight). */
+const newPaneGroup = ([nx, ny, nz]: Vec3): PaneGroup => {
+  const len = Math.hypot(nx, ny, nz);
+  const flat = len === 0 || Math.abs(ny) > 0.7 * len;
+  // The wall's horizontal: up × n, in the xz plane.
+  const hl = Math.hypot(nx, nz) || 1;
+  return { sum: [0, 0, 0, 0], hx: nz / hl, hz: -nx / hl, flat, min: [Infinity, Infinity], max: [-Infinity, -Infinity] };
+};
+
+/** Every pane group with its centre and its span along and up its wall. */
+const collectPaneGroups = (mesh: MarkableMesh, count: number, find: (v: number) => number, groupNormal: Map<number, Vec3>): Map<number, PaneGroup> => {
+  const pos = mesh.positions;
+  const groups = new Map<number, PaneGroup>();
   for (let v = 0; v < count; v += 1) {
-    if (!isPane(v)) continue;
+    if (!isPaneVertex(mesh, v)) continue;
     const r = find(v);
     let g = groups.get(r);
     if (!g) {
-      const [nx, ny, nz] = groupNormal.get(r) ?? [0, 0, 0];
-      const len = Math.hypot(nx, ny, nz);
-      const flat = len === 0 || Math.abs(ny) > 0.7 * len;
-      // The wall's horizontal: up × n, in the xz plane.
-      const hl = Math.hypot(nx, nz) || 1;
-      g = { sum: [0, 0, 0, 0], hx: nz / hl, hz: -nx / hl, flat, min: [Infinity, Infinity], max: [-Infinity, -Infinity] };
+      g = newPaneGroup(groupNormal.get(r) ?? [0, 0, 0]);
       groups.set(r, g);
     }
     const x = pos[v * 3]!;
@@ -421,12 +466,22 @@ export const markWindowPanes = (mesh: Pick<MergedSceneryMesh, 'positions' | 'ind
     g.min[1] = Math.min(g.min[1], y);
     g.max[1] = Math.max(g.max[1], y);
   }
+  return groups;
+};
+
+/** A pane's id bucket, hashed from its centre. */
+const paneIdBucket = ([x, y, z, n]: [number, number, number, number]): number => {
+  const h = Math.sin((x / n) * 12.9898 + (y / n) * 78.233 + (z / n) * 37.719) * 43758.5453;
+  return Math.min(PANE_ID_BUCKETS - 1, Math.floor((h - Math.floor(h)) * PANE_ID_BUCKETS));
+};
+
+/** Writes each pane vertex's `u` along its pane and its id and `v` packed in `uv.y`. */
+const writePaneMarks = (mesh: MarkableMesh, count: number, find: (v: number) => number, groups: Map<number, PaneGroup>): void => {
+  const pos = mesh.positions;
   for (let v = 0; v < count; v += 1) {
-    if (!isPane(v)) continue;
+    if (!isPaneVertex(mesh, v)) continue;
     const g = groups.get(find(v))!;
-    const [x, y, z, n] = g.sum;
-    const h = Math.sin((x / n) * 12.9898 + (y / n) * 78.233 + (z / n) * 37.719) * 43758.5453;
-    const id = Math.min(PANE_ID_BUCKETS - 1, Math.floor((h - Math.floor(h)) * PANE_ID_BUCKETS));
+    const id = paneIdBucket(g.sum);
     const spanU = g.max[0] - g.min[0];
     const spanV = g.max[1] - g.min[1];
     const along = pos[v * 3]! * g.hx + pos[v * 3 + 2]! * g.hz;
@@ -449,7 +504,7 @@ export const ROOF_EAVE_MARK = -9;
  * draws the fascia and gutter along it, so a roof reads as a roof with an
  * edge, not a sheet. A vertex a wall marked keeps the wall's mark. In place.
  */
-export const markRoofEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+export const markRoofEaves = (mesh: MarkableMesh): void => {
   const count = mesh.positions.length / 3;
   const pos = mesh.positions;
   const flat = (v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
@@ -518,54 +573,99 @@ export const markRoofEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
  */
 export const WALL_EAVE_MARK = -7;
 
-export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indices' | 'colors' | 'uvs'>): void => {
+export const markWallEaves = (mesh: MarkableMesh): void => {
   const count = mesh.positions.length / 3;
-  const pos = mesh.positions;
-  const flat = (v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
-  const glass = (v: number): boolean => isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
-  let hasGlass = false;
-  for (let v = 0; v < count && !hasGlass; v += 1) hasGlass = flat(v) && glass(v);
-  if (!hasGlass) return;
+  if (!hasFlatGlass(mesh, count)) return;
+  const { lo, hi } = coordinateRange(mesh.positions);
   // Planes are told apart to a hundredth of the model's size.
+  const q = Math.max((hi - lo) * 0.01, 1e-6);
+  const scan = scanWallFaces(mesh, count, q);
+  // A small board standing proud of the wall (a shutter, a porch post, a
+  // door) is no wall: under 1.2 m wide and 3 m tall, it keeps no bands. A
+  // bay's side, as narrow but storeys tall, does. The kit is authored in
+  // millimetres (a mesh in metres is never 300 units across).
+  const metre = hi - lo > 300 ? 1000 : 1;
+  const spans = pieceSpans(mesh, scan);
+  const board = (v: number): boolean => isBoardPiece(spans.get(scan.find(v))!, metre);
+  raiseWallTops(scan, pieceEnds(mesh, scan, spans), board);
+  lowerToMansardCurbs(mesh, scan, 4 * q);
+  writeWallMarks(mesh, scan, board);
+};
+
+const isFlatVertex = (mesh: MarkableMesh, v: number): boolean => mesh.uvs[v * 3 + 2] === 0;
+
+const isGlassVertex = (mesh: MarkableMesh, v: number): boolean =>
+  isKitWindowColour(mesh.colors[v * 4]!, mesh.colors[v * 4 + 1]!, mesh.colors[v * 4 + 2]!);
+
+/** Whether any flat vertex is kit glass: a building, not a tree or a lamp. */
+const hasFlatGlass = (mesh: MarkableMesh, count: number): boolean => {
+  let hasGlass = false;
+  for (let v = 0; v < count && !hasGlass; v += 1) hasGlass = isFlatVertex(mesh, v) && isGlassVertex(mesh, v);
+  return hasGlass;
+};
+
+/** The smallest and largest coordinate on any axis. */
+const coordinateRange = (pos: Float32Array): { lo: number; hi: number } => {
   let lo = Infinity;
   let hi = -Infinity;
   for (let i = 0; i < pos.length; i += 1) {
     lo = Math.min(lo, pos[i]!);
     hi = Math.max(hi, pos[i]!);
   }
-  const q = Math.max((hi - lo) * 0.01, 1e-6);
-  // Per plane: its horizontal, the span along it, and the tops at both ends.
-  type Wall = { hx: number; hz: number; ux: number; uz: number; off: number; min: number; max: number; topMin: number; topMax: number; low: number; curb: number };
-  // Roof faces (flat, unglazed, not sideways): their lowest edges, for a
-  // mansard's curb.
+  return { lo, hi };
+};
+
+/** A wall plane: its horizontal (hx, hz), outward normal (ux, uz) and offset, its span along it, the tops at both ends, its foot and its mansard curb. */
+interface Wall { hx: number; hz: number; ux: number; uz: number; off: number; min: number; max: number; topMin: number; topMax: number; low: number; curb: number }
+
+/**
+ * The wall faces of a mesh: the planes, each wall vertex's plane, the
+ * sloped roof faces (by first index offset, for a mansard's curb), and the
+ * connected pieces of the wall faces (vertices joined by a triangle): a
+ * board is told by its own piece, not by the plane it may share with the
+ * frames and shutters across the facade.
+ */
+interface WallScan {
+  walls: Map<string, Wall>;
+  wallOf: (Wall | undefined)[];
+  roofs: number[];
+  find: (v: number) => number;
+}
+
+/** How far along its wall a vertex sits. */
+const alongWall = (pos: Float32Array, v: number, w: Wall): number => pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+
+/** A flat, unglazed triangle. */
+const isPlainTriangle = (mesh: MarkableMesh, a: number, b: number, c: number): boolean =>
+  isFlatVertex(mesh, a) && isFlatVertex(mesh, b) && isFlatVertex(mesh, c) && !isGlassVertex(mesh, a) && !isGlassVertex(mesh, b) && !isGlassVertex(mesh, c);
+
+/** The wall plane a sideways face with normal (nx, nz) through vertex `a` lies in, made on first sight. */
+const wallPlaneFor = (walls: Map<string, Wall>, pos: Float32Array, a: number, nx: number, nz: number, q: number): Wall => {
+  const hl = Math.hypot(nx, nz);
+  const ux = nx / hl;
+  const uz = nz / hl;
+  const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round((ux * pos[a * 3]! + uz * pos[a * 3 + 2]!) / q)}`;
+  let w = walls.get(key);
+  if (!w) {
+    w = { hx: uz, hz: -ux, ux, uz, off: ux * pos[a * 3]! + uz * pos[a * 3 + 2]!, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity, low: Infinity, curb: Infinity };
+    walls.set(key, w);
+  }
+  return w;
+};
+
+/** Sorts each plain triangle into a wall plane or a sloped roof face, joining each wall triangle's vertices into one piece. */
+const scanWallFaces = (mesh: MarkableMesh, count: number, q: number): WallScan => {
+  const pos = mesh.positions;
   const roofs: number[] = [];
   const walls = new Map<string, Wall>();
   const wallOf = new Array<Wall | undefined>(count);
-  // The connected pieces of the wall faces (vertices joined by a triangle):
-  // a board is told by its own piece, not by the plane it may share with
-  // the frames and shutters across the facade.
-  const parent = new Int32Array(count).map((_, i) => i);
-  const root = (v: number): number => {
-    let r = v;
-    while (parent[r]! !== r) r = parent[r]!;
-    let c = v;
-    while (parent[c]! !== r) {
-      const next = parent[c]!;
-      parent[c] = r;
-      c = next;
-    }
-    return r;
-  };
+  const { parent, find } = vertexUnionFind(count);
   for (let t = 0; t + 2 < mesh.indices.length; t += 3) {
     const a = mesh.indices[t]!;
     const b = mesh.indices[t + 1]!;
     const c = mesh.indices[t + 2]!;
-    if (!flat(a) || !flat(b) || !flat(c) || glass(a) || glass(b) || glass(c)) continue;
-    const e1 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!];
-    const e2 = [pos[c * 3]! - pos[a * 3]!, pos[c * 3 + 1]! - pos[a * 3 + 1]!, pos[c * 3 + 2]! - pos[a * 3 + 2]!];
-    const nx = e1[1]! * e2[2]! - e1[2]! * e2[1]!;
-    const ny = e1[2]! * e2[0]! - e1[0]! * e2[2]!;
-    const nz = e1[0]! * e2[1]! - e1[1]! * e2[0]!;
+    if (!isPlainTriangle(mesh, a, b, c)) continue;
+    const [nx, ny, nz] = triangleCross(pos, a, b, c);
     const len = Math.hypot(nx, ny, nz);
     if (len === 0) continue;
     if (Math.abs(ny) > 0.3 * len) {
@@ -574,37 +674,32 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       if (Math.abs(ny) < 0.95 * len) roofs.push(t);
       continue;
     }
-    const hl = Math.hypot(nx, nz);
-    const ux = nx / hl;
-    const uz = nz / hl;
-    const key = `${Math.round(Math.atan2(uz, ux) * (72 / Math.PI))}:${Math.round((ux * pos[a * 3]! + uz * pos[a * 3 + 2]!) / q)}`;
-    let w = walls.get(key);
-    if (!w) {
-      w = { hx: uz, hz: -ux, ux, uz, off: ux * pos[a * 3]! + uz * pos[a * 3 + 2]!, min: Infinity, max: -Infinity, topMin: -Infinity, topMax: -Infinity, low: Infinity, curb: Infinity };
-      walls.set(key, w);
-    }
-    parent[root(b)] = root(a);
-    parent[root(c)] = root(a);
+    const w = wallPlaneFor(walls, pos, a, nx, nz, q);
+    parent[find(b)] = find(a);
+    parent[find(c)] = find(a);
     for (const v of [a, b, c]) {
       wallOf[v] = w;
-      const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+      const h = alongWall(pos, v, w);
       w.min = Math.min(w.min, h);
       w.max = Math.max(w.max, h);
       w.low = Math.min(w.low, pos[v * 3 + 1]!);
     }
   }
-  // A small board standing proud of the wall (a shutter, a porch post, a
-  // door) is no wall: under 1.2 m wide and 3 m tall, it keeps no bands. A
-  // bay's side, as narrow but storeys tall, does. The kit is authored in
-  // millimetres (a mesh in metres is never 300 units across).
-  const metre = hi - lo > 300 ? 1000 : 1;
-  // Per piece: its span along its wall and its height.
-  const span = new Map<number, [number, number, number, number]>();
-  for (let v = 0; v < count; v += 1) {
+  return { walls, wallOf, roofs, find };
+};
+
+/** A piece's span along its wall and its height: [min along, max along, min y, max y]. */
+type PieceSpan = [number, number, number, number];
+
+/** Per piece (by its root vertex): its span along its wall and its height. */
+const pieceSpans = (mesh: MarkableMesh, { wallOf, find }: WallScan): Map<number, PieceSpan> => {
+  const pos = mesh.positions;
+  const span = new Map<number, PieceSpan>();
+  for (let v = 0; v < wallOf.length; v += 1) {
     const w = wallOf[v];
     if (!w) continue;
-    const r = root(v);
-    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const r = find(v);
+    const h = alongWall(pos, v, w);
     const y = pos[v * 3 + 1]!;
     const s = span.get(r);
     if (s) {
@@ -614,62 +709,87 @@ export const markWallEaves = (mesh: Pick<MergedSceneryMesh, 'positions' | 'indic
       s[3] = Math.max(s[3], y);
     } else span.set(r, [h, h, y, y]);
   }
-  const board = (v: number): boolean => {
-    const s = span.get(root(v))!;
-    // A band (a string course, a sign band, a canopy's fascia) is under
-    // 0.8 m tall however wide: no wall either, and its top no eave.
-    return (s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre) || s[3] - s[2] < 0.8 * metre;
-  };
-  // Per piece: its tops at its own two ends (a gable's at its eaves, not its
-  // apex). A plane's eave is the highest of its pieces' (boards and bands
-  // left out): a wide ground floor under a narrower upper storey has the
-  // upper storey's eave, though the ground floor stands at the plane's ends.
+  return span;
+};
+
+/**
+ * A board (under 1.2 m wide and 3 m tall) or a band (a string course, a
+ * sign band, a canopy's fascia: under 0.8 m tall however wide): no wall,
+ * and its top no eave.
+ */
+const isBoardPiece = (s: PieceSpan, metre: number): boolean =>
+  (s[1] - s[0] < 1.2 * metre && s[3] - s[2] < 3 * metre) || s[3] - s[2] < 0.8 * metre;
+
+/** Per piece: its tops at its own two ends (a gable's at its eaves, not its apex). */
+const pieceEnds = (mesh: MarkableMesh, { wallOf, find }: WallScan, spans: Map<number, PieceSpan>): Map<number, [number, number]> => {
+  const pos = mesh.positions;
   const ends = new Map<number, [number, number]>();
-  for (let v = 0; v < count; v += 1) {
+  for (let v = 0; v < wallOf.length; v += 1) {
     const w = wallOf[v];
     if (!w) continue;
-    const r = root(v);
-    const s = span.get(r)!;
+    const r = find(v);
+    const s = spans.get(r)!;
     const eps = 0.02 * (s[1] - s[0]) + 1e-6;
-    const h = pos[v * 3]! * w.hx + pos[v * 3 + 2]! * w.hz;
+    const h = alongWall(pos, v, w);
     const y = pos[v * 3 + 1]!;
     const e = ends.get(r) ?? [-Infinity, -Infinity];
     if (h - s[0] <= eps) e[0] = Math.max(e[0], y);
     if (s[1] - h <= eps) e[1] = Math.max(e[1], y);
     ends.set(r, e);
   }
-  for (let v = 0; v < count; v += 1) {
+  return ends;
+};
+
+/**
+ * A plane's eave is the highest of its pieces' ends (boards and bands left
+ * out): a wide ground floor under a narrower upper storey has the upper
+ * storey's eave, though the ground floor stands at the plane's ends.
+ */
+const raiseWallTops = ({ wallOf, find }: WallScan, ends: Map<number, [number, number]>, board: (v: number) => boolean): void => {
+  for (let v = 0; v < wallOf.length; v += 1) {
     const w = wallOf[v];
     if (!w || board(v)) continue;
-    const e = ends.get(root(v))!;
+    const e = ends.get(find(v))!;
     w.topMin = Math.max(w.topMin, e[0]);
     w.topMax = Math.max(w.topMax, e[1]);
   }
-  // A mansard's wall runs up behind its roof: the eave is where the roof
-  // starts, its lowest edge near the wall's plane, along it, in the wall's
-  // upper third (a porch roof leaning on it lower down is not the eave).
-  const near = 4 * q;
+};
+
+/** Whether a roof face's lowest vertices (at `bottom`) lie within `near` of wall `w`'s plane and span. */
+const roofMeetsWall = (pos: Float32Array, vs: number[], bottom: number, w: Wall, near: number): boolean =>
+  vs.some((v) => {
+    if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
+    const x = pos[v * 3]!;
+    const z = pos[v * 3 + 2]!;
+    const h = x * w.hx + z * w.hz;
+    return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
+  });
+
+/**
+ * A mansard's wall runs up behind its roof: the eave is where the roof
+ * starts, its lowest edge near the wall's plane, along it, in the wall's
+ * upper third (a porch roof leaning on it lower down is not the eave).
+ */
+const lowerToMansardCurbs = (mesh: MarkableMesh, { roofs, walls }: WallScan, near: number): void => {
+  const pos = mesh.positions;
   for (const t of roofs) {
     const vs = [mesh.indices[t]!, mesh.indices[t + 1]!, mesh.indices[t + 2]!];
     const bottom = Math.min(...vs.map((v) => pos[v * 3 + 1]!));
     for (const w of walls.values()) {
       const top = Math.max(w.topMin, w.topMax);
       if (bottom >= top || bottom < w.low + (2 / 3) * (top - w.low)) continue;
-      const touches = vs.some((v) => {
-        if (pos[v * 3 + 1]! > bottom + 1e-6) return false;
-        const x = pos[v * 3]!;
-        const z = pos[v * 3 + 2]!;
-        const h = x * w.hx + z * w.hz;
-        return Math.abs(w.ux * x + w.uz * z - w.off) <= near && h >= w.min - near && h <= w.max + near;
-      });
-      if (touches) w.curb = Math.min(w.curb, bottom);
+      if (roofMeetsWall(pos, vs, bottom, w, near)) w.curb = Math.min(w.curb, bottom);
     }
   }
-  for (let v = 0; v < count; v += 1) {
+};
+
+/** Writes each wall vertex's mark and its depth below its wall's eave (or curb). */
+const writeWallMarks = (mesh: MarkableMesh, { wallOf }: WallScan, board: (v: number) => boolean): void => {
+  for (let v = 0; v < wallOf.length; v += 1) {
     const w = wallOf[v];
     if (!w || board(v)) continue;
     mesh.uvs[v * 3] = WALL_EAVE_MARK;
-    mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - pos[v * 3 + 1]!;
+    mesh.uvs[v * 3 + 1] = Math.min(Math.max(w.topMin, w.topMax), w.curb) - mesh.positions[v * 3 + 1]!;
   }
 };
 
