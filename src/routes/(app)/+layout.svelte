@@ -17,6 +17,7 @@
   import { onMount, untrack } from 'svelte';
   import { sharedPresenceOptInSync } from '$lib/ui/sharedPresence';
   import { startPartnerSession } from '$lib/ui/sharedPartners';
+  import { startRowTokenRevalidation } from '$lib/ui/rowTokenRevalidation';
   import { startBuiltCourseSession } from '$lib/ui/sharedBuiltCourses';
   import { refreshRowingZones, sharedHeartRateProfileSync } from '$lib/ui/sharedHeartRate';
   import { page } from '$app/state';
@@ -27,8 +28,8 @@
   import '../../index.css';
   import '../../App.css';
   import { startTelemetry } from '$lib/utils/telemetryBoot';
-  import { startTelemetryShipping } from '$lib/utils/telemetryShipping';
-  import { checkBootCrash, reportFromErrorBoundary } from '$lib/utils/crashBoot';
+  import { startTelemetryShipping } from '$lib/entry/telemetryShipping';
+  import { checkBootCrash, reportFromErrorBoundary } from '$lib/entry/crashBoot';
   import { crashReporterService } from '$lib/adapters/crashReporterService';
   import { getScreenWakeLockService } from '$lib/adapters/screenWakeLockService';
   import { setServices } from '$lib/ui/servicesContext';
@@ -321,6 +322,8 @@
   // settings: restored from D1 on every sign-in, reset on every sign-out
   // (the button, another tab, an expired session).
   onMount(() => startPartnerSession());
+  // 01-01 — every upload token is checked in the background once a row starts.
+  onMount(() => startRowTokenRevalidation());
   // #1713 FR9 — the sign-in check: re-queue stale scenery, pre-load ready bundles.
   onMount(() => startBuiltCourseSession());
   // #1610 — so is the heart-rate profile; the rowing zones come fresh from

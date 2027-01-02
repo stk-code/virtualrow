@@ -265,6 +265,42 @@ describe('AuthService', () => {
       expect(result).toBeNull();
     });
 
+    describe('callback in another tab (Android app links)', () => {
+      const okFetch = () => vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockTokenResponse) })
+        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockUser) }));
+
+      beforeEach(() => localStorage.clear());
+
+      it('finishes sign-in when the callback tab has none of the starting tab\'s sessionStorage', async () => {
+        await service.startLogin();
+        const state = new URL(window.location.href).searchParams.get('state') ?? '';
+        sessionStorage.clear();
+        okFetch();
+        const result = await service.handleCallback('auth-code', state);
+        expect(result?.id).toBe('i123');
+        const body = new URLSearchParams(String(vi.mocked(fetch).mock.calls[0]?.[1]?.body));
+        expect(body.get('code_verifier')).toBeTruthy();
+      });
+
+      it('leaves no sign-in handoff behind once used', async () => {
+        await service.startLogin();
+        const state = new URL(window.location.href).searchParams.get('state') ?? '';
+        sessionStorage.clear();
+        okFetch();
+        await service.handleCallback('auth-code', state);
+        expect(Object.keys(localStorage).filter((k) => k.startsWith('vr_auth_pending:'))).toEqual([]);
+      });
+
+      it('still refuses a state that no tab started', async () => {
+        await service.startLogin();
+        sessionStorage.clear();
+        const result = await service.handleCallback('auth-code', 'forged-state');
+        expect(result).toBeNull();
+        expect(service.getLastErrorClass()).toBe('csrf');
+      });
+    });
+
     it('returns null when code verifier is missing', async () => {
       sessionStorage.removeItem('vr_auth_code_verifier');
       const result = await service.handleCallback('code-123', 'valid-state');
@@ -1180,6 +1216,68 @@ describe('AuthService', () => {
     });
   });
 
+  // 01-01 (the owner): the intervals.icu token is revalidated in the
+  // background once a row starts, so the save at the summary never meets a
+  // token intervals.icu stopped taking.
+  describe('revalidateAccessToken', () => {
+    async function signInWithCookie(): Promise<void> {
+      sessionStorage.setItem('vr_auth_refresh_token', 'old-refresh');
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ access_token: 'held-access', refresh_token: 'old-refresh', expires_in: 3600, token_type: 'Bearer', athlete_id: 'i123' }),
+      }));
+      sessionStorage.setItem('vr_auth_session_key', 'session-key-for-test');
+      const payload = { user: { id: 'i123', name: 'Tester', email: '' }, athleteId: 'i123', expiresAt: Date.now() + AUTH_COOKIE_TTL_MS };
+      const iv = new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('session-key-for-test'));
+      const key = await crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt']);
+      const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
+      document.cookie = `${AUTH_COOKIE_NAME}=${encodeURIComponent(`${toBase64Url(iv)}.${toBase64Url(new Uint8Array(ciphertext))}`)}; Path=/`;
+      service = new AuthService();
+      await vi.waitFor(() => expect(service.getAccessToken()).toBe('held-access'));
+    }
+
+    it('is false signed out, with no call', async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await service.revalidateAccessToken()).toBe(false);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('is true when intervals.icu still takes the held token, with no refresh', async () => {
+      await signInWithCookie();
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({ id: 'i123' }) });
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await service.revalidateAccessToken()).toBe(true);
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(String(fetchMock.mock.calls[0]![0])).toBe(`${PROXY_BASE}/api/v1/athlete/i123`);
+      expect(new Headers((fetchMock.mock.calls[0]![1] as RequestInit).headers).get('Authorization')).toBe('Bearer held-access');
+    });
+
+    it('refreshes when intervals.icu refuses the held token', async () => {
+      await signInWithCookie();
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve({}) })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ access_token: 'new-access', refresh_token: 'new-refresh', expires_in: 3600, token_type: 'Bearer', athlete_id: 'i123' }),
+        });
+      vi.stubGlobal('fetch', fetchMock);
+      expect(await service.revalidateAccessToken()).toBe(true);
+      expect(service.getAccessToken()).toBe('new-access');
+    });
+
+    it('keeps the session on a network failure (only a refused refresh ends it)', async () => {
+      await signInWithCookie();
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+      expect(await service.revalidateAccessToken()).toBe(false);
+      expect(service.getUser()?.id).toBe('i123');
+    });
+  });
+
   describe('refreshAccessToken', () => {
     it('returns false when no refresh token is stored', async () => {
       const result = await service.refreshAccessToken();
@@ -1343,7 +1441,10 @@ describe('AuthService', () => {
       await vi.waitFor(async () => {
         const refreshed = await readAuthCookiePayload();
         expect((refreshed?.expiresAt ?? 0)).toBeGreaterThan(originalExpiresAt);
-      }, { timeout: 500 });
+        // Restore decrypts then re-encrypts the cookie (WebCrypto): past 500 ms
+        // in the shuffled, coverage-instrumented CI suite (seed 7630, 1 Jan).
+        // waitFor returns as soon as it holds, so the wider ceiling costs nothing.
+      }, { timeout: 5000 });
       const refreshed = await readAuthCookiePayload();
       const now = Date.now();
       expect(refreshed?.user.name).toBe('Reload User');
@@ -1392,7 +1493,7 @@ describe('AuthService', () => {
       // After async cookie restore, user should be populated.
       await vi.waitFor(() => {
         expect(service.getUser()?.name).toBe('Cookie User');
-      }, { timeout: 500 });
+      }, { timeout: 5000 });
     });
   });
 });

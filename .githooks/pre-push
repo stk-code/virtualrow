@@ -1,7 +1,8 @@
 #!/bin/sh
 #
-# Pre-push verification — the same gate CI runs (.github/workflows/npm-preflight.yml),
-# so a red branch is caught here rather than three minutes into a PR.
+# Pre-push verification — the same gate CI runs (lint, build, unit suite with
+# coverage; parallel jobs in .github/workflows/next-branch-ci.yml since #1764),
+# so a red branch is caught here rather than minutes into a PR.
 #
 #   lint → build → full unit suite → coverage thresholds
 #
@@ -48,6 +49,14 @@ node scripts/strict-ratchet.mjs
 echo ""
 echo "── lint allow-list ratchet (#892 AC2/AC9)"
 node scripts/lint-ratchet.mjs
+
+echo ""
+echo "── small-functions ratchet"
+node scripts/function-length-ratchet.mjs
+
+echo ""
+echo "── module dependency rule (#1764)"
+node scripts/dependency-rule.mjs
 
 echo ""
 echo "── build"

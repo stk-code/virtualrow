@@ -1,0 +1,76 @@
+{
+  "_doc": [
+    "#1764 FR1.4 module dependency rule (scripts/dependencyRule.mjs). Each entry is a production file",
+    "that imports a module the rule forbids for it, as of the day the rule landed (2027-01-01).",
+    "The list may only shrink: a new file or a new forbidden module fails the unit suite and",
+    "node scripts/dependency-rule.mjs. After moving an import out, run that script with --write to drop",
+    "the entry. Never add one: move the shared code to domain/types/scene (or a package) instead."
+  ],
+  "allowlist": {
+    "scripts/bake-demo-route-enrichment.ts": [
+      "adapters",
+      "data"
+    ],
+    "scripts/bake-demo-route-geometry.ts": [
+      "adapters",
+      "types"
+    ],
+    "scripts/bake-landscape-bundles.ts": [
+      "adapters",
+      "scenery",
+      "types"
+    ],
+    "scripts/bake-terrain-grids.ts": [
+      "adapters",
+      "types"
+    ],
+    "scripts/build_rownative_index.mjs": [
+      "adapters"
+    ],
+    "scripts/landscapeBundleGuard.ts": [
+      "adapters"
+    ],
+    "scripts/landscapeBundlePack.ts": [
+      "adapters",
+      "types",
+      "utils"
+    ],
+    "scripts/record-biome-fixtures.ts": [
+      "adapters",
+      "scenery",
+      "utils"
+    ],
+    "scripts/record-landscape-fixtures.ts": [
+      "adapters",
+      "types"
+    ],
+    "scripts/record-osm-fixtures.ts": [
+      "adapters",
+      "types",
+      "utils"
+    ],
+    "scripts/terrainGridBake.ts": [
+      "adapters",
+      "types",
+      "utils"
+    ],
+    "src/lib/renderer/engine/attach.ts": [
+      "adapters"
+    ],
+    "src/lib/scene/constants.ts": [
+      "adapters"
+    ],
+    "src/lib/site/deviceGuide.ts": [
+      "renderer"
+    ],
+    "src/lib/site/siteContent.ts": [
+      "renderer"
+    ],
+    "src/lib/site/webgpuCheck.ts": [
+      "renderer"
+    ],
+    "workers/api/src/routeOfTheWeek.ts": [
+      "public"
+    ]
+  }
+}

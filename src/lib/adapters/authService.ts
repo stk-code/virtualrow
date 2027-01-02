@@ -16,6 +16,7 @@
  *   VITE_INTERVALS_CLIENT_ID — OAuth client ID registered with intervals.icu
  */
 
+import { savePendingLogin, takePendingLogin } from './pendingLogin';
 import type { AuthUser, OAuthTokens } from '../types/index';
 import { generateCodeVerifier, generateCodeChallenge, generateState } from '../utils/pkce';
 import type { AuthFailureDetail, CrashKind } from '../types/crashPayload';
@@ -252,6 +253,8 @@ export class AuthService {
 
     sessionStorage.setItem(SK_CODE_VERIFIER, verifier);
     sessionStorage.setItem(SK_STATE, state);
+    // The callback may open in another tab (Android app links): hand off there too.
+    savePendingLogin(localStorage, state, verifier, Date.now());
 
     const scopes = [
       'ACTIVITY:WRITE',
@@ -300,6 +303,13 @@ export class AuthService {
   }
 
   private async _doHandleCallback(code: string, state: string): Promise<AuthUser | null> {
+    const handoffVerifier = takePendingLogin(localStorage, state, Date.now());
+    if (handoffVerifier !== null && sessionStorage.getItem(SK_STATE) === null) {
+      // Started in another tab of this browser (Android opened the authorize
+      // link in the intervals.icu app, and the callback in a new tab).
+      sessionStorage.setItem(SK_STATE, state);
+      sessionStorage.setItem(SK_CODE_VERIFIER, handoffVerifier);
+    }
     const storedState = sessionStorage.getItem(SK_STATE);
     if (!storedState || storedState !== state) {
       console.error('[AuthService] State mismatch — possible CSRF attack');
@@ -392,6 +402,25 @@ export class AuthService {
       console.warn('[AuthService] Token refresh error:', err);
       return false;
     }
+  }
+
+  /**
+   * Check with intervals.icu that the held token still works, refreshing when
+   * it is refused. Run in the background once a row starts (01-01, the
+   * owner), so the save at the summary has a token intervals.icu takes. A
+   * network failure leaves the session as it is. False when signed out or
+   * no refresh helps.
+   */
+  revalidateAccessToken(): Promise<boolean> {
+    const user = this.currentUser;
+    const token = this.accessToken;
+    if (!user || !token) return Promise.resolve(false);
+    const [profilePath] = this.getProfilePaths(user.id);
+    return fetch(`${PROXY_BASE}${profilePath ?? `${ICU_PROFILE_PATH}/0`}`, {
+      headers: { Authorization: 'Bearer '.concat(token) },
+    })
+      .then((res) => (res.status === 401 || res.status === 403 ? this.refreshAccessToken() : true))
+      .catch(() => false);
   }
 
   /** Sign out: clear all stored tokens and user data, cancel refresh timer. */

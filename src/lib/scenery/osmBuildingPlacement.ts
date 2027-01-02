@@ -16,9 +16,9 @@ import { RUSTIC_CLIMATES } from './rusticBases';
 import { FIRE_ESCAPE_CLIMATES } from './fireEscapes';
 import { GALLERY_CLIMATES } from './courtyardGalleries';
 import { DECKER_CLIMATES } from './tripleDeckers';
-import type { ScenePoint } from '../adapters/landscapeService';
-import { ROUTE_SEGMENT_LENGTH_METERS } from '../adapters/routeEnrichmentService';
-import type { SceneryGlbGroup } from '../ui/sceneryRoute';
+import type { ScenePoint } from '../types/landscape';
+import { ROUTE_SEGMENT_LENGTH_METERS } from '../scene/routeEnrichment';
+import type { SceneryGlbGroup } from './engineRoute';
 import {
   REPEAT_NEAR_METRES,
   REPEAT_FAR_METRES,
